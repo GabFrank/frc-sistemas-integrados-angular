@@ -210,14 +210,29 @@
             class="btn-accion"
           ></app-boton>
           <app-boton
+            *ngIf="permitirDescuento"
+            nombre="Descuento (F9)"
+            color="primary"
+            [disableExpression]="guardando"
+            (clickEvent)="onPedirDescuento()"
+            class="btn-accion btn-descuento"
+          ></app-boton>
+          <app-boton
             #imprimirBtb
             (focusEvent)="guardarSub.asObservable()"
-            [nombre]="data?.ligarAVenta ? 'Finalizar venta' : 'Imprimir'"
+            [nombre]="
+              !puedeEmitir
+                ? 'Complete el pago para emitir'
+                : data?.ligarAVenta
+                ? 'Finalizar venta'
+                : 'Imprimir'
+            "
             color="accent"
             [disableExpression]="
               rucControl.invalid ||
               clienteDescripcionControl.invalid ||
-              guardando
+              guardando ||
+              !puedeEmitir
             "
             (clickEvent)="onGuardar()"
             class="btn-accion"
