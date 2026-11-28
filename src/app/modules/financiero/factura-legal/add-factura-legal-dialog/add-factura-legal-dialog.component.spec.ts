@@ -19,6 +19,7 @@ import { ConfiguracionCobroService } from '../../configuracion-cobro/configuraci
 import { MonedaService } from '../../moneda/moneda.service';
 import { CajaService } from '../../pdv/caja/caja.service';
 import { TimbradoService } from '../../timbrado/timbrado.service';
+import { FacturaLegalItem } from '../factura-legal.model';
 import { FacturaLegalService } from '../factura-legal.service';
 import { AddFacturaLegalDialogComponent } from './add-factura-legal-dialog.component';
 
@@ -241,6 +242,25 @@ describe('AddFacturaLegalDialogComponent: descuento F9 desde el cobro (tope por 
 
   const f9 = () => new KeyboardEvent('keydown', { key: 'F9' });
 
+  /** Un ítem por `total`: la base del tope es la suma de los ítems. */
+  function cargarItems(c: AddFacturaLegalDialogComponent, total: number) {
+    c.dataSource.data = [Object.assign(new FacturaLegalItem(), { cantidad: 1, precioUnitario: total })];
+  }
+
+  it('la base del tope es la suma de los ítems, no el total con que arrancó el control', () => {
+    crear({ descuento: 30000, descuentoCobro: 30000 });
+    component.ngOnInit();
+    // El control arranca con venta.totalGs (200000) pero los ítems suman 100000: 30000 pasa el 25% de 100000.
+    component.totalFinalControl.setValue(200000);
+    cargarItems(component, 100000);
+    const cliente = clienteConTope(25);
+    component.selectedCliente = cliente;
+    component.onGuardar();
+    expect(component.totalFinalControl.value).toBe(100000);
+    expect(avisos).toEqual([mensajeTopeDescuento(null, cliente)]);
+    expect(verificaciones).toBe(0);
+  });
+
   it('F9 con permitirDescuento y cliente con id cierra con pedirDescuento', () => {
     crear({ permitirDescuento: true });
     component.ngOnInit();
@@ -311,7 +331,7 @@ describe('AddFacturaLegalDialogComponent: descuento F9 desde el cobro (tope por 
   it('no emite si descuentoCobro supera el tope del cliente elegido', () => {
     crear({ descuento: 30000, descuentoCobro: 30000 });
     component.ngOnInit();
-    component.totalFinalControl.setValue(100000);
+    cargarItems(component, 100000);
     const cliente = clienteConTope(25);
     component.selectedCliente = cliente;
     component.onGuardar();
@@ -323,7 +343,7 @@ describe('AddFacturaLegalDialogComponent: descuento F9 desde el cobro (tope por 
   it('emite si descuentoCobro entra en el tope del cliente elegido', () => {
     crear({ descuento: 25000, descuentoCobro: 25000 });
     component.ngOnInit();
-    component.totalFinalControl.setValue(100000);
+    cargarItems(component, 100000);
     component.selectedCliente = clienteConTope(25);
     component.onGuardar();
     expect(avisos).toEqual([]);

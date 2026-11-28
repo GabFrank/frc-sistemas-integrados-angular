@@ -211,7 +211,7 @@
           ></app-boton>
           <app-boton
             *ngIf="permitirDescuento"
-            nombre="Descuento (F9)"
+            [nombre]="'Descuento (F9)'"
             color="primary"
             [disableExpression]="guardando"
             (clickEvent)="onPedirDescuento()"

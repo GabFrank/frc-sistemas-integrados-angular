@@ -808,7 +808,9 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
     }
     if (this.data?.descuentoCobro != null) {
       // El cliente pudo cambiar entre el F9 y la emisión: el descuento del cobro tiene que entrar en el tope del
-      // cliente elegido ahora. Base: el total sin descontar.
+      // cliente elegido ahora. Base: el total sin descontar, la suma de los ítems (la misma que emite y que valida el
+      // filial como totalFinal + descuento), no el `venta.totalGs` con que arrancó el control.
+      this.calcularTotal();
       const totalBruto = this.totalFinalControl.value || 0;
       if (!descuentoPermitido(this.data.descuentoCobro, totalBruto, this.configCobro, this.selectedCliente)) {
         this.notificacionService.openWarn(
