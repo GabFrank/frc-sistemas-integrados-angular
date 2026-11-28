@@ -108,6 +108,7 @@ export const clientePorPersonaDocumentoDetallado = gql`
         tipo
         nombre
         credito
+        descuentoTopePorcentaje
         creadoEn
         usuario {
           id
@@ -281,6 +282,7 @@ export const clienteQuery = gql`
       }
       nombre
       credito
+      descuentoTopePorcentaje
       tipo
       contactos {
         id

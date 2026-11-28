@@ -68,7 +68,16 @@ export function descuentoConTope(config?: ConfiguracionCobro | null): boolean {
   return config?.descuentoConTope === true;
 }
 
-export function porcentajeTopeDescuento(config?: ConfiguracionCobro | null): number {
+/** El cliente (o lo que se sepa de él) para el tope propio; `null`/sin porcentaje = rige el global. */
+export type ClienteTope = { descuentoTopePorcentaje?: number | null; nombre?: string } | null;
+
+/** Si el cliente tiene un tope de descuento propio (> 0), que reemplaza al global. */
+export function tieneTopePropio(cliente?: ClienteTope): boolean {
+  return (cliente?.descuentoTopePorcentaje ?? 0) > 0;
+}
+
+export function porcentajeTopeDescuento(config?: ConfiguracionCobro | null, cliente?: ClienteTope): number {
+  if (tieneTopePropio(cliente)) return cliente!.descuentoTopePorcentaje!;
   const pct = config?.descuentoTopePorcentaje;
   return pct != null && pct > 0 ? pct : TOPE_DESCUENTO_DEFAULT;
 }
@@ -76,16 +85,17 @@ export function porcentajeTopeDescuento(config?: ConfiguracionCobro | null): num
 /**
  * El máximo descuento total del cobro, o `null` sin tope. En centésimos y redondeado antes de cortar,
  * por lo mismo que el aumento (100.000 × 33,3 da 33.299,999… en punto flotante); en centésimos y no en
- * enteros porque con otra moneda del PDV el total puede llevar decimales.
+ * enteros porque con otra moneda del PDV el total puede llevar decimales. El tope propio del cliente
+ * reemplaza al global y rige aunque la configuración no tenga tope.
  */
-export function topeDescuento(total: number, config?: ConfiguracionCobro | null): number | null {
-  if (!descuentoConTope(config)) return null;
-  return Math.floor(Math.round(total * porcentajeTopeDescuento(config) * 100) / 100) / 100;
+export function topeDescuento(total: number, config?: ConfiguracionCobro | null, cliente?: ClienteTope): number | null {
+  if (!tieneTopePropio(cliente) && !descuentoConTope(config)) return null;
+  return Math.floor(Math.round(total * porcentajeTopeDescuento(config, cliente) * 100) / 100) / 100;
 }
 
 /** Si el cobro puede llevar `descuentoTotal` de descuento en total (lo ya registrado más lo nuevo). */
-export function descuentoPermitido(descuentoTotal: number, total: number, config?: ConfiguracionCobro | null): boolean {
-  const tope = topeDescuento(total, config);
+export function descuentoPermitido(descuentoTotal: number, total: number, config?: ConfiguracionCobro | null, cliente?: ClienteTope): boolean {
+  const tope = topeDescuento(total, config, cliente);
   if (tope == null) return true;
   return Math.round(descuentoTotal * 100) <= Math.round(tope * 100);
 }
@@ -100,7 +110,12 @@ export function descuentosRegistradosGs(
     .reduce((suma, l) => suma + Math.abs((l.valor ?? 0) * (factor ? factor(l) : (l.cambio ?? 1))), 0);
 }
 
-export function mensajeTopeDescuento(config?: ConfiguracionCobro | null): string {
+export function mensajeTopeDescuento(config?: ConfiguracionCobro | null, cliente?: ClienteTope): string {
+  if (tieneTopePropio(cliente)) {
+    const quien = cliente?.nombre ? `El cliente ${cliente.nombre}` : 'Este cliente';
+    return `El descuento supera el tope propio del ${cliente!.descuentoTopePorcentaje}% del total (contando los descuentos por producto). ` +
+      `${quien} tiene un tope de descuento propio que reemplaza al de Tesorería.`;
+  }
   return `El descuento supera el tope del ${porcentajeTopeDescuento(config)}% del total (contando los descuentos por producto). ` +
     'Lo configura Tesorería en Financiero › Configuración › Cobro en PDV.';
 }

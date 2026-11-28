@@ -1,4 +1,4 @@
-import { aumentoPermitido, aumentosRegistradosGs, descuentoPermitido, descuentosRegistradosGs, mensajeTopeAumento, mensajeTopeDescuento, topeDescuento } from './configuracion-cobro.model';
+import { aumentoPermitido, aumentosRegistradosGs, descuentoPermitido, descuentosRegistradosGs, mensajeTopeAumento, mensajeTopeDescuento, tieneTopePropio, topeDescuento } from './configuracion-cobro.model';
 
 describe('aumentoPermitido', () => {
   const total = 100000;
@@ -113,5 +113,23 @@ describe('tope del descuento', () => {
     expect(descuentosRegistradosGs(lineas, () => 2)).toBe(6000);
     expect(descuentoPermitido(descuentosRegistradosGs(lineas) + 8000, total, conTope(10))).toBeFalse();
     expect(mensajeTopeDescuento(conTope(10))).toContain('10%');
+  });
+
+  it('el tope propio del cliente reemplaza al global, tenga o no tope global', () => {
+    expect(topeDescuento(100000, { descuentoConTope: false }, { descuentoTopePorcentaje: 25 })).toBe(25000);
+    expect(topeDescuento(100000, conTope(10), { descuentoTopePorcentaje: 5 })).toBe(5000);
+    expect(topeDescuento(100000, conTope(10), { descuentoTopePorcentaje: null })).toBe(10000);
+    expect(descuentoPermitido(25000, 100000, null, { descuentoTopePorcentaje: 25 })).toBeTrue();
+    expect(descuentoPermitido(25001, 100000, null, { descuentoTopePorcentaje: 25 })).toBeFalse();
+    expect(tieneTopePropio({ descuentoTopePorcentaje: 25 })).toBeTrue();
+    expect(tieneTopePropio({ descuentoTopePorcentaje: null })).toBeFalse();
+    expect(tieneTopePropio(null)).toBeFalse();
+  });
+
+  it('el mensaje con tope propio nombra al cliente y su porcentaje', () => {
+    const msg = mensajeTopeDescuento(conTope(10), { descuentoTopePorcentaje: 25, nombre: 'JUAN' });
+    expect(msg).toContain('25%');
+    expect(msg).toContain('JUAN');
+    expect(mensajeTopeDescuento(conTope(10), { descuentoTopePorcentaje: null, nombre: 'JUAN' })).toBe(mensajeTopeDescuento(conTope(10)));
   });
 });

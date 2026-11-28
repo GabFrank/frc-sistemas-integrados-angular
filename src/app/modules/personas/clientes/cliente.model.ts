@@ -10,6 +10,7 @@ export class Cliente {
   nombre: string;
   documento: string;
   credito: number;
+  descuentoTopePorcentaje?: number;
   creadoEn: Date;
   usuario: Usuario;
   saldo: number;
