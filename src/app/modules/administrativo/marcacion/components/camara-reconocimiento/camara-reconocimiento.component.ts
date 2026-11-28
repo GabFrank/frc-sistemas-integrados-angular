@@ -12,7 +12,7 @@ import {
 import { UntilDestroy } from '@ngneat/until-destroy';
 
 import { CamaraService } from '../../../../../shared/services/camara.service';
-import { ReconocimientoFacialHelperService } from '../../service/reconocimiento-facial-helper.service';
+import { LimiteVerificacionError, ReconocimientoFacialHelperService } from '../../service/reconocimiento-facial-helper.service';
 import { Usuario } from '../../../../personas/usuarios/usuario.model';
 import {
     EmbeddingGaleria,
@@ -228,6 +228,15 @@ export class CamaraReconocimientoComponent implements OnDestroy {
                     }
                 }
             } catch (e) {
+                if (e instanceof LimiteVerificacionError) {
+                    this.detenerBusquedaContinua();
+                    this.detecting = false;
+                    this.camaraService.detenerCamara(video);
+                    this.actualizarSimilitud(null);
+                    this.mensajeReconocimiento = e.message;
+                    this.cdr.markForCheck();
+                    return;
+                }
                 console.error('Error en búsqueda continua:', e);
                 this.busquedaApiEnCurso = false;
                 this.hitsConsecutivos = 0;

@@ -81,12 +81,14 @@ export function esCentralSinVerificacionFacial(error: any): boolean {
         && /verificarRostro|tieneRegistroFacial|FrameFacialInput/.test(t));
 }
 
-/** El aviso cuando el central agotó los intentos de verificación de esa persona, o null. */
+/** El aviso del central cuando se agotaron los intentos (sin el prefijo técnico), o null. */
 export function mensajeLimiteVerificacion(error: any): string | null {
-    return textosDeError(error).some(t => /Demasiados intentos de verificaci/.test(t))
-        ? 'Demasiados intentos de verificación para esta persona. Espere unos minutos e intente de nuevo.'
-        : null;
+    const texto = textosDeError(error).find(t => /Demasiados intentos de verificaci/.test(t));
+    return texto ? texto.slice(texto.indexOf('Demasiados intentos')) : null;
 }
+
+/** La búsqueda por rostro no se puede seguir hasta que pase la espera. */
+export class LimiteVerificacionError extends Error {}
 
 function textosDeError(error: any): string[] {
     const textos: string[] = [];
@@ -492,6 +494,8 @@ export class ReconocimientoFacialHelperService {
                 confiable: similitudBackend >= UMBRAL_SIMILITUD_FACIAL
             };
         } catch (error) {
+            const limite = mensajeLimiteVerificacion(error);
+            if (limite) throw new LimiteVerificacionError(limite);
             console.error('Error en búsqueda por embedding', error);
             return null;
         }
