@@ -219,6 +219,8 @@ export class AddClienteDialogComponent implements OnInit {
         } else if (this.data?.cliente == null) {
           // En un alta, el cliente cargado de una persona elegida antes tampoco es el de esta.
           this.selectedCliente = null;
+          // ni su tope: el que se ve sería el de la persona anterior
+          this.cargarDescuentoTope(null);
         }
         this.nombreControl.setValue(this.selectedPersona.nombre)
         this.apodoControl.setValue(this.selectedPersona?.apodo)

@@ -19,6 +19,7 @@ describe('AddClienteDialogComponent', () => {
   let clienteService: jasmine.SpyObj<ClienteService>;
   let dialogRef: jasmine.SpyObj<MatDialogRef<AddClienteDialogComponent>>;
   let roles: string[];
+  let personaElegida: any;
 
   const clienteCargado = (tope?: number): any => ({
     id: 7,
@@ -41,7 +42,7 @@ describe('AddClienteDialogComponent', () => {
           onGetPaisDePersona: () => of(null),
         } },
         { provide: MAT_DIALOG_DATA, useValue: { cliente } },
-        { provide: MatDialog, useValue: {} },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(personaElegida) }) } },
         { provide: PersonaSearchGQL, useValue: {} },
         { provide: NotificacionSnackbarService, useValue: jasmine.createSpyObj('NotificacionSnackbarService', ['openWarn', 'openGuardadoConExito']) },
         { provide: MatDialogRef, useValue: dialogRef },
@@ -102,6 +103,18 @@ describe('AddClienteDialogComponent', () => {
     component.descuentoTopeControl.setValue(null);
     component.onSave();
     expect(clienteService.onSaveClienteDescuentoTope).toHaveBeenCalledWith(7, null, true, { avisarExito: false });
+  });
+
+  it('en un alta, elegir otra persona sin cliente limpia el tope de la anterior', () => {
+    crear(null);
+    component.descuentoTopeControl.setValue(10);
+    (component as any).descuentoTopeCargado = 10;
+    personaElegida = { id: 2, nombre: 'Beto', documento: '456', telefono: '2', isCliente: false };
+    component.onBuscarPersona();
+    expect(component.descuentoTopeControl.value).toBeNull();
+    // sin tocar el campo no se manda nada: la pantalla y la base coinciden
+    component.onSave();
+    expect(clienteService.onSaveClienteDescuentoTope).not.toHaveBeenCalled();
   });
 
   it('rechaza valores fuera de (0, 100]', () => {
