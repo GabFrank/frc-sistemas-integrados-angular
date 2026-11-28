@@ -1,6 +1,7 @@
 <div
   fxLayout="row"
-  style="height: 100%; width: 100%; overflow-y: hidden"
+  class="alto-100 ancho-100"
+  style="overflow-y: hidden"
   fxLayoutGap="10px"
 >
   <!-- El producto a editar no cargó (#390): no se puede guardar hasta cargarlo -->
@@ -20,24 +21,25 @@
       appearance="outlined"
       fxLayout="column"
       fxLayoutGap="10px"
-      style="width: 100%; height: 100%; padding: 20px"
+      class="ancho-100 alto-100 relleno-20"
     >
-      <div fxFlex="5" style="text-align: center; color: #f57c00">
+      <div fxFlex="5" class="texto-centro" style="color: #f57c00">
         <h3>Resumen del producto</h3>
       </div>
       <div
-        style="width: 100%; text-align: center"
+        class="ancho-100 texto-centro"
       >
         <div
           *ngIf="imagenPrincipal != null"
-          style="text-align: center; width: 100%"
+          class="texto-centro ancho-100"
         >
           <img
             [src]="imagenPrincipal"
             [frcPrevisualizarImagen]="imagenPrincipalGrande || imagenPrincipal"
             matTooltip="Ver imagen"
             alt="imagen principal mini"
-            style="width: 100px; height: 100px; object-fit: contain; border-radius: 50%; cursor: pointer;"
+            class="puntero"
+            style="width: 100px; height: 100px; object-fit: contain; border-radius: 50%"
           />
         </div>
       </div>
@@ -45,30 +47,30 @@
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Nombre:</div>
-        <div fxFlex style="text-align: left">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Nombre:</div>
+        <div fxFlex class="texto-izquierda">
           {{ datosGeneralesControl.controls.descripcion.value | uppercase }}
         </div>
       </div>
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Familia:</div>
-        <div fxFlex style="text-align: right">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Familia:</div>
+        <div fxFlex class="texto-derecha">
           {{ selectedFamilia?.nombre }}
         </div>
       </div>
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Subfamilia:</div>
-        <div fxFlex style="text-align: right">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Subfamilia:</div>
+        <div fxFlex class="texto-derecha">
           {{ selectedSubfamilia?.nombre }}
         </div>
       </div>
@@ -76,18 +78,18 @@
       <div
         fxLayout="row"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
         <div
           fxFlex="50"
           fxLayout="column"
           fxLayoutAlign="space-around start"
-          style="width: 100%"
+          class="ancho-100"
         >
-          <div fxFlex style="text-align: start; color: #f57c00">
+          <div fxFlex class="texto-inicio" style="color: #f57c00">
             Movimienta stock:
           </div>
-          <div fxFlex style="text-align: right">
+          <div fxFlex class="texto-derecha">
             {{
               datosGeneralesControl.controls.stock.value == true ? "Si" : "No"
             }}
@@ -97,10 +99,10 @@
           fxFlex="50"
           fxLayout="column"
           fxLayoutAlign="space-around start"
-          style="width: 100%"
+          class="ancho-100"
         >
-          <div fxFlex style="text-align: start; color: #f57c00">Pesable:</div>
-          <div fxFlex style="text-align: right">
+          <div fxFlex class="texto-inicio" style="color: #f57c00">Pesable:</div>
+          <div fxFlex class="texto-derecha">
             {{
               datosGeneralesControl.controls.balanza.value == true ? "Si" : "No"
             }}
@@ -111,12 +113,12 @@
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">
           Código Principal:
         </div>
-        <div fxFlex style="text-align: start">
+        <div fxFlex class="texto-inicio">
           {{ selectedProducto?.codigoPrincipal || "No posee" }}
         </div>
       </div>
@@ -124,12 +126,12 @@
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">
           Precio venta:
         </div>
-        <div fxFlex style="text-align: start">
+        <div fxFlex class="texto-inicio">
           <ng-container *ngIf="precioPrincipalResumen as p; else precioSinPresentaciones"><ng-container *ngIf="p.simbolo">{{ p.simbolo }} </ng-container>{{ p.precio | number : p.formato }}</ng-container>
           <ng-template #precioSinPresentaciones>{{
             (selectedProducto?.precioPrincipal | number : "1.0-2") || "No posee"
@@ -140,10 +142,10 @@
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Costo medio:</div>
-        <div fxFlex style="text-align: start">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Costo medio:</div>
+        <div fxFlex class="texto-inicio">
           <app-costo-display
             [valor]="selectedProducto?.costo?.costoMedio"
             digitos="1.0-2"
@@ -155,12 +157,12 @@
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">
           Costo ult. compra:
         </div>
-        <div fxFlex style="text-align: start">
+        <div fxFlex class="texto-inicio">
           <app-costo-display
             [valor]="selectedProducto?.costo?.ultimoPrecioCompra"
             [moneda]="selectedProducto?.costo?.moneda"
@@ -177,31 +179,27 @@
     fxFlexFill
     linear
     #stepper
-    style="width: 100%; height: 100%"
+    class="ancho-100 alto-100"
   >
     <mat-step
       fxFlexFill
       [stepControl]="tipoProductoControl"
       [editable]="true"
       [completed]="selectedFamilia?.id != null"
-      style="width: 100%; height: 100%"
+      class="ancho-100 alto-100"
     >
-      <form [formGroup]="tipoProductoControl" style="width: 100%; height: 100%">
+      <form [formGroup]="tipoProductoControl" class="ancho-100 alto-100">
         <ng-template matStepLabel>Familia</ng-template>
         <div
           table
-          style="height: 100%; background-color: var(--frc-superficie-elevada)"
+          class="alto-100"
+          style="background-color: var(--frc-superficie-elevada)"
           fxLayout="column"
           fxLayoutAlign="space-between start"
         >
           <div
-            style="
-              width: 100%;
-              height: 100%;
-              overflow-y: auto;
-              background-color: var(--frc-superficie-tabla);
-              padding: 10px;
-            "
+            class="ancho-100 alto-100 relleno-10"
+            style="overflow-y: auto; background-color: var(--frc-superficie-tabla)"
           >
             <table
               mat-table
@@ -216,7 +214,7 @@
                 </td>
               </ng-container>
               <ng-container matColumnDef="nombre">
-                <th mat-header-cell *matHeaderCellDef style="width: 70%">
+                <th mat-header-cell *matHeaderCellDef class="ancho-70">
                   <div fxLayout="row" fxLayoutAlign="start space-between">
                     <div
                       fxFlex="70"
@@ -224,12 +222,11 @@
                       fxLayoutAlign="center start"
                     >
                       <span *ngIf="!filtroFamiliaOpen"> Nombre </span>
-                      <span *ngIf="filtroFamiliaOpen" style="width: 100%">
+                      <span *ngIf="filtroFamiliaOpen" class="ancho-100">
                         <div>
                           <mat-form-field
-                            style="width: 100%"
                             appearance="outline"
-                            class="shrinking-mat-form-field"
+                            class="shrinking-mat-form-field ancho-100"
                           >
                             <input
                               #filtroFamiliaInput
@@ -289,7 +286,7 @@
                     </div>
                   </div>
                 </th>
-                <td mat-cell *matCellDef="let item" style="width: 50%">
+                <td mat-cell *matCellDef="let item" class="ancho-50">
                   <span> {{ item?.nombre | titlecase }}</span>
                 </td>
               </ng-container>
@@ -305,11 +302,11 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   Activo
                 </th>
-                <td mat-cell *matCellDef="let item" style="text-align: center">
+                <td mat-cell *matCellDef="let item" class="texto-centro">
                   {{ item?.activo == true ? "Si" : "No" }}
                 </td>
               </ng-container>
@@ -318,12 +315,12 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="width: 5%; text-align: center"
+                  class="ancho-5 texto-centro"
                 ></th>
                 <td
                   mat-cell
                   *matCellDef="let item; let itemIndex = dataIndex"
-                  style="width: 5%; text-align: center"
+                  class="ancho-5 texto-centro"
                 >
                   <button
                     mat-icon-button
@@ -365,7 +362,7 @@
                   mat-cell
                   *matCellDef="let element"
                   [attr.colspan]="familiaColumnsToDisplay.length"
-                  style="padding: 0px"
+                  class="relleno-0"
                 >
                   <div
                     class="example-element-detail-familia"
@@ -377,7 +374,7 @@
                     fxLayout="row"
                     fxLayoutAlign="start center"
                   >
-                    <mat-chip-set style="padding: 20px">
+                    <mat-chip-set class="relleno-20">
                       <mat-chip
                         *ngFor="let item of element?.descripcion?.split(',')"
                       >
@@ -414,18 +411,19 @@
           </div>
           <mat-paginator
             [paginacion]="familiaPag"
-            style="width: 100%"
+            class="ancho-100"
           ></mat-paginator>
           <br />
           <div
-            style="width: 100%"
+            class="ancho-100"
             fxLayout="row"
             fxLayoutAlign="space-between center"
           >
-            <div fxFlex="30" style="text-align: center">
+            <div fxFlex="30" class="texto-centro">
               <button
                 type="button"
-                style="width: 100px; padding-right: 10px"
+                class="relleno-der-10"
+                style="width: 100px"
                 mat-raised-button
                 matStepperNext
                 [disabled]="true"
@@ -433,10 +431,11 @@
                 Atras
               </button>
             </div>
-            <div fxFlex="30" style="text-align: center">
+            <div fxFlex="30" class="texto-centro">
               <button
                 type="button"
-                style="width: 100px; padding-right: 10px"
+                class="relleno-der-10"
+                style="width: 100px"
                 mat-raised-button
                 (click)="nextFamilia()"
                 [disabled]="selectedFamilia == null"
@@ -454,22 +453,18 @@
       [editable]="true"
       [completed]="selectedSubfamilia?.id != null"
     >
-      <form [formGroup]="categoriaControl" style="width: 100%; height: 100%">
+      <form [formGroup]="categoriaControl" class="ancho-100 alto-100">
         <ng-template matStepLabel>Subfamilia</ng-template>
         <div
           table
-          style="height: 100%; background-color: var(--frc-superficie-elevada)"
+          class="alto-100"
+          style="background-color: var(--frc-superficie-elevada)"
           fxLayout="column"
           fxLayoutAlign="space-between start"
         >
           <div
-            style="
-              width: 100%;
-              height: 100%;
-              overflow-y: auto;
-              background-color: var(--frc-superficie-tabla);
-              padding: 10px;
-            "
+            class="ancho-100 alto-100 relleno-10"
+            style="overflow-y: auto; background-color: var(--frc-superficie-tabla)"
           >
             <table
               mat-table
@@ -484,7 +479,7 @@
                 </td>
               </ng-container>
               <ng-container matColumnDef="nombre">
-                <th mat-header-cell *matHeaderCellDef style="width: 70%">
+                <th mat-header-cell *matHeaderCellDef class="ancho-70">
                   <div fxLayout="row" fxLayoutAlign="start space-between">
                     <div
                       fxFlex="70"
@@ -492,12 +487,11 @@
                       fxLayoutAlign="center start"
                     >
                       <span *ngIf="!filtroSubfamiliaOpen"> Nombre </span>
-                      <span *ngIf="filtroSubfamiliaOpen" style="width: 100%">
+                      <span *ngIf="filtroSubfamiliaOpen" class="ancho-100">
                         <div>
                           <mat-form-field
-                            style="width: 100%"
                             appearance="outline"
-                            class="shrinking-mat-form-field"
+                            class="shrinking-mat-form-field ancho-100"
                           >
                             <input
                               #filtroSubfamiliaInput
@@ -560,7 +554,7 @@
                     </div>
                   </div>
                 </th>
-                <td mat-cell *matCellDef="let item" style="width: 50%">
+                <td mat-cell *matCellDef="let item" class="ancho-50">
                   <span> {{ item?.nombre | titlecase }}</span>
                 </td>
               </ng-container>
@@ -569,11 +563,11 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   Activo
                 </th>
-                <td mat-cell *matCellDef="let item" style="text-align: center">
+                <td mat-cell *matCellDef="let item" class="texto-centro">
                   {{ item?.activo == true ? "Si" : "No" }}
                 </td>
               </ng-container>
@@ -582,12 +576,12 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="width: 5%; text-align: center"
+                  class="ancho-5 texto-centro"
                 ></th>
                 <td
                   mat-cell
                   *matCellDef="let item; let itemIndex = dataIndex"
-                  style="width: 5%; text-align: center"
+                  class="ancho-5 texto-centro"
                 >
                   <button
                     mat-icon-button
@@ -629,7 +623,7 @@
                   mat-cell
                   *matCellDef="let element"
                   [attr.colspan]="subfamiliaColumnsToDisplay.length"
-                  style="padding: 0px"
+                  class="relleno-0"
                 >
                   <div
                     class="example-element-detail-familia"
@@ -641,7 +635,7 @@
                     fxLayout="row"
                     fxLayoutAlign="start center"
                   >
-                    <div style="padding: 20px">
+                    <div class="relleno-20">
                       {{
                         element?.descripcion || "No posee descripción"
                           | titlecase
@@ -681,28 +675,30 @@
           </div>
           <mat-paginator
             [paginacion]="subfamiliaPag"
-            style="width: 100%"
+            class="ancho-100"
           ></mat-paginator>
           <br />
           <div
-            style="width: 100%"
+            class="ancho-100"
             fxLayout="row"
             fxLayoutAlign="space-between center"
           >
-            <div fxFlex="30" style="text-align: center">
+            <div fxFlex="30" class="texto-centro">
               <button
                 type="button"
-                style="width: 100px; padding-right: 10px"
+                class="relleno-der-10"
+                style="width: 100px"
                 mat-raised-button
                 matStepperPrevious
               >
                 Atras
               </button>
             </div>
-            <div fxFlex="30" style="text-align: center">
+            <div fxFlex="30" class="texto-centro">
               <button
                 type="button"
-                style="width: 100px; padding-right: 10px"
+                class="relleno-der-10"
+                style="width: 100px"
                 mat-raised-button
                 (click)="nextSubfamilia()"
                 [disabled]="selectedSubfamilia == null"
@@ -721,25 +717,21 @@
       [aria-labelledby]="selectedSubfamilia == null ? 'disabled_Resi' : null"
       [completed]="selectedProducto?.id != null"
     >
-      <form [formGroup]="datosGeneralesControl" style="height: 100%">
+      <form [formGroup]="datosGeneralesControl" class="alto-100">
         <ng-template matStepLabel>Datos generales</ng-template>
         <div
           table
-          style="height: 100%; width: 100%"
+          class="alto-100 ancho-100"
           fxLayout="column"
           fxLayoutAlign="space-between start"
         >
           <div
             fxLayout="column"
-            style="
-              height: 100%;
-              width: 100%;
-              background-color: var(--frc-superficie-tabla);
-              padding: 10px;
-            "
+            class="alto-100 ancho-100 relleno-10"
+            style="background-color: var(--frc-superficie-tabla)"
           >
             <div fxFlex="10">
-              <mat-form-field style="width: 100%">
+              <mat-form-field class="ancho-100">
                 <mat-label>Nombre del Producto</mat-label>
                 <input
                   #nombreInput
@@ -763,7 +755,7 @@
               </mat-form-field>
             </div>
             <div fxFlex="10">
-              <mat-form-field style="width: 100%">
+              <mat-form-field class="ancho-100">
                 <mat-label>Descripción en Factura</mat-label>
                 <input
                   type="text"
@@ -1055,13 +1047,14 @@
           </div>
           <br />
           <div
-            style="width: 100%"
+            class="ancho-100"
             fxLayout="row"
             fxLayoutAlign="space-between center"
           >
-            <div fxFlex="30" style="text-align: center">
+            <div fxFlex="30" class="texto-centro">
               <button
-                style="width: 100px; margin-right: 10px"
+                class="margen-der-10"
+                style="width: 100px"
                 mat-raised-button
                 matStepperPrevious
                 type="button"
@@ -1069,9 +1062,10 @@
                 Atras
               </button>
             </div>
-            <div fxFlex="30" style="text-align: center">
+            <div fxFlex="30" class="texto-centro">
               <button
-                style="width: 100px; margin-right: 10px"
+                class="margen-der-10"
+                style="width: 100px"
                 mat-raised-button
                 type="button"
                 [disabled]="
@@ -1093,33 +1087,30 @@
       [editable]="true"
       [completed]="selectedProducto?.presentaciones?.length > 0"
     >
-      <form [formGroup]="presentacionControl" style="height: 100%">
+      <form [formGroup]="presentacionControl" class="alto-100">
         <ng-template matStepLabel>Presentaciones</ng-template>
 
         <div
           table
-          style="height: 100%; background-color: var(--frc-superficie-elevada)"
+          class="alto-100"
+          style="background-color: var(--frc-superficie-elevada)"
           fxLayout="column"
           fxLayoutAlign="space-between start"
         >
           <div
-            style="
-              width: 100%;
-              height: 100%;
-              overflow-y: auto;
-              background-color: var(--frc-superficie-tabla);
-              padding: 10px;
-            "
+            class="ancho-100 alto-100 relleno-10"
+            style="overflow-y: auto; background-color: var(--frc-superficie-tabla)"
           >
             <div
               fxLayout="row"
               fxLayoutAlign="space-between center"
-              style="width: 100%; height: 50px; padding: 20px"
+              class="ancho-100 relleno-20"
+              style="height: 50px"
             >
               <div
                 fxFlex="90"
                 fxLayout="row"
-                style="width: 100%"
+                class="ancho-100"
                 fxLayoutGap="10px"
               >
                 <div fxFlex="25" fxLayout="column">
@@ -1155,7 +1146,7 @@
                   color="primary"
                   (click)="onAdicionarPresentacion()"
                   type="button"
-                  style="margin-bottom: 10px"
+                  class="margen-aba-10"
                 >
                   Adicionar
                 </button>
@@ -1193,14 +1184,14 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   Cantidad
                 </th>
                 <td
                   mat-cell
                   *matCellDef="let element"
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   {{ element.cantidad }}
                 </td>
@@ -1210,14 +1201,14 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   Código principal
                 </th>
                 <td
                   mat-cell
                   *matCellDef="let element"
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   {{ element?.codigoPrincipal?.codigo }}
                 </td>
@@ -1227,14 +1218,14 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   Precio principal
                 </th>
                 <td
                   mat-cell
                   *matCellDef="let element"
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   <ng-container *ngIf="precioPrincipalFila[element?.id] as p"><ng-container *ngIf="p.simbolo">{{ p.simbolo }} </ng-container>{{ p.precio | number : p.formato }}</ng-container>
                 </td>
@@ -1244,14 +1235,14 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   Tipo
                 </th>
                 <td
                   mat-cell
                   *matCellDef="let element"
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   {{ element?.tipoPresentacion?.descripcion | uppercase }}
                 </td>
@@ -1261,14 +1252,14 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   Principal
                 </th>
                 <td
                   mat-cell
                   *matCellDef="let element"
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   {{ element?.principal ? "Si" : "No" }}
                 </td>
@@ -1278,25 +1269,25 @@
                 <th
                   mat-header-cell
                   *matHeaderCellDef
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   Activo
                 </th>
                 <td
                   mat-cell
                   *matCellDef="let element"
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   {{ element?.activo ? "Si" : "No" }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="accion">
-                <th mat-header-cell *matHeaderCellDef style="width: 5%"></th>
+                <th mat-header-cell *matHeaderCellDef class="ancho-5"></th>
                 <td
                   mat-cell
                   *matCellDef="let element; let i = dataIndex"
-                  style="width: 5%; text-align: center"
+                  class="ancho-5 texto-centro"
                   (click)="
                     selectedPresentacion == expandedPresentacion
                       ? $event.stopPropagation()
@@ -1359,7 +1350,7 @@
                   mat-cell
                   *matCellDef="let element; let presentacionIndex = dataIndex"
                   [attr.colspan]="presentacionColumnsToDisplay.length"
-                  style="padding: 0px"
+                  class="relleno-0"
                 >
                   <div
                     class="example-element-detail"
@@ -1369,13 +1360,13 @@
                   >
                     <div
                       fxLayout="row"
-                      style="width: 100%; padding: 10px; padding-top: 20px"
+                      class="ancho-100 relleno-10 relleno-arr-20"
                       fxLayoutGap="20px"
                       fxLayoutAlign="start start"
                     >
                       <mat-card fxFlex="40%">
-                        <div style="text-align: center">
-                          <h4 style="padding: 5px; margin-bottom: 0px">
+                        <div class="texto-centro">
+                          <h4 class="relleno-5 margen-aba-0">
                             Códigos
                           </h4>
                         </div>
@@ -1428,15 +1419,16 @@
                             <th
                               mat-header-cell
                               *matHeaderCellDef
-                              style="width: 5%"
+                              class="ancho-5"
                             ></th>
                             <td
                               mat-cell
                               *matCellDef="let element; let codigoIndex = index"
-                              style="width: 5%"
+                              class="ancho-5"
                             >
                               <mat-icon
-                                style="color: var(--frc-texto-fuerte); cursor: pointer; margin-right: 6px"
+                                class="puntero"
+                                style="color: var(--frc-texto-fuerte); margin-right: 6px"
                                 matTooltip="Imprimir código (CODE128)"
                                 (click)="
                                   onImprimirCodigoDeBarra(element);
@@ -1445,7 +1437,8 @@
                                 >barcode</mat-icon
                               >
                               <mat-icon
-                                style="color: red; cursor: pointer"
+                                class="puntero"
+                                style="color: red"
                                 (click)="
                                   onDeleteCodigo(element, codigoIndex);
                                   $event.stopPropagation()
@@ -1489,8 +1482,8 @@
                         <br />
                       </mat-card>
                       <mat-card appearance="outlined" fxFlex="40%">
-                        <div style="text-align: center">
-                          <h4 style="padding: 5px; margin-bottom: 0px">
+                        <div class="texto-centro">
+                          <h4 class="relleno-5 margen-aba-0">
                             Precios
                           </h4>
                         </div>
@@ -1539,7 +1532,7 @@
                           <ng-container matColumnDef="especial">
                             <th mat-header-cell *matHeaderCellDef></th>
                             <td mat-cell *matCellDef="let element">
-                              <mat-icon *ngIf="puedeGestionarPrecios" style="cursor: pointer"
+                              <mat-icon *ngIf="puedeGestionarPrecios" class="puntero"
                                 matTooltip="Promociones por sucursal"
                                 (click)="onPrecioEspecial(element, presentacionIndex); $event.stopPropagation()">local_offer</mat-icon>
                             </td>
@@ -1552,7 +1545,8 @@
                               *matCellDef="let element; let precioIndex = index"
                             >
                               <mat-icon
-                                style="color: red; cursor: pointer"
+                                class="puntero"
+                                style="color: red"
                                 (click)="
                                   onDeletePrecio(element, precioIndex);
                                   $event.stopPropagation()
@@ -1596,7 +1590,7 @@
                         <br />
                       </mat-card>
                       <mat-card appearance="outlined">
-                        <div style="text-align: center">
+                        <div class="texto-centro">
                           <h4>Imagen</h4>
                         </div>
                         <div
@@ -1634,7 +1628,7 @@
                             "
                           />
                         </div>
-                        <div style="text-align: center; margin-top: 8px">
+                        <div class="texto-centro" style="margin-top: 8px">
                           <button
                             mat-stroked-button
                             type="button"
@@ -1697,13 +1691,14 @@
           <br />
           <div
             fxFlex
-            style="width: 100%"
+            class="ancho-100"
             fxLayout="row"
             fxLayoutAlign="space-between center"
           >
-            <div fxFlex="30" style="text-align: center">
+            <div fxFlex="30" class="texto-centro">
               <button
-                style="width: 100px; margin-right: 10px"
+                class="margen-der-10"
+                style="width: 100px"
                 mat-raised-button
                 matStepperPrevious
                 type="button"
@@ -1711,9 +1706,10 @@
                 Atras
               </button>
             </div>
-            <div fxFlex="30" style="text-align: center">
+            <div fxFlex="30" class="texto-centro">
               <button
-                style="width: 150px; margin-right: 10px"
+                class="margen-der-10"
+                style="width: 150px"
                 mat-raised-button
                 type="button"
                 (click)="onFinalizar()"

@@ -1,12 +1,12 @@
 <div 
   fxLayout="column" 
-  class="dialog-container"
-  style="width: 100%; min-width: 500px"
+  class="dialog-container ancho-100"
+  style="min-width: 500px"
   cdkTrapFocus
   [cdkTrapFocusAutoCapture]="true"
 >
   <div fxLayout="row" fxLayoutAlign="center center">
-    <h2 style="margin: 0">Ajustar Stock</h2>
+    <h2 class="margen-0">Ajustar Stock</h2>
   </div>
 
   <div fxLayout="column" fxLayoutGap="10px" class="info-container">
@@ -22,7 +22,7 @@
 
   <form [formGroup]="formGroup" fxLayout="column" fxLayoutGap="20px">
     
-    <mat-form-field style="width: 100%">
+    <mat-form-field class="ancho-100">
       <mat-label>Sucursal</mat-label>
       <mat-select 
         formControlName="sucursal" 
@@ -59,7 +59,7 @@
 
     <div fxLayout="row" *ngIf="selectedSucursal && stockCargado" class="stock-row">
       <div fxFlex="33">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Stock Actual</mat-label>
           <input 
             matInput 
@@ -72,7 +72,7 @@
       </div>
       
       <div fxFlex="33">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Cantidad Real</mat-label>
           <input 
             #cantidadInput
@@ -80,7 +80,7 @@
             type="number" 
             step="0.01"
             formControlName="cantidad"
-            style="text-align: center;"
+            class="texto-centro"
             (keyup.enter)="onGuardar()"
           />
           <mat-error *ngIf="cantidadControl.hasError('required')">
@@ -90,7 +90,7 @@
       </div>
 
       <div fxFlex="33">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Ajuste</mat-label>
           <input 
             matInput 
@@ -121,7 +121,7 @@
     fxLayout="row" 
     fxLayoutAlign="end center" 
     fxLayoutGap="10px" 
-    style="margin-top: 20px"
+    class="margen-arr-20"
   >
     <button 
       mat-raised-button 
