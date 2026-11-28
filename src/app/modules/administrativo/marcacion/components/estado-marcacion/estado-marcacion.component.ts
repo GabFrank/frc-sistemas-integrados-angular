@@ -42,6 +42,7 @@ export class EstadoMarcacionComponent {
     @Output() fotoPerfilGuardada = new EventEmitter<void>();
     @Output() similitudInsuficiente = new EventEmitter<boolean>();
     @Output() centralSinVerificacion = new EventEmitter<void>();
+    @Output() verificacionBloqueada = new EventEmitter<string>();
 
     @ViewChild('camaraRef') camaraRef: CamaraReconocimientoComponent;
 }

@@ -69,6 +69,7 @@ export type RegistroFacial = 'SI' | 'NO' | 'CENTRAL_SIN_VERIFICACION' | 'ERROR';
 export type ResultadoVerificacionServidor =
     | { estado: 'OK'; verificacion: VerificacionRostro }
     | { estado: 'CENTRAL_SIN_VERIFICACION' }
+    | { estado: 'LIMITE'; mensaje: string }
     | { estado: 'SIN_RESPUESTA' };
 
 /**
@@ -76,6 +77,18 @@ export type ResultadoVerificacionServidor =
  * FieldUndefined: Field 'tieneRegistroFacial' …»). Solo eso habilita el flujo anterior: un corte o un timeout no.
  */
 export function esCentralSinVerificacionFacial(error: any): boolean {
+    return textosDeError(error).some(t => /FieldUndefined|Cannot query field|UnknownType/.test(t)
+        && /verificarRostro|tieneRegistroFacial|FrameFacialInput/.test(t));
+}
+
+/** El aviso cuando el central agotó los intentos de verificación de esa persona, o null. */
+export function mensajeLimiteVerificacion(error: any): string | null {
+    return textosDeError(error).some(t => /Demasiados intentos de verificaci/.test(t))
+        ? 'Demasiados intentos de verificación para esta persona. Espere unos minutos e intente de nuevo.'
+        : null;
+}
+
+function textosDeError(error: any): string[] {
     const textos: string[] = [];
     if (typeof error?.message === 'string') textos.push(error.message);
     // `{message, errors}` de LECTURA_ESTRICTA (HTTP 200) o el cuerpo de un error HTTP (400).
@@ -84,8 +97,7 @@ export function esCentralSinVerificacionFacial(error: any): boolean {
             if (typeof e?.message === 'string') textos.push(e.message);
         }
     }
-    return textos.some(t => /FieldUndefined|Cannot query field|UnknownType/.test(t)
-        && /verificarRostro|tieneRegistroFacial|FrameFacialInput/.test(t));
+    return textos;
 }
 
 export interface ResultadoBusqueda {
@@ -128,6 +140,8 @@ export class ReconocimientoFacialHelperService {
             return verificacion ? { estado: 'OK', verificacion } : { estado: 'SIN_RESPUESTA' };
         } catch (error) {
             if (esCentralSinVerificacionFacial(error)) return { estado: 'CENTRAL_SIN_VERIFICACION' };
+            const limite = mensajeLimiteVerificacion(error);
+            if (limite) return { estado: 'LIMITE', mensaje: limite };
             console.warn('No se pudo verificar el rostro en el central', error);
             return { estado: 'SIN_RESPUESTA' };
         }
