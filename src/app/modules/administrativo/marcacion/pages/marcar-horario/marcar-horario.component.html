@@ -22,6 +22,7 @@
                     [usuarioSeleccionado]="usuarioSeleccionado"
                     [usuarioActualId]="mainService.usuarioActual?.id"
                     (centralSinVerificacion)="onCentralSinVerificacion()"
+                    (verificacionBloqueada)="onVerificacionBloqueada($event)"
                     (registrarEntrada)="registrarEntrada()" (registrarSalida)="registrarSalida()"
                     (registrarRetornoAlmuerzo)="registrarRetornoAlmuerzo()"
                     (iniciarReconocimiento)="onIniciarReconocimiento()"
