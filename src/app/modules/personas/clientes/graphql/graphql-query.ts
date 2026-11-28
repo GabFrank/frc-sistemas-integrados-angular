@@ -172,6 +172,7 @@ export const clienteConFiltros = gql`
         }
         nombre
         credito
+        descuentoTopePorcentaje
         saldo
         codigo
         tipo
@@ -204,6 +205,7 @@ export const clienteSearchByPersonaId = gql`
       }
       nombre
       credito
+      descuentoTopePorcentaje
       contactos {
         id
         telefono
@@ -323,6 +325,15 @@ export const saveCliente = gql`
         id
         nickname
       }
+    }
+  }
+`;
+
+export const saveClienteDescuentoTope = gql`
+  mutation saveClienteDescuentoTope($clienteId: ID!, $porcentaje: Float) {
+    data: saveClienteDescuentoTope(clienteId: $clienteId, porcentaje: $porcentaje) {
+      id
+      descuentoTopePorcentaje
     }
   }
 `;
