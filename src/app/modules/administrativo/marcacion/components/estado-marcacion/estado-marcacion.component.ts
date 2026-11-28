@@ -28,6 +28,7 @@ export class EstadoMarcacionComponent {
     @Input() mostrandoCamara = false;
     @Input() modoCamara: ModoCamara = 'verificacion';
     @Input() referenciaGaleria: EmbeddingGaleria | null = null;
+    @Input() verificacionEnServidor = false;
     @Input() usuarioSeleccionado: Usuario | null = null;
     @Input() usuarioActualId: number | null = null;
 
@@ -37,9 +38,10 @@ export class EstadoMarcacionComponent {
 
     readonly AccionMarcacionPendiente = AccionMarcacionPendiente;
     @Output() iniciarReconocimiento = new EventEmitter<void>();
-    @Output() identidadVerificada = new EventEmitter<{ embedding: number[], snapshotUrl: string, score: number }>();
+    @Output() identidadVerificada = new EventEmitter<{ embedding: number[], snapshotUrl: string, score: number, usuarioId?: number }>();
     @Output() fotoPerfilGuardada = new EventEmitter<void>();
     @Output() similitudInsuficiente = new EventEmitter<boolean>();
+    @Output() centralSinVerificacion = new EventEmitter<void>();
 
     @ViewChild('camaraRef') camaraRef: CamaraReconocimientoComponent;
 }

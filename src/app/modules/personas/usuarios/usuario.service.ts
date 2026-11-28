@@ -32,6 +32,7 @@ import { InicioSesion, InicioSesionInput } from "../../configuracion/models/inic
 import { GetUsuarioImagesGQL } from "./graphql/getUsuarioImages";
 import { SaveUsuarioImageGQL } from "./graphql/saveUsuarioImage";
 import { UsuarioPorEmbeddingGQL } from "./graphql/usuarioPorEmbedding";
+import { FrameFacial, TieneRegistroFacialGQL, VerificacionRostro, VerificarRostroGQL } from "./graphql/verificacionFacial";
 import { IncorporarEmbeddingMarcacionGQL } from "./graphql/incorporarEmbeddingMarcacion";
 import { IncorporarEmbeddingMarcacionResult } from '../../administrativo/marcacion/models/incorporar-embedding-result.model';
 import { UsuariosSearchPaginatedGQL } from "./graphql/usuarioSearchPaginated";
@@ -42,6 +43,8 @@ import { ConfiguracionService } from "../../../shared/services/configuracion.ser
 
 /** Sugerencias de nickname: 15 s como mucho y sin avisos (nadie las está esperando). */
 const CONTEXTO_SUGERENCIAS: ContextoConsulta = { timeoutMs: 15000, silenciarAvisoTimeout: true, sinAviso: true };
+/** Verificación facial de marcar horario: corta a los 8 s y sin avisos (la cámara muestra el estado y reintenta). */
+const CONTEXTO_VERIFICACION_FACIAL: ContextoConsulta = { timeoutMs: 8000, silenciarAvisoTimeout: true, sinAviso: true };
 
 @UntilDestroy({ checkProperties: true })
 @Injectable({
@@ -67,6 +70,8 @@ export class UsuarioService {
     private saveUsuarioImage: SaveUsuarioImageGQL,
     private getUsuarioPorEmbedding: UsuarioPorEmbeddingGQL,
     private incorporarEmbeddingMarcacion: IncorporarEmbeddingMarcacionGQL,
+    private tieneRegistroFacialGQL: TieneRegistroFacialGQL,
+    private verificarRostroGQL: VerificarRostroGQL,
     private usuariosSearchPaginatedGQL: UsuariosSearchPaginatedGQL,
     private usuariosSearchPaginatedPorRolesGQL: UsuariosSearchPaginatedPorRolesGQL,
     private usuariosSearchPaginatedConFiltrosGQL: UsuariosSearchPaginatedConFiltrosGQL
@@ -174,6 +179,20 @@ export class UsuarioService {
 
   onGetUsuarioPorEmbedding(embedding: number[], excludeIds: number[] = [], servidor: boolean = true): Observable<any> {
     return this.genericService.onCustomQuery(this.getUsuarioPorEmbedding, { embedding, excludeIds }, servidor, null, true);
+  }
+
+  /**
+   * Las dos van con `LECTURA_ESTRICTA` y sin aviso del genérico: el error llega a quien llama, que distingue un central
+   * que todavía no las tiene (cae al flujo anterior) de un corte (reintenta). Un null no se confunde con «no».
+   */
+  onTieneRegistroFacial(usuarioId: number): Observable<boolean> {
+    return this.genericService.onCustomQuery(this.tieneRegistroFacialGQL, { usuarioId }, true, LECTURA_ESTRICTA, true,
+      CONTEXTO_VERIFICACION_FACIAL);
+  }
+
+  onVerificarRostro(usuarioId: number, frames: FrameFacial[]): Observable<VerificacionRostro> {
+    return this.genericService.onCustomQuery(this.verificarRostroGQL, { usuarioId, frames }, true, LECTURA_ESTRICTA, true,
+      CONTEXTO_VERIFICACION_FACIAL);
   }
 
   onIncorporarEmbeddingMarcacion(
