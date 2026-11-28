@@ -19,6 +19,7 @@ import {
     FrameCalidadFacial,
     FRAMES_MINIMOS_VERIFICACION,
     HITS_CONSECUTIVOS_VERIFICACION,
+    SCORE_MINIMO_FRAME_VERIFICACION,
     UMBRAL_SIMILITUD_FRAME_VERIFICACION,
     UMBRAL_SIMILITUD_VERIFICACION
 } from '../../models/embedding-galeria.model';
@@ -36,15 +37,19 @@ export class CamaraReconocimientoComponent implements OnDestroy {
 
     @Input() modo: ModoCamara = 'busqueda';
     @Input() referenciaGaleria: EmbeddingGaleria | null = null;
+    /** La comparación la hace el central (`verificarRostro`). */
+    @Input() verificacionEnServidor = false;
     @Input() usuarioSeleccionado: Usuario | null = null;
     @Input() usuarioActualId: number | null = null;
 
     @Output() usuarioIdentificado = new EventEmitter<Usuario>();
-    @Output() identidadVerificada = new EventEmitter<{ embedding: number[], snapshotUrl: string, score: number }>();
+    @Output() identidadVerificada = new EventEmitter<{ embedding: number[], snapshotUrl: string, score: number, usuarioId?: number }>();
     @Output() fotoPerfilGuardada = new EventEmitter<void>();
     @Output() cerrar = new EventEmitter<void>();
     @Output() busquedaManual = new EventEmitter<void>();
     @Output() similitudInsuficiente = new EventEmitter<boolean>();
+    /** El central es anterior a `verificarRostro`: quien abrió la cámara vuelve al flujo anterior. */
+    @Output() centralSinVerificacion = new EventEmitter<void>();
 
     @ViewChild('video') videoElement: ElementRef<HTMLVideoElement>;
     @ViewChild('snapshotCanvas') snapshotCanvas: ElementRef<HTMLCanvasElement>;
@@ -86,6 +91,16 @@ export class CamaraReconocimientoComponent implements OnDestroy {
     private readonly INTERVALO_LOOP_MS = 400;
     private readonly INTERVALO_MIN_API_MS = 700;
     private readonly HITS_PARA_CONFIRMAR = 2;
+
+    private consultaServidorEnCurso = false;
+    private ultimaConsultaServidor = 0;
+    /** Cambia al reiniciar la cámara o el usuario: una respuesta de otra generación se descarta. */
+    private generacionVerificacion = 0;
+    private fallosServidor = 0;
+    /** El mensaje de la última respuesta del central se muestra hasta la consulta siguiente. */
+    private mensajeServidorHasta = 0;
+    private readonly INTERVALO_MIN_VERIFICACION_MS = 1500;
+    private readonly MAX_FALLOS_SERVIDOR = 5;
 
     constructor(
         private cdr: ChangeDetectorRef,
@@ -254,6 +269,8 @@ export class CamaraReconocimientoComponent implements OnDestroy {
         this.detenerDeteccionContinua();
         this.framesVerificacion = [];
         this.hitsConsecutivosVerificacion = 0;
+        this.generacionVerificacion++;
+        this.fallosServidor = 0;
         this.mensajeReconocimiento = 'Iniciando cámara...';
         this.cdr.detectChanges();
 
@@ -284,7 +301,8 @@ export class CamaraReconocimientoComponent implements OnDestroy {
     }
 
     private async bucleDeteccion(): Promise<void> {
-        if (!this.deteccionLoopActivo || !this.detecting || !this.videoElement || !this.referenciaGaleria) return;
+        if (!this.deteccionLoopActivo || !this.detecting || !this.videoElement) return;
+        if (!this.referenciaGaleria && !this.verificacionEnServidor) return;
 
         const video = this.videoElement.nativeElement;
         if (video.paused || video.ended || video.videoWidth === 0) {
@@ -293,7 +311,20 @@ export class CamaraReconocimientoComponent implements OnDestroy {
         }
 
         const ahora = Date.now();
-        if (!this.procesandoFrame && ahora - this.ultimoFrameProcesado >= this.INTERVALO_DETECCION_MS) {
+        if (this.verificacionEnServidor && !this.procesandoFrame && ahora - this.ultimoFrameProcesado >= this.INTERVALO_DETECCION_MS) {
+            this.ultimoFrameProcesado = ahora;
+            this.procesandoFrame = true;
+            try {
+                await this.procesarFrameVerificacionServidor(video);
+            } catch (e) {
+                console.warn('Error al procesar el frame', e);
+                this.reiniciarAcumulacionVerificacion();
+                this.mensajeReconocimiento = 'Error al procesar la imagen. Reintentando...';
+            } finally {
+                this.cdr.markForCheck();
+                this.procesandoFrame = false;
+            }
+        } else if (!this.verificacionEnServidor && !this.procesandoFrame && ahora - this.ultimoFrameProcesado >= this.INTERVALO_DETECCION_MS) {
             this.ultimoFrameProcesado = ahora;
             this.procesandoFrame = true;
 
@@ -372,7 +403,8 @@ export class CamaraReconocimientoComponent implements OnDestroy {
                             this.identidadVerificada.emit({
                                 embedding: verificado.embedding,
                                 snapshotUrl: this.verificacionSnapshotUrl,
-                                score: verificado.score
+                                score: verificado.score,
+                                usuarioId: this.usuarioSeleccionado?.id
                             });
                             this.cdr.markForCheck();
                             return;
@@ -406,6 +438,121 @@ export class CamaraReconocimientoComponent implements OnDestroy {
         if (this.deteccionLoopActivo) {
             setTimeout(() => this.bucleDeteccion(), 50);
         }
+    }
+
+    /**
+     * Verificación en el central: el frame solo se mide por calidad acá; la ventana de frames buenos va al central,
+     * que aplica la misma regla que el flujo con galería (por frame, promedio, umbral final y 1:N). La consulta no
+     * frena la cámara (una sola en vuelo) y una falla nunca marca: se reintenta.
+     */
+    private async procesarFrameVerificacionServidor(video: HTMLVideoElement): Promise<void> {
+        const evaluacion = await this.faceHelper.evaluarFrameCalidad(video);
+        if (!this.consultaServidorEnCurso && Date.now() >= this.mensajeServidorHasta) {
+            this.mensajeReconocimiento = evaluacion.mensaje;
+        }
+        if (!evaluacion.rostroDetectado) {
+            this.reiniciarAcumulacionVerificacion();
+            this.actualizarSimilitud(null);
+            this.similitudInsuficiente.emit(false);
+            return;
+        }
+        if (evaluacion.embedding && evaluacion.score != null && evaluacion.score >= SCORE_MINIMO_FRAME_VERIFICACION) {
+            this.hitsConsecutivosVerificacion++;
+            this.framesVerificacion.push({ embedding: evaluacion.embedding, score: evaluacion.score });
+            if (this.framesVerificacion.length > 6) {
+                this.framesVerificacion.shift();
+            }
+        } else {
+            this.hitsConsecutivosVerificacion = 0;
+        }
+        this.progresoVerificacion = Math.min(
+            100,
+            Math.round((this.framesVerificacion.length / FRAMES_MINIMOS_VERIFICACION) * 100)
+        );
+        if (
+            !this.consultaServidorEnCurso
+            && this.hitsConsecutivosVerificacion >= HITS_CONSECUTIVOS_VERIFICACION
+            && this.framesVerificacion.length >= FRAMES_MINIMOS_VERIFICACION
+            && Date.now() - this.ultimaConsultaServidor >= this.INTERVALO_MIN_VERIFICACION_MS
+        ) {
+            void this.consultarVerificacionServidor(video, this.framesVerificacion.slice());
+        }
+    }
+
+    private async consultarVerificacionServidor(video: HTMLVideoElement, frames: FrameCalidadFacial[]): Promise<void> {
+        const usuarioId = this.usuarioSeleccionado?.id;
+        if (usuarioId == null) {
+            return;
+        }
+        const generacion = this.generacionVerificacion;
+        this.consultaServidorEnCurso = true;
+        this.ultimaConsultaServidor = Date.now();
+        this.mensajeReconocimiento = 'Verificando identidad...';
+        this.cdr.markForCheck();
+        const respuesta = await this.faceHelper.verificarRostroEnServidor(
+            usuarioId,
+            frames.map(f => ({ embedding: f.embedding, score: f.score }))
+        );
+        this.consultaServidorEnCurso = false;
+        this.mensajeServidorHasta = Date.now() + this.INTERVALO_MIN_VERIFICACION_MS;
+        // Otra cámara, otro usuario o la cámara ya cerrada: la respuesta no es de esta verificación.
+        if (!this.deteccionLoopActivo || generacion !== this.generacionVerificacion || this.usuarioSeleccionado?.id !== usuarioId) {
+            return;
+        }
+
+        if (respuesta.estado === 'CENTRAL_SIN_VERIFICACION') {
+            this.detenerDeteccionContinua();
+            this.detecting = false;
+            this.camaraService.detenerCamara(video);
+            this.centralSinVerificacion.emit();
+            return;
+        }
+        if (respuesta.estado === 'SIN_RESPUESTA' || respuesta.verificacion.sinRespuesta) {
+            this.fallosServidor++;
+            this.reiniciarAcumulacionVerificacion();
+            this.mensajeReconocimiento = this.fallosServidor >= this.MAX_FALLOS_SERVIDOR
+                ? 'El servidor no responde. Se sigue reintentando; si continúa, avise a sistemas.'
+                : 'No se pudo confirmar con el servidor. Reintentando...';
+            this.cdr.markForCheck();
+            return;
+        }
+
+        this.fallosServidor = 0;
+        const v = respuesta.verificacion;
+        const pct = v.similitud != null ? Math.round(v.similitud * 100) : null;
+        this.actualizarSimilitud(pct, v.aprobado, UMBRAL_SIMILITUD_FRAME_VERIFICACION);
+
+        if (!v.tieneRegistro) {
+            this.reiniciarAcumulacionVerificacion();
+            this.mensajeReconocimiento = 'No se encontró el registro facial de esta persona. Reintente o avise a RRHH.';
+        } else if (v.otraPersona) {
+            this.reiniciarAcumulacionVerificacion();
+            this.similitudInsuficiente.emit(true);
+            this.mensajeReconocimiento = 'El rostro se parece más a otra persona registrada. Debe ser la persona indicada en pantalla.';
+        } else if (v.aprobado && v.embedding?.length) {
+            this.mensajeReconocimiento = `✓ Rostro verificado (${pct}%)`;
+            this.progresoVerificacion = 100;
+            this.embeddingCapturado = v.embedding;
+            this.detecting = false;
+            this.detenerDeteccionContinua();
+            this.verificacionSnapshotUrl = this.camaraService.capturarFoto(video);
+            video.pause();
+            this.camaraService.detenerCamara(video);
+            this.identidadVerificada.emit({
+                embedding: v.embedding,
+                snapshotUrl: this.verificacionSnapshotUrl,
+                score: v.score ?? 0,
+                usuarioId
+            });
+        } else {
+            const algunFrameBajo = (v.similitudesFrames || []).some(s => s < UMBRAL_SIMILITUD_FRAME_VERIFICACION);
+            this.reiniciarAcumulacionVerificacion();
+            this.similitudInsuficiente.emit(algunFrameBajo);
+            this.mensajeReconocimiento = algunFrameBajo && pct != null
+                ? `Similitud insuficiente (${pct}%). Se requiere al menos ${Math.round(UMBRAL_SIMILITUD_VERIFICACION * 100)}%.`
+                : 'Mantenga el rostro estable frente a la cámara';
+        }
+        this.cdr.markForCheck();
     }
 
     private reiniciarAcumulacionVerificacion(): void {
@@ -519,6 +666,7 @@ export class CamaraReconocimientoComponent implements OnDestroy {
     private limpiarEstados(): void {
         this.detenerBusquedaContinua();
         this.detenerDeteccionContinua();
+        this.generacionVerificacion++;
         this.detecting = false;
         this.mensajeReconocimiento = '';
         this.embeddingCapturado = null;
