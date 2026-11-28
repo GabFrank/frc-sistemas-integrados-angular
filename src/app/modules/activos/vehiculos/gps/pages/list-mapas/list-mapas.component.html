@@ -4,7 +4,7 @@
             <mat-form-field appearance="fill" class="vehiculo-select">
                 <mat-label>Buscar vehículo por chapa o modelo...</mat-label>
                 <input matInput [value]="vehiculoDescripcion" readonly (click)="onBuscarVehiculo()" 
-                    placeholder="Mostrar Todos" style="cursor: pointer;">
+                    placeholder="Mostrar Todos" class="puntero">
                 <button mat-icon-button matSuffix (click)="onBuscarVehiculo()" *ngIf="!vehiculoSelected">
                     <mat-icon>search</mat-icon>
                 </button>
