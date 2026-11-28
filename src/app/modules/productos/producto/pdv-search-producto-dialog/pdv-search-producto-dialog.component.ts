@@ -40,7 +40,6 @@ import {
   ProductoCategoriaDialogComponent,
   ProductoCategoriaDialogData,
 } from "../../../pdv/comercial/venta-touch/producto-categoria-dialog/producto-categoria-dialog.component";
-import { SelectPrecioDialogComponent } from "../../precio-por-sucursal/select-precio-dialog/select-precio-dialog.component";
 import { MovimientoStockService } from "../../../operaciones/movimiento-stock/movimiento-stock.service";
 import { ProductoComponent } from "../edit-producto/producto.component";
 import { forkJoin, of } from "rxjs";

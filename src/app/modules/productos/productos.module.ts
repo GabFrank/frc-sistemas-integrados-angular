@@ -14,9 +14,7 @@ import { SharedModule } from '../../shared/shared.module';
 import { AdicionarPresentacionComponent } from './presentacion/adicionar-presentacion/adicionar-presentacion.component';
 import { AdicionarCodigoDialogComponent } from './codigo/adicionar-codigo-dialog/adicionar-codigo-dialog.component';
 import { AdicionarPrecioDialogComponent } from './precio-por-sucursal/adicionar-precio-dialog/adicionar-precio-dialog.component';
-import { SelectPrecioDialogComponent } from './precio-por-sucursal/select-precio-dialog/select-precio-dialog.component';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { ListGrupoComponent } from './list-grupo/list-grupo.component';
 import { PrintLabelDialogComponent } from './producto/list-producto/print-label-dialog/print-label-dialog.component';
 import { AjustarStockDialogComponent } from './producto/ajustar-stock-dialog/ajustar-stock-dialog.component';
 import { AjustarStockLoteDialogComponent } from './producto/ajustar-stock-lote-dialog/ajustar-stock-lote-dialog.component';
@@ -42,8 +40,6 @@ import { SugerenciasImagenPanelComponent } from './presentacion/sugerencias-imag
     AdicionarPresentacionComponent,
     AdicionarCodigoDialogComponent,
     AdicionarPrecioDialogComponent,
-    SelectPrecioDialogComponent,
-    ListGrupoComponent,
     PrintLabelDialogComponent,
     AjustarStockDialogComponent,
     AjustarStockLoteDialogComponent,
