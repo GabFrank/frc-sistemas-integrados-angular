@@ -155,7 +155,7 @@
               {{data.producto?.descripcion?.toUpperCase()}}
             </div>
             <div class="afiche-barcode-placeholder" *ngIf="data.producto?.codigoPrincipal">
-              <mat-icon style="font-size:14px; height:14px; width:14px; color: rgba(255,255,255,0.5)">barcode_reader</mat-icon>
+              <mat-icon style="font-size:14px; height:14px; width:14px; color: rgba(var(--frc-tinta), 0.5)">barcode_reader</mat-icon>
               <span class="afiche-barcode-text">{{data.producto?.codigoPrincipal}}</span>
             </div>
             <div class="afiche-separator"></div>
