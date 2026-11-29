@@ -17,7 +17,7 @@
   .info-solicitud {
     margin-bottom: 1.5rem;
     padding: 0.75rem;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(var(--frc-tinta), 0.05);
     border-radius: 4px;
 
     .info-line {

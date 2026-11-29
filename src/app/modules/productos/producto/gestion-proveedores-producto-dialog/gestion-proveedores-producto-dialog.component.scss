@@ -8,7 +8,7 @@
 
 .producto-card {
   margin-bottom: 1rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--frc-tinta), 0.05);
 }
 
 .producto-card-content {
@@ -36,7 +36,7 @@
   opacity: 0.9;
   margin-bottom: 0.5rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
 }
 
 .producto-card-cell {
