@@ -161,7 +161,7 @@ mat-paginator {
 
 .header-section {
   padding: 24px 32px;
-  background-color: #2c2c2c;
+  background-color: var(--frc-superficie);
   /* Slightly lighter for the header */
   border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
 }

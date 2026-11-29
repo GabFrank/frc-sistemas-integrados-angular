@@ -25,7 +25,7 @@ mat-dialog-content {
 
   .info-section {
     margin-bottom: 24px;
-    background-color: #444;
+    background-color: var(--frc-superficie-elevada);
     padding: 16px;
     border-radius: 4px;
 
@@ -77,7 +77,7 @@ mat-dialog-content {
   }
 
   th {
-    background-color: #444;
+    background-color: var(--frc-superficie-elevada);
     font-weight: 600;
   }
 
