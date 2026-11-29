@@ -662,7 +662,7 @@
 }
 
 // Form field styling for dark theme
-::ng-deep .mat-form-field {
+:host ::ng-deep .mat-form-field {
   .mat-form-field-outline-thick,
   &.mat-focused .mat-form-field-label,
   &.mat-focused .mat-form-field-outline-thick {

@@ -144,11 +144,11 @@ input {
   font-weight: 400 !important;
 }
 
-::ng-deep .mat-expansion-panel-header.sin-desplegable {
+:host ::ng-deep .mat-expansion-panel-header.sin-desplegable {
   padding-right: 5px !important;
 }
 
-::ng-deep .mat-expansion-panel-header.sin-desplegable .mat-content {
+:host ::ng-deep .mat-expansion-panel-header.sin-desplegable .mat-content {
   margin-right: 0 !important;
   width: 100%;
 }

@@ -43,7 +43,7 @@
 }
 
 .info-card {
-  background-color: #202020;
+  background-color: var(--frc-franja);
   padding: 16px;
   margin-bottom: 10px;
 }
@@ -99,7 +99,7 @@
 }
 
 .producto-codigo {
-  color: #9e9e9e;
+  color: var(--frc-dash-texto-2);
 }
 
 .separador {
