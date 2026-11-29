@@ -2,7 +2,7 @@ input {
   text-transform: uppercase;
 }
 
-::ng-deep .mat-horizontal-stepper-header {
+:host ::ng-deep .mat-horizontal-stepper-header {
   pointer-events: none !important;
 }
 

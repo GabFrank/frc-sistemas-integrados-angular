@@ -339,7 +339,7 @@ mat-paginator {
 }
 
 // Campos material premium - quitar el customizador excesivo
-::ng-deep {
+:host ::ng-deep {
   .mat-form-field-appearance-outline .mat-form-field-outline {
     color: rgba(var(--frc-tinta), 0.12);
   }
