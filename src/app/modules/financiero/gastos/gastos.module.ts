@@ -11,7 +11,6 @@ import { ListTipoGastosComponent } from './pages/list-tipo-gastos/list-tipo-gast
 import { ListPreGastosComponent } from './pages/list-pre-gastos/list-pre-gastos.component';
 import { AdicionarTipoGastoDialogComponent } from './dialogs/adicionar-tipo-gasto-dialog/adicionar-tipo-gasto-dialog.component';
 import { AdicionarGastoDialogComponent } from './dialogs/adicionar-gasto-dialog/adicionar-gasto-dialog.component';
-import { AdicionarPreGastoDialogComponent } from './dialogs/adicionar-pre-gasto-dialog/adicionar-pre-gasto-dialog.component';
 import { AutorizarGastoDialogComponent } from './dialogs/autorizar-gasto-dialog/autorizar-gasto-dialog.component';
 import { AdicionarPreGastoComponent } from './pages/adicionar-pre-gasto/adicionar-pre-gasto.component';
 import { GastosDashboardComponent } from './pages/gastos-dashboard/gastos-dashboard.component';
@@ -28,7 +27,6 @@ import { RetiroPreGastoDialogComponent } from './dialogs/retiro-pre-gasto-dialog
     ListPreGastosComponent,
     AdicionarTipoGastoDialogComponent,
     AdicionarGastoDialogComponent,
-    AdicionarPreGastoDialogComponent,
     AutorizarGastoDialogComponent,
     AdicionarPreGastoComponent,
     GastosDashboardComponent,
