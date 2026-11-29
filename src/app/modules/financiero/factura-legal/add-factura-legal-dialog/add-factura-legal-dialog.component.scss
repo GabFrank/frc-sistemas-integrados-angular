@@ -87,7 +87,7 @@
   flex: 1;
   overflow: auto;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 }
 
 .totales-grid {

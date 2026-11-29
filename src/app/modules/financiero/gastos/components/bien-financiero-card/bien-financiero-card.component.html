@@ -2,7 +2,7 @@
   <div class="bien-header" fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="12px"
     style="margin-bottom: 20px;">
     <mat-icon class="bien-icono"
-      style="font-size: 20px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.1); padding: 5px;">{{
+      style="font-size: 20px; width: 20px; height: 20px; border-radius: 50%; background: rgba(var(--frc-tinta), 0.1); padding: 5px;">{{
       iconoDisplay }}</mat-icon>
     <span class="bien-nombre" style="font-size: 16px; margin-left: 8px;">{{ data.bienDescripcion }}</span>
   </div>
@@ -98,6 +98,6 @@
       <mat-icon class="seccion-mini-icono">location_on</mat-icon>
       Sucursal Asignada
     </span>
-    <span class="sucursal-nombre-info" style="font-size: 16px; color: rgba(255, 255, 255, 0.87);">{{ data.sucursalNombre }}</span>
+    <span class="sucursal-nombre-info" style="font-size: 16px; color: rgba(var(--frc-tinta), 0.87);">{{ data.sucursalNombre }}</span>
   </div>
 </div>

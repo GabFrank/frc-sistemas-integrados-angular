@@ -1,7 +1,7 @@
 .pasos-indicador {
   padding: 24px 32px;
-  background: #1e1e1e;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--frc-franja);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
 }
 
 .paso-item {
@@ -24,7 +24,7 @@
   }
 
   .paso-etiqueta {
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
     font-weight: 500;
   }
 }
@@ -44,7 +44,7 @@
   }
 
   .paso-etiqueta {
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
   }
 }
 
@@ -52,8 +52,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.87);
+  background: rgba(var(--frc-tinta), 0.12);
+  color: rgba(var(--frc-tinta), 0.87);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,13 +64,13 @@
 .paso-etiqueta {
   font-size: 14px;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
   letter-spacing: 0.25px;
 }
 
 .paso-linea {
   height: 1px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--frc-tinta), 0.12);
   flex: 1;
   max-width: 100px;
   margin: 0 16px;

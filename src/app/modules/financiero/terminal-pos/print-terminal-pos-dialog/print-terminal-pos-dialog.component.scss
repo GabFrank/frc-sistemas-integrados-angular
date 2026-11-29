@@ -11,7 +11,7 @@
 }
 
 .label-shape.box {
-  border: 1px dashed rgba(255, 255, 255, 0.4);
+  border: 1px dashed rgba(var(--frc-tinta), 0.4);
   border-radius: 4px;
   padding: 12px;
   background: #ffffff;

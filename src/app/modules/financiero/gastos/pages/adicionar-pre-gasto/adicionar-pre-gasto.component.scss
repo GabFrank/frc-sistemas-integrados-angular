@@ -1,6 +1,6 @@
 .page-container {
   padding: 24px;
-  background-color: #121212;
+  background-color: var(--frc-franja);
   height: calc(100vh - 100px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -9,12 +9,12 @@
 
 .form-container,
 .history-container {
-  background-color: #1e1e1e;
+  background-color: var(--frc-franja);
   border-radius: 8px;
   box-shadow: 0px 3px 5px -1px rgba(0, 0, 0, 0.2),
     0px 6px 10px 0px rgba(0, 0, 0, 0.14),
     0px 1px 18px 0px rgba(0, 0, 0, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(var(--frc-tinta), 0.05);
   overflow-y: auto;
   overflow-x: hidden;
   margin-bottom: 24px;
@@ -24,8 +24,8 @@
 
 .history-header {
   padding: 24px 32px;
-  background-color: #262626;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: var(--frc-superficie-baja);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
 
   mat-icon {
     color: #3f51b5;
@@ -36,7 +36,7 @@
 
   h3 {
     margin: 0;
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
     font-size: 18px;
     font-weight: 500;
   }
@@ -56,33 +56,33 @@
 }
 
 mat-paginator {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(var(--frc-tinta), 0.12);
   background: transparent;
 }
 
 .history-item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.02);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
   border-radius: 8px;
   padding: 16px;
   margin-bottom: 16px;
   transition: all 0.2s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(var(--frc-tinta), 0.06);
+    border-color: rgba(var(--frc-tinta), 0.12);
   }
 
   .history-item-title {
     font-size: 14px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
     margin-bottom: 4px;
   }
 
   .history-item-subtitle {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(var(--frc-tinta), 0.6);
   }
 
   .history-item-amount {
@@ -103,8 +103,8 @@ mat-paginator {
   width: 100%;
 
   .mat-header-cell {
-    color: rgba(255, 255, 255, 0.6);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(var(--frc-tinta), 0.6);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
     font-size: 13px;
     font-weight: 500;
     text-transform: uppercase;
@@ -112,8 +112,8 @@ mat-paginator {
   }
 
   .mat-cell {
-    color: rgba(255, 255, 255, 0.87);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: rgba(var(--frc-tinta), 0.87);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.05);
     padding: 12px 16px;
   }
 
@@ -121,7 +121,7 @@ mat-paginator {
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: rgba(255, 255, 255, 0.04);
+      background-color: rgba(var(--frc-tinta), 0.04);
     }
   }
 
@@ -133,7 +133,7 @@ mat-paginator {
 
   .table-desc-text {
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
   }
 }
 
@@ -163,14 +163,14 @@ mat-paginator {
   padding: 24px 32px;
   background-color: #2c2c2c;
   /* Slightly lighter for the header */
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
 }
 
 .icon-circle {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.08);
   /* More subdued, formal */
   display: flex;
   align-items: center;
@@ -180,7 +180,7 @@ mat-paginator {
     font-size: 28px;
     width: 28px;
     height: 28px;
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
   }
 }
 
@@ -188,26 +188,26 @@ mat-paginator {
   margin: 0;
   font-size: 20px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
   letter-spacing: 0.15px;
 }
 
 .form-subtitle {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--frc-tinta), 0.6);
   margin-top: 4px;
   font-weight: 400;
 }
 
 .form-subtitle-container mat-icon {
-  color: rgba(255, 255, 255, 0.6) !important;
+  color: rgba(var(--frc-tinta), 0.6) !important;
 }
 
 // === Stepper Indicator ===
 .pasos-indicador {
   padding: 24px 32px;
-  background: #1e1e1e;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--frc-franja);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
 }
 
 .paso-item {
@@ -231,7 +231,7 @@ mat-paginator {
   }
 
   .paso-etiqueta {
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
     font-weight: 500;
   }
 }
@@ -253,7 +253,7 @@ mat-paginator {
   }
 
   .paso-etiqueta {
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
   }
 }
 
@@ -261,8 +261,8 @@ mat-paginator {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.87);
+  background: rgba(var(--frc-tinta), 0.12);
+  color: rgba(var(--frc-tinta), 0.87);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -273,13 +273,13 @@ mat-paginator {
 .paso-etiqueta {
   font-size: 14px;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
   letter-spacing: 0.25px;
 }
 
 .paso-linea {
   height: 1px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--frc-tinta), 0.12);
   flex: 1;
   max-width: 100px;
   margin: 0 16px;
@@ -310,8 +310,8 @@ mat-paginator {
 }
 
 .dialogo-seccion {
-  background: #262626;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--frc-superficie-baja);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 24px;
@@ -323,25 +323,25 @@ mat-paginator {
   gap: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
   text-transform: uppercase;
   margin-bottom: 20px;
   letter-spacing: 1px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.08);
   padding-bottom: 12px;
 
   mat-icon {
     font-size: 20px;
     width: 20px;
     height: 20px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(var(--frc-tinta), 0.6);
   }
 }
 
 // Campos material premium - quitar el customizador excesivo
 ::ng-deep {
   .mat-form-field-appearance-outline .mat-form-field-outline {
-    color: rgba(255, 255, 255, 0.12);
+    color: rgba(var(--frc-tinta), 0.12);
   }
 
   .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
@@ -355,9 +355,9 @@ mat-paginator {
 }
 
 .bien-resumen-card {
-  background: #262626;
+  background: var(--frc-superficie-baja);
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
   padding: 24px;
   margin-bottom: 24px;
 }
@@ -365,14 +365,14 @@ mat-paginator {
 .bien-icono-contenedor {
   width: 56px;
   height: 56px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.08);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
 
   mat-icon {
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
     font-size: 28px;
     width: 28px;
     height: 28px;
@@ -382,14 +382,14 @@ mat-paginator {
 .bien-tipo-badge {
   font-size: 12px;
   font-weight: 500;
-  color: #9e9e9e;
+  color: var(--frc-dash-texto-2);
   letter-spacing: 0.5px;
 }
 
 .bien-nombre {
   font-size: 20px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
   margin: 4px 0;
 }
 
@@ -403,22 +403,22 @@ mat-paginator {
   margin-bottom: 20px;
   font-weight: 400;
   font-size: 14px;
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: rgba(var(--frc-tinta), 0.04);
 }
 
 .bien-financiero-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--frc-tinta), 0.04);
   padding: 20px;
   border-radius: 8px;
   margin: 20px 0;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 }
 
 .financiero-label {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--frc-tinta), 0.6);
   font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
@@ -455,13 +455,13 @@ mat-paginator {
   margin-bottom: 8px;
 
   .progreso-label {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(var(--frc-tinta), 0.6);
     font-weight: 400;
     font-size: 14px;
   }
 
   .progreso-porcentaje {
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
     font-weight: 500;
     font-size: 14px;
   }
@@ -469,7 +469,7 @@ mat-paginator {
 
 .progreso-barra {
   height: 8px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.08);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -482,10 +482,10 @@ mat-paginator {
 
 // === Confirmation Card ===
 .confirmacion-card {
-  background: #262626;
+  background: var(--frc-superficie-baja);
   border-radius: 8px;
   padding: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 }
 
 .confirmacion-header {
@@ -493,7 +493,7 @@ mat-paginator {
   align-items: center;
   gap: 12px;
   margin-bottom: 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.08);
   padding-bottom: 16px;
 
   .confirmacion-icono {
@@ -507,15 +507,15 @@ mat-paginator {
     margin: 0;
     font-size: 20px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
   }
 }
 
 .confirm-column {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(var(--frc-tinta), 0.02);
   padding: 24px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(var(--frc-tinta), 0.05);
   height: 100%;
 }
 
@@ -523,10 +523,10 @@ mat-paginator {
   display: block;
   font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--frc-tinta), 0.6);
   text-transform: uppercase;
   margin-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.08);
   padding-bottom: 8px;
   letter-spacing: 0.5px;
 }
@@ -538,7 +538,7 @@ mat-paginator {
   font-size: 14px;
 
   &.highlight {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(var(--frc-tinta), 0.05);
     padding: 16px;
     border-radius: 8px;
     margin-top: 16px;
@@ -548,23 +548,23 @@ mat-paginator {
 
     .label {
       font-size: 14px;
-      color: rgba(255, 255, 255, 0.6);
+      color: rgba(var(--frc-tinta), 0.6);
     }
 
     .monto {
       font-size: 28px;
-      color: rgba(255, 255, 255, 0.87);
+      color: rgba(var(--frc-tinta), 0.87);
       font-weight: 500;
     }
   }
 
   .label {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(var(--frc-tinta), 0.6);
   }
 
   .value {
     font-weight: 400;
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
     text-align: right;
   }
 }
@@ -572,12 +572,12 @@ mat-paginator {
 // === Action Footer ===
 .footer-actions {
   padding: 24px 32px;
-  background: #1e1e1e;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--frc-franja);
+  border-top: 1px solid rgba(var(--frc-tinta), 0.12);
 }
 
 .btn-cancelar {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--frc-tinta), 0.6);
   font-weight: 500;
 }
 
@@ -612,8 +612,8 @@ mat-paginator {
 
   &:disabled {
     opacity: 0.5;
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: rgba(255, 255, 255, 0.3) !important;
+    background: rgba(var(--frc-tinta), 0.12) !important;
+    color: rgba(var(--frc-tinta), 0.3) !important;
   }
 }
 
@@ -625,8 +625,8 @@ mat-paginator {
 .sin-bien-info {
   text-align: center;
   padding: 60px 40px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(255, 255, 255, 0.2);
+  background: rgba(var(--frc-tinta), 0.02);
+  border: 1px dashed rgba(var(--frc-tinta), 0.2);
   border-radius: 8px;
   margin-top: 20px;
 
@@ -634,19 +634,19 @@ mat-paginator {
     font-size: 48px;
     width: 48px;
     height: 48px;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(var(--frc-tinta), 0.4);
     margin-bottom: 24px;
   }
 
   .sin-bien-texto {
     font-size: 18px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
     margin-bottom: 8px;
   }
 
   .sin-bien-subtexto {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(var(--frc-tinta), 0.6);
     margin-bottom: 32px;
     font-size: 14px;
   }
@@ -660,9 +660,9 @@ textarea {
 .motivo-seleccion-container {
   margin-top: 32px;
   padding: 24px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--frc-tinta), 0.04);
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 }
 
 .motivo-grid {
@@ -670,8 +670,8 @@ textarea {
 }
 
 .motivo-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.04);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
   border-radius: 8px;
   padding: 16px;
   display: flex;
@@ -686,7 +686,7 @@ textarea {
   box-sizing: border-box;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(var(--frc-tinta), 0.08);
   }
 
   &.active {
@@ -703,7 +703,7 @@ textarea {
     }
 
     .motivo-label {
-      color: rgba(255, 255, 255, 0.87);
+      color: rgba(var(--frc-tinta), 0.87);
       font-weight: 500;
     }
   }
@@ -713,7 +713,7 @@ textarea {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -722,14 +722,14 @@ textarea {
     font-size: 24px;
     width: 24px;
     height: 24px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(var(--frc-tinta), 0.6);
   }
 }
 
 .motivo-label {
   font-size: 13px;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--frc-tinta), 0.6);
   line-height: 1.2;
 }
 
@@ -739,14 +739,14 @@ textarea {
   gap: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
   margin-bottom: 16px;
 
   .seccion-mini-icono {
     font-size: 20px;
     width: 20px;
     height: 20px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(var(--frc-tinta), 0.6);
   }
 }
 
@@ -754,7 +754,7 @@ textarea {
 .cuotas-seccion {
   margin-top: 24px;
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(var(--frc-tinta), 0.08);
 }
 
 .cuotas-grid {
@@ -772,14 +772,14 @@ textarea {
 
 .cuota-etiqueta {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--frc-tinta), 0.6);
   text-transform: uppercase;
 }
 
 .cuota-valor {
   font-size: 16px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
 
   &.success {
     color: #81c784;
@@ -797,16 +797,16 @@ textarea {
 
 .proveedor-seccion,
 .situacion-seccion {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--frc-tinta), 0.04);
   padding: 16px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 }
 
 .proveedor-nombre,
 .situacion-valor {
   font-size: 16px;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
 }
 
 .situacion-pagando {
@@ -844,7 +844,7 @@ textarea {
 
   .banner-desc {
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.87);
+    color: rgba(var(--frc-tinta), 0.87);
   }
 }
 
@@ -875,8 +875,8 @@ textarea {
   }
 
   &[disabled] {
-    background-color: rgba(255, 255, 255, 0.12) !important;
-    color: rgba(255, 255, 255, 0.3) !important;
+    background-color: rgba(var(--frc-tinta), 0.12) !important;
+    color: rgba(var(--frc-tinta), 0.3) !important;
     box-shadow: none;
   }
 }
@@ -908,31 +908,31 @@ textarea {
   }
 
   &::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(var(--frc-tinta), 0.04);
     border-radius: 3px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(var(--frc-tinta), 0.15);
     border-radius: 3px;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(var(--frc-tinta), 0.25);
     }
   }
 }
 
 .finanza-item {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.04);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
   border-radius: 8px;
   padding: 10px 16px;
   margin-bottom: 8px;
   transition: all 0.2s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(var(--frc-tinta), 0.07);
+    border-color: rgba(var(--frc-tinta), 0.12);
   }
 }
 
@@ -956,17 +956,17 @@ textarea {
 .finanza-monto-label {
   font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.87);
+  color: rgba(var(--frc-tinta), 0.87);
 }
 
 .finanza-forma-label {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(var(--frc-tinta), 0.5);
   margin-top: 2px;
 }
 
 .finanza-delete-btn {
-  color: rgba(255, 255, 255, 0.4) !important;
+  color: rgba(var(--frc-tinta), 0.4) !important;
   transition: color 0.2s ease;
 
   &:hover {
@@ -1010,20 +1010,20 @@ textarea {
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(var(--frc-tinta), 0.02);
+  border: 1px dashed rgba(var(--frc-tinta), 0.12);
   border-radius: 6px;
   margin-top: 8px;
 
   mat-icon {
-    color: rgba(255, 255, 255, 0.35);
+    color: rgba(var(--frc-tinta), 0.35);
     font-size: 18px;
     width: 18px;
     height: 18px;
   }
 
   span {
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(var(--frc-tinta), 0.45);
     font-size: 13px;
   }
 }
