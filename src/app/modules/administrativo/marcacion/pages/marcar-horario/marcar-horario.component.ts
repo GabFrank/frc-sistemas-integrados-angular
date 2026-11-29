@@ -69,6 +69,9 @@ export class MarcarHorarioComponent implements OnInit, OnDestroy {
   centralOnline: boolean = false;
 
   public referenciaGaleria: EmbeddingGaleria | null = null;
+  /** El central verifica el rostro (sin bajar la galería). `usuarioVerificadoId`: a quién verificó. */
+  public verificacionEnServidor = false;
+  private usuarioVerificadoId: number | null = null;
   public embeddingCapturado: number[] | null = null;
   public embeddingScoreCapturado: number | null = null;
 
@@ -190,6 +193,8 @@ export class MarcarHorarioComponent implements OnInit, OnDestroy {
     this.reconocimientoExitoso = false;
     this.mensajeErrorFoto = '';
     this.referenciaGaleria = null;
+    this.verificacionEnServidor = false;
+    this.usuarioVerificadoId = null;
     this.embeddingCapturado = null;
     this.embeddingScoreCapturado = null;
     this.similitudInsuficiente = false;
@@ -200,8 +205,13 @@ export class MarcarHorarioComponent implements OnInit, OnDestroy {
     this.seleccionarUsuario(usuario);
   }
 
-  onIdentidadVerificada(evento: { embedding: number[], snapshotUrl: string, score: number }): void {
+  onIdentidadVerificada(evento: { embedding: number[], snapshotUrl: string, score: number, usuarioId?: number }): void {
+    // La verificación de otra persona (el usuario cambió mientras se verificaba) no habilita a marcar.
+    if (evento.usuarioId != null && evento.usuarioId !== this.usuarioSeleccionado?.id) {
+      return;
+    }
     this.reconocimientoExitoso = true;
+    this.usuarioVerificadoId = this.verificacionEnServidor ? (evento.usuarioId ?? null) : null;
     this.embeddingCapturado = evento.embedding;
     this.embeddingScoreCapturado = evento.score;
     this.cdr.markForCheck();
@@ -242,20 +252,84 @@ export class MarcarHorarioComponent implements OnInit, OnDestroy {
   }
 
   async iniciarProcesoValidacionFacial(usuario: Usuario, forzarRecargaFoto = false): Promise<void> {
+    if (!usuario?.id) {
+      return;
+    }
+    const registro = await this.faceHelper.consultarRegistroFacial(usuario.id);
+    // Se eligió otro empleado mientras se consultaba: esta respuesta no es suya.
+    if (this.usuarioSeleccionado?.id !== usuario.id) {
+      return;
+    }
+    if (registro === 'SI') {
+      this.verificacionEnServidor = true;
+      this.referenciaGaleria = null;
+      this.modoCamara = 'verificacion';
+      this.mensajeErrorFoto = '';
+      this.mostrandoCamara = true;
+      this.cdr.markForCheck();
+      await this.iniciarCamaraEnEstado();
+      return;
+    }
+    if (registro === 'NO') {
+      this.verificacionEnServidor = false;
+      this.abrirEnrolamiento();
+      await this.iniciarCamaraEnEstado();
+      return;
+    }
+    if (registro === 'ERROR') {
+      // Sin respuesta no se sabe si tiene registro: no se manda a enrolar. El aviso va aparte para que quede el
+      // botón «Intentar Reconocimiento» (se oculta cuando hay mensajeErrorFoto) y se pueda reintentar.
+      this.verificacionEnServidor = false;
+      this.mostrandoCamara = false;
+      this.mensajeErrorFoto = '';
+      this.notificarError('No se pudo consultar el registro facial con el servidor. Reintente en unos segundos.');
+      this.cdr.markForCheck();
+      return;
+    }
+    // Central anterior a `verificarRostro`: el flujo anterior.
+    await this.iniciarValidacionConGaleria(usuario, true);
+  }
+
+  /** El central resultó anterior a `verificarRostro` (p. ej. se volvió a una versión anterior). */
+  async onCentralSinVerificacion(): Promise<void> {
+    if (this.usuarioSeleccionado) {
+      this.verificacionEnServidor = false;
+      await this.iniciarValidacionConGaleria(this.usuarioSeleccionado, true);
+    }
+  }
+
+  private abrirEnrolamiento(): void {
+    this.mensajeErrorFoto = 'Sin registro facial. Complete el enrollment de 3 fotos.';
+    this.modoCamara = 'captura-multiple';
+    this.mostrandoCamara = true;
+    this.cdr.markForCheck();
+  }
+
+  private async iniciarValidacionConGaleria(usuario: Usuario, forzarRecargaFoto = false): Promise<void> {
     let usuarioActual = usuario;
 
     if (forzarRecargaFoto && usuario?.id) {
+      let usuarioRecargado: Usuario | null = null;
       try {
-        const usuarioRecargado = await firstValueFrom(
+        usuarioRecargado = await firstValueFrom(
           this.usuarioService.onGetUsuario(usuario.id, true).pipe(timeout(10000))
         );
-        if (usuarioRecargado) {
-          usuarioActual = usuarioRecargado;
-          this.usuarioSeleccionado = usuarioRecargado;
-        }
       } catch (error) {
         console.warn('No se pudo recargar usuario para galería facial', error);
       }
+      if (this.usuarioSeleccionado?.id !== usuario.id) {
+        return;
+      }
+      if (!usuarioRecargado) {
+        // Sin el usuario no se sabe si tiene registro: no se manda a enrolar.
+        this.mostrandoCamara = false;
+        this.mensajeErrorFoto = '';
+        this.notificarError('No se pudo consultar el registro facial con el servidor. Reintente en unos segundos.');
+        this.cdr.markForCheck();
+        return;
+      }
+      usuarioActual = usuarioRecargado;
+      this.usuarioSeleccionado = usuarioRecargado;
     }
 
     const galeria = await this.faceHelper.obtenerGaleriaReferencia(usuarioActual);
@@ -536,6 +610,16 @@ export class MarcarHorarioComponent implements OnInit, OnDestroy {
     if (!this.reconocimientoExitoso) {
       this.notificarError('Debe verificar su identidad con reconocimiento facial primero');
       return false;
+    }
+    if (this.verificacionEnServidor) {
+      // El central ya aplicó el umbral: alcanza con que la verificación sea de la persona en pantalla.
+      if (!this.embeddingCapturado?.length || this.usuarioVerificadoId == null
+        || this.usuarioVerificadoId !== this.usuarioSeleccionado?.id) {
+        this.reconocimientoExitoso = false;
+        this.notificarError('La verificación facial no corresponde al usuario seleccionado. Vuelva a verificar.');
+        return false;
+      }
+      return true;
     }
     if (!this.embeddingCapturado?.length || !this.referenciaGaleria) {
       this.notificarError('No hay datos de verificación facial válidos');
