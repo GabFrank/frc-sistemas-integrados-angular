@@ -5,7 +5,6 @@ import { FlexLayoutModule } from 'ngx-flexible-layout';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ProductoComponent } from './producto/edit-producto/producto.component';
 import { ListProductoComponent } from './producto/list-producto/list-producto.component';
-import { SearchProductoDialogComponent } from './producto/search-producto-dialog/search-producto-dialog.component';
 import { PdvSearchProductoDialogComponent } from './producto/pdv-search-producto-dialog/pdv-search-producto-dialog.component';
 import { AddFamiliaDialogComponent } from './familia/add-familia-dialog/add-familia-dialog.component';
 import { AddSubfamiliaDialogComponent } from './sub-familia/add-subfamilia-dialog/add-subfamilia-dialog.component';
@@ -33,7 +32,6 @@ import { SugerenciasImagenPanelComponent } from './presentacion/sugerencias-imag
   declarations: [
     ListProductoComponent,
     ProductoComponent,
-    SearchProductoDialogComponent,
     PdvSearchProductoDialogComponent,
     AddFamiliaDialogComponent,
     AddSubfamiliaDialogComponent,
