@@ -204,66 +204,66 @@
         </div>
 
         <div class="tabla-scroll">
-          <table mat-table [dataSource]="dataSource" style="width: 100%;">
+          <table mat-table [dataSource]="dataSource" class="ancho-100">
             <ng-container matColumnDef="sel">
               <th mat-header-cell *matHeaderCellDef style="width: 44px;"></th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">
+              <td mat-cell *matCellDef="let row" class="texto-centro">
                 <mat-checkbox [checked]="row._sel" [disabled]="row._disabled || row._bloqueado" [title]="row._bloqueoMotivo || ''" (change)="onToggle(row)"></mat-checkbox>
               </td>
             </ng-container>
             <ng-container matColumnDef="proveedor">
-              <th mat-header-cell *matHeaderCellDef style="text-align: left;">{{ esGasto ? 'Beneficiario' : 'Proveedor' }}</th>
-              <td mat-cell *matCellDef="let row" style="text-align: left;" [class.dim]="row._disabled">{{ row.proveedorNombre }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-izquierda">{{ esGasto ? 'Beneficiario' : 'Proveedor' }}</th>
+              <td mat-cell *matCellDef="let row" class="texto-izquierda" [class.dim]="row._disabled">{{ row.proveedorNombre }}</td>
             </ng-container>
             <ng-container matColumnDef="id">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 60px;">N°</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;" [class.dim]="row._disabled">{{ row.id }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-centro" style="width: 60px">N°</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro" [class.dim]="row._disabled">{{ row.id }}</td>
             </ng-container>
             <ng-container matColumnDef="categoria">
-              <th mat-header-cell *matHeaderCellDef style="text-align: left;">Categoría</th>
-              <td mat-cell *matCellDef="let row" style="text-align: left;" [class.dim]="row._disabled">{{ row._categoria || '—' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Categoría</th>
+              <td mat-cell *matCellDef="let row" class="texto-izquierda" [class.dim]="row._disabled">{{ row._categoria || '—' }}</td>
             </ng-container>
             <ng-container matColumnDef="descripcion">
-              <th mat-header-cell *matHeaderCellDef style="text-align: left;">Descripción</th>
-              <td mat-cell *matCellDef="let row" style="text-align: left;" [class.dim]="row._disabled" [title]="row._descripcion">{{ row._descripcion || '—' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Descripción</th>
+              <td mat-cell *matCellDef="let row" class="texto-izquierda" [class.dim]="row._disabled" [title]="row._descripcion">{{ row._descripcion || '—' }}</td>
             </ng-container>
             <ng-container matColumnDef="funcionario">
-              <th mat-header-cell *matHeaderCellDef style="text-align: left;">Funcionario</th>
-              <td mat-cell *matCellDef="let row" style="text-align: left;" [class.dim]="row._disabled">{{ row.proveedorNombre }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Funcionario</th>
+              <td mat-cell *matCellDef="let row" class="texto-izquierda" [class.dim]="row._disabled">{{ row.proveedorNombre }}</td>
             </ng-container>
             <ng-container matColumnDef="motivo">
-              <th mat-header-cell *matHeaderCellDef style="text-align: left;">Motivo</th>
-              <td mat-cell *matCellDef="let row" style="text-align: left;" [class.dim]="row._disabled">
+              <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Motivo</th>
+              <td mat-cell *matCellDef="let row" class="texto-izquierda" [class.dim]="row._disabled">
                 {{ row._categoria || '—' }}
                 <span class="chip-adelanto" *ngIf="row._esAdelanto">adelanto</span>
                 <span class="chip-bloqueado" *ngIf="row._bloqueado" [title]="row._bloqueoMotivo">sin moneda</span>
               </td>
             </ng-container>
             <ng-container matColumnDef="periodo">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Período</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;" [class.dim]="row._disabled">
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Período</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro" [class.dim]="row._disabled">
                 {{ row._categoria || '—' }}
                 <span class="chip-bloqueado" *ngIf="row._bloqueado" [title]="row._bloqueoMotivo">sin saldo</span>
               </td>
             </ng-container>
             <ng-container matColumnDef="numero">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Solicitud</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;" [class.dim]="row._disabled">
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Solicitud</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro" [class.dim]="row._disabled">
                 {{ row.numeroSolicitud }}
                 <div class="chip-sin-confirmar" *ngIf="row._sinConfirmar">pago sin confirmar</div>
               </td>
             </ng-container>
             <ng-container matColumnDef="moneda">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Moneda</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;" [class.dim]="row._disabled">{{ row.monedaDenominacion }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Moneda</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro" [class.dim]="row._disabled">{{ row.monedaDenominacion }}</td>
             </ng-container>
             <ng-container matColumnDef="saldo">
-              <th mat-header-cell *matHeaderCellDef style="text-align: right;">Saldo pendiente</th>
-              <td mat-cell *matCellDef="let row" style="text-align: right;" [class.dim]="row._disabled">{{ row.monedaSimbolo }} {{ row.saldoPendiente | number:'1.0-2' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-derecha">Saldo pendiente</th>
+              <td mat-cell *matCellDef="let row" class="texto-derecha" [class.dim]="row._disabled">{{ row.monedaSimbolo }} {{ row.saldoPendiente | number:'1.0-2' }}</td>
             </ng-container>
             <ng-container matColumnDef="montoAPagar">
-              <th mat-header-cell *matHeaderCellDef style="text-align: right;">Monto a pagar</th>
-              <td mat-cell *matCellDef="let row" style="text-align: right;">
+              <th mat-header-cell *matHeaderCellDef class="texto-derecha">Monto a pagar</th>
+              <td mat-cell *matCellDef="let row" class="texto-derecha">
                 <mat-form-field appearance="outline" class="monto-input" subscriptSizing="dynamic">
                   <input matInput currencyMask [options]="row._currencyOpts" [(ngModel)]="row._montoAPagar" [disabled]="!row._sel || !montoEditable" (ngModelChange)="onMontoNotaChange()" />
                 </mat-form-field>
@@ -272,7 +272,7 @@
             <!-- Compras: tesorería no cancela, devuelve a compras con un motivo. Gastos: tesorería los cancela (#599). -->
             <ng-container matColumnDef="acciones">
               <th mat-header-cell *matHeaderCellDef style="width: 48px;"></th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">
+              <td mat-cell *matCellDef="let row" class="texto-centro">
                 <button mat-icon-button type="button" *ngIf="row._devolvible" [disabled]="row._sel || isSaving"
                   matTooltip="Devolver a compras" (click)="onDevolver(row)">
                   <mat-icon>undo</mat-icon>

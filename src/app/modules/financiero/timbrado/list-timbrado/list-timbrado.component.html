@@ -10,10 +10,10 @@
       fxLayout="row"
       fxLayoutAlign="start center"
       fxLayoutGap="10px"
-      style="width: 100%"
+      class="ancho-100"
     >
       <div fxFlex="15%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Número</mat-label>
             <input 
               type="text" 
@@ -29,14 +29,13 @@
     table
     fxLayout="column"
     fxLayoutAlign="space-between start"
-    style="height: 100%;"
+    class="alto-100"
   >
     <table 
-      mat-table 
-      style="width: 100%"
+      mat-table
       multiTemplateDataRows 
       [dataSource]="dataSource" 
-      class="mat-elevation-z8" 
+      class="mat-elevation-z8 ancho-100" 
     >
       <!-- ID Column -->
       <ng-container matColumnDef="id">
@@ -143,17 +142,17 @@
         >
           <div 
             fxLayout="column" 
-            style="text-align: center" 
             fxLayoutAlign="start start"
-            class="example-element-detail" 
+            class="example-element-detail texto-centro" 
             [@detailExpand]="timbrado == expandedTimbrado ? 'expanded' : 'collapsed'" 
           >
             <div 
               *ngIf="timbrado == expandedTimbrado"
-              style="padding: 20px; width: 100%; background-color: var(--frc-superficie-baja);"
+              class="relleno-20 ancho-100"
+              style="background-color: var(--frc-superficie-baja)"
             >
               <div 
-                fxLayout="row" fxLayoutGap="20px" style="width: 100%; height: 500px;">
+                fxLayout="row" fxLayoutGap="20px" class="ancho-100" style="height: 500px">
                 <div 
                   *ngIf="timbrado.isElectronico" 
                   fxFlex="50%" 
@@ -189,13 +188,13 @@
                       </div>
                     </mat-card-content>
                   </mat-card>
-                  <div fxLayout="row" fxLayoutGap="20px" style="width: 100%; height: 75%;">
+                  <div fxLayout="row" fxLayoutGap="20px" class="ancho-100" style="height: 75%">
                     <!-- Domicilio Fiscal (50) -->
                     <div fxFlex="50" fxLayout="column">
                       <mat-card 
                         appearance="outlined" 
-                        class="detail-card-timbrado-detalle" 
-                        style="height: 100%; display: flex; flex-direction: column;"
+                        class="detail-card-timbrado-detalle alto-100" 
+                        style="display: flex; flex-direction: column"
                       >
                         <mat-card-header class="card-header-compact">
                           <mat-card-title class="card-title-compact">
@@ -290,8 +289,8 @@
                     <div fxFlex="50" fxLayout="column">
                       <mat-card 
                         appearance="outlined" 
-                        class="detail-card-timbrado-detalle" 
-                        style="height: 100%; display: flex; flex-direction: column;"
+                        class="detail-card-timbrado-detalle alto-100" 
+                        style="display: flex; flex-direction: column"
                       >
                         <mat-card-header class="card-header-compact">
                           <mat-card-title 
@@ -305,7 +304,7 @@
                           class="card-content-compact" 
                           style="flex: 1; overflow-y: auto;"
                         >
-                          <div fxLayout="column" fxLayoutGap="8px" style="height: 100%;">
+                          <div fxLayout="column" fxLayoutGap="8px" class="alto-100">
                             <div class="activity-section" fxFlex="none">
                               <h4 class="activity-title">Principal</h4>
                               <div fxLayout="row" fxLayoutGap="15px">
@@ -325,7 +324,7 @@
                             </div>
                             <div class="activity-section" fxFlex>
                               <h4 class="activity-title">Secundarias</h4>
-                              <div fxLayout="row" fxLayoutGap="15px" style="height: 100%;">
+                              <div fxLayout="row" fxLayoutGap="15px" class="alto-100">
                                 <div fxFlex="15" fxLayout="column" class="field-container">
                                   <label class="field-label">Códigos:</label>
                                   <span class="field-value">
@@ -350,13 +349,12 @@
                   <div *ngIf="timbradoDetalleDataSource.data.length === 0" class="no-detail">
                     <h1>SIN DETALLE</h1>
                   </div>
-                  <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-                    <div style="flex: 1; overflow: auto;">
+                  <div class="desborde-oculto" style="flex: 1; display: flex; flex-direction: column">
+                    <div class="desborde-auto" style="flex: 1">
                       <table 
                         mat-table 
-                        style="width: 100%;" 
                         multiTemplateDataRows
-                        class="mat-elevation-z2" 
+                        class="mat-elevation-z2 ancho-100" 
                         [dataSource]="timbradoDetalleDataSource" 
                         [hidden]="timbradoDetalleDataSource.data.length === 0" 
                       >
@@ -496,10 +494,8 @@
                     <!-- Paginador para TimbradoDetalles -->
                     <mat-paginator
                       [paginacion]="detallePag"
-                      style="
-                        width: 100%;
-                        background-color: var(--frc-superficie-alta); 
-                        border-top: 1px solid var(--frc-borde-solido-fuerte);">
+                      class="ancho-100"
+                      style="background-color: var(--frc-superficie-alta); border-top: 1px solid var(--frc-borde-solido-fuerte)">
                     </mat-paginator>
                   </div>
                 </div>
@@ -528,6 +524,6 @@
       </tr>
     </table>
     
-    <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

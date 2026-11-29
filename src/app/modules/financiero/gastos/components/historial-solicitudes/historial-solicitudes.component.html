@@ -23,8 +23,8 @@
         </td>
       </ng-container>
       <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef style="text-align: right;"> Reimprimir </th>
-        <td mat-cell *matCellDef="let element" style="text-align: right;">
+        <th mat-header-cell *matHeaderCellDef class="texto-derecha"> Reimprimir </th>
+        <td mat-cell *matCellDef="let element" class="texto-derecha">
           <button mat-icon-button color="primary" matTooltip="Reimprimir"
             (click)="reimprimir(element.id, element.sucursalId)">
             <mat-icon>print</mat-icon>

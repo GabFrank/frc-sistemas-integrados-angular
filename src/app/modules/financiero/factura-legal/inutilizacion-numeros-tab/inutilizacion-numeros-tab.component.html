@@ -163,57 +163,57 @@
 
     <!-- Tabla de eventos -->
     <div class="table-container">
-      <table mat-table [dataSource]="eventosDataSource" class="mat-elevation-z8" style="width: 100%">
+      <table mat-table [dataSource]="eventosDataSource" class="mat-elevation-z8 ancho-100">
         <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">ID</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">{{ evento.id }}</td>
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">ID</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">{{ evento.id }}</td>
         </ng-container>
 
         <ng-container matColumnDef="fecha">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Fecha</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Fecha</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">
             {{ evento.creadoEn | date: 'dd/MM/yyyy HH:mm' }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="timbrado">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Timbrado</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Timbrado</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">
             {{ evento.timbrado?.numero }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="establecimiento">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Establecimiento</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Establecimiento</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">
             {{ evento.establecimiento }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="puntoExpedicion">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Punto Expedición</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Punto Expedición</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">
             {{ evento.puntoExpedicion }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="numeroInicio">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Nro. Inicio</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Nro. Inicio</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">
             {{ evento.numeroInicio }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="numeroFin">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Nro. Fin</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Nro. Fin</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">
             {{ evento.numeroFin }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="motivo">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Motivo</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: left; max-width: 300px">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Motivo</th>
+          <td mat-cell *matCellDef="let evento" class="texto-izquierda" style="max-width: 300px">
             <span [title]="evento.motivoInutilizacion" class="text-truncate">
               {{ evento.motivoInutilizacion }}
             </span>
@@ -221,8 +221,8 @@
         </ng-container>
 
         <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Estado</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Estado</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">
             <span [class]="getEstadoClass(evento.estado)" class="estado-badge">
               {{ getEstadoLabel(evento.estado) }}
             </span>
@@ -230,15 +230,15 @@
         </ng-container>
 
         <ng-container matColumnDef="codigoRespuesta">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Código</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Código</th>
+          <td mat-cell *matCellDef="let evento" class="texto-centro">
             {{ evento.codigoRespuesta || '-' }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="mensaje">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Mensaje</th>
-          <td mat-cell *matCellDef="let evento" style="text-align: left; max-width: 300px">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Mensaje</th>
+          <td mat-cell *matCellDef="let evento" class="texto-izquierda" style="max-width: 300px">
             <span [title]="evento.mensajeRespuesta" class="text-truncate">
               {{ evento.mensajeRespuesta || '-' }}
             </span>
@@ -249,7 +249,7 @@
         <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
       </table>
       
-      <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+      <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
     </div>
   </div>
 </div>

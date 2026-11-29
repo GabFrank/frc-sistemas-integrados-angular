@@ -1,5 +1,5 @@
-<div fxLayout="column" style="width: 520px; margin: 20px" fxLayoutGap="16px">
-    <div style="text-align: center; font-weight: bold; font-size: 16px;">
+<div fxLayout="column" class="margen-20" style="width: 520px" fxLayoutGap="16px">
+    <div class="texto-centro negrita" style="font-size: 16px">
         Actualizar cotización — {{ selectedMoneda?.simbolo }} {{ selectedMoneda?.denominacion | uppercase }}
     </div>
 
@@ -21,7 +21,7 @@
     <mat-divider></mat-divider>
 
     <div fxLayout="row" fxLayoutGap="16px">
-        <mat-form-field fxFlex style="width: 100%;">
+        <mat-form-field fxFlex class="ancho-100">
             <mat-label>Cotización Venta</mat-label>
             <input type="number" matInput [formControl]="cotizacionControl" (keyup.enter)="cotizacionControl.valid ? onGuardar() : null">
             <span matPrefix>Gs.&nbsp;</span>

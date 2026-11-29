@@ -1,11 +1,11 @@
-<div fxLayout="column" fxLayoutAlign="start" style="padding: 10px">
-  <div fxFlex style="width: 100%; text-align: center">
+<div fxLayout="column" fxLayoutAlign="start" class="relleno-10">
+  <div fxFlex class="ancho-100 texto-centro">
     <h3 *ngIf="selectedMaletin?.id != null">Editar Maletin</h3>
     <h3 *ngIf="selectedMaletin?.id == null">Nuevo Maletin</h3>
   </div>
   <div fxFlex fxLayout="row" fxLayoutAlign="start center">
     <div fxFlex="10%">
-      <mat-form-field style="width: 90%">
+      <mat-form-field class="ancho-90">
         <mat-label>Id</mat-label>
         <input
           type="text"
@@ -17,7 +17,7 @@
       </mat-form-field>
     </div>
     <div fxFlex="50%">
-      <mat-form-field style="width: 90%">
+      <mat-form-field class="ancho-90">
         <mat-label>código</mat-label>
         <input
           type="text"
@@ -29,7 +29,7 @@
       </mat-form-field>
     </div>
     <div fxFlex="30%">
-      <mat-form-field style="width: 100%">
+      <mat-form-field class="ancho-100">
         <mat-label>Sucursal</mat-label>
         <mat-select [formControl]="sucursalControl">
           <mat-option *ngFor="let sucursal of sucursalList" [value]="sucursal">
@@ -38,7 +38,7 @@
         </mat-select>
       </mat-form-field>
     </div>
-    <div fxFlex="15%" style="text-align: center">
+    <div fxFlex="15%" class="texto-centro">
       <section>
         <mat-slide-toggle
           color="accent"
@@ -49,7 +49,7 @@
         </mat-slide-toggle>
       </section>
     </div>
-    <div fxFlex="15%" style="text-align: center">
+    <div fxFlex="15%" class="texto-centro">
       <section>
         <mat-slide-toggle
           color="accent"
@@ -63,7 +63,7 @@
   </div>
   <div fxFlex fxLayout="row">
     <div fxFlex="50%">
-      <mat-form-field style="width: 90%">
+      <mat-form-field class="ancho-90">
         <mat-label>Creado En</mat-label>
         <input
           type="text"
@@ -74,7 +74,7 @@
       </mat-form-field>
     </div>
     <div fxFlex="50">
-      <mat-form-field style="width: 90%">
+      <mat-form-field class="ancho-90">
         <mat-label>Creado Por</mat-label>
         <input
           type="text"
@@ -87,9 +87,9 @@
   </div>
   <br />
   <div fxFlex fxLayout="row">
-    <div fxFlex="50%" style="text-align: center">
+    <div fxFlex="50%" class="texto-centro">
       <button
-        style="width: 70%"
+        class="ancho-70"
         mat-raised-button
         color="primary"
         (click)="onCancel()"
@@ -98,9 +98,9 @@
         Cancelar
       </button>
     </div>
-    <div fxFlex="50%" style="text-align: center">
+    <div fxFlex="50%" class="texto-centro">
       <button
-        style="width: 70%"
+        class="ancho-70"
         mat-raised-button
         color="accent"
         [disabled]="!descripcionControl.valid || !sucursalControl.valid"
