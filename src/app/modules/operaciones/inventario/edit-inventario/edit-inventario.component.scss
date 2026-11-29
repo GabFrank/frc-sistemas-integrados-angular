@@ -21,7 +21,7 @@
 
 .info-value {
   font-size: 1em;
-  color: #ffffff;
+  color: var(--frc-texto-fuerte);
   font-weight: 400;
 }
 
@@ -159,7 +159,7 @@
 
 .zona-nombre {
   font-weight: 500;
-  color: #ffffff;
+  color: var(--frc-texto-fuerte);
   font-size: 0.95em;
 }
 
@@ -204,7 +204,7 @@
 
 .producto-nombre {
   font-weight: 500;
-  color: #ffffff;
+  color: var(--frc-texto-fuerte);
   font-size: 0.95em;
 }
 
@@ -215,7 +215,7 @@
 
 .cantidad-value {
   font-weight: 600;
-  color: #ffffff;
+  color: var(--frc-texto-fuerte);
   font-size: 1.1em;
 }
 
