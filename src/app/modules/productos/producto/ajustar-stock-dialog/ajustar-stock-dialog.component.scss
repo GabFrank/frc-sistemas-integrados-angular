@@ -10,7 +10,7 @@
 }
 
 .info-container {
-  background-color: #424242;
+  background-color: var(--frc-superficie-elevada);
   border-radius: 8px;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .diferencia-input {
-  background-color: #616161;
+  background-color: var(--frc-relleno-fuerte);
   font-weight: bold;
   text-align: center;
   
@@ -48,7 +48,7 @@
 }
 
 .info-stock {
-  color: #e0e0e0;
+  color: var(--frc-dash-texto);
   font-size: 14px;
   text-align: center;
 }
@@ -60,7 +60,7 @@
 }
 
 .stock-input {
-  background-color: #616161;
-  color: #ffffff;
+  background-color: var(--frc-relleno-fuerte);
+  color: var(--frc-texto-fuerte);
   text-align: center;
 }

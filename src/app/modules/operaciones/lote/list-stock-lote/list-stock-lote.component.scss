@@ -138,7 +138,7 @@ $chip-por-vencer: #fb8c00;
 .fila-por-vencer .chip-estado,
 .fila-expandida .chip-estado {
   background-color: rgba(0, 0, 0, 0.35);
-  color: var(--frc-texto-fuerte);
+  color: #ffffff;
 }
 
 .fila-vencida .boton-acciones,
@@ -157,7 +157,7 @@ $chip-por-vencer: #fb8c00;
   // Aclarado por encima del fondo y no cambiándolo: así el hover también se ve en las filas de
   // color, cuyo fondo va con !important.
   &:hover td {
-    box-shadow: inset 0 0 0 9999px rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 9999px rgba(var(--frc-tinta), 0.06);
   }
 
   // El foco tiene que verse: la fila se abre también con teclado.

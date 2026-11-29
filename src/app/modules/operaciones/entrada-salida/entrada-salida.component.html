@@ -1,11 +1,11 @@
-<div style="width: 100%">
-  <div fxLayout="column" style="width: 100%">
-    <div fxFlex="20%" fxLayout="column" style="width: 100%">
-      <div fxFlex="10%" style="text-align: center">
+<div class="ancho-100">
+  <div fxLayout="column" class="ancho-100">
+    <div fxFlex="20%" fxLayout="column" class="ancho-100">
+      <div fxFlex="10%" class="texto-centro">
         <h2>Entrada/Salida</h2>
       </div>
       <div fxFlex="90%">
-        <mat-card appearance="outlined" style="background-color: rgb(34, 34, 34)">
+        <mat-card appearance="outlined" style="background-color: var(--frc-superficie-baja)">
           <div fxLayout="row">
             <div fxFlex="90%" fxLayout="column">
               <div
@@ -44,7 +44,7 @@
                 fxLayoutAlign="start center"
               >
                 <div fxFlex="3%">
-                  <mat-form-field style="width: 100%">
+                  <mat-form-field class="ancho-100">
                     <mat-label>Id</mat-label>
                     <input
                       matInput
@@ -54,7 +54,7 @@
                   </mat-form-field>
                 </div>
                 <div fxFlex="30%">
-                  <mat-form-field style="width: 100%">
+                  <mat-form-field class="ancho-100">
                     <mat-label>Producto</mat-label>
                     <input
                       matInput
@@ -96,7 +96,7 @@
                   </mat-checkbox>
                 </div>
                 <div fxFlex="30%">
-                  <mat-form-field style="width: 100%">
+                  <mat-form-field class="ancho-100">
                     <mat-label>Sucursal</mat-label>
                     <mat-select
                       [formControl]="sucursalControl"
@@ -118,7 +118,7 @@
             <div fxFlex="10%" fxLayout="column" fxLayoutGap="20px">
               <div fxFlex>
                 <button
-                  style="width: 100%"
+                  class="ancho-100"
                   mat-raised-button
                   color="primary"
                   (click)="onFiltrar()"
@@ -128,7 +128,7 @@
               </div>
               <div fxFlex>
                 <button
-                  style="width: 100%"
+                  class="ancho-100"
                   mat-raised-button
                   color="primary"
                   (click)="onCancelarFiltro()"
@@ -144,15 +144,16 @@
     <br />
     <div fxFlex="80%" fxLayout="row" fxLayoutGap="3%">
       <div class="table" fxFlex="50">
-        <div fxLayout="row" style="width: 100%">
+        <div fxLayout="row" class="ancho-100">
           <div fxFlex="20%"></div>
           <div
             fxFlex="60"
-            style="width: 100%; text-align: center; color: white"
+            class="ancho-100 texto-centro"
+            style="color: var(--frc-texto-fuerte)"
           >
             <h3>Entradas</h3>
           </div>
-          <div fxFlex="20%" style="text-align: end">
+          <div fxFlex="20%" class="texto-fin">
             <button mat-raised-button color="primary" (click)="onAddEntrada()">
               Adicionar
             </button>
@@ -163,24 +164,22 @@
             mat-table
             [dataSource]="entradaDataSource"
             multiTemplateDataRows
-            style="width: 100%"
+            class="ancho-100"
             matSort
           >
-            <ng-container matColumnDef="id" style="width: 5%">
+            <ng-container matColumnDef="id">
               <th
-                class="centerText"
+                class="centerText ancho-5"
                 mat-header-cell
                 *matHeaderCellDef
-                style="width: 5%"
                 mat-sort-header
               >
                 Id
               </th>
               <td
-                class="centerText"
+                class="centerText ancho-5"
                 mat-cell
                 *matCellDef="let entrada"
-                style="width: 5%"
               >
                 {{ entrada.id }}
               </td>
@@ -188,10 +187,10 @@
 
             <!-- Name Column -->
             <ng-container matColumnDef="responsableCarga">
-              <th style="text-align: start" mat-header-cell *matHeaderCellDef>
+              <th class="texto-inicio" mat-header-cell *matHeaderCellDef>
                 Responsable
               </th>
-              <td mat-cell *matCellDef="let entrada" style="text-align: start">
+              <td mat-cell *matCellDef="let entrada" class="texto-inicio">
                 {{ entrada?.responsableCarga?.persona?.nombre | uppercase }}
               </td>
             </ng-container>
@@ -235,12 +234,12 @@
               <th
                 mat-header-cell
                 *matHeaderCellDef
-                style="width: 5%; text-align: center"
+                class="ancho-5 texto-centro"
               ></th>
               <td
                 mat-cell
                 *matCellDef="let entrada; let entradaId = index"
-                style="text-align: center; width: 5%"
+                class="texto-centro ancho-5"
               >
                 <button
                   mat-icon-button
@@ -290,44 +289,34 @@
                 class="expanded"
               >
                 <div
-                  class="example-entrada-detail"
+                  class="example-entrada-detail texto-centro"
                   [@detailExpand]="
                     entrada == expandedEntrada ? 'expanded' : 'collapsed'
                   "
-                  style="text-align: center"
                   fxLayout="column"
                   fxLayoutAlign="start start"
                 >
-                  <div style="width: 100%">
+                  <div class="ancho-100">
                     <br />
-                    <table style="width: 100%">
+                    <table class="ancho-100">
                       <tr>
-                        <th style="width: 5%">#</th>
-                        <th style="width: 40%; text-align: start">Producto</th>
+                        <th class="ancho-5">#</th>
+                        <th class="ancho-40 texto-inicio">Producto</th>
                         <th
-                          style="
-                            width: 25%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-25 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           Presentación
                         </th>
                         <th
-                          style="
-                            width: 5%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-5 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           Cantidad
                         </th>
                         <th
-                          style="
-                            width: 25%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-25 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           Obs
                         </th>
@@ -338,20 +327,16 @@
                           let i = index
                         "
                       >
-                        <td style="width: 5%">{{ i + 1 }}</td>
+                        <td class="ancho-5">{{ i + 1 }}</td>
                         <td
                           [matTooltip]="
                             entradaItem?.producto?.descripcion?.toUpperCase()
                           "
-                          style="
-                            width: 40%;
-                            text-align: start;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-40 texto-inicio"
+                          style="text-overflow: ellipsis"
                         >
                           <a
-                            class="productoLink"
-                            style="cursor: pointer"
+                            class="productoLink puntero"
                             (click)="onProductoLink(entradaItem?.producto)"
                           >
                             {{ entradaItem?.producto?.descripcion | uppercase }}
@@ -361,32 +346,23 @@
                           [matTooltip]="
                             entradaItem?.presentacion?.descripcion?.toUpperCase()
                           "
-                          style="
-                            width: 25%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-25 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           {{
                             entradaItem?.presentacion?.descripcion | uppercase
                           }}
                         </td>
                         <td
-                          style="
-                            width: 5%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-5 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           {{ entradaItem?.cantidad | number: "1.0-2" }}
                         </td>
                         <td
                           [matTooltip]="entradaItem?.observacion?.toUpperCase()"
-                          style="
-                            width: 25%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-25 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           {{
                             entradaItem?.observacion != null
@@ -425,15 +401,16 @@
         </div>
       </div>
       <div class="table" fxFlex="50">
-        <div fxLayout="row" style="width: 100%">
+        <div fxLayout="row" class="ancho-100">
           <div fxFlex="20%"></div>
           <div
             fxFlex="60"
-            style="width: 100%; text-align: center; color: white"
+            class="ancho-100 texto-centro"
+            style="color: var(--frc-texto-fuerte)"
           >
             <h3>Salidas</h3>
           </div>
-          <div fxFlex="20%" style="text-align: end">
+          <div fxFlex="20%" class="texto-fin">
             <button mat-raised-button color="primary" (click)="onAddSalida()">
               Adicionar
             </button>
@@ -444,9 +421,9 @@
             mat-table
             [dataSource]="salidaDataSource"
             multiTemplateDataRows
-            style="width: 100%"
+            class="ancho-100"
           >
-            <ng-container matColumnDef="id" style="width: 5%">
+            <ng-container matColumnDef="id">
               <th class="centerText" mat-header-cell *matHeaderCellDef>Id</th>
               <td class="centerText" mat-cell *matCellDef="let salida">
                 {{ salida.id }}
@@ -455,10 +432,10 @@
 
             <!-- Name Column -->
             <ng-container matColumnDef="responsableCarga">
-              <th mat-header-cell *matHeaderCellDef style="text-align: start">
+              <th mat-header-cell *matHeaderCellDef class="texto-inicio">
                 Responsable
               </th>
-              <td mat-cell *matCellDef="let salida" style="text-align: start">
+              <td mat-cell *matCellDef="let salida" class="texto-inicio">
                 {{ salida?.responsableCarga?.persona?.nombre | uppercase }}
               </td>
             </ng-container>
@@ -502,12 +479,12 @@
               <th
                 mat-header-cell
                 *matHeaderCellDef
-                style="text-align: center; width: 5%"
+                class="texto-centro ancho-5"
               ></th>
               <td
                 mat-cell
                 *matCellDef="let salida; let entradaId = index"
-                style="text-align: center; width: 5%"
+                class="texto-centro ancho-5"
               >
                 <button
                   mat-icon-button
@@ -544,44 +521,34 @@
                 class="expanded"
               >
                 <div
-                  class="example-salida-detail"
+                  class="example-salida-detail texto-centro"
                   [@detailExpand]="
                     salida == expandedSalida ? 'expanded' : 'collapsed'
                   "
-                  style="text-align: center"
                   fxLayout="column"
                   fxLayoutAlign="start start"
                 >
-                  <div style="width: 100%">
+                  <div class="ancho-100">
                     <br />
-                    <table style="width: 100%">
+                    <table class="ancho-100">
                       <tr>
-                        <th style="width: 5%">#</th>
-                        <th style="width: 40%; text-align: start">Producto</th>
+                        <th class="ancho-5">#</th>
+                        <th class="ancho-40 texto-inicio">Producto</th>
                         <th
-                          style="
-                            width: 25%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-25 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           Presentación
                         </th>
                         <th
-                          style="
-                            width: 5%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-5 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           Cantidad
                         </th>
                         <th
-                          style="
-                            width: 25%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-25 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           Obs
                         </th>
@@ -592,20 +559,16 @@
                           let i = index
                         "
                       >
-                        <td style="width: 5%">{{ i + 1 }}</td>
+                        <td class="ancho-5">{{ i + 1 }}</td>
                         <td
                           [matTooltip]="
                             salidaItem?.producto?.descripcion?.toUpperCase()
                           "
-                          style="
-                            width: 40%;
-                            text-align: start;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-40 texto-inicio"
+                          style="text-overflow: ellipsis"
                         >
                           <a
-                            class="productoLink"
-                            style="cursor: pointer"
+                            class="productoLink puntero"
                             (click)="onProductoLink(salidaItem?.producto)"
                           >
                             {{ salidaItem?.producto?.descripcion | uppercase }}
@@ -615,32 +578,23 @@
                           [matTooltip]="
                             salidaItem?.presentacion?.descripcion?.toUpperCase()
                           "
-                          style="
-                            width: 25%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-25 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           {{
                             salidaItem?.presentacion?.descripcion | uppercase
                           }}
                         </td>
                         <td
-                          style="
-                            width: 5%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-5 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           {{ salidaItem?.cantidad | number: "1.0-2" }}
                         </td>
                         <td
                           [matTooltip]="salidaItem?.observacion?.toUpperCase()"
-                          style="
-                            width: 25%;
-                            text-align: center;
-                            text-overflow: ellipsis;
-                          "
+                          class="ancho-25 texto-centro"
+                          style="text-overflow: ellipsis"
                         >
                           {{
                             salidaItem?.observacion != null
