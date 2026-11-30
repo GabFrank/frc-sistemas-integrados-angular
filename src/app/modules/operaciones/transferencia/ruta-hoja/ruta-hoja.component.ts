@@ -1,4 +1,5 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { PersonasResumenGQL } from '../../../personas/usuarios/graphql/consultasResumen';
+import { Component, Inject, OnInit, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -33,6 +34,7 @@ export interface AcompanhanteView {
   styleUrls: ['./ruta-hoja.component.scss']
 })
 export class RutaHojaComponent implements OnInit {
+  private personasResumenGQL = inject(PersonasResumenGQL);
 
   fechaSalidaControl = new FormControl(new Date());
 
@@ -139,7 +141,8 @@ export class RutaHojaComponent implements OnInit {
 
   onBuscarChofer(): void {
     const data: SearchListtDialogData = {
-      query: this.personaSearchPageGQL,
+      query: this.personasResumenGQL,
+      queryAnterior: this.personaSearchPageGQL,
       tableData: this.personaTableData,
       titulo: 'Buscar Chofer',
       search: true,
@@ -163,7 +166,8 @@ export class RutaHojaComponent implements OnInit {
 
   onAddAcompanhante(): void {
     const data: SearchListtDialogData = {
-      query: this.personaSearchPageGQL,
+      query: this.personasResumenGQL,
+      queryAnterior: this.personaSearchPageGQL,
       tableData: this.personaTableData,
       titulo: 'Buscar Acompañante',
       search: true,
