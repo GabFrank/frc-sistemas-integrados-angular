@@ -298,6 +298,14 @@ export class MarcarHorarioComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Se cierra la cámara y queda el botón para reintentar después de la espera. */
+  onVerificacionBloqueada(mensaje: string): void {
+    this.mostrandoCamara = false;
+    this.mensajeErrorFoto = '';
+    this.notificarError(mensaje);
+    this.cdr.markForCheck();
+  }
+
   private abrirEnrolamiento(): void {
     this.mensajeErrorFoto = 'Sin registro facial. Complete el enrollment de 3 fotos.';
     this.modoCamara = 'captura-multiple';

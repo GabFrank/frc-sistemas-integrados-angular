@@ -12,7 +12,7 @@ import {
 import { UntilDestroy } from '@ngneat/until-destroy';
 
 import { CamaraService } from '../../../../../shared/services/camara.service';
-import { ReconocimientoFacialHelperService } from '../../service/reconocimiento-facial-helper.service';
+import { LimiteVerificacionError, ReconocimientoFacialHelperService } from '../../service/reconocimiento-facial-helper.service';
 import { Usuario } from '../../../../personas/usuarios/usuario.model';
 import {
     EmbeddingGaleria,
@@ -50,6 +50,8 @@ export class CamaraReconocimientoComponent implements OnDestroy {
     @Output() similitudInsuficiente = new EventEmitter<boolean>();
     /** El central es anterior a `verificarRostro`: quien abrió la cámara vuelve al flujo anterior. */
     @Output() centralSinVerificacion = new EventEmitter<void>();
+    /** El central no acepta más intentos por ahora para esta persona: el mensaje para mostrar. */
+    @Output() verificacionBloqueada = new EventEmitter<string>();
 
     @ViewChild('video') videoElement: ElementRef<HTMLVideoElement>;
     @ViewChild('snapshotCanvas') snapshotCanvas: ElementRef<HTMLCanvasElement>;
@@ -226,6 +228,15 @@ export class CamaraReconocimientoComponent implements OnDestroy {
                     }
                 }
             } catch (e) {
+                if (e instanceof LimiteVerificacionError) {
+                    this.detenerBusquedaContinua();
+                    this.detecting = false;
+                    this.camaraService.detenerCamara(video);
+                    this.actualizarSimilitud(null);
+                    this.mensajeReconocimiento = e.message;
+                    this.cdr.markForCheck();
+                    return;
+                }
                 console.error('Error en búsqueda continua:', e);
                 this.busquedaApiEnCurso = false;
                 this.hitsConsecutivos = 0;
@@ -505,6 +516,15 @@ export class CamaraReconocimientoComponent implements OnDestroy {
             this.detecting = false;
             this.camaraService.detenerCamara(video);
             this.centralSinVerificacion.emit();
+            return;
+        }
+        if (respuesta.estado === 'LIMITE') {
+            // Seguir mandando frames no sirve hasta que pase la espera.
+            this.detenerDeteccionContinua();
+            this.detecting = false;
+            this.camaraService.detenerCamara(video);
+            this.reiniciarAcumulacionVerificacion();
+            this.verificacionBloqueada.emit(respuesta.mensaje);
             return;
         }
         if (respuesta.estado === 'SIN_RESPUESTA' || respuesta.verificacion.sinRespuesta) {

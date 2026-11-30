@@ -178,7 +178,9 @@ export class UsuarioService {
   }
 
   onGetUsuarioPorEmbedding(embedding: number[], excludeIds: number[] = [], servidor: boolean = true): Observable<any> {
-    return this.genericService.onCustomQuery(this.getUsuarioPorEmbedding, { embedding, excludeIds }, servidor, null, true);
+    // El error llega a quien llama (los dos tienen catch): así se distingue el tope de intentos de un «sin coincidencia».
+    return this.genericService.onCustomQuery(this.getUsuarioPorEmbedding, { embedding, excludeIds }, servidor, LECTURA_ESTRICTA, true,
+      CONTEXTO_VERIFICACION_FACIAL);
   }
 
   /**

@@ -22,6 +22,7 @@
                     [usuarioSeleccionado]="usuarioSeleccionado"
                     [usuarioActualId]="usuarioActualId"
                     (centralSinVerificacion)="centralSinVerificacion.emit()"
+                    (verificacionBloqueada)="verificacionBloqueada.emit($event)"
                     (identidadVerificada)="identidadVerificada.emit($event)"
                     (fotoPerfilGuardada)="fotoPerfilGuardada.emit()"
                     (similitudInsuficiente)="similitudInsuficiente.emit($event)">
