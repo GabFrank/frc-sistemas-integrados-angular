@@ -7,6 +7,7 @@ import { GenericCrudService } from "../../../generics/generic-crud.service";
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { SelectionModel } from "@angular/cdk/collections";
 import { Observable } from "rxjs";
+import { esServidorSinConsultasResumen } from "../../../modules/personas/usuarios/graphql/consultasResumen";
 import { timeout, catchError, skip } from 'rxjs/operators';
 import { PaginacionLista } from "../paginacion/paginacion-lista";
 
@@ -49,6 +50,8 @@ export class SearchListtDialogData {
   searchFieldName?: string;
   textHint?: string;
   fallbackToLocal?: boolean = false;
+  /** La consulta de antes, si `query` es una consulta acotada que un servidor anterior todavía no tiene. */
+  queryAnterior?: Query;
   /**
    * Predicado opcional para descartar filas que no se deben poder elegir en esta pantalla
    * (ej. funcionarios inactivos al cargar un bono). Sin filtro, la lista no cambia.
@@ -282,17 +285,26 @@ export class SearchListDialogComponent implements OnInit, AfterViewInit {
   /** La consulta al servidor; con `fallbackToLocal`, si el central no responde en 5 s se pregunta a la local. */
   private consultar(queryData: any): Observable<any> {
     if (this.data?.fallbackToLocal) {
-      return this.genericCrudService
-        .onCustomQuery(this.data.query, queryData, true, { networkError: { propagate: true, show: false } }, true)
+      return this.consultarEn(true, queryData, { networkError: { propagate: true, show: false } }, true)
         .pipe(
           timeout(5000),
           catchError(err => {
             console.warn('Búsqueda en servidor central falló, intentando en local...', err);
-            return this.genericCrudService.onCustomQuery(this.data.query, queryData, false, undefined, true);
+            return this.consultarEn(false, queryData, undefined, true);
           })
         );
     }
-    return this.genericCrudService.onCustomQuery(this.data.query, queryData, this.data.isServidor);
+    return this.consultarEn(this.data.isServidor, queryData);
+  }
+
+  /** Con `queryAnterior`: si el servidor no conoce `query` (es anterior), repite con la de antes en el mismo servidor. */
+  private consultarEn(servidor: boolean, queryData: any, errorConf?: any, silentLoad?: boolean): Observable<any> {
+    const anterior = this.data?.queryAnterior;
+    if (!anterior) {
+      return this.genericCrudService.onCustomQuery(this.data.query, queryData, servidor, errorConf, silentLoad);
+    }
+    return this.genericCrudService.onCustomQueryConRespaldo(this.data.query, anterior, esServidorSinConsultasResumen, queryData,
+      servidor, errorConf, silentLoad);
   }
 
   private filterLocalData(): void {

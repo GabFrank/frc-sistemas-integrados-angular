@@ -1,3 +1,4 @@
+import { UsuariosResumenGQL } from '../../../personas/usuarios/graphql/consultasResumen';
 import {
   animate,
   state,
@@ -5,7 +6,7 @@ import {
   transition,
   trigger,
 } from "@angular/animations";
-import { Component, ElementRef, Input, OnInit, ViewChild } from "@angular/core";
+import { Component, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
@@ -92,6 +93,7 @@ const MS_POR_DIA = 1000 * 60 * 60 * 24;
   ],
 })
 export class ListInventarioComponent implements OnInit {
+  private usuariosResumenGQL = inject(UsuariosResumenGQL);
   @Input() data: Tab;
   
   @ViewChild("buscarUsuarioInput", { static: true })
@@ -363,7 +365,8 @@ export class ListInventarioComponent implements OnInit {
   onBuscarUsuario() {
     let data: SearchListtDialogData = {
       titulo: "Buscar Persona",
-      query: this.usuarioSearch,
+      query: this.usuariosResumenGQL,
+      queryAnterior: this.usuarioSearch,
       tableData: [
         { id: "id", nombre: "Id", width: "10%" },
         { id: "nickname", nombre: "Nombre", width: "70%" },

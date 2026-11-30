@@ -1,3 +1,4 @@
+import { UsuariosResumenGQL } from '../../../../personas/usuarios/graphql/consultasResumen';
 import {
   animate,
   state,
@@ -5,7 +6,7 @@ import {
   transition,
   trigger,
 } from "@angular/animations";
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, inject } from '@angular/core';
 import { PaginacionLista } from '../../../../../shared/components/paginacion/paginacion-lista';
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
@@ -66,6 +67,7 @@ import { terminarSiFalla } from '../../../../../commons/core/utils/rxjsUtils';
   ],
 })
 export class ListCajaComponent implements OnInit {
+  private usuariosResumenGQL = inject(UsuariosResumenGQL);
 
   dataSource = new MatTableDataSource<PdvCaja>([]);
   cajaObservacionList: CajaObservacion[];
@@ -337,7 +339,8 @@ export class ListCajaComponent implements OnInit {
           width: "40%",
         },
       ],
-      query: this.searchUsuario,
+      query: this.usuariosResumenGQL,
+      queryAnterior: this.searchUsuario,
     };
     this.matDialog
       .open(SearchListDialogComponent, {

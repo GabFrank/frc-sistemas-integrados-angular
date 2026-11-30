@@ -1,4 +1,5 @@
-import { Injectable, Injector } from "@angular/core";
+import { inject, Injectable, Injector } from "@angular/core";
+import { Query } from "apollo-angular";
 import { UsuarioPorIdGQL } from "./graphql/usuarioPorId";
 import { UsuarioLoginGQL } from "./graphql/usuarioLogin";
 import { Usuario } from "./usuario.model";
@@ -12,6 +13,8 @@ import { SaveUsuarioGQL } from "./graphql/saveUsuario";
 
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { forkJoin, Observable, of } from "rxjs";
+import { esServidorSinConsultasResumen, PersonaResumenGQL, UsuarioPorEmbeddingResumenGQL, UsuarioResumenPorPersonaIdGQL } from "./graphql/consultasResumen";
+import { PersonaPorIdGQL } from "../persona/graphql/personaPorId";
 import { catchError, defaultIfEmpty, map } from "rxjs/operators";
 import { candidatosNickname } from "../../../commons/core/utils/nicknameUtils";
 import { DeleteUsuarioGQL } from "./graphql/deleteUsuario";
@@ -99,6 +102,31 @@ export class UsuarioService {
     });
   }
 
+  private usuarioResumenPorPersonaIdGQL = inject(UsuarioResumenPorPersonaIdGQL);
+  private personaResumenGQL = inject(PersonaResumenGQL);
+  private personaPorIdGQL = inject(PersonaPorIdGQL);
+  private usuarioPorEmbeddingResumenGQL = inject(UsuarioPorEmbeddingResumenGQL);
+
+  /**
+   * Una consulta acotada (`consultasResumen`) con la de antes de respaldo: solo si el servidor todavía no la tiene
+   * (error de esquema). Cualquier otro error, como lo pida `errorConf`.
+   */
+  onConsultaResumen(nueva: Query, anterior: Query, data: any, servidor = true, errorConf?: QueryError,
+                    contexto?: ContextoConsulta): Observable<any> {
+    return this.genericService.onCustomQueryConRespaldo(nueva, anterior, esServidorSinConsultasResumen, data, servidor,
+      errorConf, true, contexto);
+  }
+
+  /** El usuario de una persona, solo lo de elegir (id, nickname, nombre). */
+  onGetUsuarioResumenPorPersonaId(id: number, servidor = true, errorConf?: QueryError): Observable<any> {
+    return this.onConsultaResumen(this.usuarioResumenPorPersonaIdGQL, this.getUsuarioPorPersonaId, { id }, servidor, errorConf);
+  }
+
+  /** Una persona, solo lo de elegir (id, nombre, apodo). */
+  onGetPersonaResumen(id: number, servidor = true): Observable<any> {
+    return this.onConsultaResumen(this.personaResumenGQL, this.personaPorIdGQL, { id }, servidor);
+  }
+
   onGetUsuarioPorPersonaId(id: number, servidor: boolean = true, errorConf?: any): Observable<any> {
     return this.genericService.onCustomQuery(this.getUsuarioPorPersonaId, { id }, servidor, errorConf)
   }
@@ -179,8 +207,8 @@ export class UsuarioService {
 
   onGetUsuarioPorEmbedding(embedding: number[], excludeIds: number[] = [], servidor: boolean = true): Observable<any> {
     // El error llega a quien llama (los dos tienen catch): así se distingue el tope de intentos de un «sin coincidencia».
-    return this.genericService.onCustomQuery(this.getUsuarioPorEmbedding, { embedding, excludeIds }, servidor, LECTURA_ESTRICTA, true,
-      CONTEXTO_VERIFICACION_FACIAL);
+    return this.onConsultaResumen(this.usuarioPorEmbeddingResumenGQL, this.getUsuarioPorEmbedding, { embedding, excludeIds },
+      servidor, LECTURA_ESTRICTA, CONTEXTO_VERIFICACION_FACIAL);
   }
 
   /**
