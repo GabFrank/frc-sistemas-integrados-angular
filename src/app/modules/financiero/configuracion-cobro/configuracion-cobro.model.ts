@@ -54,8 +54,8 @@ export function aumentosRegistradosGs(lineas: { aumento?: boolean; valor?: numbe
 }
 
 export function mensajeTopeAumento(config?: ConfiguracionCobro | null): string {
-  return `El aumento supera el tope del ${porcentaje(config)}% del total. ` +
-    'Lo configura Tesorería en Financiero › Configuración › Cobro en PDV.';
+  // Solo el porcentaje: el cajero puede no tener acceso a la configuración, no hace falta nombrarla.
+  return `El aumento supera el tope de ${porcentaje(config)}%.`;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -111,11 +111,7 @@ export function descuentosRegistradosGs(
 }
 
 export function mensajeTopeDescuento(config?: ConfiguracionCobro | null, cliente?: ClienteTope): string {
-  if (tieneTopePropio(cliente)) {
-    const quien = cliente?.nombre ? `El cliente ${cliente.nombre}` : 'Este cliente';
-    return `El descuento supera el tope propio del ${cliente!.descuentoTopePorcentaje}% del total (contando los descuentos por producto). ` +
-      `${quien} tiene un tope de descuento propio que reemplaza al de Tesorería.`;
-  }
-  return `El descuento supera el tope del ${porcentajeTopeDescuento(config)}% del total (contando los descuentos por producto). ` +
-    'Lo configura Tesorería en Financiero › Configuración › Cobro en PDV.';
+  // Solo el porcentaje (el del cliente si tiene uno propio): el cajero puede no tener acceso a la
+  // configuración ni a la ficha del cliente, no hace falta nombrarlas.
+  return `El descuento supera el tope de ${porcentajeTopeDescuento(config, cliente)}%.`;
 }

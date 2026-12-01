@@ -126,10 +126,10 @@ describe('tope del descuento', () => {
     expect(tieneTopePropio(null)).toBeFalse();
   });
 
-  it('el mensaje con tope propio nombra al cliente y su porcentaje', () => {
-    const msg = mensajeTopeDescuento(conTope(10), { descuentoTopePorcentaje: 25, nombre: 'JUAN' });
-    expect(msg).toContain('25%');
-    expect(msg).toContain('JUAN');
+  it('el mensaje solo dice el porcentaje que rige (el propio del cliente si tiene)', () => {
+    expect(mensajeTopeDescuento(conTope(10))).toBe('El descuento supera el tope de 10%.');
+    expect(mensajeTopeDescuento(conTope(10), { descuentoTopePorcentaje: 25, nombre: 'JUAN' })).toBe('El descuento supera el tope de 25%.');
+    expect(mensajeTopeAumento({ aumentoConTope: true, aumentoTopePorcentaje: 35 })).toBe('El aumento supera el tope de 35%.');
     expect(mensajeTopeDescuento(conTope(10), { descuentoTopePorcentaje: null, nombre: 'JUAN' })).toBe(mensajeTopeDescuento(conTope(10)));
   });
 });
