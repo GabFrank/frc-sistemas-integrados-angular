@@ -123,3 +123,35 @@ o «no se pudo imprimir en esta PC» (cliente); no rompe nada más. El filial no
 | B: venta sin cobro → NPE | lanza con motivo; test |
 | B: bytes del ticket del alta sensibles al refactor | test de mismos bytes con `reimpresion` y `local` en las dos variantes |
 | B: doble clic | ítem deshabilitado mientras imprime |
+
+## Auditoría del diff (paso 8)
+
+| Eje | Hallazgo | Qué se hizo |
+|---|---|---|
+| Fijo 1 | sin ruta para reimprimir una venta ajena; `printerName` libre llega ahora al dueño de la caja | mismo nivel que la reimpresión de factura; anotado fuera del repo |
+| Fijo 1 | faltaba test de caja nula (exige el rol) | agregado |
+| Fijo 2 | N/A: sin migraciones ni tablas; enum Java + `.graphqls` en el mismo commit, `SchemaEnumsSincronizadosTest` verde | — |
+| Fijo 3 | **`TicketEscposGraphQL` leía `ventaGraphQL.ventaItemGraphQL`: `VentaGraphQL` llega como proxy y el campo es null → NPE en VENTA sin factura** (el mock del test lo tapaba) | inyecta `VentaItemGraphQL`; probado contra el central real |
+| Fijo 3 | el PDV pasaba por el aviso nuevo (cambio de comportamiento no pedido) | el PDV vuelve a la llamada de siempre; spec |
+
+## Prueba por pantalla (paso 9, 01/12)
+
+Central de la rama en 8081 (perfil dev, sin migraciones) + desktop `ng serve` en 127.0.0.1:4200, usuario MR,
+caja 1185 de la sucursal 24.
+
+| Caso | Resultado |
+|---|---|
+| Por servidor, venta sin factura (79285) | «Reimpreso con éxito»; cola de captura: ticket con REIMPRESION, ítem y totales (4702 bytes) |
+| Por servidor, venta con factura (79280) | la factura (timbrado, nro 021-001-0000003, IVA), 9754 bytes |
+| Desde esta PC (forzado en memoria), con y sin factura | una consulta al central; mismos 9754 / 4702 bytes al cliente; nada a la cola del servidor |
+| Doble llamada seguida | una sola impresión; el flag se libera |
+| Impresora inexistente en el servidor | un aviso: «No se encontró la impresora … en el servidor»; sin éxito falso |
+| Sin respuesta (petición cortada) | un aviso: «… el servidor no responde»; el flag se libera |
+| PRUEBANR ajeno, por API | `reimprimirVenta` y `ticketEscpos` rechazan «No autorizado» |
+| PRUEBANR dueño de la caja (temporal), por API | las dos pasan; caja restaurada a 410 |
+| UI: ajeno sin rol / dueño sin rol | sin «Reimprimir» / con «Reimprimir» |
+| PDV (`servidor=false`) | misma petición que develop (`{id, local, printerName}`) |
+| Papel real en `frc-ticket` | trabajo 2050 completado |
+
+Queda sin probar: la salida por la térmica en Electron con «Imprimir desde esta PC» real (se forzó en el
+navegador) y el PDV contra un filial real (la petición es idéntica a develop).
