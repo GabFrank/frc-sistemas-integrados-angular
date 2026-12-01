@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { UsuariosResumenGQL } from '../../../personas/usuarios/graphql/consultasResumen';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, firstValueFrom } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -14,6 +15,7 @@ import { terminarSiFalla } from '../../../../commons/core/utils/rxjsUtils';
     providedIn: 'root'
 })
 export class UsuarioHelperService {
+    private usuariosResumen = inject(UsuariosResumenGQL);
 
     constructor(
         private usuarioService: UsuarioService,
@@ -23,7 +25,7 @@ export class UsuarioHelperService {
     ) { }
 
     buscarUsuarioPorId(id: number): Observable<Usuario | null> {
-        return this.usuarioService.onGetUsuarioPorPersonaId(id, true, { networkError: { propagate: true, show: false } })
+        return this.usuarioService.onGetUsuarioResumenPorPersonaId(id, true, { networkError: { propagate: true, show: false } })
             .pipe(
                 tap(usuario => {
                     if (!usuario) {
@@ -34,7 +36,7 @@ export class UsuarioHelperService {
     }
 
     private manejarErrorPersonaNoEncontrada(id: number): void {
-        this.personaService.onGetPersona(id).pipe(terminarSiFalla()).subscribe(res => {
+        this.usuarioService.onGetPersonaResumen(id).pipe(terminarSiFalla()).subscribe(res => {
             if (res) {
                 this.notificacionService.openWarn('La persona encontrada no tiene usuario asociado. Debe crear un usuario para esta persona.');
             } else {
@@ -60,7 +62,8 @@ export class UsuarioHelperService {
                 { id: "nombre", nombre: "Nombre", nested: true, nestedId: "persona", width: "50%" },
                 { id: "documento", nombre: "Documento", nested: true, nestedId: "persona", width: "40%" },
             ],
-            query: this.searchUsuario,
+            query: this.usuariosResumen,
+            queryAnterior: this.searchUsuario,
             fallbackToLocal: true,
             ...extra,
         };

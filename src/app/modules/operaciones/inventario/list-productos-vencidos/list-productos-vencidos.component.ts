@@ -1,4 +1,5 @@
-import { Component, ElementRef, Input, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from "@angular/core";
+import { UsuariosResumenGQL } from '../../../personas/usuarios/graphql/consultasResumen';
+import { Component, ElementRef, Input, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
@@ -59,6 +60,7 @@ export interface ProductosVencidosFilters {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ListProductosVencidosComponent implements OnInit, OnDestroy {
+  private usuariosResumenGQL = inject(UsuariosResumenGQL);
   @Input() data: Tab;
 
   @ViewChild("buscarUsuarioInput", { static: true }) buscadorUsuarioInput: ElementRef;
@@ -414,7 +416,8 @@ export class ListProductosVencidosComponent implements OnInit, OnDestroy {
     this.isDialogOpen = true;
     const data: SearchListtDialogData = {
       titulo: "Buscar Usuario",
-      query: this.usuarioSearchGQL,
+      query: this.usuariosResumenGQL,
+      queryAnterior: this.usuarioSearchGQL,
       tableData: [
         { id: "id", nombre: "Id", width: "10%" },
         { id: "nickname", nombre: "Nombre", width: "70%" },

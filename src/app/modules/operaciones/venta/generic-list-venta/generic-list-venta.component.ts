@@ -10,7 +10,7 @@ import { MatTableDataSource } from "@angular/material/table";
 import { Moneda } from "../../../financiero/moneda/moneda.model";
 import { PdvCaja } from "../../../financiero/pdv/caja/caja.model";
 import { Cliente } from "../../../personas/clientes/cliente.model";
-import { Component, Input, OnInit, ViewChild } from "@angular/core";
+import { AfterViewInit, Component, ElementRef, Input, OnInit, ViewChild } from "@angular/core";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { of } from "rxjs";
 import { catchError } from "rxjs/operators";
@@ -55,8 +55,9 @@ import { dateToString } from "../../../../commons/core/utils/dateUtils";
       ]),
     ],
 })
-export class GenericListVentaComponent implements OnInit {
+export class GenericListVentaComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort) sort: MatSort;
+  @ViewChild("idVentaInput") idVentaInput: ElementRef<HTMLInputElement>;
 
   @Input() data: Tab;
   @Input() isGenerarReporteDisabled: boolean = true;
@@ -205,6 +206,11 @@ export class GenericListVentaComponent implements OnInit {
       })
 
     this.aplicarFiltroInicial();
+  }
+
+  ngAfterViewInit(): void {
+    // Al abrir la solapa se busca por número: el cursor arranca ahí. Retardo como list-producto (solapa recién creada).
+    setTimeout(() => this.idVentaInput?.nativeElement.focus(), 500);
   }
 
   /**

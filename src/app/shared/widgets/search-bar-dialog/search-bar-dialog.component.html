@@ -11,6 +11,7 @@
           type="text"
           matInput
           [formControl]="buscarControl"
+          (keydown)="onKeydown($event)"
           placeholder="Buscar listas, productos, reportes etc."
         />
         <span matTextPrefix style="padding-right: 20px">
@@ -29,7 +30,8 @@
       appearance="outlined"
       class="hover"
       fxFlex
-      *ngFor="let item of searchDataList?.componentes"
+      *ngFor="let item of searchDataList?.componentes; let i = index"
+      [class.activo]="i === activo"
       (click)="onClick(item)"
       style="font-size: medium; padding-top: 5px; padding-bottom: 5px; padding-left: 20px;"
     >
@@ -53,7 +55,8 @@
       appearance="outlined"
       class="hover"
       fxFlex
-      *ngFor="let item of searchDataList?.productos"
+      *ngFor="let item of searchDataList?.productos; let i = index"
+      [class.activo]="cantidadMenu + i === activo"
       (click)="onClick(item)"
       style="font-size: medium; padding-top: 5px; padding-bottom: 5px; padding-left: 20px;"
     >

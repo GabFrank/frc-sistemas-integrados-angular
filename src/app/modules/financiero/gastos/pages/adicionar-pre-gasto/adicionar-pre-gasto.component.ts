@@ -1,3 +1,4 @@
+import { PersonasResumenGQL } from '../../../../personas/usuarios/graphql/consultasResumen';
 import { NotificacionSnackbarService } from '../../../../../notificacion-snackbar.service';
 import { PROPAGAR_ERROR_DE_RED } from '../../../../../generics/generic-crud.service';
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../../../shared/services/timeout-link';
@@ -42,6 +43,7 @@ import { CajaService } from '../../../pdv/caja/caja.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdicionarPreGastoComponent implements OnInit {
+  private personasResumenGQL = inject(PersonasResumenGQL);
   private gastoService = inject(GastoService);
   private notificacionAviso = inject(NotificacionSnackbarService);
   private monedaService = inject(MonedaService);
@@ -568,7 +570,8 @@ export class AdicionarPreGastoComponent implements OnInit {
   abrirBuscadorPersona(): void {
     const data = new SearchListtDialogData();
     data.titulo = 'Seleccionar Beneficiario (Persona)';
-    data.query = this.personaSearchPageGQL;
+    data.query = this.personasResumenGQL;
+    data.queryAnterior = this.personaSearchPageGQL;
     data.paginator = true;
     data.searchFieldName = 'texto';
     data.tableData = [
