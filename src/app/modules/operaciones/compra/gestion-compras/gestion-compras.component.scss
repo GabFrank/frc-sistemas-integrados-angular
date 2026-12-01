@@ -160,7 +160,7 @@
   }
 }
 
-::ng-deep .mat-mdc-tab-label-container {
+:host ::ng-deep .mat-mdc-tab-label-container {
   margin-top: 10px;
   margin-bottom: 10px;
 }
@@ -488,7 +488,7 @@
 }
 
 /* Chip colors utility */
-::ng-deep .mat-chip {
+:host ::ng-deep .mat-chip {
   font-weight: 600;
 
   &.estado-activo {

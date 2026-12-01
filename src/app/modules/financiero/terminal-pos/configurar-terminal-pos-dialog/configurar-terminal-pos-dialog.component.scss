@@ -4,7 +4,7 @@
   .cabecera { text-align: center; margin-bottom: 4px; }
 
   .bloque {
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(var(--frc-tinta), 0.12);
     border-radius: 6px;
     padding: 12px;
   }

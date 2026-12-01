@@ -6,14 +6,14 @@
 }
 
 .valor-maletin {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(var(--frc-tinta), 0.12);
   border-radius: 8px;
   padding: 10px 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--frc-tinta), 0.03);
 }
 
 .valor-titulo {
@@ -36,9 +36,9 @@
   gap: 5px;
   padding: 6px 12px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(var(--frc-tinta), 0.18);
   background: transparent;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--frc-tinta), 0.6);
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;

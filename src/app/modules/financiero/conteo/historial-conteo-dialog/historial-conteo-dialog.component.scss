@@ -4,7 +4,7 @@ $ambar: #ffb300;
 $ambar-oscuro: #c87f00;
 $sube: #4caf50;
 $baja: #ef5350;
-$panel: rgb(32, 32, 32);
+$panel: var(--frc-franja);
 
 .historial {
   width: 100%;
@@ -58,7 +58,7 @@ $panel: rgb(32, 32, 32);
     justify-content: space-between;
     gap: 12px;
     padding: 12px 20px 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid rgba(var(--frc-tinta), 0.12);
   }
 
   &__autor {
@@ -170,8 +170,8 @@ $panel: rgb(32, 32, 32);
     }
 
     &--igual {
-      background: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.55);
+      background: rgba(var(--frc-tinta), 0.08);
+      color: rgba(var(--frc-tinta), 0.55);
       font-weight: 400;
     }
   }
@@ -194,7 +194,7 @@ $panel: rgb(32, 32, 32);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     opacity: 0.5;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
 
     span:not(:first-child) {
       text-align: right;
@@ -203,7 +203,7 @@ $panel: rgb(32, 32, 32);
 
   &__fila {
     border-radius: 6px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.05);
     opacity: 0.5;
 
     &--cambiada {

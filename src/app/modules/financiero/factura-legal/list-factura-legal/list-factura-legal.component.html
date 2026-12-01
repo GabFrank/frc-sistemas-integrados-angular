@@ -10,21 +10,22 @@
   (resetFiltro)="resetFiltro()"
   [buscarTrigger]="facturaStep5"
 >
-  <div filtros fxLayout="row" fxLayoutGap="10px" style="width: 100%">
+  <div filtros fxLayout="row" fxLayoutGap="10px" class="ancho-100">
     <div
       fxFlex="60"
       fxLayout="column"
       fxLayoutAlign="start start"
       fxLayoutGap="20px"
     >
-      <div fxLayout="row" fxLayoutGap="10px" style="width: 100%">
+      <div fxLayout="row" fxLayoutGap="10px" class="ancho-100">
         <div fxFlex="50%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Rango de fecha</mat-label>
             <mat-date-range-input
               [formGroup]="fechaFormGroup"
               [rangePicker]="picker"
-              style="font-size: 1.2em; width: 100%"
+              class="ancho-100"
+              style="font-size: 1.2em"
             >
               <input
                 matStartDate
@@ -59,7 +60,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="50%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Sucursales</mat-label>
             <mat-select
               #sucursalSelect
@@ -78,14 +79,8 @@
                 </span>
               </mat-select-trigger>
               <div
-                style="
-                  width: 100%;
-                  text-align: end;
-                  padding-right: 10px;
-                  padding-top: 10px;
-                  font-size: 0.8em;
-                  color: var(--frc-texto-fuerte);
-                "
+                class="ancho-100 texto-fin relleno-der-10 relleno-arr-10"
+                style="font-size: 0.8em; color: var(--frc-texto-fuerte)"
               >
                 <mat-icon (click)="sucursalSelect.close()">clear</mat-icon>
               </div>
@@ -103,10 +98,10 @@
         fxLayout="row"
         fxLayoutAlign="start center"
         fxLayoutGap="10px"
-        style="width: 100%"
+        class="ancho-100"
       >
         <div fxFlex="40%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Nombre del cliente</mat-label>
             <input
               type="text"
@@ -118,7 +113,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="30%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Ruc del cliente</mat-label>
             <input
               type="text"
@@ -130,7 +125,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="30%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Número de venta</mat-label>
             <input
               type="text"
@@ -146,10 +141,10 @@
         fxLayout="row"
         fxLayoutAlign="start center"
         fxLayoutGap="10px"
-        style="width: 100%"
+        class="ancho-100"
       >
         <div fxFlex="60%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>CDC</mat-label>
             <input
               type="text"
@@ -160,7 +155,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="12%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Tipo</mat-label>
             <mat-select [formControl]="tipoControl">
               <mat-option value="TODOS">Todos</mat-option>
@@ -170,7 +165,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="12%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Estado</mat-label>
             <mat-select [formControl]="estadoControl">
               <mat-option value="TODOS">Todos</mat-option>
@@ -208,7 +203,8 @@
         <div
           fxLayout="row"
           fxLayoutAlign="center center"
-          style="cursor: pointer; width: auto"
+          class="puntero"
+          style="width: auto"
           (click)="iniciarTutorial()"
         >
           Ayuda<mat-icon>info</mat-icon>
@@ -233,51 +229,52 @@
     </div>
     <div
       fxFlex="40"
-      style="width: 100%; height: 100%; font-size: 1.15em; padding-right: 20px"
+      class="ancho-100 alto-100 relleno-der-20"
+      style="font-size: 1.15em"
       [bdcWalkTriggerFor]="facturaStep6"
       fxLayout="column"
       fxLayoutGap="10px"
     >
-      <div style="width: 100%; text-align: center">Resumen</div>
+      <div class="ancho-100 texto-centro">Resumen</div>
       <div fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
         <div fxFlex="60%">Cantidad de facturas:</div>
-        <div fxFlex="40%" style="text-align: end">
+        <div fxFlex="40%" class="texto-fin">
           {{ selectedResumenFacturas?.cantFacturas }}
         </div>
       </div>
       <div fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
         <div fxFlex="60%">Nro. inicio:</div>
-        <div fxFlex="40%" style="text-align: end">
+        <div fxFlex="40%" class="texto-fin">
           {{ selectedResumenFacturas?.minNumero || "-" }}
         </div>
       </div>
       <div fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
         <div fxFlex="60%">Nro. fin:</div>
-        <div fxFlex="40%" style="text-align: end">
+        <div fxFlex="40%" class="texto-fin">
           {{ selectedResumenFacturas?.maxNumero || "-" }}
         </div>
       </div>
       <div fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
         <div fxFlex="60%">Total en Gs:</div>
-        <div fxFlex="40%" style="text-align: end">
+        <div fxFlex="40%" class="texto-fin">
           {{ selectedResumenFacturas?.totalFinal | number : "1.0-0" }}
         </div>
       </div>
       <div fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
         <div fxFlex="60%">Total exentas:</div>
-        <div fxFlex="40%" style="text-align: end">
+        <div fxFlex="40%" class="texto-fin">
           {{ selectedResumenFacturas?.total0 | number : "1.0-0" }}
         </div>
       </div>
       <div fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
         <div fxFlex="60%">Total iva 5%:</div>
-        <div fxFlex="40%" style="text-align: end">
+        <div fxFlex="40%" class="texto-fin">
           {{ selectedResumenFacturas?.total5 | number : "1.0-0" }}
         </div>
       </div>
       <div fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
         <div fxFlex="60%">Total iva 10%:</div>
-        <div fxFlex="40%" style="text-align: end">
+        <div fxFlex="40%" class="texto-fin">
           {{ selectedResumenFacturas?.total10 | number : "1.0-0" }}
         </div>
       </div>
@@ -285,7 +282,7 @@
   </div>
   <div
     table
-    style="height: 100%;"
+    class="alto-100"
     fxLayout="column"
     fxLayoutAlign="space-between start"
   >
@@ -293,59 +290,58 @@
       mat-table
       [dataSource]="dataSource"
       multiTemplateDataRows
-      class="mat-elevation-z8"
-      style="width: 100%"
+      class="mat-elevation-z8 ancho-100"
     >
-      <ng-container matColumnDef="id" style="width: 5%">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">Id</th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Id</th>
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           {{ factura.id }}
         </td>
       </ng-container>
 
       <!-- Name Column -->
       <ng-container matColumnDef="sucursal">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Sucursal
         </th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           {{ factura?.sucursal?.nombre | uppercase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="numero">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Número
         </th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           {{ factura?.numeroFactura | uppercase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="cliente">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Cliente
         </th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           {{ factura?.nombre | titlecase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="ruc">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Ruc
         </th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           {{ factura?.ruc }}
         </td>
       </ng-container>
 
       <!-- Electronico Column -->
       <ng-container matColumnDef="electronico">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Tipo
         </th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           <span class="tipo-badge" [ngClass]="esElectronica(factura) ? 'badge-electronica' : 'badge-papel'">
             {{ esElectronica(factura) ? 'Electrónica' : 'Papel' }}
           </span>
@@ -354,10 +350,10 @@
 
       <!-- Estado Column -->
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Estado
         </th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           <span class="estado-badge" [ngClass]="getEstadoClass(factura)">
             {{ getEstadoDisplay(factura) }}
           </span>
@@ -365,19 +361,19 @@
       </ng-container>
 
       <ng-container matColumnDef="totalFinal">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Total
         </th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           {{ factura?.totalFinal - (factura?.descuento || 0) | number : "1.0-0" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="creadoEn">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Creado en
         </th>
-        <td mat-cell *matCellDef="let factura" style="text-align: center">
+        <td mat-cell *matCellDef="let factura" class="texto-centro">
           {{ factura?.creadoEn | date : "short" }}
         </td>
       </ng-container>
@@ -386,14 +382,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="width: 5%; text-align: center"
+          class="ancho-5 texto-centro"
         >
           ...
         </th>
         <td
           mat-cell
           *matCellDef="let factura; let i = dataIndex"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           <button
             mat-icon-button
@@ -485,14 +481,15 @@
           >
             <div
               fxLayout="row"
-              style="width: 100%; padding-bottom: 20px"
+              class="ancho-100 relleno-aba-20"
               fxLayoutGap="20px"
               fxLayoutAlign="center center"
             >
               <mat-card appearance="outlined" fxFlex>
                 <div
                   *ngIf="cargandoItems"
-                  style="text-align: center; padding: 16px"
+                  class="texto-centro"
+                  style="padding: 16px"
                 >
                   Cargando ítems...
                 </div>
@@ -582,7 +579,7 @@
         class="example-detail-row"
       ></tr>
     </table>
-    <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>
 
@@ -593,7 +590,7 @@
   [mustCompleted]="{ inicio: 1 }"
 >
   <div style="color: var(--frc-texto-fuerte); font-size: 1.2em">
-    <div style="width: 100%; text-align: end; font-size: 0.8em; color: var(--frc-texto-fuerte)">
+    <div class="ancho-100 texto-fin" style="font-size: 0.8em; color: var(--frc-texto-fuerte)">
       <mat-icon (click)="facturaWelcomeDialog.close()">clear</mat-icon>
     </div>
     <div><h2>Tour virtual: Lista de facturas legales</h2></div>
@@ -624,7 +621,7 @@
       A continuación, te mostraremos algunas de estas funciones en un tour
       guiado.
     </p>
-    <div style="width: 100%; text-align: center">
+    <div class="ancho-100 texto-centro">
       <button
         mat-stroked-button
         (click)="bdcWalkService.setTaskCompleted('facturaWelcomeDialog', 1)"
@@ -789,7 +786,7 @@
       Completaste el tour guiado de esta pantalla. En caso de tener alguna duda,
       puede contactar con el soporte técnico.
     </p>
-    <div style="width: 100%; text-align: center">
+    <div class="ancho-100 texto-centro">
       <button mat-stroked-button (click)="facturaStep8.close(); onFinalizar()">
         Cerrar
       </button>

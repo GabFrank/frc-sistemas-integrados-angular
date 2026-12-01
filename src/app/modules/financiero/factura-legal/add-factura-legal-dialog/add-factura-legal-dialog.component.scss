@@ -31,7 +31,7 @@
 }
 
 .section-card {
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--frc-tarjeta-hundida);
   border-radius: 12px;
   padding: 20px 24px;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
@@ -87,7 +87,7 @@
   flex: 1;
   overflow: auto;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 }
 
 .totales-grid {
@@ -95,7 +95,7 @@
   gap: 16px;
 
   .total-card {
-    background: rgba(0, 0, 0, 0.45);
+    background: var(--frc-tarjeta-hundida);
     border-radius: 12px;
     padding: 16px 20px;
     display: flex;

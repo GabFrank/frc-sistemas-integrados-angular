@@ -1,5 +1,5 @@
-<div fxLayout="column" fxLayoutGap="20px" style="padding: 20px;">
-  <div fxFlex class="titulo" style="text-align: center">
+<div fxLayout="column" fxLayoutGap="20px" class="relleno-20">
+  <div fxFlex class="titulo texto-centro">
     <h2>Crear nuevo inventario</h2>
   </div>
   
@@ -9,7 +9,7 @@
         <strong>Sucursal:</strong>
       </div>
       <div fxFlex="60">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Seleccionar Sucursal</mat-label>
           <input 
             matInput 
@@ -17,7 +17,7 @@
             (click)="onSelectSucursal()"
             readonly
             placeholder="Click para seleccionar"
-            style="cursor: pointer;">
+            class="puntero">
           <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
       </div>
@@ -44,14 +44,14 @@
     <div fxFlex>
       <strong>Recomendaciones:</strong>
     </div>
-    <div fxFlex style="padding-left: 15px;">
+    <div fxFlex class="relleno-izq-15">
       <p>Verifique que todas los sectores y zonas estén debidamente identificados.</p>
     </div>
   </div>
   <div fxFlex fxLayout="row" fxLayoutGap="10px" style="margin-top: 20px;">
     <div fxFlex="50">
       <button
-        style="width: 100%"
+        class="ancho-100"
         mat-raised-button
         color="warn"
         (click)="onCancel()"
@@ -61,7 +61,7 @@
     </div>
     <div fxFlex="50">
       <button
-        style="width: 100%"
+        class="ancho-100"
         mat-raised-button
         color="accent"
         [disabled]="!selectedSucursal"

@@ -1,5 +1,5 @@
-<div class="caja-dialog__contenido" fxLayout="column" fxLayoutAlign="start" style="padding: 20px;">
-  <div fxFlex="5" style="width: 100%; text-align: center; font-size: large;">
+<div class="caja-dialog__contenido relleno-20" fxLayout="column" fxLayoutAlign="start">
+  <div fxFlex="5" class="ancho-100 texto-centro" style="font-size: large">
     <h3 *ngIf="selectedCaja?.id != null">Editar Caja</h3>
     <h3 *ngIf="selectedCaja?.id == null && !cajaNoCargada">Nueva Caja</h3>
   </div>
@@ -9,18 +9,19 @@
       <mat-icon>refresh</mat-icon> Reintentar
     </button>
   </div>
-  <div class="caja-dialog__cuerpo" [class.caja-no-cargada]="cajaNoCargada" fxFlex="95" fxLayout="row" style="width: 100%; height: 100%">
+  <div class="caja-dialog__cuerpo ancho-100 alto-100" [class.caja-no-cargada]="cajaNoCargada" fxFlex="95" fxLayout="row">
     <mat-card
       appearance="outlined"
       fxFlex="30%"
       fxLayout="column"
       fxLayoutGap="10px"
-      style="background-color: var(--frc-superficie-baja); height: 100%"
+      class="alto-100"
+      style="background-color: var(--frc-superficie-baja)"
     >
       <div class="caja-resumen" fxFlex="70%" fxLayout="column" fxLayoutAlign="start">
-        <div style="padding: 10px;">
+        <div class="relleno-10">
           <button
-            style="width: 100%"
+            class="ancho-100"
             [color]="stepper.selectedIndex == 0 ? 'accent' : ''"
             (click)="goTo('maletin')"
             mat-raised-button
@@ -28,9 +29,9 @@
             Maletin
           </button>
         </div>
-        <div style="padding: 10px;">
+        <div class="relleno-10">
           <button
-            style="width: 100%"
+            class="ancho-100"
             [color]="stepper.selectedIndex == 1 ? 'accent' : ''"
             mat-raised-button
             (click)="goTo('apertura')"
@@ -39,9 +40,9 @@
             Conteo Apertura
           </button>
         </div>
-        <div style="padding: 10px;">
+        <div class="relleno-10">
           <button
-            style="width: 100%"
+            class="ancho-100"
             [color]="stepper.selectedIndex == 2 ? 'accent' : ''"
             mat-raised-button
             (click)="goTo('cierre')"
@@ -50,35 +51,35 @@
             Conteo Cierre
           </button>
         </div>
-        <div fxLayout="row" fxLayoutGap="5px" style="padding: 10px" *ngIf="mainService.usuarioActual?.roles.includes(ROLES.ANALISIS_FINANCIERO)">
+        <div fxLayout="row" fxLayoutGap="5px" class="relleno-10" *ngIf="mainService.usuarioActual?.roles.includes(ROLES.ANALISIS_FINANCIERO)">
           <div fxFlex>
-            <button style="width: 100%" mat-raised-button (click)="onIrAGastos()">
+            <button class="ancho-100" mat-raised-button (click)="onIrAGastos()">
               Ver Gastos
             </button>
           </div>
           <div fxFlex>
-            <button style="width: 100%" mat-raised-button (click)="onIrARetiros()">
+            <button class="ancho-100" mat-raised-button (click)="onIrARetiros()">
               Ver Retiros
             </button>
           </div>
           <div fxFlex>
-            <button style="width: 100%" mat-raised-button (click)="onIrAVentas()">
+            <button class="ancho-100" mat-raised-button (click)="onIrAVentas()">
               Ver Ventas
             </button>
           </div>
         </div>
-        <div style="padding: 10px;">
+        <div class="relleno-10">
           <button
-            style="width: 100%"
+            class="ancho-100"
             mat-raised-button
             [disabled]="true"
           >
             Imprimir vía tributaria
           </button>
         </div>
-        <div style="padding: 10px;">
+        <div class="relleno-10">
           <button
-            style="width: 100%"
+            class="ancho-100"
             [color]="stepper.selectedIndex == 3 ? 'accent' : ''"
             mat-raised-button
             *ngIf="
@@ -89,8 +90,8 @@
             Imprimir Cierre
           </button>
         </div>
-        <div style="padding: 10px;" *ngIf="puedeReabrir">
-          <button style="width: 100%" mat-stroked-button color="warn" (click)="onReabrirCaja()">
+        <div class="relleno-10" *ngIf="puedeReabrir">
+          <button class="ancho-100" mat-stroked-button color="warn" (click)="onReabrirCaja()">
             <mat-icon>lock_open</mat-icon>
             Reabrir caja
           </button>
@@ -99,64 +100,62 @@
         <br />
         <div
           *ngIf="selectedConteoApertura"
-          class="caja-resumen__totales"
+          class="caja-resumen__totales ancho-100 relleno-10"
           fxFlex="30"
           fxLayout="column"
-          style="width: 100%; padding: 10px;"
         >
-          <div fxFlex style="text-align: center">
+          <div fxFlex class="texto-centro">
             <h3>Apertura</h3>
           </div>
           <div fxFlex fxLayout="row">
-            <div fxFlex="50%" style="text-align: start">Guaranies G$:</div>
-            <div fxFlex="50%" style="text-align: end">
+            <div fxFlex="50%" class="texto-inicio">Guaranies G$:</div>
+            <div fxFlex="50%" class="texto-fin">
               {{ totalGsAper | number: "1.0-0" }}
             </div>
           </div>
           <div fxFlex fxLayout="row">
-            <div fxFlex="50%" style="text-align: start">Reales R$:</div>
-            <div fxFlex="50%" style="text-align: end">
+            <div fxFlex="50%" class="texto-inicio">Reales R$:</div>
+            <div fxFlex="50%" class="texto-fin">
               {{ totalRsaper | number: "1.0-2" }}
             </div>
           </div>
           <div fxFlex fxLayout="row">
-            <div fxFlex="50%" style="text-align: start">Dolares D$:</div>
-            <div fxFlex="50%" style="text-align: end">
+            <div fxFlex="50%" class="texto-inicio">Dolares D$:</div>
+            <div fxFlex="50%" class="texto-fin">
               {{ totalDsAper | number: "1.0-2" }}
             </div>
           </div>
           <br />
           <div
             *ngIf="selectedConteoCierre"
-            class="caja-resumen__totales"
+            class="caja-resumen__totales ancho-100"
             fxFlex="30"
             fxLayout="column"
-            style="width: 100%"
           >
-            <div fxFlex style="text-align: center">
+            <div fxFlex class="texto-centro">
               <h3>Cierre</h3>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies G$:</div>
-              <div fxFlex="50%" style="text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies G$:</div>
+              <div fxFlex="50%" class="texto-fin">
                 {{ totalGsCierre | number: "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales R$:</div>
-              <div fxFlex="50%" style="text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales R$:</div>
+              <div fxFlex="50%" class="texto-fin">
                 {{ totalRsCierre | number: "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares D$:</div>
-              <div fxFlex="50%" style="text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares D$:</div>
+              <div fxFlex="50%" class="texto-fin">
                 {{ totalDsCierre | number: "1.2-2" }}
               </div>
             </div>
-            <div fxFlex fxLayout="row" style="margin-top: 10px; border-top: 1px solid var(--frc-borde-solido-fuerte); padding-top: 5px;">
-              <div fxFlex="30%" style="text-align: start">Responsable:</div>
-              <div fxFlex="70%" style="text-align: end">
+            <div fxFlex fxLayout="row" class="margen-arr-10 relleno-arr-5" style="border-top: 1px solid var(--frc-borde-solido-fuerte)">
+              <div fxFlex="30%" class="texto-inicio">Responsable:</div>
+              <div fxFlex="70%" class="texto-fin">
                 {{ selectedCaja?.usuario?.persona?.nombre | uppercase }}
               </div>
             </div>
@@ -177,10 +176,10 @@
           </div>
         </div>
       </div>
-              <div fxFlex="30%" fxLayout="column" fxLayoutAlign="end" style="padding: 10px;">
+              <div fxFlex="30%" fxLayout="column" fxLayoutAlign="end" class="relleno-10">
           <div fxFlex="10" *ngIf="!isTab">
             <button
-            style="width: 100%"
+            class="ancho-100"
             color="primary"
             mat-raised-button
             (click)="goTo('salir')"
@@ -228,7 +227,7 @@
             <div
               fxLayout="column"
               fxLayoutAlign="center center"
-              style="height: 100%"
+              class="alto-100"
             >
               <br /><br /><br />
               <div fxFlex>
@@ -236,7 +235,7 @@
               </div>
               <div fxFlex fxLayout="row" fxLayoutAlign="start center">
                 <div fxFlex="90" fxFlexAlign="start">
-                  <mat-form-field style="width: 100%">
+                  <mat-form-field class="ancho-100">
                     <input
                       #codigoMaletinInput
                       type="text"
@@ -244,7 +243,8 @@
                       [formControl]="descripcionMaletinControl"
                       autocomplete="off"
                       oninput="this.value == ' ' ? this.value = '': null"
-                      style="text-align: center; font-size: 1.5em"
+                      class="texto-centro"
+                      style="font-size: 1.5em"
                       (keyup.enter)="verificarMaletin()"
                     />
                   </mat-form-field>
@@ -274,8 +274,8 @@
               </div> -->
 
               <br />
-              <div fxFlex="10" style="width: 100%">
-                <mat-form-field style="width: 100%">
+              <div fxFlex="10" class="ancho-100">
+                <mat-form-field class="ancho-100">
                   <h3>Observación</h3>
                   <input
                     type="text"
@@ -361,7 +361,7 @@
       color="accent"
       type="button"
       mat-raised-button
-      style="width: 15%"
+      class="ancho-15"
       (click)="transferirCaja()"
     >
       Transferir caja

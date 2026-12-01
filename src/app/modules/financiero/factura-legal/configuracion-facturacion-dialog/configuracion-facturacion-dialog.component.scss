@@ -37,9 +37,9 @@ mat-dialog-content {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: #424242;
+    background: var(--frc-superficie-elevada);
     border-bottom: none;
-    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 -1px 0 rgba(var(--frc-tinta), 0.08);
   }
 }
 
@@ -95,25 +95,25 @@ mat-paginator {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
-  color: #e0e0e0;
+  color: var(--frc-dash-texto);
   margin-bottom: 24px;
 
   th,
   td {
     text-align: center;
     padding: 14px 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.08);
   }
 
   th {
-    color: #9e9e9e;
+    color: var(--frc-dash-texto-2);
     font-weight: 500;
     font-size: 13px;
     letter-spacing: 0.3px;
   }
 
   tbody tr:hover td {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: rgba(var(--frc-tinta), 0.03);
   }
 
   tr.editando td {
@@ -137,7 +137,7 @@ mat-paginator {
     white-space: nowrap;
 
     &.fecha {
-      color: #9e9e9e;
+      color: var(--frc-dash-texto-2);
     }
   }
 
@@ -146,7 +146,7 @@ mat-paginator {
   }
 
   .vacio {
-    color: #9e9e9e;
+    color: var(--frc-dash-texto-2);
     padding: 28px 16px;
 
     mat-icon {
@@ -199,21 +199,21 @@ mat-paginator {
 
 .chip-siempre {
   color: #bdbdbd;
-  background-color: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.15);
+  background-color: rgba(var(--frc-tinta), 0.06);
+  border-color: rgba(var(--frc-tinta), 0.15);
 }
 
 .form-config {
   padding: 20px 20px 12px;
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: rgba(var(--frc-tinta), 0.04);
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(var(--frc-tinta), 0.1);
 }
 
 .form-titulo {
   font-size: 16px;
   font-weight: 500;
-  color: #e0e0e0;
+  color: var(--frc-dash-texto);
   margin-bottom: 16px;
 }
 
@@ -235,7 +235,7 @@ mat-paginator {
 
   .pista {
     font-size: 12px;
-    color: #9e9e9e;
+    color: var(--frc-dash-texto-2);
     line-height: 1.35;
     margin: 6px 4px 0;
   }
@@ -243,11 +243,11 @@ mat-paginator {
 
 .toggle-respeta {
   padding: 12px 0 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(var(--frc-tinta), 0.08);
 
   .toggle-hint {
     font-size: 13px;
-    color: #9e9e9e;
+    color: var(--frc-dash-texto-2);
     margin: 6px 0 0 50px;
   }
 

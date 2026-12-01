@@ -1,7 +1,7 @@
 <app-generic-list titulo="Devoluciones" (adicionar)="onAdd()" (filtrar)="onFilter()"
   (resetFiltro)="onResetFiltro()"
   [isAdicionar]="mainService?.usuarioActual?.roles.includes('ADMIN') || mainService?.usuarioActual?.roles.includes('CREAR TRANSFERENCIA') ? true : false">
-  <div filtros fxLayout="column" style="width: 100%">
+  <div filtros fxLayout="column" class="ancho-100">
     <div fxLayout="row wrap" fxLayoutGap="10px">
       <mat-form-field fxFlex="25">
         <mat-label>Proveedor</mat-label>
@@ -38,7 +38,7 @@
 
       <mat-form-field fxFlex="25">
         <mat-label>Rango de fecha</mat-label>
-        <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" style="font-size: 1em; width: 100%">
+        <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" class="ancho-100" style="font-size: 1em">
           <input matStartDate formControlName="inicio" placeholder="Inicio" [max]="today" />
           <input matEndDate formControlName="fin" placeholder="Fin" [max]="today" />
         </mat-date-range-input>
@@ -48,61 +48,61 @@
     </div>
   </div>
 
-  <div table style="height: 100%" fxLayout="column"
+  <div table class="alto-100" fxLayout="column"
     fxLayoutAlign="space-between start">
-    <table mat-table [dataSource]="pag.items$" class="mat-elevation-z8" style="width: 100%">
+    <table mat-table [dataSource]="pag.items$" class="mat-elevation-z8 ancho-100">
       <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 8%">Id</th>
-        <td mat-cell *matCellDef="let devolucion" style="text-align: center; width: 8%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-8">Id</th>
+        <td mat-cell *matCellDef="let devolucion" class="texto-centro ancho-8">
           {{ devolucion.id }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="tipo">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 15%">Tipo</th>
-        <td mat-cell *matCellDef="let devolucion" style="text-align: center; width: 15%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-15">Tipo</th>
+        <td mat-cell *matCellDef="let devolucion" class="texto-centro ancho-15">
           {{ devolucion?.tipo | enumToString }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="proveedor">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 20%">Proveedor</th>
-        <td mat-cell *matCellDef="let devolucion" style="text-align: center; width: 20%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-20">Proveedor</th>
+        <td mat-cell *matCellDef="let devolucion" class="texto-centro ancho-20">
           {{ devolucion?.proveedor?.persona?.nombre | uppercase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="sucursal">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 15%">Sucursal</th>
-        <td mat-cell *matCellDef="let devolucion" style="text-align: center; width: 15%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-15">Sucursal</th>
+        <td mat-cell *matCellDef="let devolucion" class="texto-centro ancho-15">
           {{ devolucion?.sucursalOrigen?.nombre | uppercase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 12%">Estado</th>
-        <td mat-cell *matCellDef="let devolucion" style="text-align: center; width: 12%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-12">Estado</th>
+        <td mat-cell *matCellDef="let devolucion" class="texto-centro ancho-12">
           {{ devolucion?.estado | enumToString | titlecase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="resolucion">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 12%">Resolución</th>
-        <td mat-cell *matCellDef="let devolucion" style="text-align: center; width: 12%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-12">Resolución</th>
+        <td mat-cell *matCellDef="let devolucion" class="texto-centro ancho-12">
           {{ devolucion?.resolucion ? (devolucion?.resolucion | enumToString | titlecase) : "-" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="fecha">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 13%">Fecha</th>
-        <td mat-cell *matCellDef="let devolucion" style="text-align: center; width: 13%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-13">Fecha</th>
+        <td mat-cell *matCellDef="let devolucion" class="texto-centro ancho-13">
           {{ devolucion?.fecha | date : "short" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef style="width: 5%; text-align: center">...</th>
-        <td mat-cell *matCellDef="let devolucion" style="text-align: center; width: 5%">
+        <th mat-header-cell *matHeaderCellDef class="ancho-5 texto-centro">...</th>
+        <td mat-cell *matCellDef="let devolucion" class="texto-centro ancho-5">
           <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
             <mat-icon>more_vert</mat-icon>
           </button>
@@ -115,6 +115,6 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
-    <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

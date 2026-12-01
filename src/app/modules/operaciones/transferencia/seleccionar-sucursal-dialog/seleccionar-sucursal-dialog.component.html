@@ -1,28 +1,28 @@
 <div
   fxLayout="column"
-  style="width: 100%; height: 100%; padding: 10px"
+  class="ancho-100 alto-100 relleno-10"
   fxLayoutGap="10px"
 >
   <br />
-  <div style="width: 100%; text-align: center; font-size: 1.5em">
+  <div class="ancho-100 texto-centro" style="font-size: 1.5em">
     Seleccionar origen y destino
   </div>
   <div
     fxFlex="80"
     fxLayout="row"
-    style="width: 100%; height: 100%"
+    class="ancho-100 alto-100"
     fxLayoutGap="10px"
   >
     <mat-card
       fxFlex="50%"
       fxLayout="column"
-      style="width: 100%"
+      class="ancho-100"
       fxLayoutAlign="start center"
     >
       <br />
-      <div style="width: 100%; text-align: center">Sucursal de origen:</div>
-      <div fxFlex="10%" style="width: 100%">
-        <mat-form-field style="width: 100%">
+      <div class="ancho-100 texto-centro">Sucursal de origen:</div>
+      <div fxFlex="10%" class="ancho-100">
+        <mat-form-field class="ancho-100">
           <mat-label>Buscar</mat-label>
           <input
             type="text"
@@ -32,7 +32,7 @@
           />
         </mat-form-field>
       </div>
-      <div fxFlex="80" style="width: 100%; overflow-y: scroll">
+      <div fxFlex="80" class="ancho-100" style="overflow-y: scroll">
         <mat-list>
           <mat-list-item
             *ngFor="let sucursal of filteredOrigenSucursalList"
@@ -47,13 +47,13 @@
     <mat-card
       fxFlex="50%"
       fxLayout="column"
-      style="width: 100%"
+      class="ancho-100"
       fxLayoutAlign="start center"
     >
       <br />
-      <div style="width: 100%; text-align: center">Sucursal de destino:</div>
-      <div fxFlex="10%" style="width: 100%">
-        <mat-form-field style="width: 100%">
+      <div class="ancho-100 texto-centro">Sucursal de destino:</div>
+      <div fxFlex="10%" class="ancho-100">
+        <mat-form-field class="ancho-100">
           <mat-label>Buscar</mat-label>
           <input
             type="text"
@@ -63,7 +63,7 @@
           />
         </mat-form-field>
       </div>
-      <div fxFlex="80" style="width: 100%; overflow-y: scroll">
+      <div fxFlex="80" class="ancho-100" style="overflow-y: scroll">
         <mat-list>
           <mat-list-item
             *ngFor="let sucursal of filteredDestinoSucursalList"
@@ -79,14 +79,15 @@
   <div
     fxFlex="10"
     fxLayout="row"
-    style="font-size: large; height: 100%"
+    class="alto-100"
+    style="font-size: large"
     fxLayoutAlign="space-around center"
   >
     <div
       fxFlex="30"
       fxLayout="row"
       fxLayoutAlign="center center"
-      style="text-align: center; height: 100%"
+      class="texto-centro alto-100"
     >
       {{ selectedSucursalOrigen?.id }} -
       {{ selectedSucursalOrigen?.nombre | uppercase }}
@@ -97,14 +98,15 @@
         selectedSucursalOrigen == null && selectedSucursalDestino == null
       "
       [@slideInOut]="iconState"
-      style="font-size: x-large; width: 100%"
+      class="ancho-100"
+      style="font-size: x-large"
       >local_shipping</mat-icon
     >
     <div
       fxFlex="30"
       fxLayout="row"
       fxLayoutAlign="center center"
-      style="text-align: center"
+      class="texto-centro"
     >
       {{ selectedSucursalDestino?.id }} -
       {{ selectedSucursalDestino?.nombre | uppercase }}
@@ -113,18 +115,18 @@
   <div
     fxFlex="10"
     fxLayout="row"
-    style="width: 100%; text-align: center; height: 100%"
+    class="ancho-100 texto-centro alto-100"
     fxLayoutGap="10px"
     fxLayoutAlign="center center"
   >
-    <div fxFlex="20" style="height: 100%;">
+    <div fxFlex="20" class="alto-100">
       <app-boton
         color="primary"
         nombre="Cancelar"
         (clickEvent)="onCancelar()"
       ></app-boton>
     </div>
-    <div fxFlex="20" style="height: 100%;">
+    <div fxFlex="20" class="alto-100">
       <app-boton
         color="accent"
         nombre="Confirmar"

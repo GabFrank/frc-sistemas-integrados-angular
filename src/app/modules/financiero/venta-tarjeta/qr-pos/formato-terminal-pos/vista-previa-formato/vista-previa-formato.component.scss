@@ -29,7 +29,7 @@
 }
 
 .col-titulo {
-  color: #9e9e9e;
+  color: var(--frc-dash-texto-2);
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -45,7 +45,7 @@
   padding-bottom: 4px;
 
   &::-webkit-scrollbar { height: 6px; }
-  &::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 3px; }
+  &::-webkit-scrollbar-thumb { background: rgba(var(--frc-tinta), 0.22); border-radius: 3px; }
 }
 
 .tira-caja {
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 3px;
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(var(--frc-tinta), 0.18);
   border-radius: 4px;
   color: inherit;
   cursor: pointer;
@@ -110,7 +110,7 @@
     background: #fff;
   }
 
-  &:hover { border-color: rgba(255, 255, 255, 0.4); }
+  &:hover { border-color: rgba(var(--frc-tinta), 0.4); }
 
   &.elegida {
     border-color: #ff9800;
@@ -128,7 +128,7 @@
   position: relative;
   height: 210px;
   max-width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(var(--frc-tinta), 0.12);
   border-radius: 4px;
   overflow: hidden;
   // Sin esto el lienzo es un item de flex-column y se estira a todo el ancho de la columna: la
@@ -212,7 +212,7 @@
   border-radius: 4px;
 
   &::-webkit-scrollbar { width: 8px; height: 8px; }
-  &::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 4px; }
+  &::-webkit-scrollbar-thumb { background: rgba(var(--frc-tinta), 0.25); border-radius: 4px; }
 }
 
 .lienzo.editando {
@@ -284,8 +284,8 @@
 
   .editor-ancla {
     width: 110px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(var(--frc-tinta), 0.06);
+    border: 1px solid rgba(var(--frc-tinta), 0.18);
     border-radius: 3px;
     color: inherit;
     font-family: 'Roboto Mono', monospace;
@@ -367,7 +367,7 @@
 .sin-muestras,
 .sin-mapa {
   max-width: 300px;
-  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border: 1px dashed rgba(var(--frc-tinta), 0.2);
   border-radius: 4px;
   padding: 14px;
   font-size: 12px;
@@ -382,10 +382,10 @@
 
   th {
     text-align: left;
-    color: #9e9e9e;
+    color: var(--frc-dash-texto-2);
     font-weight: 400;
     padding: 4px 8px 4px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
   }
 
   td { padding: 3px 8px 3px 0; }

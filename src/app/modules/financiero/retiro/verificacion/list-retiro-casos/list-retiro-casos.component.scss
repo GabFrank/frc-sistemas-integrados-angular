@@ -72,7 +72,7 @@
   overflow: hidden;
 }
 
-::ng-deep .tabla-card .mat-mdc-card-content {
+:host ::ng-deep .tabla-card .mat-mdc-card-content {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -87,7 +87,7 @@
   th.mat-mdc-header-cell {
     position: sticky;
     top: 0;
-    background: #424242;
+    background: var(--frc-superficie-elevada);
     z-index: 2;
   }
 }
@@ -182,9 +182,9 @@ tr.resaltada td {
   font-size: 11px;
 
   &.sin {
-    border-color: rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.06);
-    color: rgba(255, 255, 255, 0.6);
+    border-color: rgba(var(--frc-tinta), 0.22);
+    background: rgba(var(--frc-tinta), 0.06);
+    color: rgba(var(--frc-tinta), 0.6);
   }
 }
 

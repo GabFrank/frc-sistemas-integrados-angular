@@ -6,7 +6,7 @@
   (resetFiltro)="onResetFiltro()">
 
   <!-- Filtros -->
-  <div filtros fxLayout="row wrap" fxLayoutGap="10px" style="width: 100%">
+  <div filtros fxLayout="row wrap" fxLayoutGap="10px" class="ancho-100">
     <mat-form-field appearance="outline" fxFlex="200px">
       <mat-label>Nombre</mat-label>
       <input matInput [formControl]="nombreControl" (keyup.enter)="onFiltrar()" />
@@ -31,47 +31,47 @@
   </div>
 
   <!-- Tabla -->
-  <div table style="height: 100%; width: 100%" fxLayout="column" fxLayoutAlign="space-between stretch">
-    <table mat-table [dataSource]="dataSource" style="width: 100%;">
+  <div table class="alto-100 ancho-100" fxLayout="column" fxLayoutAlign="space-between stretch">
+    <table mat-table [dataSource]="dataSource" class="ancho-100">
 
       <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">ID</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.id }}</td>
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">ID</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.id }}</td>
       </ng-container>
 
       <ng-container matColumnDef="nombre">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">Nombre</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.nombre }}</td>
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Nombre</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.nombre }}</td>
       </ng-container>
 
       <ng-container matColumnDef="sucursal">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">Sucursal</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.sucursal?.nombre || '-' }}</td>
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Sucursal</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.sucursal?.nombre || '-' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="responsable">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">Responsable</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.responsable?.persona?.nombre || row.usuario?.persona?.nombre || '-' }}</td>
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Responsable</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.responsable?.persona?.nombre || row.usuario?.persona?.nombre || '-' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="saldoGs">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">Saldo Gs.</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.saldoGs | number:'1.0-0' }}</td>
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Saldo Gs.</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.saldoGs | number:'1.0-0' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="saldoRs">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">Saldo R$</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.saldoRs | number:'1.2-2' }}</td>
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Saldo R$</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.saldoRs | number:'1.2-2' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="saldoDs">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">Saldo U$D</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.saldoDs | number:'1.2-2' }}</td>
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Saldo U$D</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.saldoDs | number:'1.2-2' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="activo">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">Estado</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Estado</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">
           <mat-icon [style.color]="row.activo ? '#4caf50' : '#f44336'">
             {{ row.activo ? 'check_circle' : 'cancel' }}
           </mat-icon>
@@ -79,8 +79,8 @@
       </ng-container>
 
       <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center;">Acciones</th>
-        <td mat-cell *matCellDef="let row" style="text-align: center;">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Acciones</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">
           <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
             <mat-icon>more_vert</mat-icon>
           </button>
@@ -114,7 +114,7 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 
-    <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 
 </app-generic-list>
