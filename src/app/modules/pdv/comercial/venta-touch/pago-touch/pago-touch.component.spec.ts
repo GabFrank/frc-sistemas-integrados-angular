@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { PagoTouchComponent } from './pago-touch.component';
 import { AddFacturaLegalDialogComponent } from '../../../../financiero/factura-legal/add-factura-legal-dialog/add-factura-legal-dialog.component';
 import { DescuentoDialogComponent } from './descuento-dialog/descuento-dialog.component';
+import { AddVentaCreditoDialogComponent } from '../../../../financiero/venta-credito/add-venta-credito-dialog/add-venta-credito-dialog.component';
+import { of } from 'rxjs';
 
 describe('PagoTouchComponent', () => {
   let component: PagoTouchComponent;
@@ -312,5 +314,320 @@ describe('PagoTouchComponent: descuento del cliente en un delivery', () => {
     c.onDescuento();
     expect(abiertos[0].data.valorTotal).toBe(110000);
     expect(abiertos[0].data.tope).toBe(11000);
+  });
+});
+
+/**
+ * El descuento del cliente pedido desde la factura, una vez registrado, vuelve a la factura para emitir. Con la
+ * factura ligada y saldo pendiente se abre sola al cierre. Componente sin levantar, Object.create.
+ */
+describe('PagoTouchComponent: la factura se reabre tras el descuento del cliente', () => {
+  let c: any;
+  let avisos: string[];
+  let abiertos: { componente: any; data: any }[];
+  /** Lo que devuelve cada diálogo, en orden; sin más respuestas, el diálogo queda abierto (no llama). */
+  let respuestas: any[];
+  let cerrado: boolean;
+
+  const linea = (valor: number, extra: object) =>
+    Object.assign({ valor, moneda: { cambio: 1 }, descuento: false, aumento: false, pago: true }, extra);
+  const clienteConTope = { id: 9, nombre: 'CLIENTE', descuentoTopePorcentaje: 25 };
+
+  beforeEach(() => {
+    c = Object.create(PagoTouchComponent.prototype);
+    avisos = [];
+    abiertos = [];
+    respuestas = [];
+    cerrado = false;
+    c.cobroDetalleList = [];
+    c.data = { valor: 100000, itemList: [] };
+    c.configCobro = { descuentoConTope: true, descuentoTopePorcentaje: 10 };
+    c.configFactura = 'ok';
+    c.configTarjeta = 'ok';
+    c.finalizarConFacturaHabilitado = true;
+    c.esOtraMoneda = false;
+    c.facturado = false;
+    c.isDialogOpen = false;
+    c.cobroDeliveryEnVuelo = false;
+    c.ventaTarjetaHabilitada = false;
+    c.selectedCliente = null;
+    c.selectedFormaPago = { id: 1, descripcion: 'EFECTIVO' };
+    c.monedaEmpresa = () => ({ id: 1, cambio: 1 });
+    c.hayTarjetaNueva = () => false;
+    c.saldoCero = () => false;
+    c.formGroup = {
+      get: () => ({ value: 100000 }),
+      controls: { saldo: { value: 100000 }, valor: { setValue: () => {} } },
+    };
+    c.notificacionSnackbar = { openWarn: (texto: string) => avisos.push(texto) };
+    c.setFocusToValorInput = () => {};
+    c.cerrarConRespuesta = () => (cerrado = true);
+    c.matDialog = {
+      open: (componente: any, config: any) => {
+        abiertos.push({ componente, data: config?.data });
+        const hay = respuestas.length > 0;
+        const res = respuestas.shift();
+        return { afterClosed: () => ({ subscribe: (fn: (r: any) => void) => { if (hay) fn(res); } }) };
+      },
+    };
+    // Lo que hace addCobroDetalle con un descuento: registra la línea (y la del cliente si es su F9).
+    c.addCobroDetalle = (valor: number) => {
+      const item = linea(valor, { descuento: true, pago: false, formaPago: { descripcion: 'EFECTIVO' } });
+      c.cobroDetalleList.push(item);
+      if (c.registrandoDescuentoCliente) c.registrarLineaDescuentoCliente(item, c.descuentoClienteEnCurso);
+    };
+  });
+
+  const facturas = () => abiertos.filter((a) => a.componente === AddFacturaLegalDialogComponent).length;
+
+  it('factura no ligada: registrado el descuento, la factura se reabre sola con el cliente', fakeAsync(() => {
+    c.finalizarConFacturaHabilitado = false;
+    respuestas = [{ pedirDescuento: true, cliente: clienteConTope }, 20000];
+    c.onFactura();
+    expect(abiertos[1].componente).toBe(DescuentoDialogComponent);
+    expect(facturas()).toBe(1);
+    tick();
+    expect(facturas()).toBe(2);
+    expect(abiertos[2].data.clientePrecargado).toBe(clienteConTope);
+    expect(abiertos[2].data.descuentoCobro).toBe(20000);
+  }));
+
+  it('factura ligada con saldo cero: se reabre para emitir', fakeAsync(() => {
+    c.saldoCero = () => true;
+    respuestas = [{ pedirDescuento: true, cliente: clienteConTope }, 20000];
+    c.onFactura();
+    tick();
+    expect(facturas()).toBe(2);
+    expect(abiertos[2].data.puedeEmitir).toBeTrue();
+  }));
+
+  it('cancelar el DescuentoDialog no reabre nada', fakeAsync(() => {
+    c.finalizarConFacturaHabilitado = false;
+    respuestas = [{ pedirDescuento: true, cliente: clienteConTope }, null];
+    c.onFactura();
+    tick();
+    expect(facturas()).toBe(1);
+    expect(c.lineaDescuentoCliente).toBeFalsy();
+  }));
+
+  it('factura ligada con saldo pendiente: avisa y la abre sola al cierre, una vez', fakeAsync(() => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteConTope }, 20000];
+    c.onFactura();
+    tick();
+    expect(facturas()).toBe(1);
+    expect(avisos).toEqual(['Complete el pago: la factura se abre sola al llegar a saldo 0.']);
+
+    // Pago completo: el cierre abre la factura en lugar del aviso.
+    c.cobroDetalleList.push(linea(80000, { formaPago: { descripcion: 'EFECTIVO' } }));
+    c.saldoCero = () => true;
+    c.onFinalizar(null, null, false);
+    expect(facturas()).toBe(2);
+    expect(abiertos[2].data.puedeEmitir).toBeTrue();
+    expect(cerrado).toBeFalse();
+
+    // La cerró sin emitir: vuelve el aviso de siempre.
+    c.isDialogOpen = false;
+    avisos = [];
+    c.onFinalizar(null, null, false);
+    expect(facturas()).toBe(2);
+    expect(avisos).toEqual(['Emita la factura (F12) o quite el descuento del cliente.']);
+    expect(cerrado).toBeFalse();
+    tick();
+  }));
+
+  it('un cierre a crédito que no es convenio no abre la factura', fakeAsync(() => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteConTope }, 20000];
+    c.onFactura();
+    tick();
+    c.cobroDetalleList.push(linea(80000, { formaPago: { descripcion: 'FIRMA' } }));
+    avisos = [];
+    c.onFinalizar({ cliente: { id: 9 } }, []);
+    expect(facturas()).toBe(1);
+    expect(avisos).toEqual(['Emita la factura (F12) o quite el descuento del cliente.']);
+    tick();
+  }));
+
+  it('quitar la línea del cliente olvida la factura pendiente', fakeAsync(() => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteConTope }, 20000];
+    c.onFactura();
+    tick();
+    c.valorParcialPagado = 20000;
+    c.factorDeLinea = () => 1;
+    c.factorDe = () => 1;
+    c.formGroup.controls.saldo.setValue = () => {};
+    c.onDeleteItem(c.lineaDescuentoCliente, 0);
+    expect(c.lineaDescuentoCliente).toBeNull();
+    expect(c.facturaAlCompletarPago).toBeFalse();
+    tick();
+  }));
+});
+
+/**
+ * Convenio con el descuento del cliente: solo clientes con tope propio; el convenio se reabre con el saldo que queda
+ * y cierra sin factura. Componente sin levantar, Object.create.
+ */
+describe('PagoTouchComponent: descuento del cliente en convenio', () => {
+  let c: any;
+  let avisos: string[];
+  let abiertos: { componente: any; data: any }[];
+  let respuestas: any[];
+  let finalizado: any[];
+  let cerrado: boolean;
+  let consultado: any;
+
+  const linea = (valor: number, extra: object) =>
+    Object.assign({ valor, moneda: { cambio: 1 }, descuento: false, aumento: false, pago: true }, extra);
+  const efectivo = { id: 1, descripcion: 'EFECTIVO' };
+  const convenio = { id: 3, descripcion: 'CONVENIO' };
+  const clienteDelCredito = { id: 9, saldo: 500000, persona: { id: 90 } };
+
+  beforeEach(() => {
+    c = Object.create(PagoTouchComponent.prototype);
+    avisos = [];
+    abiertos = [];
+    respuestas = [];
+    finalizado = null;
+    cerrado = false;
+    consultado = { id: 9, descuentoTopePorcentaje: 25 };
+    c.cobroDetalleList = [];
+    c.data = { valor: 100000, itemList: [] };
+    c.configCobro = { descuentoConTope: true, descuentoTopePorcentaje: 10 };
+    c.esOtraMoneda = false;
+    c.facturado = false;
+    c.isDialogOpen = false;
+    c.cobroDeliveryEnVuelo = false;
+    c.ventaTarjetaHabilitada = false;
+    c.hayTarjetaNueva = () => false;
+    c.selectedCliente = null;
+    c.formaPagoList = [efectivo, convenio];
+    c.selectedFormaPago = efectivo;
+    c.setFormaPago = (d: string) => (c.selectedFormaPago = c.formaPagoList.find((f: any) => f.descripcion == d));
+    c.monedas = [{ id: 1, denominacion: 'GUARANI', cambio: 1 }];
+    c.saldoCero = () => false;
+    c.formGroup = {
+      get: () => ({ value: 100000 }),
+      controls: { saldo: { value: 100000 }, valor: { setValue: () => {} } },
+    };
+    c.notificacionSnackbar = { openWarn: (texto: string) => avisos.push(texto) };
+    c.setFocusToValorInput = () => {};
+    c.cerrarConRespuesta = () => (cerrado = true);
+    c.clienteService = { onGetById: () => of(consultado) };
+    c.matDialog = {
+      open: (componente: any, config: any) => {
+        abiertos.push({ componente, data: config?.data });
+        const hay = respuestas.length > 0;
+        const res = respuestas.shift();
+        return { afterClosed: () => ({ subscribe: (fn: (r: any) => void) => { if (hay) fn(res); } }) };
+      },
+    };
+    c.addCobroDetalle = (valor: number) => {
+      const item = linea(valor, { descuento: true, pago: false, formaPago: efectivo });
+      c.cobroDetalleList.push(item);
+      // El saldo baja con el descuento.
+      c.formGroup.controls.saldo.value -= valor;
+      if (c.registrandoDescuentoCliente) c.registrarLineaDescuentoCliente(item, c.descuentoClienteEnCurso);
+    };
+  });
+
+  const convenios = () => abiertos.filter((a) => a.componente === AddVentaCreditoDialogComponent);
+
+  it('solo el convenio ofrece el descuento, con el cliente del cobro precargado', () => {
+    c.selectedCliente = clienteDelCredito;
+    c.onConvenioClick();
+    expect(convenios().length).toBe(1);
+    expect(convenios()[0].data.permitirDescuento).toBeTrue();
+    expect(convenios()[0].data.clientePrecargado).toBe(clienteDelCredito);
+
+    c.isDialogOpen = false;
+    c.onFirmaClick();
+    expect(convenios()[1].data.permitirDescuento).toBeUndefined();
+  });
+
+  it('pedido en el convenio: descuento con el tope fresco del cliente y el convenio se reabre con el nuevo saldo', fakeAsync(() => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }, 25000];
+    c.onConvenioClick();
+    expect(abiertos[1].componente).toBe(DescuentoDialogComponent);
+    expect(abiertos[1].data.tope).toBe(25000);
+    expect(c.selectedCliente.descuentoTopePorcentaje).toBe(25);
+    expect(c.selectedCliente.saldo).toBe(500000);
+    tick();
+    expect(convenios().length).toBe(2);
+    expect(convenios()[1].data.valor).toBe(75000);
+    expect(convenios()[1].data.clientePrecargado.id).toBe(9);
+    expect(avisos).toEqual([]);
+  }));
+
+  it('cliente sin tope propio: avisa y reabre el convenio con él, sin descuento', () => {
+    consultado = { id: 9, descuentoTopePorcentaje: null };
+    respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }];
+    c.onConvenioClick();
+    expect(avisos).toEqual(['Este cliente no tiene descuento habilitado.']);
+    expect(convenios().length).toBe(2);
+    expect(convenios()[1].data.clientePrecargado.id).toBe(9);
+    expect(abiertos.some((a) => a.componente === DescuentoDialogComponent)).toBeFalse();
+  });
+
+  it('con un descuento ya cargado avisa el de siempre', () => {
+    const otro = linea(5000, { descuento: true, pago: false, formaPago: efectivo });
+    c.lineaDescuentoCliente = otro;
+    c.cobroDetalleList = [otro];
+    respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }];
+    c.onConvenioClick();
+    expect(avisos).toEqual(['Ya hay un descuento en este cobro; quítelo para aplicar el del cliente.']);
+    expect(convenios().length).toBe(1);
+  });
+
+  it('cualquier otra línea sigue bloqueando el convenio (también la de los descuentos por producto)', () => {
+    const precargada = linea(5000, { descuento: true, pago: false, formaPago: efectivo });
+    c.lineaDescuentoPrecargada = precargada;
+    c.cobroDetalleList = [precargada];
+    c.onConvenioClick();
+    expect(avisos).toEqual(['No se puede aplicar descuento a una venta por convenio.']);
+    expect(convenios().length).toBe(0);
+  });
+
+  it('confirmado con el mismo cliente cierra por convenio sin pedir factura', fakeAsync(() => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }, 25000,
+      { ventaCredito: { cliente: clienteDelCredito }, itens: [], factura: true }];
+    c.onConvenioClick();
+    tick();
+    expect(cerrado).toBeTrue();
+    expect(avisos).toEqual([]);
+    const lineaConvenio = c.cobroDetalleList.find((l: any) => l.formaPago?.descripcion == 'CONVENIO');
+    expect(lineaConvenio.valor).toBe(75000);
+    tick();
+  }));
+
+  it('confirmado con otro cliente se bloquea', fakeAsync(() => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }, 25000,
+      { ventaCredito: { cliente: { id: 77, saldo: 500000 } }, itens: [] }];
+    c.onConvenioClick();
+    tick();
+    expect(cerrado).toBeFalse();
+    expect(avisos).toEqual(['El descuento es de otro cliente: confirme el convenio con ese cliente o quite el descuento.']);
+    expect(c.cobroDetalleList.some((l: any) => l.formaPago?.descripcion == 'CONVENIO')).toBeFalse();
+    tick();
+  }));
+
+  it('un descuento del cliente sin tope propio (pedido desde la factura) no cierra por convenio', () => {
+    const delCliente = linea(8000, { descuento: true, pago: false, formaPago: efectivo });
+    c.lineaDescuentoCliente = delCliente;
+    c.clienteDelDescuento = { id: 9, descuentoTopePorcentaje: null };
+    c.cobroDetalleList = [delCliente];
+    respuestas = [{ ventaCredito: { cliente: clienteDelCredito }, itens: [] }];
+    c.onConvenioClick();
+    expect(cerrado).toBeFalse();
+    expect(avisos).toEqual(['No se puede aplicar descuento a una venta por convenio.']);
+  });
+
+  it('un descuento sobre el tope del cliente no cierra por convenio', () => {
+    const delCliente = linea(30000, { descuento: true, pago: false, formaPago: efectivo });
+    c.lineaDescuentoCliente = delCliente;
+    c.clienteDelDescuento = { id: 9, descuentoTopePorcentaje: 25 };
+    c.cobroDetalleList = [delCliente];
+    respuestas = [{ ventaCredito: { cliente: clienteDelCredito }, itens: [] }];
+    c.onConvenioClick();
+    expect(cerrado).toBeFalse();
+    expect(avisos).toEqual(['El descuento supera el tope de 25%.']);
   });
 });
