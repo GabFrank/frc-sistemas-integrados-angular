@@ -10,7 +10,9 @@ import { PaginacionLista } from '../../../../shared/components/paginacion/pagina
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { CajaVirtual, ordenarSucursales, parseListaJson } from '../caja-virtual.model';
 import { CajaVirtualService } from '../caja-virtual.service';
-import { Retiro, formatMontosRetiro, PREGUNTA_RETIROS_DE_LA_CAJA, textoRetiroIngresado } from '../../retiro/retiro.model';
+import { CajaSinRetiro, Retiro, formatMontosRetiro, nombreCajaSinRetiro, PREGUNTA_RETIROS_DE_LA_CAJA,
+  textoCajaSinRetiroIngresada, textoRetiroIngresado } from '../../retiro/retiro.model';
+import { IngresarCajaSinRetiroDialogComponent, IngresarCajaSinRetiroDialogData } from '../ingresar-caja-sin-retiro-dialog/ingresar-caja-sin-retiro-dialog.component';
 import { RetiroService } from '../../retiro/retiro.service';
 import { Sucursal } from '../../../empresarial/sucursal/sucursal.model';
 import { SucursalService } from '../../../empresarial/sucursal/sucursal.service';
@@ -58,8 +60,8 @@ export class IngresarRetiroCajaMayorDialogComponent implements OnInit {
   desdeControl = new FormControl(null);
   hastaControl = new FormControl(null);
   sucursalList: Sucursal[] = [];
-  /** Rol acotado: solo se listan los retiros que la caja destino puede recibir. */
-  private acotado = false;
+  /** Rol acotado: solo se listan los retiros que la caja destino puede recibir, y no carga cajas sin retiro. */
+  acotado = false;
 
   // Selección multi por clave `${id}_${sucursalId}`.
   seleccionados = new Map<string, RetiroRow>();
@@ -224,6 +226,10 @@ export class IngresarRetiroCajaMayorDialogComponent implements OnInit {
   /** «Caja #N (sucursal): retiro #X procesado en … por …», los primeros AVISOS_VISIBLES. */
   avisosProcesados: string[] = [];
   avisosProcesadosExtra = 0;
+  /** Cajas buscadas que cerraron sin retiros y todavía no se ingresaron: llevan el botón «Ingresar montos». */
+  cajasSinRetiro: (CajaSinRetiro & { _nombre: string })[] = [];
+  /** Cajas buscadas ya ingresadas sin retiro: van en el aviso de procesados. */
+  avisosSinRetiro: string[] = [];
   /** Caja y sucursal del último aviso pedido: al paginar no cambian y el aviso no se vuelve a pedir. */
   private claveProcesados: string = null;
   private procesadosId = 0;
@@ -239,8 +245,21 @@ export class IngresarRetiroCajaMayorDialogComponent implements OnInit {
     // Se vacía antes de pedir: el aviso de la caja anterior no puede quedar sobre la tabla de la nueva.
     this.avisosProcesados = [];
     this.avisosProcesadosExtra = 0;
+    this.cajasSinRetiro = [];
+    this.avisosSinRetiro = [];
     const id = ++this.procesadosId;
     if (!Number.isFinite(cajaId)) return;
+    // Una caja sin retiros no está en la tabla: sin esto no hay cómo ingresar su plata.
+    // Un central sin la query falla y no aparece nada, igual que el aviso.
+    this.retiroService.onGetCajasSinRetiro(cajaId, sucId, destinoId).pipe(untilDestroyed(this)).subscribe({
+      next: lista => {
+        if (id !== this.procesadosId || !lista?.length) return;
+        this.cajasSinRetiro = lista.filter(c => !c.cajaVirtualNombre).map(c => ({ ...c, _nombre: nombreCajaSinRetiro(c) }));
+        this.avisosSinRetiro = lista.filter(c => !!c.cajaVirtualNombre).map(textoCajaSinRetiroIngresada);
+      },
+      // La clave la maneja el aviso de procesados: soltarla acá repetiría las dos consultas en cada página.
+      error: () => {},
+    });
     this.retiroService.onGetIngresadosDeCaja(cajaId, sucId, destinoId).pipe(untilDestroyed(this)).subscribe({
       next: lista => {
         if (id !== this.procesadosId || !lista?.length) return;
@@ -350,6 +369,19 @@ export class IngresarRetiroCajaMayorDialogComponent implements OnInit {
         this.cargar();
       }
     });
+  }
+
+  /** Abre la carga de montos de una caja cerrada sin retiros; al ingresarla, recarga el aviso. */
+  onIngresarSinRetiro(caja: CajaSinRetiro) {
+    if (this.acotado) return;
+    const data: IngresarCajaSinRetiroDialogData = { cajaVirtual: this.data.cajaVirtual, caja };
+    this.dialog.open(IngresarCajaSinRetiroDialogComponent, { width: '440px', disableClose: true, data })
+      .afterClosed().pipe(untilDestroyed(this)).subscribe(res => {
+        if (res !== true) return;
+        this.huboIngresos = true;
+        this.claveProcesados = null;
+        this.cargar();
+      });
   }
 
   onFiltroChange() {
