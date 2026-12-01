@@ -366,6 +366,45 @@ describe('AddFacturaLegalDialogComponent: descuento F9 desde el cobro (tope por 
     expect(emisiones.length).toBe(1);
     expect('descuentoCobro' in emisiones[0]).toBeFalse();
   });
+
+  it('descuentoCobro 0 tampoco viaja en el input', () => {
+    crear({ descuento: 25000, descuentoCobro: 0 });
+    component.ngOnInit();
+    component.onSaveFactura();
+    expect(emisiones.length).toBe(1);
+    expect('descuentoCobro' in emisiones[0]).toBeFalse();
+  });
+
+  it('sin descuentoCobro emite aunque el cliente tenga tope (cuenta como 0)', () => {
+    crear({ descuento: 30000 });
+    component.ngOnInit();
+    cargarItems(component, 100000);
+    component.selectedCliente = clienteConTope(5);
+    component.onGuardar();
+    expect(avisos).toEqual([]);
+    expect(verificaciones).toBe(1);
+  });
+
+  it('tolera 1 unidad sobre el tope, como el filial', () => {
+    crear({ descuento: 25001, descuentoCobro: 25001 });
+    component.ngOnInit();
+    cargarItems(component, 100000);
+    component.selectedCliente = clienteConTope(25);
+    component.onGuardar();
+    expect(avisos).toEqual([]);
+    expect(verificaciones).toBe(1);
+  });
+
+  it('pasada la tolerancia de 1 unidad no emite', () => {
+    crear({ descuento: 25001.01, descuentoCobro: 25001.01 });
+    component.ngOnInit();
+    cargarItems(component, 100000);
+    const cliente = clienteConTope(25);
+    component.selectedCliente = cliente;
+    component.onGuardar();
+    expect(avisos).toEqual([mensajeTopeDescuento(null, cliente)]);
+    expect(verificaciones).toBe(0);
+  });
 });
 
 describe('AddFacturaLegalDialogComponent: botones del cobro', () => {

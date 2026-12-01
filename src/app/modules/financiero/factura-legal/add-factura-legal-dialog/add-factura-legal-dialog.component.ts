@@ -60,8 +60,8 @@ import { BuscadorService } from "../../../../shared/services/buscador.service";
 import { ConfiguracionCobroService } from "../../configuracion-cobro/configuracion-cobro.service";
 import {
   ConfiguracionCobro,
-  descuentoPermitido,
   mensajeTopeDescuento,
+  topeDescuento,
 } from "../../configuracion-cobro/configuracion-cobro.model";
 
 export interface FacturaLegalData {
@@ -87,9 +87,15 @@ export interface FacturaLegalData {
   puedeEmitir?: boolean;
   /** Cliente ya elegido en el cobro: el diálogo arranca con él cargado, como si se hubiera buscado su RUC. */
   clientePrecargado?: Cliente;
-  /** La parte F9 de `descuento` (sin los descuentos por producto), en la moneda de la empresa. Viaja al filial. */
+  /**
+   * La parte F9 de `descuento` (sin los descuentos por producto), en la moneda de la empresa. Viaja al filial. Solo
+   * llega si es > 0; sin definir = 0.
+   */
   descuentoCobro?: number;
 }
+
+/** Tolerancia del tope de descuento al emitir, la misma del filial: 1 unidad de la moneda de la empresa. */
+const TOLERANCIA_TOPE_CENTESIMOS = 100;
 
 @UntilDestroy()
 @Component({
@@ -240,7 +246,7 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
     this.isServidor = this.data?.isServidor === true;
     this.permitirDescuento = this.data?.permitirDescuento === true;
     this.puedeEmitir = this.data?.puedeEmitir !== false;
-    if (this.data?.permitirDescuento === true || this.data?.descuentoCobro != null) {
+    if (this.data?.permitirDescuento === true || this.data?.descuentoCobro > 0) {
       // El tope global; si falla queda null y solo cuenta el tope propio del cliente.
       this.configuracionCobroService
         .onGetConfiguracionPdv()
@@ -806,13 +812,16 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
       // Falta saldo en el cobro: el diálogo solo sirve para elegir el cliente y pedir el descuento (F9).
       return;
     }
-    if (this.data?.descuentoCobro != null) {
+    if (this.data?.descuentoCobro > 0) {
       // El cliente pudo cambiar entre el F9 y la emisión: el descuento del cobro tiene que entrar en el tope del
       // cliente elegido ahora. Base: el total sin descontar, la suma de los ítems (la misma que emite y que valida el
       // filial como totalFinal + descuento), no el `venta.totalGs` con que arrancó el control.
       this.calcularTotal();
       const totalBruto = this.totalFinalControl.value || 0;
-      if (!descuentoPermitido(this.data.descuentoCobro, totalBruto, this.configCobro, this.selectedCliente)) {
+      // Con la tolerancia del filial (1 unidad de la moneda de la empresa): con otra moneda del PDV el redondeo por
+      // ítem puede dejar el descuento al máximo apenas arriba del tope recalculado acá.
+      const tope = topeDescuento(totalBruto, this.configCobro, this.selectedCliente);
+      if (tope != null && Math.round(this.data.descuentoCobro * 100) > Math.round(tope * 100) + TOLERANCIA_TOPE_CENTESIMOS) {
         this.notificacionService.openWarn(
           mensajeTopeDescuento(this.configCobro, this.selectedCliente)
         );
@@ -1044,7 +1053,7 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
     factura.caja = this.cajaService?.selectedCaja;
     factura.descuento = this.data?.descuento || 0;
     // Solo desde el cobro: sin el dato no viaja (el central no conoce el campo)
-    if (this.data?.descuentoCobro != null) factura.descuentoCobro = this.data.descuentoCobro;
+    if (this.data?.descuentoCobro > 0) factura.descuentoCobro = this.data.descuentoCobro;
     // Solo la venta de un delivery trae id: el filial liga la factura y rechaza otra si ya tiene una (#221)
     factura.venta = this.data?.venta;
 

@@ -110,7 +110,7 @@ import { cuponVencido, DecimalesPorMoneda, HORAS_ANTIGUEDAD_MAXIMA } from "../..
 import { DatosCupon } from "../../../../financiero/venta-tarjeta/qr-pos/formato-qr-pos.model";
 import { CajaService } from "../../../../financiero/pdv/caja/caja.service";
 import { ConfiguracionCobroService } from "../../../../financiero/configuracion-cobro/configuracion-cobro.service";
-import { aumentoPermitido, aumentosRegistradosGs, ConfiguracionCobro, descuentosRegistradosGs, mensajeTopeAumento, mensajeTopeDescuento, topeDescuento } from "../../../../financiero/configuracion-cobro/configuracion-cobro.model";
+import { aumentoPermitido, aumentosRegistradosGs, ConfiguracionCobro, descuentoPermitido, descuentosRegistradosGs, mensajeTopeAumento, mensajeTopeDescuento, topeDescuento } from "../../../../financiero/configuracion-cobro/configuracion-cobro.model";
 import {
   ContextoConsulta,
   TIMEOUT_CONSULTA_DE_FONDO_MS,
@@ -182,6 +182,15 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
    * descuento del cobro (F9): no entra en el `descuentoCobro` que viaja a la factura.
    */
   private lineaDescuentoPrecargada: CobroDetalle = null;
+  /**
+   * La línea de descuento que se registró con el tope del cliente (F9 pedido desde la factura). Ese tope solo
+   * vale con la factura: sin ella el cobro no cierra si el descuento no entra en el tope global.
+   */
+  private lineaDescuentoCliente: CobroDetalle = null;
+  /** Mientras dura el `addCobroDetalle` del F9 del cliente: la línea que se registre es la del cliente. */
+  private registrandoDescuentoCliente = false;
+  /** La tarifa de envío del delivery (en la moneda base) que se sumó a `data.valor`. 0 sin delivery. */
+  private envioDelivery = 0;
   isCredito = false;
   finalizarConFacturaHabilitado = false;
   facturaLegalId: number;
@@ -282,6 +291,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           envio / (cotizacionEmpresa(data.monedaBase, this.monedaEmpresa()) ?? 1), data.monedaBase);
       }
       data.valor += envio;
+      this.envioDelivery = envio;
     }
     if (data?.isCredito == true) this.isCredito = true;
   }
@@ -859,6 +869,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       item.descuento = this.isDescuento;
       item.aumento = this.isAumento;
       item.pago = !this.isVuelto && !this.isDescuento && !this.isAumento;
+      const esDescuentoCliente = this.registrandoDescuentoCliente && item.descuento;
       // Una línea de delivery se guarda al agregarla (antes de finalizar): ya lleva la cotización de su moneda.
       if (this.esOtraMoneda && esLineaNueva && this.data?.delivery != null) {
         const cotizacion = cotizacionEmpresa(item.moneda, this.monedaEmpresa());
@@ -890,6 +901,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
                 item.id = cbRes.id;
                 item.requiereRegistroTarjeta = esLineaNueva;
                 this.cobroDetalleList.push(item);
+                if (esDescuentoCliente) this.lineaDescuentoCliente = item;
                 if (esLineaNueva) this.escanearSiEsTarjeta(item);
               } else {
                 // El filial responde vacío sin guardar nada (p. ej. ya hay un descuento en el cobro)
@@ -908,6 +920,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         // solo para la línea nueva: la terminal de las guardadas se pide al finalizar.
         item.requiereRegistroTarjeta = esLineaNueva || this.data?.delivery != null;
         this.cobroDetalleList.push(item);
+        if (esDescuentoCliente) this.lineaDescuentoCliente = item;
         if (esLineaNueva) abrioEscaneo = this.escanearSiEsTarjeta(item);
       }
     }
@@ -951,6 +964,11 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     // Todos los caminos de cierre pasan por acá (Enter, F10, botón, saldo 0 en addCobroDetalle):
     // es el único lugar donde la regla no se puede saltear.
     if (this.hayTarjetaNueva() && this.bloqueaPorConfig("tarjeta")) {
+      return;
+    }
+    if (this.descuentoClienteSinFactura()) {
+      this.notificacionSnackbar.openWarn("Emita la factura (F12) o quite el descuento del cliente.", 6);
+      setTimeout(() => this.setFocusToValorInput(), 0);
       return;
     }
     if (this.ventaTarjetaHabilitada && this.terminalObligatoria) {
@@ -1301,6 +1319,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
               this.factorDe(this.selectedMoneda)
             );
             this.cobroDetalleList.splice(i, 1);
+            if (item === this.lineaDescuentoCliente) this.lineaDescuentoCliente = null;
             this.setFocusToValorInput();
           }
         });
@@ -1313,8 +1332,23 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         (this.data.valor - this.valorParcialPagado) / this.factorDe(this.selectedMoneda)
       );
       this.cobroDetalleList.splice(i, 1);
+      if (item === this.lineaDescuentoCliente) this.lineaDescuentoCliente = null;
       this.setFocusToValorInput();
     }
+  }
+
+  /**
+   * El tope del cliente solo vale con su factura («el cobro sin factura sigue con el tope global»). Si la línea del
+   * descuento del cliente sigue en el cobro, no se facturó, y el descuento no entra en el tope global (misma cuenta
+   * que el F9 sin cliente), el cobro no se puede cerrar como ticket.
+   */
+  private descuentoClienteSinFactura(): boolean {
+    if (this.lineaDescuentoCliente == null || this.facturado) return false;
+    if (!this.cobroDetalleList?.includes(this.lineaDescuentoCliente)) return false;
+    const descontado = this.esOtraMoneda
+      ? descuentosRegistradosGs(this.cobroDetalleList, (l) => this.factorDeLinea(l))
+      : descuentosRegistradosGs(this.cobroDetalleList);
+    return !descuentoPermitido(descontado, this.data.valor, this.configCobro);
   }
 
   private avisoDescuentoPrecargado = false;
@@ -1350,7 +1384,9 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       this.notificacionSnackbar.openWarn("Ya se aplicó un descuento a esta venta.");
       return;
     }
-    let total = this.data.valor;
+    // Con el cliente en un delivery la base es la suma de los ítems, sin el envío: la misma que usan la factura y el
+    // filial. El F9 sin cliente sigue como siempre (con el envío).
+    let total = cliente != null && this.data?.delivery != null ? this.data.valor - this.envioDelivery : this.data.valor;
     // Tope de Configuración › Cobro en PDV, menos los descuentos que el cobro ya tiene (en la moneda base).
     const topeTotal = topeDescuento(total, this.configCobro, cliente);
     const yaDescontado = this.esOtraMoneda
@@ -1385,7 +1421,12 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           this.isVuelto = false;
           this.isDescuento = true;
           this.formGroup.controls.valor.setValue(res);
-          this.addCobroDetalle(res);
+          this.registrandoDescuentoCliente = cliente != null;
+          try {
+            this.addCobroDetalle(res);
+          } finally {
+            this.registrandoDescuentoCliente = false;
+          }
         }
       });
   }
@@ -1475,25 +1516,30 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     this.isDialogOpen = true;
     let venta = new Venta();
     let descuento = 0;
-    // Solo el descuento del cobro (F9), sin la línea precargada de los descuentos por producto.
+    // Solo el descuento del cobro (F9), sin la línea precargada de los descuentos por producto. En un delivery,
+    // solo la línea del descuento del cliente: las guardadas que se reabren no se pidieron con su tope.
     let descuentoCobro = 0;
+    const esDelivery = this.data?.delivery != null;
     const empresa = this.monedaEmpresa();
     this.cobroDetalleList?.forEach((c) => {
       // Guaraníes de siempre; con otra moneda del PDV, en la moneda de la empresa (la factura va en ella).
       const unidad = this.esOtraMoneda ? (cotizacionEmpresa(c.moneda, empresa) ?? 0) : c.moneda.cambio;
       if (c.descuento) {
         descuento += c.valor * unidad;
-        if (c !== this.lineaDescuentoPrecargada) descuentoCobro += c.valor * unidad;
+        const delCobro = esDelivery ? c === this.lineaDescuentoCliente : c !== this.lineaDescuentoPrecargada;
+        if (delCobro) descuentoCobro += c.valor * unidad;
       }
       if (c.aumento) {
         descuento -= c.valor * unidad;
       }
     });
+    // Sin descuento del cobro la clave no viaja: un filial sin el campo rechazaría la factura.
+    const conDescuentoCobro = descuentoCobro > 0 ? { descuentoCobro } : {};
     venta.totalGs = this.formGroup.get("valorTotal").value;
     // Con el id de la venta del delivery el filial no emite otra si PARA ENTREGA ya la facturó (#221)
     venta.id = this.data?.delivery?.venta?.id;
     if (!this.esOtraMoneda) {
-      this.abrirDialogoFactura(venta, this.data.itemList, descuento, { puedeEmitir, descuentoCobro });
+      this.abrirDialogoFactura(venta, this.data.itemList, descuento, { puedeEmitir, ...conDescuentoCobro });
       return;
     }
     // Otra moneda del PDV: totales y precios llevados a la moneda de la empresa, y la factura en la moneda de
@@ -1521,7 +1567,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           venta, items, descuento,
           {
             puedeEmitir,
-            descuentoCobro,
+            ...conDescuentoCobro,
             ...(tipoCambio != null && tipoCambio !== 1 ? { monedaFacturacion: moneda, tipoCambioFacturacion: tipoCambio } : {}),
           }
         );
