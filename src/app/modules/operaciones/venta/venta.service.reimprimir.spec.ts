@@ -107,4 +107,14 @@ describe("VentaService.onReimprimirVenta", () => {
       done();
     });
   });
+
+  it("PDV por servidor (filial): la mutation de siempre, sin el contexto de impresión", (done) => {
+    svc.onReimprimirVenta(79270, false).subscribe(() => {
+      const [, vars, servidor, ...resto] = genericService.onCustomMutation.calls.mostRecent().args;
+      expect(vars.id).toBe(79270);
+      expect(servidor).toBeFalse();
+      expect(resto).toEqual([]);
+      done();
+    });
+  });
 });

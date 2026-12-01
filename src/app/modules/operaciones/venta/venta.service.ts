@@ -272,7 +272,16 @@ export class VentaService {
         .imprimirTicket("VENTA", id, "La reimpresión de la venta")
         .pipe(map((ok) => (ok ? true : null)));
     }
-    if (servidor !== false && sucId != null && this.impresionPos.imprimeEstaPc()) {
+    const variables = {
+      id,
+      printerName: this.configService?.getConfig()?.printers?.ticket,
+      local: this.configService?.getConfig()?.local,
+      sucId,
+    };
+    if (servidor === false) {
+      return this.genericService.onCustomMutation(this.reimprimirVenta, variables, servidor);
+    }
+    if (sucId != null && this.impresionPos.imprimeEstaPc()) {
       return this.impresionPos
         .imprimirTicketCentral("VENTA", id, sucId, "La reimpresión de la venta")
         .pipe(map((ok) => (ok ? true : null)));
@@ -280,12 +289,7 @@ export class VentaService {
     return this.genericService
       .onCustomMutation(
         this.reimprimirVenta,
-        {
-          id,
-          printerName: this.configService?.getConfig()?.printers?.ticket,
-          local: this.configService?.getConfig()?.local,
-          sucId,
-        },
+        variables,
         servidor,
         false,
         this.impresionPos.contextoImpresionServidor
