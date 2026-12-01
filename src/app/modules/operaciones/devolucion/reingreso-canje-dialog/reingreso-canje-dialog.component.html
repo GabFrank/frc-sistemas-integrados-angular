@@ -1,16 +1,16 @@
-<div fxLayout="column" style="width: 100%" fxLayoutGap="10px">
-  <div style="text-align: center; font-weight: bold">
+<div fxLayout="column" class="ancho-100" fxLayoutGap="10px">
+  <div class="texto-centro negrita">
     Registrar reingreso (canje)
   </div>
-  <div style="text-align: center">
+  <div class="texto-centro">
     {{ data?.item?.producto?.descripcion | uppercase }}
   </div>
-  <div style="text-align: center; color: #a99c96">
+  <div class="texto-centro" style="color: #a99c96">
     Devuelto: {{ data?.item?.cantidad | number : "1.0-3" }}
     {{ data?.item?.presentacion?.descripcion }}
   </div>
 
-  <mat-form-field style="width: 100%">
+  <mat-form-field class="ancho-100">
     <mat-label>Cantidad reingresada</mat-label>
     <input matInput type="number" [formControl]="cantidadReingresadaControl" />
     <mat-error *ngIf="cantidadReingresadaControl.errors?.max">
@@ -18,24 +18,24 @@
     </mat-error>
   </mat-form-field>
 
-  <mat-form-field style="width: 100%">
+  <mat-form-field class="ancho-100">
     <mat-label>Vencimiento del reingreso</mat-label>
     <input matInput [matDatepicker]="picker" [formControl]="vencimientoControl" />
     <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
     <mat-datepicker #picker></mat-datepicker>
   </mat-form-field>
 
-  <mat-form-field style="width: 100%" *ngIf="llevaLote">
+  <mat-form-field class="ancho-100" *ngIf="llevaLote">
     <mat-label>Lote del reingreso</mat-label>
     <input matInput [formControl]="loteReingresoControl"
       placeholder="Número de lote de lo que entrega el proveedor" />
   </mat-form-field>
 
-  <div style="width: 100%; text-align: center">
+  <div class="ancho-100 texto-centro">
     <button mat-raised-button color="primary" style="width: 150px" (click)="onCancelar()">
       Cancelar
     </button>
-    <button mat-raised-button color="accent" style="width: 150px; margin-left: 10px"
+    <button mat-raised-button color="accent" class="margen-izq-10" style="width: 150px"
       (click)="onGuardar()"
       [disabled]="cantidadReingresadaControl.invalid || vencimientoControl.invalid || loteReingresoControl.invalid">
       Aceptar
