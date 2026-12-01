@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
-import { BehaviorSubject, Observable, of, throwError } from "rxjs";
+import { BehaviorSubject, EMPTY, Observable, of, throwError } from "rxjs";
 import { catchError, map, switchMap, tap } from "rxjs/operators";
+import { esRechazoDelServidor } from "../../../commons/core/utils/graphqlErrorUtils";
 import { ContextoConsulta, GenericCrudService, QueryError } from "../../../generics/generic-crud.service";
 import { PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_DE_FONDO_MS } from "../../../generics/generic-crud.constantes";
 import { esTimeoutDeLink, TIMEOUT_POR_DEFECTO_MS } from "../../../shared/services/timeout-link";
@@ -260,22 +261,40 @@ export class VentaService {
     );
   }
 
-  onReimprimirVenta(id, servidor = true): Observable<boolean> {
+  /**
+   * PDV: `servidor=false`, contra el filial. Lista de ventas de la caja: `servidor=true` con `sucId`, contra el
+   * central (en "Imprimir desde esta PC" el central arma el ticket y sale por la impresora de esta PC).
+   */
+  onReimprimirVenta(id, servidor = true, sucId?: number): Observable<boolean> {
     if (this.impresionPos.porCliente(servidor)) {
       // null si no salió: quien llama solo avisa "Reimpreso con éxito" con un resultado no nulo.
       return this.impresionPos
         .imprimirTicket("VENTA", id, "La reimpresión de la venta")
         .pipe(map((ok) => (ok ? true : null)));
     }
-    return this.genericService.onCustomMutation(
-      this.reimprimirVenta,
-      {
-        id,
-        printerName: this.configService?.getConfig()?.printers?.ticket,
-        local: this.configService?.getConfig()?.local,
-      },
-      servidor
-    );
+    if (servidor !== false && sucId != null && this.impresionPos.imprimeEstaPc()) {
+      return this.impresionPos
+        .imprimirTicketCentral("VENTA", id, sucId, "La reimpresión de la venta")
+        .pipe(map((ok) => (ok ? true : null)));
+    }
+    return this.genericService
+      .onCustomMutation(
+        this.reimprimirVenta,
+        {
+          id,
+          printerName: this.configService?.getConfig()?.printers?.ticket,
+          local: this.configService?.getConfig()?.local,
+          sucId,
+        },
+        servidor,
+        false,
+        this.impresionPos.contextoImpresionServidor
+      )
+      .pipe(
+        // El rechazo del servidor ya lo avisó el genérico; solo la falta de respuesta lleva aviso propio.
+        catchError((err) => (esRechazoDelServidor(err) ? EMPTY : throwError(() => err))),
+        this.impresionPos.avisarSinRespuesta("la reimpresión de la venta")
+      );
   }
 
   onReimprimirSorteo(id, servidor = true): Observable<boolean> {
