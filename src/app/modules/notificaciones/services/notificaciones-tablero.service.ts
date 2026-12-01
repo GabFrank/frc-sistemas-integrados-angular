@@ -20,6 +20,8 @@ import {
 } from '../graphql/notificacionMutations.gql';
 import { ConteoNotificacionesNoLeidasGQL } from '../graphql/notificacionQueries.gql';
 import { UsuariosActivosGQL } from '../graphql/usuariosActivos.gql';
+import { UsuariosActivosResumenGQL } from '../../personas/usuarios/graphql/consultasResumen';
+import { UsuarioService } from '../../personas/usuarios/usuario.service';
 import { EnviarNotificacionPersonalizadaGQL } from '../graphql/enviarNotificacionPersonalizada.gql';
 
 export interface NotificacionData {
@@ -81,6 +83,8 @@ export class NotificacionesTableroService {
   private readonly actualizarTokenFcmGQL = inject(ActualizarTokenFcmGQL);
   private readonly conteoNotificacionesNoLeidasGQL = inject(ConteoNotificacionesNoLeidasGQL);
   private readonly usuariosActivosGQL = inject(UsuariosActivosGQL);
+  private readonly usuariosActivosResumenGQL = inject(UsuariosActivosResumenGQL);
+  private readonly usuarioService = inject(UsuarioService);
   private readonly enviarNotificacionPersonalizadaGQL = inject(EnviarNotificacionPersonalizadaGQL);
 
   private readonly pageSize = 15;
@@ -309,7 +313,7 @@ export class NotificacionesTableroService {
   }
 
   obtenerUsuariosActivos(): Observable<any[]> {
-    return this.genericService.onCustomQuery(this.usuariosActivosGQL, {}, true, null, true).pipe(
+    return this.usuarioService.onConsultaResumen(this.usuariosActivosResumenGQL, this.usuariosActivosGQL, {}).pipe(
       map((res: any) => res || []),
       catchError(() => {
         return of([]);

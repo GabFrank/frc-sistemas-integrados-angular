@@ -1,3 +1,4 @@
+import { UsuariosResumenGQL } from '../../../personas/usuarios/graphql/consultasResumen';
 import {
   animate,
   state,
@@ -5,7 +6,7 @@ import {
   transition,
   trigger,
 } from "@angular/animations";
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup } from "@angular/forms";
 import { MatTableDataSource } from "@angular/material/table";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
@@ -75,6 +76,7 @@ import { Usuario } from "../../../personas/usuarios/usuario.model";
   ],
 })
 export class ListTransferenciaComponent implements OnInit {
+  private usuariosResumenGQL = inject(UsuariosResumenGQL);
 
   titulo = "Lista de Transferencias";
 
@@ -337,7 +339,8 @@ export class ListTransferenciaComponent implements OnInit {
   onBuscarUltimoResponsable() {
     let data: SearchListtDialogData = {
       titulo: "Buscar usuario",
-      query: this.usuarioSearch,
+      query: this.usuariosResumenGQL,
+      queryAnterior: this.usuarioSearch,
       tableData: [
         { id: "id", nombre: "Id", width: "10%" },
         { id: "nickname", nombre: "Nombre", width: "70%" },
