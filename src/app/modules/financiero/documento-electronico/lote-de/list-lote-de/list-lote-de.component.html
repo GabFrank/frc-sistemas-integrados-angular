@@ -14,7 +14,7 @@
       style="height: 64px; min-height: 64px;"
     >
       <div fxFlex="10">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>ID</mat-label>
           <input 
             matInput 
@@ -25,7 +25,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="18">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Sucursal del ID</mat-label>
           <mat-select [formControl]="sucursalControl">
             <mat-option [value]="null">-</mat-option>
@@ -36,7 +36,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="18">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Estado</mat-label>
           <mat-select [formControl]="estadoControl">
             <mat-option [value]="null">Todos</mat-option>
@@ -47,7 +47,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="18">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Rango de fecha procesado</mat-label>
           <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker">
             <input 
@@ -85,12 +85,11 @@
     table
     fxLayout="column"
     fxLayoutAlign="space-between start"
-    style="height: 100%;"
+    class="alto-100"
   >
     <table
       mat-table
-      style="width: 100%"
-      class="mat-elevation-z8"
+      class="mat-elevation-z8 ancho-100"
       [dataSource]="dataSource"
     >
       <ng-container matColumnDef="id">
@@ -204,6 +203,6 @@
         [class.estado-procesado-con-error]="row.estado === 'PROCESADO_CON_ERRORES'"
         ></tr>
     </table>
-    <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

@@ -1,8 +1,7 @@
 <div 
-  class="dialog-container" 
+  class="dialog-container margen-20" 
   fxLayout="column" 
-  fxLayoutGap="8px" 
-  style="margin: 20px;"
+  fxLayoutGap="8px"
 >
   <h2 mat-dialog-title>
     {{ selectedTimbrado?.id != null ? 'Editar Timbrado' : 'Nuevo Timbrado' }}
@@ -11,9 +10,9 @@
   <form [formGroup]="formGroup" fxLayout="column" fxLayoutGap="25px">
     
     <div [hidden]="isElectronicoControl.value">      
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="60%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Razón Social</mat-label>
             <input 
               matInput
@@ -36,7 +35,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="20%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>RUC</mat-label>
             <input matInput [formControl]="rucControl" required />
             <mat-error *ngIf="rucControl.hasError('required')">
@@ -45,7 +44,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="20%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Número</mat-label>
             <input matInput [formControl]="numeroControl" required />
             <mat-error *ngIf="numeroControl.hasError('required')">
@@ -58,16 +57,16 @@
         fxLayout="row" 
         fxLayoutGap="10px" 
         fxLayoutAlign="start center" 
-        style="margin-bottom: 25px;"
+        class="margen-aba-25"
       >
         <div fxFlex="60%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Tipo Sociedad</mat-label>
             <input matInput [formControl]="tipoSociedadControl" />
           </mat-form-field>
         </div>
         <div fxFlex="20%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Fecha Inicio</mat-label>
             <input 
               matInput 
@@ -83,7 +82,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="20%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Fecha Fin</mat-label>
             <input 
               matInput 
@@ -121,9 +120,9 @@
     </div>
     <!-- TIMBRADO ELECTRÓNICO -->
     <div [hidden]="!isElectronicoControl.value">
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="80%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Razón Social</mat-label>
             <input 
               matInput
@@ -146,7 +145,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="20%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>RUC</mat-label>
             <input matInput [formControl]="rucControl" required />
             <mat-error *ngIf="rucControl.hasError('required')">
@@ -155,9 +154,9 @@
           </mat-form-field>
         </div>
       </div>
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="25%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Número</mat-label>
             <input matInput [formControl]="numeroControl" required />
             <mat-error *ngIf="numeroControl.hasError('required')">
@@ -166,7 +165,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="25%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Fecha Inicio</mat-label>
             <input 
               matInput 
@@ -178,38 +177,38 @@
           </mat-form-field>
         </div>
         <div fxFlex="25%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>CSC</mat-label>
             <input matInput [formControl]="cscControl" />
           </mat-form-field>
         </div>
         <div fxFlex="25%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Teléfono</mat-label>
             <input matInput [formControl]="telefonoControl" />
           </mat-form-field>
         </div>
       </div>
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="50%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Tipo Sociedad</mat-label>
             <input matInput [formControl]="tipoSociedadControl" />
           </mat-form-field>
         </div>
         <div fxFlex="50%">
           <mat-form-field 
-            class="lowercase" 
-            appearance="outline" style="width: 100%"
+            class="lowercase ancho-100" 
+            appearance="outline"
           >
             <mat-label>Email</mat-label>
             <input matInput [formControl]="emailControl" type="email"/>
           </mat-form-field>
         </div>
       </div>
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="50%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Departamento</mat-label>
             <input 
               matInput 
@@ -218,7 +217,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="50%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Ciudad</mat-label>
             <input 
               matInput 
@@ -227,9 +226,9 @@
           </mat-form-field>
         </div>
       </div>
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="20%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Cód. Ciudad</mat-label>
             <input 
               matInput 
@@ -238,7 +237,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="80%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Dirección</mat-label>
             <input 
               matInput 
@@ -247,9 +246,9 @@
           </mat-form-field>
         </div>
       </div>
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="50%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Localidad</mat-label>
             <input 
               matInput 
@@ -258,7 +257,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="50%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Barrio</mat-label>
             <input 
               matInput 
@@ -267,9 +266,9 @@
           </mat-form-field>
         </div>
       </div>
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="20%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Cód. Principal</mat-label>
             <input 
               matInput 
@@ -278,7 +277,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="80%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Descripción Principal</mat-label>
             <input 
               matInput 
@@ -287,9 +286,9 @@
           </mat-form-field>
         </div>
       </div>
-      <div fxLayout="row" fxLayoutGap="10px" style="margin-bottom: 25px;">
+      <div fxLayout="row" fxLayoutGap="10px" class="margen-aba-25">
         <div fxFlex="20%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Cód. Secundarios</mat-label>
             <textarea 
               rows="2" 
@@ -300,7 +299,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="80%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Descripciones Secundarias</mat-label>
             <textarea 
               rows="2" 

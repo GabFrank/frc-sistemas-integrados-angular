@@ -27,44 +27,44 @@
 
   <mat-dialog-content class="content">
     <div class="tabla-scroll">
-      <table mat-table [dataSource]="dataSource" style="width: 100%;">
+      <table mat-table [dataSource]="dataSource" class="ancho-100">
 
         <ng-container matColumnDef="nombre">
-          <th mat-header-cell *matHeaderCellDef style="text-align: left;">Nombre</th>
-          <td mat-cell *matCellDef="let row" style="text-align: left;">
+          <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Nombre</th>
+          <td mat-cell *matCellDef="let row" class="texto-izquierda">
             {{ row.nombre || ('Chequera #' + row.id) }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="cuenta">
-          <th mat-header-cell *matHeaderCellDef style="text-align: left;">Cuenta</th>
-          <td mat-cell *matCellDef="let row" style="text-align: left;">{{ row._cuentaLabel }}</td>
+          <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Cuenta</th>
+          <td mat-cell *matCellDef="let row" class="texto-izquierda">{{ row._cuentaLabel }}</td>
         </ng-container>
 
         <ng-container matColumnDef="rango">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center;">Rango</th>
-          <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.rangoDesde }} – {{ row.rangoHasta }}</td>
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Rango</th>
+          <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.rangoDesde }} – {{ row.rangoHasta }}</td>
         </ng-container>
 
         <ng-container matColumnDef="siguiente">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center;">Siguiente</th>
-          <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row._proximo ?? '—' }}</td>
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Siguiente</th>
+          <td mat-cell *matCellDef="let row" class="texto-centro">{{ row._proximo ?? '—' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="hojas">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center;">Hojas</th>
-          <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.hojasDisponibles }}</td>
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Hojas</th>
+          <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.hojasDisponibles }}</td>
         </ng-container>
 
         <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center;">Estado</th>
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Estado</th>
           <td mat-cell *matCellDef="let row" style="text-align: center;"
               [style.opacity]="row.estado === 'ANULADA' ? 0.6 : 1">{{ row.estado }}</td>
         </ng-container>
 
         <ng-container matColumnDef="acciones">
           <th mat-header-cell *matHeaderCellDef></th>
-          <td mat-cell *matCellDef="let row" style="text-align: center;">
+          <td mat-cell *matCellDef="let row" class="texto-centro">
             <button mat-icon-button [matMenuTriggerFor]="menu">
               <mat-icon>more_vert</mat-icon>
             </button>

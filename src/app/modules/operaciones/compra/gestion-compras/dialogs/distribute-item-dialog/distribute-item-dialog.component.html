@@ -1,7 +1,7 @@
 <div class="distribute-item-dialog">
   <!-- Header -->
   <div class="dialog-header center">
-    <h3 style="margin: 0px">{{ dialogTitleComputed }}</h3>
+    <h3 class="margen-0">{{ dialogTitleComputed }}</h3>
     <p class="dialog-subtitle">{{ dialogSubtitleComputed }}</p>
   </div>
 
@@ -268,7 +268,7 @@
 
               <!-- Sucursal de Entrega (selectable) -->
               <div class="sucursal-entrega-container" *ngIf="!modoBorrado" style="flex: 1;">
-                <mat-form-field appearance="outline" class="sucursal-field" style="width: 100%;">
+                <mat-form-field appearance="outline" class="sucursal-field ancho-100">
                   <mat-label>Sucursal de Entrega*</mat-label>
                   <mat-select formControlName="sucursalEntrega">
                     <mat-option

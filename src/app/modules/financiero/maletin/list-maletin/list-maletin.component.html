@@ -8,7 +8,7 @@
   <div filtros>
     <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px">
       <div fxFlex="30%">
-        <mat-form-field style="width: 90%">
+        <mat-form-field class="ancho-90">
           <mat-label>Sucursal</mat-label>
           <mat-select [formControl]="sucursalControl" name="sucursalControl">
             <mat-option [value]="null"> Todas </mat-option>
@@ -19,7 +19,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="30%">
-        <mat-form-field style="width: 90%">
+        <mat-form-field class="ancho-90">
           <mat-label>Código</mat-label>
           <input
             matInput
@@ -52,21 +52,20 @@
       mat-table
       [dataSource]="dataSource"
       multiTemplateDataRows
-      class="mat-elevation-z8"
-      style="width: 100%"
+      class="mat-elevation-z8 ancho-100"
     >
-      <ng-container matColumnDef="id" style="width: 5%">
+      <ng-container matColumnDef="id">
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           Id
         </th>
         <td
           mat-cell
           *matCellDef="let maletin"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           {{ maletin.id }}
         </td>
@@ -77,14 +76,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 20%"
+          class="texto-centro ancho-20"
         >
           Código
         </th>
         <td
           mat-cell
           *matCellDef="let maletin"
-          style="text-align: center; width: 20%"
+          class="texto-centro ancho-20"
         >
           {{ maletin?.descripcion | uppercase }}
         </td>
@@ -94,24 +93,24 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 20%"
+          class="texto-centro ancho-20"
         >
           Sucursal
         </th>
         <td
           mat-cell
           *matCellDef="let maletin"
-          style="text-align: center; width: 20%"
+          class="texto-centro ancho-20"
         >
           {{ maletin?.sucursal?.nombre | titlecase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="cajaActual">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Caja actual
         </th>
-        <td mat-cell *matCellDef="let maletin" style="text-align: center">
+        <td mat-cell *matCellDef="let maletin" class="texto-centro">
           <ng-container *ngIf="maletin?.cajaActual != null">
             <span>{{ maletin?.cajaActual?.id }}</span>
             <button
@@ -131,14 +130,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 20%"
+          class="texto-centro ancho-20"
         >
           Abierto
         </th>
         <td
           mat-cell
           *matCellDef="let maletin"
-          style="text-align: center; width: 20%"
+          class="texto-centro ancho-20"
         >
           {{ maletin?.abierto == true ? "Si" : "No" }}
         </td>
@@ -148,14 +147,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Últ. movimiento
         </th>
         <td
           mat-cell
           *matCellDef="let maletin"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{
             maletin?.cajaActual?.fechaCierre != null
@@ -169,14 +168,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 20%"
+          class="texto-centro ancho-20"
         >
           Últ. responsable
         </th>
         <td
           mat-cell
           *matCellDef="let maletin"
-          style="text-align: center; width: 20%"
+          class="texto-centro ancho-20"
         >
           {{ maletin?.cajaActual?.usuario?.persona?.nombre | uppercase }}
         </td>
@@ -186,14 +185,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="width: 5%; text-align: center"
+          class="ancho-5 texto-centro"
         >
           ...
         </th>
         <td
           mat-cell
           *matCellDef="let maletin; let i = dataIndex"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           <button
             mat-icon-button
@@ -219,11 +218,10 @@
           class="expanded"
         >
           <div
-            class="example-maletin-detail"
+            class="example-maletin-detail texto-centro"
             [@detailExpand]="
               maletin == expandedMaletin ? 'expanded' : 'collapsed'
             "
-            style="text-align: center"
             fxLayout="column"
             fxLayoutAlign="start start"
           ></div>
@@ -241,6 +239,6 @@
         class="example-detail-row"
       ></tr>
     </table>
-    <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

@@ -1,7 +1,7 @@
 <div style="padding: 16px;">
 
   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-    <h2 class="titulo-color" style="margin: 0;">OPERACIONES FINANCIERAS</h2>
+    <h2 class="titulo-color margen-0">OPERACIONES FINANCIERAS</h2>
     <button *ngIf="puedeGestionar" mat-raised-button color="primary" (click)="onAdd()">
       <mat-icon>add</mat-icon>
       Nueva Operación
@@ -86,6 +86,6 @@
     </div>
   </div>
 
-  <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+  <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
 
 </div>

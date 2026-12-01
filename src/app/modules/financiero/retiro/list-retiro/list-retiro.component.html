@@ -8,10 +8,10 @@
       fxLayout="row wrap"
       fxLayoutAlign="start center"
       fxLayoutGap="10px"
-      style="width: 100%"
+      class="ancho-100"
     >
       <div fxFlex="15%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Id del retiro</mat-label>
           <input
             type="text"
@@ -22,7 +22,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="25%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Sucursal de Origen</mat-label>
           <mat-select [formControl]="sucOrigenControl">
             <mat-option
@@ -35,7 +35,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="15%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Id de la caja</mat-label>
           <input
             type="text"
@@ -49,7 +49,7 @@
   </div>
   <div
     table
-    style="height: 100%;"
+    class="alto-100"
     fxLayout="column"
     fxLayoutAlign="space-between start"
   >
@@ -57,67 +57,66 @@
       mat-table
       [dataSource]="dataSource"
       multiTemplateDataRows
-      class="mat-elevation-z8"
-      style="width: 100%"
+      class="mat-elevation-z8 ancho-100"
     >
-      <ng-container matColumnDef="id" style="width: 5%">
+      <ng-container matColumnDef="id">
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           Id
         </th>
         <td
           mat-cell
           *matCellDef="let retiro"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           {{ retiro?.id }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="sucursal">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Sucursal
         </th>
-        <td mat-cell *matCellDef="let retiro" style="text-align: center">
+        <td mat-cell *matCellDef="let retiro" class="texto-centro">
           {{ retiro?.sucursal?.nombre | titlecase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="retiroGs">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Guaranies
         </th>
-        <td mat-cell *matCellDef="let retiro" style="text-align: center">
+        <td mat-cell *matCellDef="let retiro" class="texto-centro">
           {{ retiro?.retiroGs | number : "1.0-0" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="retiroRs">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Reales
         </th>
-        <td mat-cell *matCellDef="let retiro" style="text-align: center">
+        <td mat-cell *matCellDef="let retiro" class="texto-centro">
           {{ retiro?.retiroRs | number : "1.2-2" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="retiroDs">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Dolares
         </th>
-        <td mat-cell *matCellDef="let retiro" style="text-align: center">
+        <td mat-cell *matCellDef="let retiro" class="texto-centro">
           {{ retiro?.retiroDs | number : "1.2-2" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="cajaSalida">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Caja
         </th>
-        <td mat-cell *matCellDef="let retiro" style="text-align: center">
+        <td mat-cell *matCellDef="let retiro" class="texto-centro">
           <span>{{ retiro?.cajaSalida?.id }}</span>
           <button
             mat-icon-button
@@ -132,28 +131,28 @@
       </ng-container>
 
       <ng-container matColumnDef="responsable">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Responsable
         </th>
-        <td mat-cell *matCellDef="let retiro" style="text-align: center">
+        <td mat-cell *matCellDef="let retiro" class="texto-centro">
           {{ retiro?.responsable?.persona?.nombre | titlecase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="usuario">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Cajero
         </th>
-        <td mat-cell *matCellDef="let retiro" style="text-align: center">
+        <td mat-cell *matCellDef="let retiro" class="texto-centro">
           {{ retiro?.usuario?.nickname | titlecase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="creadoEn">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Fecha
         </th>
-        <td mat-cell *matCellDef="let retiro" style="text-align: center">
+        <td mat-cell *matCellDef="let retiro" class="texto-centro">
           {{ retiro?.creadoEn | date : "short" }}
         </td>
       </ng-container>
@@ -162,14 +161,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 10%"
+          class="texto-centro ancho-10"
         >
           Estado
         </th>
         <td
           mat-cell
           *matCellDef="let retiro"
-          style="text-align: center; width: 10%"
+          class="texto-centro ancho-10"
           [ngClass]="{ cancelada: retiro?.estado == 'CANCELADO' }"
         >
           {{ retiro?.estado | enumToString | titlecase }}
@@ -180,14 +179,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="width: 5%; text-align: center"
+          class="ancho-5 texto-centro"
         >
           ...
         </th>
         <td
           mat-cell
           *matCellDef="let retiro; let i = dataIndex"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           <button
             mat-icon-button
@@ -219,11 +218,10 @@
           class="expanded"
         >
           <div
-            class="example-retiro-detail"
+            class="example-retiro-detail texto-centro"
             [@detailExpand]="
               retiro == expandedRetiro ? 'expanded' : 'collapsed'
             "
-            style="text-align: center"
             fxLayout="column"
             fxLayoutAlign="start start"
           ></div>
@@ -241,6 +239,6 @@
         class="example-detail-row"
       ></tr>
     </table>
-    <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

@@ -64,11 +64,11 @@
   <mat-card class="tabla-card">
     <mat-card-content>
       <div class="tabla-scroll">
-        <table mat-table [dataSource]="dataSource" style="width: 100%;">
+        <table mat-table [dataSource]="dataSource" class="ancho-100">
 
           <ng-container matColumnDef="estado">
-            <th mat-header-cell *matHeaderCellDef style="text-align: center;">Estado</th>
-            <td mat-cell *matCellDef="let row" style="text-align: center;">
+            <th mat-header-cell *matHeaderCellDef class="texto-centro">Estado</th>
+            <td mat-cell *matCellDef="let row" class="texto-centro">
               <span class="chip"
                     [style.background-color]="row._chipBg"
                     [style.border-color]="row._chipColor"
@@ -80,8 +80,8 @@
           </ng-container>
 
           <ng-container matColumnDef="retiro">
-            <th mat-header-cell *matHeaderCellDef style="text-align: center;">Retiro</th>
-            <td mat-cell *matCellDef="let row" style="text-align: center;">
+            <th mat-header-cell *matHeaderCellDef class="texto-centro">Retiro</th>
+            <td mat-cell *matCellDef="let row" class="texto-centro">
               #{{ row.retiroId }}
               <mat-icon class="icono-rapida" *ngIf="row._rapida"
                         matTooltip="Verificación rápida: no se contó por denominación">bolt</mat-icon>
@@ -89,31 +89,31 @@
           </ng-container>
 
           <ng-container matColumnDef="sucursal">
-            <th mat-header-cell *matHeaderCellDef style="text-align: center;">Sucursal</th>
-            <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row._sucursal }}</td>
+            <th mat-header-cell *matHeaderCellDef class="texto-centro">Sucursal</th>
+            <td mat-cell *matCellDef="let row" class="texto-centro">{{ row._sucursal }}</td>
           </ng-container>
 
           <ng-container matColumnDef="diferencias">
-            <th mat-header-cell *matHeaderCellDef style="text-align: left;">Diferencia</th>
-            <td mat-cell *matCellDef="let row" style="text-align: left;" class="diferencias">
+            <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Diferencia</th>
+            <td mat-cell *matCellDef="let row" class="diferencias texto-izquierda">
               {{ row._diferencias }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="contadoPor">
-            <th mat-header-cell *matHeaderCellDef style="text-align: center;">Contó</th>
-            <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row._contadoPor }}</td>
+            <th mat-header-cell *matHeaderCellDef class="texto-centro">Contó</th>
+            <td mat-cell *matCellDef="let row" class="texto-centro">{{ row._contadoPor }}</td>
           </ng-container>
 
           <ng-container matColumnDef="creadoEn">
-            <th mat-header-cell *matHeaderCellDef style="text-align: center;">Fecha</th>
-            <td mat-cell *matCellDef="let row" style="text-align: center;">
+            <th mat-header-cell *matHeaderCellDef class="texto-centro">Fecha</th>
+            <td mat-cell *matCellDef="let row" class="texto-centro">
               {{ row.creadoEn | date:'dd/MM/yy HH:mm' }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="acciones">
-            <th mat-header-cell *matHeaderCellDef style="text-align: center;"></th>
+            <th mat-header-cell *matHeaderCellDef class="texto-centro"></th>
             <td mat-cell *matCellDef="let row">
               <div class="acciones">
                 <!-- Los estados de un caso son pocos pero las acciones cambian con cada uno.
@@ -174,7 +174,7 @@
         </div>
       </div>
 
-      <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+      <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
     </mat-card-content>
   </mat-card>
 </div>

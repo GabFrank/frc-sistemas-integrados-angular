@@ -16,10 +16,10 @@
   cursor: pointer;
   border-left: 4px solid #607d8b;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--frc-tinta), 0.03);
   transition: background-color 0.15s ease, transform 0.1s ease;
 
-  &:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-1px); }
+  &:hover { background: rgba(var(--frc-tinta), 0.08); transform: translateY(-1px); }
 }
 
 .tipo-avatar {

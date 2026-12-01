@@ -1,6 +1,6 @@
 <app-generic-list [data]="(pag.items$ | async) || []" (filtrar)="onBuscar()" (adicionar)="agregarNuevo()" (resetFiltro)="onLimpiar()" [isAdicionar]="true">
   <div filtros>
-    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="16px" style="width: 100%">
+    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="16px" class="ancho-100">
       <mat-form-field fxFlex="40%" [formGroup]="searchFormGroup" appearance="outline">
         <mat-label>Buscar (ID o Descripción)</mat-label>
         <input matInput formControlName="texto" placeholder="Ingrese texto a buscar..." (keyup.enter)="onBuscar()" />
@@ -32,12 +32,12 @@
     </div>
   </div>
 
-  <div table style="height: 100%" fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
-    <div fxFlex="100%" fxLayout="column" fxLayoutAlign="space-between start" style="height: 100%">
-      <table mat-table [dataSource]="(pag.items$ | async) || []" class="mat-elevation-z8" style="width: 100%;">
+  <div table class="alto-100" fxLayout="row" fxLayoutAlign="start start" fxLayoutGap="10px">
+    <div fxFlex="100%" fxLayout="column" fxLayoutAlign="space-between start" class="alto-100">
+      <table mat-table [dataSource]="(pag.items$ | async) || []" class="mat-elevation-z8 ancho-100">
         <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef style="width: 5%">ID</th>
-          <td mat-cell *matCellDef="let item" style="width: 5%">{{ item.id }}</td>
+          <th mat-header-cell *matHeaderCellDef class="ancho-5">ID</th>
+          <td mat-cell *matCellDef="let item" class="ancho-5">{{ item.id }}</td>
         </ng-container>
 
         <ng-container matColumnDef="descripcion">
@@ -67,8 +67,8 @@
         </ng-container>
 
         <ng-container matColumnDef="comportamiento">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Comportamiento</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Comportamiento</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             <mat-icon
               *ngIf="item.esPagoCuotaActivo"
               matTooltip="Habilita cuotas del activo"
@@ -88,8 +88,8 @@
         </ng-container>
 
         <ng-container matColumnDef="autorizacion">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Req. Aut.</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Req. Aut.</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             <mat-icon [style.color]="item.autorizacion ? '#ff9800' : '#4CAF50'">
               {{ item.autorizacion ? 'lock' : 'lock_open' }}
             </mat-icon>
@@ -97,8 +97,8 @@
         </ng-container>
 
         <ng-container matColumnDef="activo">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Activo</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Activo</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             <mat-icon [style.color]="item.activo ? '#4CAF50' : '#f44336'">
               {{ item.activo ? 'check_circle' : 'cancel' }}
             </mat-icon>
@@ -106,8 +106,8 @@
         </ng-container>
 
         <ng-container matColumnDef="activoEnSucursales">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Activo Suc.</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Activo Suc.</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             <mat-icon [style.color]="item.activoEnSucursales ? '#4CAF50' : '#f44336'">
               {{ item.activoEnSucursales ? 'check_circle' : 'cancel' }}
             </mat-icon>
@@ -115,8 +115,8 @@
         </ng-container>
 
         <ng-container matColumnDef="acciones">
-          <th mat-header-cell *matHeaderCellDef style="width: 10%; text-align: center">Acciones</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="ancho-10 texto-centro">Acciones</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             <button mat-icon-button (click)="$event.stopPropagation(); editarItem(item)" color="primary" matTooltip="Editar">
               <mat-icon>edit</mat-icon>
             </button>
@@ -130,7 +130,7 @@
         <tr mat-row *matRowDef="let row; columns: columnasVisibles;" class="example-element-row"></tr>
       </table>
 
-      <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+      <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
     </div>
   </div>
 </app-generic-list>

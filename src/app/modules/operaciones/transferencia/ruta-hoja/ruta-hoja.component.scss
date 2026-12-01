@@ -415,7 +415,7 @@ $texto-terciario: var(--frc-texto-tenue);
             margin-right: 8px;
 
             ::ng-deep circle {
-                stroke: rgba(255, 255, 255, 0.85);
+                stroke: rgba(var(--frc-tinta), 0.85);
             }
         }
     }

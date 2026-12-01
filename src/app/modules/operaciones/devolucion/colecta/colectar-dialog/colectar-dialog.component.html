@@ -5,7 +5,7 @@
       La mercadería separada se enviará al depósito elegido; el retiro del
       proveedor se hará desde ahí. El stock no se mueve (ya bajó al separar).
     </p>
-    <mat-form-field appearance="outline" style="width: 100%">
+    <mat-form-field appearance="outline" class="ancho-100">
       <mat-label>Depósito destino</mat-label>
       <mat-select [(ngModel)]="seleccionada">
         <mat-option *ngFor="let s of sucursales" [value]="s">

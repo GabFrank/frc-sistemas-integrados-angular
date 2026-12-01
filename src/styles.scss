@@ -101,6 +101,8 @@ $angular-dark-theme: mat.define-dark-theme((color: (primary: $angular-primary,
   --frc-hundido: rgba(0, 0, 0, 0.2);
   // Texto de la franja naranja de aviso («no se pudo cargar…», «puede estar desactualizado»).
   --frc-aviso-texto: #fdba74;
+  // Tarjeta de sección hundida dentro de un diálogo (factura legal, nota de remisión).
+  --frc-tarjeta-hundida: rgba(0, 0, 0, 0.45);
   // Íconos de acciones (AccionColorDirective): rojo destructivo, verde confirma, azul edita, amarillo revierte,
   // celeste consulta, violeta documento, naranja envía/transfiere, turquesa dinero.
   --frc-accion-peligro: #ef5350;
@@ -172,6 +174,7 @@ $angular-dark-theme: mat.define-dark-theme((color: (primary: $angular-primary,
   --frc-tarjeta-translucida: rgba(255, 255, 255, 0.92);
   --frc-hundido: rgba(0, 0, 0, 0.03);
   --frc-aviso-texto: #c2410c; // el naranja pálido no se lee sobre fondo claro
+  --frc-tarjeta-hundida: var(--frc-superficie-alta);
   // Mismos colores de acción, un tono más oscuro para que se lean sobre blanco.
   --frc-accion-peligro: #d32f2f;
   --frc-accion-positivo: #2e7d32;

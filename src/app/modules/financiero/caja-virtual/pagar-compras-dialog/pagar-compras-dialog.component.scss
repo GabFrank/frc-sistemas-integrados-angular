@@ -51,7 +51,7 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   justify-content: space-between;
   gap: 8px;
   padding: 12px 4px 2px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(var(--frc-tinta), 0.08);
   margin-top: 4px;
 
   ng-container { display: contents; }
@@ -72,7 +72,7 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   flex: 1;
   min-height: 120px;
   overflow: auto;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
   border-radius: 8px;
 }
 .tabla-footer {
@@ -91,8 +91,8 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   flex-direction: column;
   padding: 6px 12px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.04);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
   min-width: 90px;
 
   .mc-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.55; white-space: nowrap; }
@@ -123,8 +123,8 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   gap: 10px;
   padding: 12px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.03);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 
   .f-fuente { width: 190px; }
   .f-cuenta { flex: 1 1 240px; min-width: 200px; }
@@ -175,8 +175,8 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   gap: 10px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.04);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 
   &.editando { border-color: rgba(255, 167, 38, 0.6); background: rgba(255, 167, 38, 0.07); }
 
@@ -196,7 +196,7 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   gap: 20px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--frc-tinta), 0.04);
   border: 1px solid rgba(255, 167, 38, 0.4);
 
   &.ok { border-color: rgba(139, 195, 74, 0.5); }
@@ -224,8 +224,8 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   margin-top: 8px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px dashed rgba(255, 255, 255, 0.18);
+  background: rgba(var(--frc-tinta), 0.03);
+  border: 1px dashed rgba(var(--frc-tinta), 0.18);
 
   &.on { border-style: solid; border-color: rgba(139, 195, 74, 0.5); background: rgba(139, 195, 74, 0.06); }
 
@@ -242,8 +242,8 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
 .rev-card {
   padding: 12px 14px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--frc-tinta), 0.04);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
 }
 .rev-titulo { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.55; margin-bottom: 6px; }
 .rev-titulo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; button { font-size: 12px; } }
@@ -255,7 +255,7 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   justify-content: space-between;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(var(--frc-tinta), 0.1);
   strong { color: #8bc34a; }
 }
 
@@ -329,7 +329,7 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   .gfv-footer {
     flex: 0 0 auto;
     padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(var(--frc-tinta), 0.08);
   }
 }
 

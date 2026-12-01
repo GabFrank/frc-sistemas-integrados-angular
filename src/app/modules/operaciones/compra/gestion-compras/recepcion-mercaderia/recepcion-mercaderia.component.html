@@ -188,7 +188,7 @@
             <table mat-table [dataSource]="itemsDataSource" class="items-table">
               <!-- Checkbox Column -->
               <ng-container matColumnDef="seleccionar">
-                <th mat-header-cell *matHeaderCellDef style="width: 10%; text-align: center;">
+                <th mat-header-cell *matHeaderCellDef class="ancho-10 texto-centro">
                   <mat-checkbox
                     (change)="onToggleAllItemsSelection($event.checked)"
                     [checked]="selectAllItems"
@@ -199,7 +199,7 @@
                     "
                   ></mat-checkbox>
                 </th>
-                <td mat-cell *matCellDef="let item" style="width: 10%; text-align: center;">
+                <td mat-cell *matCellDef="let item" class="ancho-10 texto-centro">
                   <mat-checkbox
                     (change)="onToggleItemSelection(item, $event.checked)"
                     [checked]="item.isSelectedComputed"
@@ -582,7 +582,7 @@
             </div>
           </mat-card-content>
         </mat-card>
-        <div style="text-align: right">
+        <div class="texto-derecha">
           <button
             mat-raised-button
             color="accent"
