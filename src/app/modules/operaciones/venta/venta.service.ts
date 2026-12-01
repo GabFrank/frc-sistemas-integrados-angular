@@ -526,6 +526,9 @@ export class VentaService {
           this.tabService.addTab(
             new Tab(ReportesComponent, 'Reportes', null, null)
           );
+        } else {
+          // El central devuelve null si el PDF no se pudo armar: antes el botón no hacía nada
+          this.notificacionBar.openWarn('No se pudo generar el reporte.', 5);
         }
       } });
   }

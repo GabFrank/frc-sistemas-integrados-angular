@@ -493,6 +493,10 @@
         selectedCaja?.verificado == true ? 'Anular verif.' : 'Verificar'
       "
       (customFunction)="onVerificado()"
+      [isCustom2]="true"
+      customName2="Reporte"
+      [disableCustom2]="sinAccesoCaja"
+      (customFunction2)="onGenerarReporte()"
       class="ancho-100 alto-100"
     >
       <div filtros>

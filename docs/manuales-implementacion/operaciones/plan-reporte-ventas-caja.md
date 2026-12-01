@@ -78,7 +78,7 @@ Dos auditores (eje A contrato, eje B estado), sin verse. Hallazgos y qué se hiz
 | # | Hallazgo | Eje | Qué se hizo |
 |---|---|---|---|
 | 1 | El «TOTAL» del PDF y el «Total General» de la pestaña son fórmulas distintas: la pestaña suma `total_gs` + delivery de CONCLUIDA y EN_VERIFICACION (`VentaRepository.sumarioVentasPorCajaAndSurusal`); el PDF suma todo lo no cancelado (incluye ABIERTA), con descuento/aumento y sin delivery | B | Verificado. **Decide Franco** (abajo) |
-| 2 | Con `idCaja` y sin `sucId` el filtro mezcla la caja N de todas las sucursales (`VentaService.findWithGenericFiltersCriteria`: caja y sucursal son predicados separados) | A y B | Verificado. Central: `idCaja` sin `sucId` se rechaza con mensaje. Desktop: `sucursalId ?? sucursal?.id`; si no hay, botón deshabilitado |
+| 2 | Con `idCaja` y sin `sucId` el filtro mezcla la caja N de todas las sucursales (`VentaService.findWithGenericFiltersCriteria`: caja y sucursal son predicados separados) | A y B | Verificado. Central: `idCaja` sin `sucId` se rechaza con mensaje. Desktop: `sucursalId ?? sucursal?.id`; si no hay, aviso y no se pide |
 | 3 | `ConteoResolver.totalGs` es solo la moneda 1; la pestaña muestra Gs, Rs y Ds por separado; la query devuelve null sin filas | B | El bloque muestra apertura y cierre en Gs, Rs y Ds como la pestaña (`getTotalPorMoneda` por moneda), null = 0 |
 | 4 | «Abierta» por `fechaCierre == null`, no por `conteoCierre` (una caja reabierta guarda el conteo viejo) | B | Así se decide; sin `fechaCierre` no se muestra monto de cierre |
 | 5 | Caja que no replicó, `usuario`/`persona`/conteos null → NPE rompe el reporte entero | B | Datos de la caja armados con guardas, nunca lanzan; sin caja no hay bloque |
