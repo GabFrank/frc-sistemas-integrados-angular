@@ -297,6 +297,17 @@ export class ListVentaComponent implements OnInit {
     // }
   }
 
+  /** PDF de todas las ventas de la caja (sin los filtros de la lista), con los datos de la caja arriba. */
+  onGenerarReporte(): void {
+    const sucursalId = this.selectedCaja?.sucursalId ?? this.selectedCaja?.sucursal?.id;
+    if (this.selectedCaja?.id == null || sucursalId == null) {
+      // Sin sucursal el central mezclaría la caja de igual número de todas las sucursales
+      this.notificacionService.openWarn('No se pudo generar el reporte: la caja no tiene sucursal. Cerrá esta pestaña y volvé a abrirla.', 6);
+      return;
+    }
+    this.ventaService.onReporteGenericVentas(null, +this.selectedCaja.id, +sucursalId);
+  }
+
   /** Quién reabrió la caja, cuándo y por qué (#662). Se lee del central. */
   cargarReaperturas(): void {
     const cajaId = this.selectedCaja?.id;
