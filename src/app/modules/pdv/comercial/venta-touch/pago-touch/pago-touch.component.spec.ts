@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { PagoTouchComponent } from './pago-touch.component';
 import { AddFacturaLegalDialogComponent } from '../../../../financiero/factura-legal/add-factura-legal-dialog/add-factura-legal-dialog.component';
@@ -88,7 +88,9 @@ describe('PagoTouchComponent: descuento del cliente desde la factura', () => {
     expect(data.clientePrecargado).toBe(c.selectedCliente);
   });
 
-  it('pedirDescuento con tarjeta en el cobro avisa y no abre DescuentoDialog', () => {
+  it('pedirDescuento con tarjeta en el cobro avisa y no abre DescuentoDialog', fakeAsync(() => {
+    let enfocado = 0;
+    c.setFocusToValorInput = () => enfocado++;
     c.saldoCero = () => false;
     c.cobroDetalleList = [linea(30000, { formaPago: { descripcion: 'TARJETA' } })];
     cierre = { pedirDescuento: true, cliente: { id: 9, descuentoTopePorcentaje: 25 } };
@@ -96,16 +98,22 @@ describe('PagoTouchComponent: descuento del cliente desde la factura', () => {
     expect(abiertos.length).toBe(1);
     expect(avisos).toEqual(['Hay un pago con tarjeta: aplique el descuento antes de pasar la tarjeta.']);
     expect(c.selectedCliente.id).toBe(9);
-  });
+    tick();
+    expect(enfocado).toBe(1);
+  }));
 
-  it('pedirDescuento con descuento ya cargado avisa', () => {
+  it('pedirDescuento con descuento ya cargado avisa', fakeAsync(() => {
+    let enfocado = 0;
+    c.setFocusToValorInput = () => enfocado++;
     c.saldoCero = () => false;
     c.cobroDetalleList = [linea(5000, { descuento: true, pago: false, formaPago: { descripcion: 'EFECTIVO' } })];
     cierre = { pedirDescuento: true, cliente: { id: 9, descuentoTopePorcentaje: 25 } };
     c.onFactura();
     expect(abiertos.length).toBe(1);
     expect(avisos).toEqual(['Ya hay un descuento en este cobro; quítelo para aplicar el del cliente.']);
-  });
+    tick();
+    expect(enfocado).toBe(1);
+  }));
 
   it('pedirDescuento abre DescuentoDialog con el tope del cliente', () => {
     c.saldoCero = () => false;

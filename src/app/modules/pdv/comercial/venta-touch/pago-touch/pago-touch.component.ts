@@ -1575,10 +1575,12 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   private pedirDescuentoDelCliente(cliente: Cliente): void {
     if (this.cobroDetalleList?.some((l) => !l.descuento && l.formaPago?.descripcion == "TARJETA")) {
       this.notificacionSnackbar.openWarn("Hay un pago con tarjeta: aplique el descuento antes de pasar la tarjeta.");
+      setTimeout(() => this.setFocusToValorInput(), 0);
       return;
     }
     if (this.cobroDetalleList?.some((l) => l.descuento)) {
       this.notificacionSnackbar.openWarn("Ya hay un descuento en este cobro; quítelo para aplicar el del cliente.");
+      setTimeout(() => this.setFocusToValorInput(), 0);
       return;
     }
     this.onDescuento(cliente);
