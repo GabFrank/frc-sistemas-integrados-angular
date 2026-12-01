@@ -27,7 +27,7 @@
   .dialog-subtitle {
     margin: 8px 0 0 0;
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(var(--frc-tinta), 0.9);
     font-weight: 400;
     line-height: 1.4;
   }
@@ -670,7 +670,7 @@
 }
 
 // Form field styling for dark theme
-::ng-deep .mat-form-field {
+:host ::ng-deep .mat-form-field {
   .mat-form-field-outline-thick,
   &.mat-focused .mat-form-field-label,
   &.mat-focused .mat-form-field-outline-thick {
