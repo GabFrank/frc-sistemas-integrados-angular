@@ -4,7 +4,7 @@ import { PagoTouchComponent } from './pago-touch.component';
 import { AddFacturaLegalDialogComponent } from '../../../../financiero/factura-legal/add-factura-legal-dialog/add-factura-legal-dialog.component';
 import { DescuentoDialogComponent } from './descuento-dialog/descuento-dialog.component';
 import { AddVentaCreditoDialogComponent } from '../../../../financiero/venta-credito/add-venta-credito-dialog/add-venta-credito-dialog.component';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 describe('PagoTouchComponent', () => {
   let component: PagoTouchComponent;
@@ -415,7 +415,7 @@ describe('PagoTouchComponent: la factura se reabre tras el descuento del cliente
     c.onFactura();
     tick();
     expect(facturas()).toBe(1);
-    expect(avisos).toEqual(['Complete el pago: la factura se abre sola al llegar a saldo 0.']);
+    expect(avisos).toEqual(['Complete el pago: al cerrar (Enter) se abre la factura.']);
 
     // Pago completo: el cierre abre la factura en lugar del aviso.
     c.cobroDetalleList.push(linea(80000, { formaPago: { descripcion: 'EFECTIVO' } }));
@@ -432,6 +432,38 @@ describe('PagoTouchComponent: la factura se reabre tras el descuento del cliente
     expect(facturas()).toBe(2);
     expect(avisos).toEqual(['Emita la factura (F12) o quite el descuento del cliente.']);
     expect(cerrado).toBeFalse();
+    tick();
+  }));
+
+  it('con el descuento dentro del tope global igual abre la factura prometida al cierre', fakeAsync(() => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteConTope }, 8000];
+    c.onFactura();
+    tick();
+    expect(avisos).toEqual(['Complete el pago: al cerrar (Enter) se abre la factura.']);
+
+    c.cobroDetalleList.push(linea(92000, { formaPago: { descripcion: 'EFECTIVO' } }));
+    c.saldoCero = () => true;
+    c.onFinalizar(null, null, false);
+    expect(facturas()).toBe(2);
+    expect(cerrado).toBeFalse();
+
+    // La cerró sin emitir: con el descuento dentro del tope global cierra como ticket, como siempre.
+    c.isDialogOpen = false;
+    c.onFinalizar(null, null, false);
+    expect(facturas()).toBe(2);
+    expect(cerrado).toBeTrue();
+    tick();
+  }));
+
+  it('ya facturado no vuelve a abrir la factura', fakeAsync(() => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteConTope }, 8000];
+    c.onFactura();
+    tick();
+    c.facturado = true;
+    c.saldoCero = () => true;
+    c.onFinalizar(null, null, false);
+    expect(facturas()).toBe(1);
+    expect(cerrado).toBeTrue();
     tick();
   }));
 
@@ -574,7 +606,41 @@ describe('PagoTouchComponent: descuento del cliente en convenio', () => {
     respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }];
     c.onConvenioClick();
     expect(avisos).toEqual(['Ya hay un descuento en este cobro; quítelo para aplicar el del cliente.']);
-    expect(convenios().length).toBe(1);
+    // Se reabre el convenio (una vez) con el cliente, sin tener que volver a apretar F6.
+    expect(convenios().length).toBe(2);
+    expect(convenios()[1].data.clientePrecargado).toBe(clienteDelCredito);
+  });
+
+  it('cancelar el DescuentoDialog reabre el convenio con el cliente, una vez', () => {
+    respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }, null];
+    c.onConvenioClick();
+    expect(abiertos[1].componente).toBe(DescuentoDialogComponent);
+    expect(convenios().length).toBe(2);
+    expect(convenios()[1].data.clientePrecargado.id).toBe(9);
+    expect(convenios()[1].data.valor).toBe(100000);
+    expect(c.lineaDescuentoCliente).toBeFalsy();
+  });
+
+  it('mientras se consulta el tope los atajos del cobro quedan apagados', () => {
+    const consulta = new Subject<any>();
+    c.clienteService = { onGetById: () => consulta };
+    respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }];
+    c.onConvenioClick();
+    expect(c.isDialogOpen).toBeTrue();
+    consulta.next(consultado);
+    expect(abiertos[1].componente).toBe(DescuentoDialogComponent);
+  });
+
+  it('si la consulta del tope falla se apagan los atajos y se reabre el convenio', () => {
+    const consulta = new Subject<any>();
+    c.clienteService = { onGetById: () => consulta };
+    respuestas = [{ pedirDescuento: true, cliente: clienteDelCredito }];
+    c.onConvenioClick();
+    expect(c.isDialogOpen).toBeTrue();
+    consulta.error('sin red');
+    expect(avisos).toEqual([]);
+    expect(convenios().length).toBe(2);
+    expect(c.isDialogOpen).toBeTrue(); // el convenio reabierto
   });
 
   it('cualquier otra línea sigue bloqueando el convenio (también la de los descuentos por producto)', () => {

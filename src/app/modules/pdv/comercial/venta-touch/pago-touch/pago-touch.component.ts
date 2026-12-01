@@ -1001,13 +1001,17 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     // valida el filial.
     const cierreConvenio = ventaCredito != null
       && this.cobroDetalleList?.some((l) => !l.descuento && l.formaPago?.descripcion == "CONVENIO");
+    // El descuento se pidió desde la factura con saldo pendiente: al cerrar se abre la factura, entre o no el
+    // descuento en el tope global (se le prometió la factura al cajero).
+    if (
+      this.facturaAlCompletarPago && !cierreConvenio && ventaCredito == null && !desdeFactura && !this.facturado
+      && this.lineaDescuentoCliente != null && this.cobroDetalleList?.includes(this.lineaDescuentoCliente)
+    ) {
+      this.facturaAlCompletarPago = false;
+      this.onFactura();
+      return;
+    }
     if (!cierreConvenio && this.descuentoClienteSinFactura()) {
-      // El descuento se pidió desde la factura con saldo pendiente: al completar el pago se abre la factura.
-      if (this.facturaAlCompletarPago && ventaCredito == null && !desdeFactura) {
-        this.facturaAlCompletarPago = false;
-        this.onFactura();
-        return;
-      }
       this.notificacionSnackbar.openWarn("Emita la factura (F12) o quite el descuento del cliente.", 6);
       setTimeout(() => this.setFocusToValorInput(), 0);
       return;
@@ -1413,9 +1417,9 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   /**
    * F9. Con `cliente` (pedido desde la factura o el convenio) el tope es el propio del cliente si lo tiene (> 0),
    * que reemplaza al global; sin cliente, el de Configuración › Cobro en PDV. `alRegistrar` corre solo si la línea
-   * del cliente quedó registrada (cancelar el diálogo no hace nada).
+   * del cliente quedó registrada; `alCancelar`, si el descuento no se registra (diálogo cancelado o tope agotado).
    */
-  onDescuento(cliente?: Cliente, alRegistrar?: () => void) {
+  onDescuento(cliente?: Cliente, alRegistrar?: () => void, alCancelar?: () => void) {
     // Con CONVENIO elegido el descuento no se registraba (addCobroDetalle abre el convenio) y la marca quedaba
     // puesta: el siguiente Enter guardaba el pago como descuento.
     if (this.selectedFormaPago?.descripcion == "CONVENIO") {
@@ -1436,6 +1440,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       : descuentosRegistradosGs(this.cobroDetalleList);
     if (topeTotal != null && topeTotal - yaDescontado <= 0) {
       this.notificacionSnackbar.openWarn(mensajeTopeDescuento(this.configCobro, cliente), 5);
+      alCancelar?.();
       return;
     }
     this.isDialogOpen = true;
@@ -1471,6 +1476,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
             this.registrandoDescuentoCliente = false;
             this.descuentoClienteEnCurso = null;
           }
+        } else {
+          alCancelar?.();
         }
       });
   }
@@ -1683,7 +1690,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   private reabrirFacturaTrasDescuento(): void {
     if (this.finalizarConFacturaHabilitado && !this.saldoCero()) {
       this.facturaAlCompletarPago = true;
-      this.notificacionSnackbar.openWarn("Complete el pago: la factura se abre sola al llegar a saldo 0.", 6);
+      this.notificacionSnackbar.openWarn("Complete el pago: al cerrar (Enter) se abre la factura.", 6);
       setTimeout(() => this.setFocusToValorInput(), 0);
       return;
     }
@@ -1692,7 +1699,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /**
    * «Descuento (F9)» del convenio. Solo clientes con tope propio (> 0): el tope se vuelve a leer, el cliente del
-   * diálogo de crédito puede venir sin él. Registrado el descuento, el convenio se reabre con el nuevo saldo.
+   * diálogo de crédito puede venir sin él. Registrado el descuento, el convenio se reabre con el nuevo saldo; si no
+   * se aplica (ya hay uno, se canceló, sin tope), también se reabre, una vez, con el cliente cargado.
    */
   private pedirDescuentoEnConvenio(cliente: Cliente): void {
     this.selectedCliente = cliente;
@@ -1700,17 +1708,26 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     this.setFormaPago(this.formaPagoList[0]?.descripcion);
     if (this.cobroDetalleList?.some((l) => l.descuento)) {
       this.notificacionSnackbar.openWarn("Ya hay un descuento en este cobro; quítelo para aplicar el del cliente.");
-      setTimeout(() => this.setFocusToValorInput(), 0);
+      this.onConvenioClick();
       return;
     }
+    // Mientras se consulta, los atajos del cobro (F6, Enter, F12) quedan apagados: otro diálogo abierto en ese
+    // intervalo quedaba debajo del de descuento.
+    this.isDialogOpen = true;
     // Contra el filial (false), que es el que valida el convenio con este mismo tope.
     this.clienteService
       .onGetById(+cliente.id, false)
       .pipe(take(1), untilDestroyed(this))
       .subscribe({
-        next: (fresco) => this.seguirDescuentoEnConvenio(cliente, fresco),
+        next: (fresco) => {
+          this.isDialogOpen = false;
+          this.seguirDescuentoEnConvenio(cliente, fresco);
+        },
         // El aviso del error ya lo dio la consulta: se sigue con el convenio, sin descuento.
-        error: () => this.seguirDescuentoEnConvenio(cliente, null),
+        error: () => {
+          this.isDialogOpen = false;
+          this.seguirDescuentoEnConvenio(cliente, null);
+        },
       });
   }
 
@@ -1724,7 +1741,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       this.onConvenioClick();
       return;
     }
-    this.onDescuento(conTope, () => this.onConvenioClick());
+    this.onDescuento(conTope, () => this.onConvenioClick(), () => this.onConvenioClick());
   }
 
   /**
