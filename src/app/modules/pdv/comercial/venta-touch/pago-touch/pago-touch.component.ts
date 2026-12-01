@@ -177,6 +177,11 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   formaPagoSub: Subscription;
   facturado = false;
   selectedCliente: Cliente;
+  /**
+   * La línea de descuento que arma el cobro con `data.descuento` (los descuentos por producto). No es un
+   * descuento del cobro (F9): no entra en el `descuentoCobro` que viaja a la factura.
+   */
+  private lineaDescuentoPrecargada: CobroDetalle = null;
   isCredito = false;
   finalizarConFacturaHabilitado = false;
   facturaLegalId: number;
@@ -376,6 +381,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           item.descuento = true;
           item.aumento = false;
           item.pago = false;
+          this.lineaDescuentoPrecargada = item;
           this.valorParcialPagado += item.valor;
           this.formGroup.controls.valor.setValue(
             this.data.valor - this.valorParcialPagado
@@ -1329,7 +1335,11 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  onDescuento() {
+  /**
+   * F9. Con `cliente` (pedido desde la factura) el tope es el propio del cliente si lo tiene (> 0), que
+   * reemplaza al global; sin cliente, el de Configuración › Cobro en PDV.
+   */
+  onDescuento(cliente?: Cliente) {
     // Con CONVENIO elegido el descuento no se registraba (addCobroDetalle abre el convenio) y la marca quedaba
     // puesta: el siguiente Enter guardaba el pago como descuento.
     if (this.selectedFormaPago?.descripcion == "CONVENIO") {
@@ -1342,12 +1352,12 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     let total = this.data.valor;
     // Tope de Configuración › Cobro en PDV, menos los descuentos que el cobro ya tiene (en la moneda base).
-    const topeTotal = topeDescuento(total, this.configCobro);
+    const topeTotal = topeDescuento(total, this.configCobro, cliente);
     const yaDescontado = this.esOtraMoneda
       ? descuentosRegistradosGs(this.cobroDetalleList, (l) => this.factorDeLinea(l))
       : descuentosRegistradosGs(this.cobroDetalleList);
     if (topeTotal != null && topeTotal - yaDescontado <= 0) {
-      this.notificacionSnackbar.openWarn(mensajeTopeDescuento(this.configCobro), 5);
+      this.notificacionSnackbar.openWarn(mensajeTopeDescuento(this.configCobro, cliente), 5);
       return;
     }
     this.isDialogOpen = true;
@@ -1361,7 +1371,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       monedaBase: this.esOtraMoneda ? this.monedaBase : undefined,
       saldo: saldo,
       tope: topeTotal != null ? topeTotal - yaDescontado : null,
-      mensajeTope: mensajeTopeDescuento(this.configCobro),
+      mensajeTope: mensajeTopeDescuento(this.configCobro, cliente),
     };
     this.matDialog
       .open(DescuentoDialogComponent, {
@@ -1459,24 +1469,21 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     // La factura ligada termina en onFinalizar: si ese cierre se fuera a bloquear, la factura quedaría
     // emitida sin venta. Se frena antes de emitirla.
     if (this.hayTarjetaNueva() && this.bloqueaPorConfig("tarjeta")) return;
-    if (
-      this.finalizarConFacturaHabilitado &&
-      !this.saldoCero()
-    ) {
-      this.notificacionSnackbar.openWarn(
-        "Debe completar el pago antes de finalizar con factura"
-      );
-      return;
-    }
+    // Factura ligada con saldo pendiente: se abre igual, pero solo para elegir el cliente y pedir su
+    // descuento (F9); no emite hasta completar el pago.
+    const puedeEmitir = !(this.finalizarConFacturaHabilitado && !this.saldoCero());
     this.isDialogOpen = true;
     let venta = new Venta();
     let descuento = 0;
+    // Solo el descuento del cobro (F9), sin la línea precargada de los descuentos por producto.
+    let descuentoCobro = 0;
     const empresa = this.monedaEmpresa();
     this.cobroDetalleList?.forEach((c) => {
       // Guaraníes de siempre; con otra moneda del PDV, en la moneda de la empresa (la factura va en ella).
       const unidad = this.esOtraMoneda ? (cotizacionEmpresa(c.moneda, empresa) ?? 0) : c.moneda.cambio;
       if (c.descuento) {
         descuento += c.valor * unidad;
+        if (c !== this.lineaDescuentoPrecargada) descuentoCobro += c.valor * unidad;
       }
       if (c.aumento) {
         descuento -= c.valor * unidad;
@@ -1486,7 +1493,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     // Con el id de la venta del delivery el filial no emite otra si PARA ENTREGA ya la facturó (#221)
     venta.id = this.data?.delivery?.venta?.id;
     if (!this.esOtraMoneda) {
-      this.abrirDialogoFactura(venta, this.data.itemList, descuento, {});
+      this.abrirDialogoFactura(venta, this.data.itemList, descuento, { puedeEmitir, descuentoCobro });
       return;
     }
     // Otra moneda del PDV: totales y precios llevados a la moneda de la empresa, y la factura en la moneda de
@@ -1512,7 +1519,11 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         const tipoCambio = cotizacionEmpresa(moneda, empresa);
         this.abrirDialogoFactura(
           venta, items, descuento,
-          tipoCambio != null && tipoCambio !== 1 ? { monedaFacturacion: moneda, tipoCambioFacturacion: tipoCambio } : {}
+          {
+            puedeEmitir,
+            descuentoCobro,
+            ...(tipoCambio != null && tipoCambio !== 1 ? { monedaFacturacion: moneda, tipoCambioFacturacion: tipoCambio } : {}),
+          }
         );
       });
   }
@@ -1525,6 +1536,9 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           ventaItemList: itemList,
           descuento,
           ligarAVenta: this.finalizarConFacturaHabilitado,
+          // F9 en la factura vuelve acá con el cliente elegido para aplicar el descuento con su tope.
+          permitirDescuento: true,
+          clientePrecargado: this.selectedCliente,
           ...extra,
         },
         width: "100%",
@@ -1532,6 +1546,12 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       })
       .afterClosed()
       .subscribe((res) => {
+        if (res?.pedirDescuento) {
+          this.isDialogOpen = false;
+          this.selectedCliente = res.cliente;
+          this.pedirDescuentoDelCliente(res.cliente);
+          return;
+        }
         if (res) {
           this.facturado = res?.facturado;
           this.selectedCliente = res?.cliente;
@@ -1546,6 +1566,22 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           this.setFocusToValorInput();
         }, 0);
       });
+  }
+
+  /**
+   * F9 desde la factura. El descuento cambia el total que cobra la tarjeta: con una tarjeta ya cargada no se
+   * aplica. Y uno solo por cobro: si ya hay uno (F9 o el de los descuentos por producto), hay que quitarlo.
+   */
+  private pedirDescuentoDelCliente(cliente: Cliente): void {
+    if (this.cobroDetalleList?.some((l) => !l.descuento && l.formaPago?.descripcion == "TARJETA")) {
+      this.notificacionSnackbar.openWarn("Hay un pago con tarjeta: aplique el descuento antes de pasar la tarjeta.");
+      return;
+    }
+    if (this.cobroDetalleList?.some((l) => l.descuento)) {
+      this.notificacionSnackbar.openWarn("Ya hay un descuento en este cobro; quítelo para aplicar el del cliente.");
+      return;
+    }
+    this.onDescuento(cliente);
   }
 
   onConvenioClick() {
