@@ -12,9 +12,9 @@
 .op-menu {
   width: 230px;
   flex-shrink: 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(var(--frc-tinta), 0.12);
   padding: 12px 8px;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(var(--frc-tinta), 0.02);
 }
 
 .op-menu-title {
@@ -42,7 +42,7 @@
 
   mat-icon { opacity: 0.8; flex-shrink: 0; }
 
-  &:hover { background: rgba(255, 255, 255, 0.06); }
+  &:hover { background: rgba(var(--frc-tinta), 0.06); }
 
   &.selected {
     background: rgba(105, 159, 56, 0.16);
@@ -105,7 +105,7 @@
   align-self: flex-start;
   padding: 6px 12px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--frc-tinta), 0.05);
   font-size: 13px;
   opacity: 0.85;
 
@@ -122,7 +122,7 @@
   .op-menu {
     width: auto;
     border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
     display: flex;
     flex-wrap: wrap;
     gap: 4px;

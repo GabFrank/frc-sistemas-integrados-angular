@@ -1,4 +1,4 @@
-<div fxLayout="column" style="width: 100%; height: 100%; padding: 10px" fxLayoutGap="10px">
+<div fxLayout="column" class="ancho-100 alto-100 relleno-10" fxLayoutGap="10px">
 
   <div *ngIf="cargaFallo" fxLayout="row" fxLayoutGap="8px" fxLayoutAlign="start center">
     <mat-icon color="warn">error_outline</mat-icon>
@@ -12,12 +12,12 @@
   </div>
 
   <!-- Cabecera -->
-  <div fxLayout="row" fxLayoutAlign="space-between center" style="width: 100%">
-    <div style="font-weight: bold; font-size: 1.2em">
+  <div fxLayout="row" fxLayoutAlign="space-between center" class="ancho-100">
+    <div class="negrita" style="font-size: 1.2em">
       Devolución {{ selectedDevolucion?.id != null ? "#" + selectedDevolucion.id : (tituloId ?? "(nueva)") }}
     </div>
     <div fxLayout="row" fxLayoutAlign="end center" fxLayoutGap="10px">
-      <span style="font-weight: bold">Estado:</span>
+      <span class="negrita">Estado:</span>
       <span>{{ selectedDevolucion?.estado | enumToString | titlecase }}</span>
       <span
         *ngIf="selectedDevolucion?.estado === DevolucionEstado.COLECTADO && selectedDevolucion?.sucursalUbicacion"
@@ -32,9 +32,9 @@
     Datos a la izquierda y botones a la derecha, uno arriba del otro: la misma disposición que
     las listas (app-generic-list). No hay botón Guardar: cada cambio de la cabecera se guarda solo.
   -->
-  <div fxLayout="row" fxLayoutGap="10px" style="width: 100%">
+  <div fxLayout="row" fxLayoutGap="10px" class="ancho-100">
   <div fxFlex fxLayout="column">
-  <div fxLayout="row wrap" fxLayoutGap="10px" style="width: 100%">
+  <div fxLayout="row wrap" fxLayoutGap="10px" class="ancho-100">
     <mat-form-field fxFlex="20">
       <mat-label>Tipo</mat-label>
       <mat-select [formControl]="tipoControl" (selectionChange)="onCabeceraCambiada()">
@@ -69,7 +69,7 @@
     </mat-form-field>
   </div>
 
-  <div fxLayout="row wrap" fxLayoutGap="10px" style="width: 100%">
+  <div fxLayout="row wrap" fxLayoutGap="10px" class="ancho-100">
     <mat-form-field fxFlex="90">
       <mat-label>Observación</mat-label>
       <input matInput [formControl]="observacionControl" [readonly]="!puedeEditarCabecera"
@@ -119,7 +119,7 @@
   </div>
 
   <!-- Acreditar inline -->
-  <div fxLayout="row wrap" fxLayoutGap="10px" style="width: 100%" *ngIf="acreditarMode">
+  <div fxLayout="row wrap" fxLayoutGap="10px" class="ancho-100" *ngIf="acreditarMode">
     <mat-form-field fxFlex="30">
       <mat-label>Nro. nota de crédito</mat-label>
       <input matInput [formControl]="nroNotaCreditoControl" />
@@ -134,54 +134,53 @@
   </div>
 
   <!-- Tabla de items (canje: reingreso editable) -->
-  <div style="width: 100%; flex: 1; overflow: auto">
-    <table *ngIf="!canjeMode" mat-table [dataSource]="dataSource" class="mat-elevation-z8"
-      style="width: 100%">
+  <div class="ancho-100 desborde-auto" style="flex: 1">
+    <table *ngIf="!canjeMode" mat-table [dataSource]="dataSource" class="mat-elevation-z8 ancho-100">
       <ng-container matColumnDef="producto">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">Producto</th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Producto</th>
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.producto?.descripcion | uppercase }}
         </td>
       </ng-container>
       <ng-container matColumnDef="presentacion">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">Presentación</th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Presentación</th>
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.presentacion?.descripcion }}
         </td>
       </ng-container>
       <ng-container matColumnDef="cantidad">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">Cantidad</th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Cantidad</th>
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.cantidad | number : "1.0-3" }}
         </td>
       </ng-container>
       <ng-container matColumnDef="motivoAveria">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">Motivo devolución</th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Motivo devolución</th>
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.motivoAveria?.descripcion | uppercase }}
         </td>
       </ng-container>
       <ng-container matColumnDef="costo">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">Costo unit.</th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Costo unit.</th>
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.costoUnitario | number : "1.0-0" }}
         </td>
       </ng-container>
       <ng-container matColumnDef="lote">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">Lote</th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Lote</th>
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.lote }}
         </td>
       </ng-container>
       <ng-container matColumnDef="vencimiento">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">Vencimiento</th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">Vencimiento</th>
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.vencimiento | date : "dd/MM/yyyy" }}
         </td>
       </ng-container>
       <ng-container matColumnDef="menu">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 5%">...</th>
-        <td mat-cell *matCellDef="let item" style="text-align: center; width: 5%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-5">...</th>
+        <td mat-cell *matCellDef="let item" class="texto-centro ancho-5">
           <button mat-icon-button [matMenuTriggerFor]="menu" [disabled]="!esPendiente">
             <mat-icon>more_vert</mat-icon>
           </button>
@@ -200,41 +199,41 @@
     <ng-container *ngIf="!canjeMode" [ngTemplateOutlet]="paginadorItems"></ng-container>
 
     <!-- Modo canje: registrar reingreso por item -->
-    <div *ngIf="canjeMode" fxLayout="column" style="width: 100%" fxLayoutGap="10px">
-      <table mat-table [dataSource]="dataSource" class="mat-elevation-z8" style="width: 100%">
+    <div *ngIf="canjeMode" fxLayout="column" class="ancho-100" fxLayoutGap="10px">
+      <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 ancho-100">
         <ng-container matColumnDef="producto">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Producto</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Producto</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             {{ item?.producto?.descripcion | uppercase }}
           </td>
         </ng-container>
         <ng-container matColumnDef="presentacion">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Presentación</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Presentación</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             {{ item?.presentacion?.descripcion }}
           </td>
         </ng-container>
         <ng-container matColumnDef="cantidad">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Cantidad</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Cantidad</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             {{ item?.cantidad | number : "1.0-3" }}
           </td>
         </ng-container>
         <ng-container matColumnDef="cantidadReingresada">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Cant. reingresada</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Cant. reingresada</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             {{ item?.cantidadReingresada != null ? (item.cantidadReingresada | number : "1.0-3") : "—" }}
           </td>
         </ng-container>
         <ng-container matColumnDef="vencimientoReingreso">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">Venc. reingreso</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">Venc. reingreso</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro">
             {{ item?.vencimientoReingreso != null ? (item.vencimientoReingreso | date : "dd/MM/yyyy") : "—" }}
           </td>
         </ng-container>
         <ng-container matColumnDef="accionReingreso">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 15%">Reingreso</th>
-          <td mat-cell *matCellDef="let item" style="text-align: center; width: 15%">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-15">Reingreso</th>
+          <td mat-cell *matCellDef="let item" class="texto-centro ancho-15">
             <button mat-stroked-button color="accent" (click)="onRegistrarReingreso(item)">
               <mat-icon>{{ item?.cantidadReingresada != null ? "edit" : "add" }}</mat-icon>
               {{ item?.cantidadReingresada != null ? "Editar" : "Registrar" }}
@@ -246,7 +245,8 @@
       </table>
       <ng-container [ngTemplateOutlet]="paginadorItems"></ng-container>
       <div fxLayout="row" fxLayoutAlign="end center" fxLayoutGap="10px"
-        style="width: 100%; margin-top: 12px">
+        class="ancho-100"
+        style="margin-top: 12px">
         <button mat-stroked-button (click)="canjeMode = false">Cancelar</button>
         <button mat-raised-button color="accent" (click)="onConfirmarCanje()">
           Confirmar canje
@@ -257,7 +257,7 @@
 
   <!-- Los ítems vienen paginados del central -->
   <ng-template #paginadorItems>
-    <mat-paginator [paginacion]="itemsPag" style="width: 100%"></mat-paginator>
+    <mat-paginator [paginacion]="itemsPag" class="ancho-100"></mat-paginator>
   </ng-template>
 
 </div>

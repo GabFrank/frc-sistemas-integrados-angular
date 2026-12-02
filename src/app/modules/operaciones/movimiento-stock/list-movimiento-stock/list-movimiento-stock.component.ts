@@ -1,3 +1,4 @@
+import { UsuariosResumenGQL } from '../../../personas/usuarios/graphql/consultasResumen';
 import {
   trigger,
   state,
@@ -5,7 +6,7 @@ import {
   transition,
   animate,
 } from "@angular/animations";
-import { Component, ElementRef, OnInit, ViewChild } from "@angular/core";
+import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
 import { MatTableDataSource } from "@angular/material/table";
@@ -104,6 +105,7 @@ export interface StockResumenView {
   ],
 })
 export class ListMovimientoStockComponent implements OnInit {
+  private usuariosResumenGQL = inject(UsuariosResumenGQL);
   @ViewChild("buscadorInput", { static: true }) buscadorInput: ElementRef;
   @ViewChild("usuarioInput", { static: true })
   buscadorUsuarioInput: ElementRef;
@@ -743,7 +745,8 @@ export class ListMovimientoStockComponent implements OnInit {
   onBuscarUsuario() {
     let data: SearchListtDialogData = {
       titulo: "Buscar usuario",
-      query: this.usuarioSearch,
+      query: this.usuariosResumenGQL,
+      queryAnterior: this.usuarioSearch,
       tableData: [
         { id: "id", nombre: "Id", width: "10%" },
         { id: "nickname", nombre: "Nombre", width: "70%" },
@@ -763,22 +766,9 @@ export class ListMovimientoStockComponent implements OnInit {
       .pipe(untilDestroyed(this))
       .subscribe((res: Usuario) => {
         if (res != null) {
-          this.usuarioService
-            .onGetUsuario(res.id)
-            .pipe(untilDestroyed(this))
-            .subscribe((resUsuario) => {
-              if (resUsuario != null) {
-                this.selectedUsuario = resUsuario;
-                this.buscarUsuarioControl.setValue(
-                  res.id + " - " + res.nickname
-                );
-              } else {
-                this.notificacionService.openWarn(
-                  "No posee usuario registrado"
-                );
-                this.buscadorInput.nativeElement.select();
-              }
-            });
+          // Sale del buscador de usuarios: ya existe, y el filtro usa solo su id.
+          this.selectedUsuario = res;
+          this.buscarUsuarioControl.setValue(res.id + " - " + res.nickname);
         }
       });
   }

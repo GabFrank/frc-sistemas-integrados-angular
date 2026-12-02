@@ -18,8 +18,11 @@
                 </div>
 
                 <camara-reconocimiento *ngIf="mostrandoCamara" #camaraRef [modo]="modoCamara"
-                    [referenciaGaleria]="referenciaGaleria" [usuarioSeleccionado]="usuarioSeleccionado"
+                    [referenciaGaleria]="referenciaGaleria" [verificacionEnServidor]="verificacionEnServidor"
+                    [usuarioSeleccionado]="usuarioSeleccionado"
                     [usuarioActualId]="usuarioActualId"
+                    (centralSinVerificacion)="centralSinVerificacion.emit()"
+                    (verificacionBloqueada)="verificacionBloqueada.emit($event)"
                     (identidadVerificada)="identidadVerificada.emit($event)"
                     (fotoPerfilGuardada)="fotoPerfilGuardada.emit()"
                     (similitudInsuficiente)="similitudInsuficiente.emit($event)">

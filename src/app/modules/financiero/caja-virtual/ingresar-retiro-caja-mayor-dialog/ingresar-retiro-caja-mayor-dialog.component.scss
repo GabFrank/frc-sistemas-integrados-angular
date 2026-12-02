@@ -107,7 +107,7 @@
     padding: 8px 14px;
     margin-top: 4px;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(var(--frc-tinta), 0.05);
 
     .tot-item {
       display: flex;

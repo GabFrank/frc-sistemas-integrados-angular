@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { FaceRecognitionService, DescriptorConScore } from './face-recognition.service';
 import { CamaraService } from '../../../../shared/services/camara.service';
 import { UsuarioService } from '../../../personas/usuarios/usuario.service';
+import { FrameFacial, VerificacionRostro } from '../../../personas/usuarios/graphql/verificacionFacial';
 import { NotificacionSnackbarService, NotificacionColor } from '../../../../notificacion-snackbar.service';
 import { Usuario } from '../../../personas/usuarios/usuario.model';
 import { timeout } from 'rxjs/operators';
+import { firstValueFrom } from 'rxjs';
 import { erroresDeRechazo, motivoDelRechazo } from '../../../../commons/core/utils/graphqlErrorUtils';
 import { esTimeoutDeLink } from '../../../../shared/services/timeout-link';
 import {
@@ -61,6 +63,45 @@ export interface EvaluacionFrameBusqueda {
     mensaje: string;
 }
 
+/** `tieneRegistroFacial`: «sí», «no», un central que todavía no verifica en el servidor, o sin respuesta. */
+export type RegistroFacial = 'SI' | 'NO' | 'CENTRAL_SIN_VERIFICACION' | 'ERROR';
+
+export type ResultadoVerificacionServidor =
+    | { estado: 'OK'; verificacion: VerificacionRostro }
+    | { estado: 'CENTRAL_SIN_VERIFICACION' }
+    | { estado: 'LIMITE'; mensaje: string }
+    | { estado: 'SIN_RESPUESTA' };
+
+/**
+ * Un central anterior a `verificarRostro` rechaza la consulta en la validación («Validation error of type
+ * FieldUndefined: Field 'tieneRegistroFacial' …»). Solo eso habilita el flujo anterior: un corte o un timeout no.
+ */
+export function esCentralSinVerificacionFacial(error: any): boolean {
+    return textosDeError(error).some(t => /FieldUndefined|Cannot query field|UnknownType/.test(t)
+        && /verificarRostro|tieneRegistroFacial|FrameFacialInput/.test(t));
+}
+
+/** El aviso del central cuando se agotaron los intentos (sin el prefijo técnico), o null. */
+export function mensajeLimiteVerificacion(error: any): string | null {
+    const texto = textosDeError(error).find(t => /Demasiados intentos de verificaci/.test(t));
+    return texto ? texto.slice(texto.indexOf('Demasiados intentos')) : null;
+}
+
+/** La búsqueda por rostro no se puede seguir hasta que pase la espera. */
+export class LimiteVerificacionError extends Error {}
+
+function textosDeError(error: any): string[] {
+    const textos: string[] = [];
+    if (typeof error?.message === 'string') textos.push(error.message);
+    // `{message, errors}` de LECTURA_ESTRICTA (HTTP 200) o el cuerpo de un error HTTP (400).
+    for (const lista of [error?.errors, error?.error?.errors, error?.networkError?.result?.errors, error?.result?.errors]) {
+        for (const e of (Array.isArray(lista) ? lista : [])) {
+            if (typeof e?.message === 'string') textos.push(e.message);
+        }
+    }
+    return textos;
+}
+
 export interface ResultadoBusqueda {
     usuario: Usuario;
     similitudBackend: number;
@@ -82,6 +123,48 @@ export class ReconocimientoFacialHelperService {
 
     async obtenerGaleriaReferencia(usuario: Usuario): Promise<EmbeddingGaleria | null> {
         return parsearGaleriaFacial(usuario?.persona?.embeddingFacial);
+    }
+
+    async consultarRegistroFacial(usuarioId: number): Promise<RegistroFacial> {
+        try {
+            const tiene = await firstValueFrom(this.usuarioService.onTieneRegistroFacial(usuarioId));
+            if (tiene === true) return 'SI';
+            if (tiene === false) return 'NO';
+            return 'ERROR';
+        } catch (error) {
+            return esCentralSinVerificacionFacial(error) ? 'CENTRAL_SIN_VERIFICACION' : 'ERROR';
+        }
+    }
+
+    async verificarRostroEnServidor(usuarioId: number, frames: FrameFacial[]): Promise<ResultadoVerificacionServidor> {
+        try {
+            const verificacion = await firstValueFrom(this.usuarioService.onVerificarRostro(usuarioId, frames));
+            return verificacion ? { estado: 'OK', verificacion } : { estado: 'SIN_RESPUESTA' };
+        } catch (error) {
+            if (esCentralSinVerificacionFacial(error)) return { estado: 'CENTRAL_SIN_VERIFICACION' };
+            const limite = mensajeLimiteVerificacion(error);
+            if (limite) return { estado: 'LIMITE', mensaje: limite };
+            console.warn('No se pudo verificar el rostro en el central', error);
+            return { estado: 'SIN_RESPUESTA' };
+        }
+    }
+
+    /** Detección y calidad de un frame, sin comparar: la comparación la hace el central. */
+    async evaluarFrameCalidad(video: HTMLVideoElement): Promise<EvaluacionFrameBusqueda> {
+        const detection = await this.faceService.detect(video);
+        if (!detection.face || detection.face.length === 0) {
+            return { rostroDetectado: false, mensaje: 'No se detecta rostro. Centra tu cara.' };
+        }
+        const face = detection.face[0];
+        const score = this.resolverScoreRostro(face);
+        const embedding = this.extraerEmbedding(face);
+        if (!embedding) {
+            return { rostroDetectado: true, score, mensaje: 'Procesando rostro, mantenga la posición...' };
+        }
+        if (score < SCORE_MINIMO_FRAME_VERIFICACION) {
+            return { rostroDetectado: true, embedding, score, mensaje: 'Rostro detectado. Mejore la iluminación para confirmar.' };
+        }
+        return { rostroDetectado: true, embedding, score, mensaje: 'Rostro detectado, mantenga la posición...' };
     }
 
     async inicializarMotorFacial(): Promise<void> {
@@ -393,42 +476,6 @@ export class ReconocimientoFacialHelperService {
         });
     }
 
-    async buscarYValidarUsuario(embedding: number[]): Promise<ResultadoBusqueda | null> {
-        try {
-            const resultado = await this.usuarioService.onGetUsuarioPorEmbedding(embedding, [], true)
-                .pipe(timeout(10000))
-                .toPromise();
-            if (!resultado?.usuario) {
-                return null;
-            }
-
-            const usuario: Usuario = resultado.usuario;
-            const similitudBackend: number = resultado.similitud;
-            const galeriaPerfil = parsearGaleriaFacial(usuario.persona?.embeddingFacial);
-
-            if (!galeriaPerfil) {
-                return {
-                    usuario,
-                    similitudBackend,
-                    similitudLocal: 0,
-                    confiable: false
-                };
-            }
-
-            const similitudLocal = this.faceService.calcularMejorSimilitudConGaleria(embedding, galeriaPerfil);
-
-            return {
-                usuario,
-                similitudBackend,
-                similitudLocal,
-                confiable: similitudBackend >= UMBRAL_SIMILITUD_FACIAL && similitudLocal >= UMBRAL_SIMILITUD_FACIAL
-            };
-        } catch (error) {
-            console.error('Error en búsqueda y validación de usuario', error);
-            return null;
-        }
-    }
-
     async buscarUsuarioPorEmbedding(embedding: number[], excludeIds: number[] = []): Promise<ResultadoBusqueda | null> {
         try {
             const resultado = await this.usuarioService.onGetUsuarioPorEmbedding(embedding, excludeIds, true)
@@ -447,6 +494,8 @@ export class ReconocimientoFacialHelperService {
                 confiable: similitudBackend >= UMBRAL_SIMILITUD_FACIAL
             };
         } catch (error) {
+            const limite = mensajeLimiteVerificacion(error);
+            if (limite) throw new LimiteVerificacionError(limite);
             console.error('Error en búsqueda por embedding', error);
             return null;
         }

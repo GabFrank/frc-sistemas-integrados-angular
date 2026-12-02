@@ -6,7 +6,7 @@
 
 <mat-divider style="opacity: 0.1;"></mat-divider>
 
-<mat-dialog-content style="min-width: 500px; padding-top: 20px;">
+<mat-dialog-content class="relleno-arr-20" style="min-width: 500px">
     <div fxLayout="column" fxLayoutGap="20px">
 
         <div class="form-section">
@@ -15,8 +15,8 @@
                 
                 <mat-form-field appearance="outline" fxFlex>
                     <mat-label>Familia de Mueble</mat-label>
-                    <input matInput [value]="currentFamilia?.descripcion | uppercase" readonly (click)="onBuscarFamilia()" style="cursor: pointer;">
-                    <mat-icon matSuffix style="cursor: pointer;" (click)="onBuscarFamilia()">search</mat-icon>
+                    <input matInput [value]="currentFamilia?.descripcion | uppercase" readonly (click)="onBuscarFamilia()" class="puntero">
+                    <mat-icon matSuffix class="puntero" (click)="onBuscarFamilia()">search</mat-icon>
                 </mat-form-field>
 
                 <form [formGroup]="tipoForm" fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="15px">
@@ -33,7 +33,7 @@
 </mat-dialog-content>
 
 <mat-dialog-actions fxLayout="row" fxLayoutAlign="end center" style="padding: 15px 24px;">
-    <button mat-button (click)="onCancelar()" style="margin-right: 10px;">CANCELAR</button>
+    <button mat-button (click)="onCancelar()" class="margen-der-10">CANCELAR</button>
     <button mat-raised-button color="accent" [disabled]="tipoForm.invalid" (click)="onGuardarTipo()">
         <mat-icon>save</mat-icon> GUARDAR Y SELECCIONAR
     </button>

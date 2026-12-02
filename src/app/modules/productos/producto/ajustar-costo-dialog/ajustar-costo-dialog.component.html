@@ -1,6 +1,6 @@
 <div fxLayout="column" class="dialog-container">
   <div fxLayout="row" fxLayoutAlign="center center">
-    <h2 style="margin: 0">Ajustar Costo</h2>
+    <h2 class="margen-0">Ajustar Costo</h2>
   </div>
   <div fxLayout="column" fxLayoutGap="10px">
     <div fxLayout="row" fxLayoutAlign="start center">
@@ -17,12 +17,12 @@
     [formGroup]="formGroup" 
     fxLayout="column" 
     fxLayoutGap="20px" 
-    style="margin-top: 20px;"
+    class="margen-arr-20"
   >
       <div 
         fxLayout="row" 
         fxLayoutGap="20px" 
-        style="text-align: center"
+        class="texto-centro"
       >
         <div fxFlex="50">
             <div class="titulo-center">Costo actual</div>
@@ -43,7 +43,7 @@
         </div>
       </div>
 
-      <div *ngIf="costoCosteo" fxLayout="row" fxLayoutGap="20px" style="text-align: center">
+      <div *ngIf="costoCosteo" fxLayout="row" fxLayoutGap="20px" class="texto-centro">
         <div fxFlex="50">
           <div class="titulo-center">Costo actual en {{ costoCosteo.moneda.denominacion | titlecase }}</div>
           <div class="info-text">
@@ -58,7 +58,7 @@
         </div>
       </div>
 
-    <mat-form-field appearance="outline" style="width: 100%;">
+    <mat-form-field appearance="outline" class="ancho-100">
       <mat-label>Nuevo Costo ({{ simboloEmpresa }})</mat-label>
       <input 
         #costoInput
@@ -80,7 +80,7 @@
 
     <div *ngIf="costoControl.value !== null" 
          fxLayout="column" fxLayoutGap="10px"
-         style="text-align: center;"
+         class="texto-centro"
          >
       
       <div fxLayout="row" fxLayoutGap="20px">

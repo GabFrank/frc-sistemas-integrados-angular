@@ -12,7 +12,7 @@
     <!-- Cuentas bancarias visibles -->
     <section style="margin-bottom: 16px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="margin: 0;">Cuentas bancarias a mostrar</h3>
+        <h3 class="margen-0">Cuentas bancarias a mostrar</h3>
         <div>
           <button mat-stroked-button (click)="toggleTodas(true)">Todas</button>
           <button mat-stroked-button (click)="toggleTodas(false)" style="margin-left: 8px;">Ninguna</button>
@@ -42,7 +42,7 @@
     <ng-container *ngIf="!ordenesNoDisponibles">
       <!-- Orden de las monedas (cards de saldo) -->
       <section style="margin: 16px 0;">
-        <h3 style="margin: 0;">Orden de las monedas</h3>
+        <h3 class="margen-0">Orden de las monedas</h3>
         <p class="ayuda">Así se muestran las cards de saldo de la caja. Arrastrá para reordenar.</p>
         <div *ngIf="monedasNoCargaron" class="vacio">No se pudieron cargar las monedas de la caja.</div>
         <div cdkDropList (cdkDropListDropped)="dropMoneda($event)" *ngIf="!monedasNoCargaron">
@@ -58,7 +58,7 @@
 
       <!-- Orden de las operaciones financieras -->
       <section style="margin: 16px 0;">
-        <h3 style="margin: 0;">Operaciones financieras</h3>
+        <h3 class="margen-0">Operaciones financieras</h3>
         <p class="ayuda">
           Orden y visibilidad en el diálogo de operación abierto desde esta caja; se selecciona la primera visible.
           Ocultar no quita permisos: lo que el rol no permite no aparece igual.
@@ -77,7 +77,7 @@
 
       <!-- Orden de las sucursales -->
       <section style="margin: 16px 0;">
-        <h3 style="margin: 0;">Orden de las sucursales</h3>
+        <h3 class="margen-0">Orden de las sucursales</h3>
         <p class="ayuda">Así aparecen en los diálogos de la caja (por ejemplo, Ingresar retiro de PDV).</p>
         <div *ngIf="sucursalesNoCargaron" class="vacio">No se pudieron cargar las sucursales.</div>
         <div cdkDropList (cdkDropListDropped)="dropSucursal($event)" *ngIf="!sucursalesNoCargaron" class="lista-larga">

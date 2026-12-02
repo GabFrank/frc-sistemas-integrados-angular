@@ -5,7 +5,7 @@
 }
 
 .section-card {
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--frc-tarjeta-hundida);
   border-radius: 12px;
   padding: 20px 24px;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
@@ -28,7 +28,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 16px;
-  color: white;
+  color: var(--frc-texto-fuerte);
 }
 
 .full-width {
@@ -37,7 +37,7 @@
 
 .filtros-container {
   padding: 16px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--frc-hundido);
   border-radius: 8px;
   margin-bottom: 16px;
 }
@@ -56,23 +56,23 @@
   flex: 1;
   overflow: auto;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(var(--frc-tinta), 0.08);
   
   table {
-    background-color: rgb(50, 50, 50);
+    background-color: var(--frc-superficie-tabla);
     
     th {
-      background-color: rgb(40, 40, 40);
-      color: white;
+      background-color: var(--frc-superficie);
+      color: var(--frc-texto-fuerte);
       font-weight: 500;
     }
     
     td {
-      color: rgba(255, 255, 255, 0.87);
+      color: rgba(var(--frc-tinta), 0.87);
     }
     
     tr:hover {
-      background-color: rgba(255, 255, 255, 0.05);
+      background-color: rgba(var(--frc-tinta), 0.05);
     }
   }
 }

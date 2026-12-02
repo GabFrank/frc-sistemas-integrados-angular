@@ -1,67 +1,68 @@
 <div
-  style="width: 100%; height: 100%; padding: 5px"
+  class="ancho-100 alto-100 relleno-5"
   fxLayout="row"
   fxLayoutGap="10px"
 >
-  <div fxFlex="25%" style="text-align: center; overflow: auto">
-    <h4 style="margin: 0px">Resumen de cajas</h4>
+  <div fxFlex="25%" class="texto-centro desborde-auto">
+    <h4 class="margen-0">Resumen de cajas</h4>
     <mat-card
       appearance="outlined"
       fxLayout="column"
       fxLayoutAlign="start start"
-      style="background-color: var(--frc-superficie-baja); overflow-y: auto; padding: 10px"
+      class="relleno-10"
+      style="background-color: var(--frc-superficie-baja); overflow-y: auto"
       fxLayoutGap="10px"
     >
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Id:</div>
-        <div fxFlex style="text-align: left">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Id:</div>
+        <div fxFlex class="texto-izquierda">
           {{ selectedCaja?.id }}
         </div>
       </div>
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Cajero:</div>
-        <div fxFlex style="text-align: left">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Cajero:</div>
+        <div fxFlex class="texto-izquierda">
           {{ selectedCaja?.usuario?.persona?.nombre | uppercase }}
         </div>
       </div>
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Maletín:</div>
-        <div fxFlex style="text-align: left">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Maletín:</div>
+        <div fxFlex class="texto-izquierda">
           {{ selectedCaja?.maletin?.descripcion | uppercase }}
         </div>
       </div>
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Verificado:</div>
-        <div fxFlex style="text-align: left">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Verificado:</div>
+        <div fxFlex class="texto-izquierda">
           {{ selectedCaja?.verificado == true ? "Si" : "No" }}
         </div>
       </div>
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
         *ngIf="selectedCaja?.verificado == true"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">
           Verificado por:
         </div>
-        <div fxFlex style="text-align: left">
+        <div fxFlex class="texto-izquierda">
           {{ selectedCaja?.verificadoPor?.persona?.nombre }}
         </div>
       </div>
@@ -69,20 +70,20 @@
         *ngFor="let r of reaperturas"
         fxLayout="column"
         fxLayoutAlign="space-around start"
-        style="width: 100%"
+        class="ancho-100"
       >
-        <div fxFlex style="text-align: start; color: #f57c00">Reabierta por:</div>
-        <div fxFlex style="text-align: left">
+        <div fxFlex class="texto-inicio" style="color: #f57c00">Reabierta por:</div>
+        <div fxFlex class="texto-izquierda">
           {{ r.usuarioNombre | uppercase }} · {{ r.creadoEn | date: "dd/MM/yyyy HH:mm" }}
         </div>
-        <div fxFlex style="text-align: left; font-style: italic; word-break: break-word">
+        <div fxFlex class="texto-izquierda" style="font-style: italic; word-break: break-word">
           Motivo: {{ r.motivo }}
         </div>
-        <div fxFlex *ngIf="r.fechaCierreAnterior" style="text-align: left; color: var(--frc-texto-suave); font-size: 0.85em">
+        <div fxFlex *ngIf="r.fechaCierreAnterior" class="texto-izquierda" style="color: var(--frc-texto-suave); font-size: 0.85em">
           Cierre descartado: {{ r.fechaCierreAnterior | date: "dd/MM/yyyy HH:mm" }}
         </div>
       </div>
-      <mat-accordion [multi]="true" fxFlex style="width: 100%">
+      <mat-accordion [multi]="true" fxFlex class="ancho-100">
         <mat-expansion-panel [expanded]="true">
           <mat-expansion-panel-header>
             <mat-panel-title>
@@ -101,28 +102,28 @@
               </div>
             </mat-panel-title>
           </mat-expansion-panel-header>
-          <div fxLayout="column" style="width: 100%">
+          <div fxLayout="column" class="ancho-100">
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Fecha:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Fecha:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.fechaApertura }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.conteoApertura?.totalGs | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.conteoApertura?.totalRs | number : "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.conteoApertura?.totalDs | number : "1.2-2" }}
               </div>
             </div>
@@ -133,22 +134,22 @@
             <mat-panel-title> Total ventas </mat-panel-title>
           </mat-expansion-panel-header>
           <div *ngIf="isLoading && selectedCaja?.balance?.totalGeneral == null">
-            <mat-spinner style="width: 100%; height: 50px"></mat-spinner>
+            <mat-spinner class="ancho-100" style="height: 50px"></mat-spinner>
           </div>
-          <div *ngIf="!isLoading && balanceNoDisponible" style="width: 100%; text-align: center">
+          <div *ngIf="!isLoading && balanceNoDisponible" class="ancho-100 texto-centro">
             — ({{ textoBalanceNoDisponible }})
           </div>
           <div
             *ngIf="!isLoading && selectedCaja?.balance?.totalGeneral != null"
             fxLayout="column"
-            style="width: 100%"
+            class="ancho-100"
           >
-            <div fxFlex style="width: 100%; text-align: center">
+            <div fxFlex class="ancho-100 texto-centro">
               Total General
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalGeneral | number : "1.0-0" }}
               </div>
             </div>
@@ -164,71 +165,71 @@
               {{ selectedCaja?.balance?.totalVentaDs | number: "1.2-2" }}
             </div>
           </div> -->
-            <div fxFlex style="width: 100%; text-align: center">Efectivo</div>
+            <div fxFlex class="ancho-100 texto-centro">Efectivo</div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalVentaGs | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalVentaRs | number : "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalVentaDs | number : "1.2-2" }}
               </div>
             </div>
-            <div fxFlex style="width: 100%; text-align: center">Tarjeta</div>
+            <div fxFlex class="ancho-100 texto-centro">Tarjeta</div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalTarjeta | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalTarjetaRs | number : "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalTarjetaDs | number : "1.2-2" }}
               </div>
             </div>
-            <div fxFlex style="width: 100%; text-align: center">Transferencia</div>
+            <div fxFlex class="ancho-100 texto-centro">Transferencia</div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalTransferencia | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalTransferenciaRs | number : "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalTransferenciaDs | number : "1.2-2" }}
               </div>
             </div>
-            <div fxFlex style="width: 100%; text-align: center">Crédito</div>
+            <div fxFlex class="ancho-100 texto-centro">Crédito</div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalCredito | number : "1.0-0" }}
               </div>
             </div>
-            <div fxFlex style="padding-top: 5px; padding-bottom: 5px">
+            <div fxFlex class="relleno-arr-5 relleno-aba-5">
               <mat-divider></mat-divider>
             </div>
             <!-- <div fxFlex style="width: 100%; text-align: center">Total</div>
@@ -257,22 +258,22 @@
           <div fxFlex style="padding-top: 5px; padding-bottom: 5px">
             <mat-divider></mat-divider>
           </div> -->
-            <div fxFlex style="width: 100%; text-align: center">Diferencia</div>
+            <div fxFlex class="ancho-100 texto-centro">Diferencia</div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.diferenciaGs | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.diferenciaRs | number : "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.diferenciaDs | number : "1.2-2" }}
               </div>
             </div>
@@ -282,28 +283,28 @@
           <mat-expansion-panel-header>
             <mat-panel-title> Cierre </mat-panel-title>
           </mat-expansion-panel-header>
-          <div fxLayout="column" style="width: 100%">
+          <div fxLayout="column" class="ancho-100">
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Fecha:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Fecha:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.fechaCierre }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.conteoCierre?.totalGs | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.conteoCierre?.totalRs | number : "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.conteoCierre?.totalDs | number : "1.2-2" }}
               </div>
             </div>
@@ -314,31 +315,31 @@
             <mat-panel-title> Descuento/Aumento </mat-panel-title>
           </mat-expansion-panel-header>
           <div *ngIf="isLoading && selectedCaja?.balance?.totalGeneral == null">
-            <mat-spinner style="width: 100%; height: 50px"></mat-spinner>
+            <mat-spinner class="ancho-100" style="height: 50px"></mat-spinner>
           </div>
-          <div *ngIf="!isLoading && balanceNoDisponible" style="width: 100%; text-align: center">
+          <div *ngIf="!isLoading && balanceNoDisponible" class="ancho-100 texto-centro">
             — ({{ textoBalanceNoDisponible }})
           </div>
           <div
             *ngIf="!isLoading && selectedCaja?.balance?.totalGeneral != null"
             fxLayout="column"
-            style="width: 100%"
+            class="ancho-100"
           >
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Descuento:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Descuento:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalDescuento | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Aumento:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Aumento:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalAumento | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Canceladas:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Canceladas:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalCanceladas | number : "1.0-0" }}
               </div>
             </div>
@@ -395,31 +396,31 @@
             </mat-panel-title>
           </mat-expansion-panel-header>
           <div *ngIf="isLoading && selectedCaja?.balance?.totalGeneral == null">
-            <mat-spinner style="width: 100%; height: 50px"></mat-spinner>
+            <mat-spinner class="ancho-100" style="height: 50px"></mat-spinner>
           </div>
-          <div *ngIf="!isLoading && balanceNoDisponible" style="width: 100%; text-align: center">
+          <div *ngIf="!isLoading && balanceNoDisponible" class="ancho-100 texto-centro">
             — ({{ textoBalanceNoDisponible }})
           </div>
           <div
             *ngIf="!isLoading && selectedCaja?.balance?.totalGeneral != null"
             fxLayout="column"
-            style="width: 100%"
+            class="ancho-100"
           >
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalRetiroGs | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalRetiroRs | number : "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalRetiroDs | number : "1.2-2" }}
               </div>
             </div>
@@ -444,31 +445,31 @@
             </mat-panel-title>
           </mat-expansion-panel-header>
           <div *ngIf="isLoading && selectedCaja?.balance?.totalGeneral == null">
-            <mat-spinner style="width: 100%; height: 50px"></mat-spinner>
+            <mat-spinner class="ancho-100" style="height: 50px"></mat-spinner>
           </div>
-          <div *ngIf="!isLoading && balanceNoDisponible" style="width: 100%; text-align: center">
+          <div *ngIf="!isLoading && balanceNoDisponible" class="ancho-100 texto-centro">
             — ({{ textoBalanceNoDisponible }})
           </div>
           <div
             *ngIf="!isLoading && selectedCaja?.balance?.totalGeneral != null"
             fxLayout="column"
-            style="width: 100%"
+            class="ancho-100"
           >
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Guaranies:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Guaranies:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalGastoGs | number : "1.0-0" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Reales:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Reales:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalGastoRs | number : "1.2-2" }}
               </div>
             </div>
             <div fxFlex fxLayout="row">
-              <div fxFlex="50%" style="text-align: start">Dolares:</div>
-              <div fxFlex="50%" style="width: 100%; text-align: end">
+              <div fxFlex="50%" class="texto-inicio">Dolares:</div>
+              <div fxFlex="50%" class="ancho-100 texto-fin">
                 {{ selectedCaja?.balance?.totalGastoDs | number : "1.2-2" }}
               </div>
             </div>
@@ -480,9 +481,9 @@
   <div
     fxFlex="75%"
     fxLayout="column"
-    style="width: 100%; height: 100%; text-align: center"
+    class="ancho-100 alto-100 texto-centro"
   >
-    <h4 style="margin: 0px">Lista de ventas</h4>
+    <h4 class="margen-0">Lista de ventas</h4>
     <app-generic-list
       (filtrar)="onFiltrar()"
       (resetFiltro)="onResetFiltro()"
@@ -492,17 +493,21 @@
         selectedCaja?.verificado == true ? 'Anular verif.' : 'Verificar'
       "
       (customFunction)="onVerificado()"
-      style="width: 100%; height: 100%"
+      [isCustom2]="true"
+      customName2="Reporte"
+      [disableCustom2]="sinAccesoCaja"
+      (customFunction2)="onGenerarReporte()"
+      class="ancho-100 alto-100"
     >
       <div filtros>
         <div
           fxLayout="row"
           fxLayoutAlign="start center"
-          style="width: 100%"
+          class="ancho-100"
           fxLayoutGap="10px"
         >
           <div fxFlex="15%">
-            <mat-form-field style="width: 100%">
+            <mat-form-field class="ancho-100">
               <mat-label>Nº de venta</mat-label>
               <input
                 type="number"
@@ -513,7 +518,7 @@
             </mat-form-field>
           </div>
           <div fxFlex="20%">
-            <mat-form-field style="width: 100%">
+            <mat-form-field class="ancho-100">
               <mat-label>Forma de pago</mat-label>
               <mat-select [formControl]="formaPagoControl" name="formaPago">
                 <mat-option [value]="null"> Todas </mat-option>
@@ -527,7 +532,7 @@
             </mat-form-field>
           </div>
           <div fxFlex="20%">
-            <mat-form-field style="width: 100%">
+            <mat-form-field class="ancho-100">
               <mat-label>Estado</mat-label>
               <mat-select [formControl]="estadoControl" name="formaPago">
                 <mat-option [value]="null"> Todas </mat-option>
@@ -538,7 +543,7 @@
             </mat-form-field>
           </div>
           <div fxFlex="15%">
-            <mat-form-field style="width: 100%">
+            <mat-form-field class="ancho-100">
               <mat-label>Modo</mat-label>
               <mat-select [formControl]="modoControl" name="modo">
                 <mat-option [value]="null"> Todas </mat-option>
@@ -548,7 +553,7 @@
             </mat-form-field>
           </div>
           <div fxFlex="20%">
-            <mat-form-field style="width: 100%">
+            <mat-form-field class="ancho-100">
               <mat-label>Moneda</mat-label>
               <mat-select [formControl]="monedaControl" name="moneda">
                 <mat-option [value]="null"> Todas </mat-option>
@@ -559,7 +564,7 @@
             </mat-form-field>
           </div>
         </div>
-        <div fxLayout="row" fxLayoutAlign="start center" style="padding-top: 10px;">
+        <div fxLayout="row" fxLayoutAlign="start center" class="relleno-arr-10">
           <mat-chip-listbox [multiple]="true" class="filters-chips">
             <mat-chip-option
               appearance="outlined"
@@ -587,7 +592,7 @@
       </div>
       <div
         table
-        style="height: 100%;"
+        class="alto-100"
         fxLayout="column"
         fxLayoutAlign="space-between start"
       >
@@ -595,21 +600,20 @@
           mat-table
           [dataSource]="ventaDataSource"
           multiTemplateDataRows
-          class="mat-elevation-z8"
-          style="width: 100%"
+          class="mat-elevation-z8 ancho-100"
         >
-          <ng-container matColumnDef="id" style="width: 5%">
+          <ng-container matColumnDef="id">
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="text-align: center; width: 15%"
+              class="texto-centro ancho-15"
             >
               Id
             </th>
             <td
               mat-cell
               *matCellDef="let venta"
-              style="text-align: center; width: 15%"
+              class="texto-centro ancho-15"
             >
               {{ venta.id | number: '1.0-2'}}
             </td>
@@ -619,14 +623,14 @@
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="text-align: center; width: 25%"
+              class="texto-centro ancho-25"
             >
               Cliente
             </th>
             <td
               mat-cell
               *matCellDef="let venta"
-              style="text-align: start; width: 25%;"
+              class="texto-inicio ancho-25"
             >
               {{
                 venta?.cliente == null
@@ -641,14 +645,14 @@
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="text-align: center; width: 15%"
+              class="texto-centro ancho-15"
             >
               Fecha
             </th>
             <td
               mat-cell
               *matCellDef="let venta"
-              style="text-align: center; width: 15%"
+              class="texto-centro ancho-15"
             >
               {{ venta?.creadoEn }}
             </td>
@@ -658,14 +662,14 @@
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="text-align: center; width: 10%"
+              class="texto-centro ancho-10"
             >
               Estado
             </th>
             <td
               mat-cell
               *matCellDef="let venta"
-              style="text-align: center; width: 10%"
+              class="texto-centro ancho-10"
               [ngClass]="{ cancelada: venta?.estado == 'CANCELADA' }"
             >
               {{ venta?.estado | enumToString | titlecase }}
@@ -676,14 +680,14 @@
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="text-align: center; width: 20%"
+              class="texto-centro ancho-20"
             >
               Total
             </th>
             <td
               mat-cell
               *matCellDef="let venta"
-              style="text-align: center; width: 20%"
+              class="texto-centro ancho-20"
             >
               {{
                 venta?.totalGs + venta?.delivery?.precio?.valor
@@ -696,14 +700,14 @@
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="width: 5%; text-align: center"
+              class="ancho-5 texto-centro"
             >
               Modo
             </th>
             <td
               mat-cell
               *matCellDef="let venta; let i = dataIndex"
-              style="text-align: center; width: 5%"
+              class="texto-centro ancho-5"
             >
             <ng-container *ngIf=" venta?.delivery == null; else elseTemplate">
               <mat-icon matTooltip="Venta en local">
@@ -722,14 +726,14 @@
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="width: 5%; text-align: center"
+              class="ancho-5 texto-centro"
             >
               ...
             </th>
             <td
               mat-cell
               *matCellDef="let venta; let i = dataIndex"
-              style="text-align: center; width: 5%"
+              class="texto-centro ancho-5"
             >
               <button
                 mat-icon-button
@@ -742,6 +746,11 @@
                 <button mat-menu-item *ngIf="puedeCancelarVenta" (click)="onCancelarVenta(venta, i)">
                   <mat-icon>{{ venta?.estado == 'CANCELADA' ? 'check_circle' : 'block' }}</mat-icon>
                   <span>{{ venta?.estado == "CANCELADA" ? "Habilitar" : "Cancelar" }}</span>
+                </button>
+                <button mat-menu-item *ngIf="puedeReimprimir" [disabled]="reimprimiendo[venta.id + '-' + venta.sucursalId]"
+                  (click)="onReimprimirVenta(venta)">
+                  <mat-icon>print</mat-icon>
+                  <span>Reimprimir</span>
                 </button>
                 <button mat-menu-item (click)="onListObservaciones(venta)">
                   <mat-icon>add_comment</mat-icon>
@@ -767,41 +776,35 @@
                 "
               >
                 <div
-                  style="
-                    padding-top: 50px;
-                    padding-bottom: 50px;
-                    width: 100%;
-                    background-color: var(--frc-superficie-baja);
-                  "
+                  class="ancho-100"
+                  style="padding-top: 50px; padding-bottom: 50px; background-color: var(--frc-superficie-baja)"
                 >
                   <div
                     fxLayout="row"
                     fxLayoutAlign="center center"
                     *ngIf="loading"
-                    style="text-align: center"
+                    class="texto-centro"
                   >
                     <mat-spinner></mat-spinner>
                   </div>
                   <div
                     fxLayout="column"
                     *ngIf="!loading"
-                    style="width: 100%; text-align: center; padding: 10px"
+                    class="ancho-100 texto-centro relleno-10"
                   >
                     <br />
                     <div
                       fxFlex="5%"
-                      style="
-                        width: 100%;
-                        text-align: center;
-                        background-color: var(--frc-superficie-tabla);
-                      "
+                      class="ancho-100 texto-centro"
+                      style="background-color: var(--frc-superficie-tabla)"
                     >
                       Productos
                     </div>
                     <div
                       fxFlex="5"
                       fxLayout="row"
-                      style="width: 100%; background-color: var(--frc-superficie-tabla)"
+                      class="ancho-100"
+                      style="background-color: var(--frc-superficie-tabla)"
                     >
                       <div fxFlex="5%">#</div>
                       <div fxFlex="35%">Descripción</div>
@@ -811,7 +814,7 @@
                       <div fxFlex="20%">Total</div>
                     </div>
                     <div fxFlex="5%">
-                      <mat-divider style="height: 100%"></mat-divider>
+                      <mat-divider class="alto-100"></mat-divider>
                     </div>
                     <div
                       *ngFor="
@@ -820,7 +823,7 @@
                       "
                       fxLayout="column"
                       fxFlex
-                      style="width: 100%; padding-bottom: 5px; padding-top: 5px"
+                      class="ancho-100 relleno-aba-5 relleno-arr-5"
                     >
                       <div fxFlex fxLayout="row">
                         <div fxFlex="5%"></div>
@@ -847,7 +850,7 @@
                       </div>
                       <div fxFlex fxLayout="row" *ngIf="textoLotes(ventaItem?.id) as lotes">
                         <div fxFlex="5%"></div>
-                        <div fxFlex="35%" class="lote-de-item" style="text-align: center; font-size: 12px; opacity: 0.75">
+                        <div fxFlex="35%" class="lote-de-item texto-centro" style="font-size: 12px; opacity: 0.75">
                           {{ lotes }}
                         </div>
                         <div fxFlex="60%"></div>
@@ -860,7 +863,7 @@
                       *ngIf="venta?.delivery != null"
                       fxLayout="column"
                       fxFlex
-                      style="width: 100%; padding-bottom: 5px; padding-top: 5px"
+                      class="ancho-100 relleno-aba-5 relleno-arr-5"
                     >
                       <div fxFlex fxLayout="row">
                         <div fxFlex="5%"></div>
@@ -892,18 +895,16 @@
                     <br />
                     <div
                       fxFlex="5%"
-                      style="
-                        width: 100%;
-                        text-align: center;
-                        background-color: var(--frc-superficie-tabla);
-                      "
+                      class="ancho-100 texto-centro"
+                      style="background-color: var(--frc-superficie-tabla)"
                     >
                       Movimientos
                     </div>
                     <div
                       fxFlex="5"
                       fxLayout="row"
-                      style="width: 100%; background-color: var(--frc-superficie-tabla)"
+                      class="ancho-100"
+                      style="background-color: var(--frc-superficie-tabla)"
                     >
                       <div fxFlex="5%"></div>
                       <div fxFlex="25%">Operación</div>
@@ -913,7 +914,7 @@
                       <div fxFlex="20%">Valor en Gs</div>
                     </div>
                     <div fxFlex="5%">
-                      <mat-divider style="height: 100%"></mat-divider>
+                      <mat-divider class="alto-100"></mat-divider>
                     </div>
                     <div
                       *ngFor="
@@ -921,7 +922,7 @@
                       "
                       fxLayout="column"
                       fxFlex
-                      style="width: 100%; padding-bottom: 5px; padding-top: 5px"
+                      class="ancho-100 relleno-aba-5 relleno-arr-5"
                     >
                       <div
                         fxFlex
@@ -998,7 +999,7 @@
                     <div fxFlex="1">
                       <mat-divider></mat-divider>
                     </div>
-                    <div fxFlex fxLayout="row" style="padding-top: 5px">
+                    <div fxFlex fxLayout="row" class="relleno-arr-5">
                       <div fxFlex="70%" fxLayout="row" fxLayoutAlign="space-evenly center">
                         <span *ngIf="venta?.delivery?.fechaConcluido" class="par-detalle">
                           Delivery concluido:
@@ -1043,7 +1044,7 @@
             class="example-detail-row"
           ></tr>
         </table>
-        <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+        <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
       </div>
     </app-generic-list>
   </div>

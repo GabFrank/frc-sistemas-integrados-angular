@@ -64,7 +64,7 @@
           </div>
 
           <div class="tabla-scroll" *ngIf="notasAgregadas?.length > 0; else sinNotas">
-            <table mat-table [dataSource]="notasTableDataSource" class="table-center" multiTemplateDataRows style="width: 100%;">
+            <table mat-table [dataSource]="notasTableDataSource" class="table-center ancho-100" multiTemplateDataRows>
               <ng-container matColumnDef="numero">
                 <th mat-header-cell *matHeaderCellDef>Número</th>
                 <td mat-cell *matCellDef="let nota">{{ nota.numero }}</td>
@@ -147,7 +147,7 @@
           </div>
 
           <div class="tabla-scroll" *ngIf="detallesAgregados?.length > 0; else sinFormas">
-            <table mat-table [dataSource]="detallesTableDataSource" class="table-center" style="width: 100%;">
+            <table mat-table [dataSource]="detallesTableDataSource" class="table-center ancho-100">
               <ng-container matColumnDef="moneda">
                 <th mat-header-cell *matHeaderCellDef>Moneda</th>
                 <td mat-cell *matCellDef="let d">{{ d.monedaDenominacion }}</td>

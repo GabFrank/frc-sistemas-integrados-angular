@@ -1,11 +1,11 @@
 <app-generic-list [data]="dataSource.data" (filtrar)="onFiltrar()" (resetFiltro)="resetFiltro()" [isCustom]="true"
   customName="Generar Pdf" (customFunction)="onGenerarPdf()">
   <div filtros fxLayout="column" fxLayoutGap="20px">
-    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" style="width: 100%">
+    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="ancho-100">
       <div fxFlex="30%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Rango de fecha</mat-label>
-          <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" style="width: 100%">
+          <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" class="ancho-100">
             <input matStartDate formControlName="inicio" placeholder="Inicio" [max]="today" />
             <input matEndDate formControlName="fin" placeholder="Fin" [max]="fechaInicioControl.value" />
           </mat-date-range-input>
@@ -17,8 +17,8 @@
             ">Fecha inicial inválida</mat-error>
           <mat-error *ngIf="fechaFormGroup.controls.fin.hasError('matEndDateInvalid')">Fecha final inválida</mat-error>
           <mat-hint fxLayout="row" fxLayoutAlign="space-around center"
-            style="padding-top: 5px; padding-bottom: 5px; width: 100%">
-            <mat-chip-listbox style="width: 100%">
+            class="relleno-arr-5 relleno-aba-5 ancho-100">
+            <mat-chip-listbox class="ancho-100">
               <mat-chip-option style="height: 15px" (click)="cambiarFecha('dia')" multiple="false">7
                 días</mat-chip-option>
               <mat-chip-option style="height: 15px" (click)="cambiarFecha('mes')">1 me</mat-chip-option>
@@ -29,19 +29,19 @@
         </mat-form-field>
       </div>
       <div fxFlex="7%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Inicio Hora</mat-label>
           <input matInput [formControl]="horaInicioControl" type="time" placeholder="Hora inicio" />
         </mat-form-field>
       </div>
       <div fxFlex="7%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Fin Hora</mat-label>
           <input matInput [formControl]="horaFinalControl" type="time" placeholder="Hora fin" />
         </mat-form-field>
       </div>
       <div fxFlex="20%">
-        <mat-form-field style="width: 100%" [matTooltip]="sucursalControl.value">
+        <mat-form-field class="ancho-100" [matTooltip]="sucursalControl.value">
           <mat-label>Sucursales</mat-label>
           <mat-select #sucursalSelect [formControl]="sucursalControl" multiple>
             <mat-select-trigger>
@@ -51,14 +51,7 @@
                 {{ sucursalControl.value?.length === 2 ? "otro" : "otros" }})
               </span>
             </mat-select-trigger>
-            <div style="
-                width: 100%;
-                text-align: end;
-                padding-right: 10px;
-                padding-top: 10px;
-                font-size: 0.8em;
-                color: var(--frc-texto-fuerte);
-              ">
+            <div class="ancho-100 texto-fin relleno-der-10 relleno-arr-10" style="font-size: 0.8em; color: var(--frc-texto-fuerte)">
               <mat-icon (click)="sucursalSelect.close()">clear</mat-icon>
             </div>
             <mat-option [value]="null">Todas</mat-option>
@@ -70,13 +63,13 @@
       <div fxFlex="40%" fxLayout="column" fxLayoutGap="10px">
         <div fxFlex fxLayoutAlign="start center">
           <div fxFlex="80%">
-            <mat-form-field style="width: 100%">
+            <mat-form-field class="ancho-100">
               <mat-label>Buscar producto</mat-label>
               <input #buscadorInput type="text" matInput [formControl]="buscarProductoControl"
                 (keyup.enter)="onBuscarProducto()" />
             </mat-form-field>
           </div>
-          <div fxFlex="10%" style="text-align: center">
+          <div fxFlex="10%" class="texto-centro">
             <mat-icon class="icon" (click)="onBuscarProducto()">search</mat-icon>
           </div>
           <!-- <div fxFlex="10%" style="text-align: center">
@@ -87,15 +80,15 @@
         </div>
         <div fxFlex fxLayout="row" *ngFor="let producto of productoList; let index = index">
           <div fxFlex="80%">{{ producto.id }} - {{ producto.descripcion }}</div>
-          <div fxFlex="10%" style="text-align: center">
+          <div fxFlex="10%" class="texto-centro">
             <mat-icon style="font-size: 2em" (click)="onClearProducto(producto, index)">clear</mat-icon>
           </div>
         </div>
       </div>
     </div>
-    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" style="width: 100%; padding-top: 30px">
+    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="ancho-100 relleno-arr-30">
       <div fxFlex="20%">
-        <mat-form-field style="width: 100%" [matTooltip]="tipoMovimientoControl.value">
+        <mat-form-field class="ancho-100" [matTooltip]="tipoMovimientoControl.value">
           <mat-label>Tipo de movimiento</mat-label>
           <mat-select #sucursalSelect [formControl]="tipoMovimientoControl" multiple>
             <mat-select-trigger>
@@ -107,14 +100,7 @@
                 }})
               </span>
             </mat-select-trigger>
-            <div style="
-                width: 100%;
-                text-align: end;
-                padding-right: 10px;
-                padding-top: 10px;
-                font-size: 0.8em;
-                color: var(--frc-texto-fuerte);
-              ">
+            <div class="ancho-100 texto-fin relleno-der-10 relleno-arr-10" style="font-size: 0.8em; color: var(--frc-texto-fuerte)">
               <mat-icon (click)="sucursalSelect.close()">clear</mat-icon>
             </div>
             <mat-option value="Todas">Todas</mat-option>
@@ -125,32 +111,32 @@
       </div>
       <div fxFlex="30%" fxLayout="row" fxLayoutAlign="start center">
         <div fxFlex="80%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Buscar usuario</mat-label>
             <input #usuarioInput type="text" matInput [formControl]="buscarUsuarioControl"
               (keyup.enter)="onBuscarUsuario()" />
           </mat-form-field>
         </div>
-        <div fxFlex="10%" style="text-align: center">
+        <div fxFlex="10%" class="texto-centro">
           <mat-icon class="icon" (click)="onBuscarUsuario()">search</mat-icon>
         </div>
-        <div fxFlex="10%" style="text-align: center" *ngIf="selectedUsuario != null">
+        <div fxFlex="10%" class="texto-centro" *ngIf="selectedUsuario != null">
           <mat-icon style="font-size: 2em" (click)="onClearUsuario()">clear</mat-icon>
         </div>
       </div>
     </div>
   </div>
-  <div table fxLayout="row" fxLayoutGap="10px" fxLayoutAlign="space-between start" style="height: 100%"
-      style="height: 80vh; width: 100%; overflow: hidden;"
+  <div table fxLayout="row" fxLayoutGap="10px" fxLayoutAlign="space-between start" class="alto-100 ancho-100 desborde-oculto"
+      style="height: 80vh"
   >
     <div fxFlex="20" fxLayout="column" fxLayoutGap="10px" 
-    class="resumen-container"
-    style="background-color: var(--frc-superficie-baja); height: 100%; overflow-y: auto; padding-right: 5px;">
+    class="resumen-container alto-100 relleno-der-5"
+    style="background-color: var(--frc-superficie-baja); overflow-y: auto">
       <br />
       <div class="titulo-center">Resumen</div>
       <div fxLayout="row" fxLayoutAlign="space-between center" style="min-height: 20px;">
-        <div class="titulo" style="padding: 5px">Producto:</div>
-        <div style="padding: 5px">
+        <div class="titulo relleno-5">Producto:</div>
+        <div class="relleno-5">
           {{ selectedProducto?.descripcion | titlecase }}
         </div>
       </div>
@@ -194,7 +180,7 @@
         No se pudo calcular: volvé a filtrar.
       </div>
 
-      <div class="titulo" style="padding: 5px">
+      <div class="titulo relleno-5">
         Total por tipo de movimiento y rango de fecha
       </div>
       <div *ngIf="stockPeriodoEstado === 'no-disponible'" style="padding: 0 5px; font-size: 0.85em; color: #ffb74d;">
@@ -235,24 +221,22 @@
         </mat-expansion-panel>
       </mat-accordion>
       <div fxLayout="row" fxLayoutAlign="space-between center">
-        <div class="titulo" style="padding: 5px">TOTAL:</div>
-        <div style="padding: 5px" *ngIf="stockPeriodoEstado === 'ok'">
+        <div class="titulo relleno-5">TOTAL:</div>
+        <div class="relleno-5" *ngIf="stockPeriodoEstado === 'ok'">
           {{ stockPorRangoFecha | number : "1.0-2" }}
         </div>
-        <div style="padding: 5px" *ngIf="stockPeriodoEstado === 'cargando'">…</div>
-        <div style="padding: 5px" *ngIf="stockPeriodoEstado === 'no-disponible' || stockPeriodoEstado === 'sin-producto'">—</div>
+        <div class="relleno-5" *ngIf="stockPeriodoEstado === 'cargando'">…</div>
+        <div class="relleno-5" *ngIf="stockPeriodoEstado === 'no-disponible' || stockPeriodoEstado === 'sin-producto'">—</div>
       </div>
     </div>
 
-    <div fxFlex="80" style="
-        height: 100%;
-        overflow-y: auto;" fxLayout="column" fxLayoutAlign="space-between start">
-      <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="mat-elevation-z8" style="width: 100%">
-        <ng-container matColumnDef="id" style="width: 5%">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">
+    <div fxFlex="80" class="alto-100" style="overflow-y: auto" fxLayout="column" fxLayoutAlign="space-between start">
+      <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="mat-elevation-z8 ancho-100">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">
             Id
           </th>
-          <td mat-cell *matCellDef="let movimiento" style="text-align: center">
+          <td mat-cell *matCellDef="let movimiento" class="texto-centro">
             {{ movimiento.id }}
           </td>
         </ng-container>
@@ -260,16 +244,16 @@
         <!-- Name Column -->
         <ng-container matColumnDef="sucursal">
           <th mat-header-cell *matHeaderCellDef>Sucursal</th>
-          <td mat-cell *matCellDef="let movimiento" style="text-align: start">
+          <td mat-cell *matCellDef="let movimiento" class="texto-inicio">
             {{ movimiento?.sucursal?.nombre | uppercase }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="cantidad">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">
             Cantidad
           </th>
-          <td mat-cell *matCellDef="let movimiento" style="text-align: center">
+          <td mat-cell *matCellDef="let movimiento" class="texto-centro">
             <span *ngIf="movimiento?.tipoMovimiento !== 'AJUSTE'">
               {{ movimiento?.cantidad | number : "1.0-2" }}
             </span>
@@ -287,16 +271,16 @@
         </ng-container>
 
         <ng-container matColumnDef="tipo">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">
             Tipo
           </th>
-          <td mat-cell *matCellDef="let movimiento" style="text-align: center">
+          <td mat-cell *matCellDef="let movimiento" class="texto-centro">
             {{ movimiento?.tipoMovimiento | titlecase }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">
             Estado
           </th>
           <td mat-cell *matCellDef="let movimiento" style="text-align: center"
@@ -307,19 +291,19 @@
         </ng-container>
 
         <ng-container matColumnDef="fecha">
-          <th mat-header-cell *matHeaderCellDef style="text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="texto-centro">
             Fecha
           </th>
-          <td mat-cell *matCellDef="let movimiento" style="text-align: center">
+          <td mat-cell *matCellDef="let movimiento" class="texto-centro">
             {{ movimiento?.creadoEn }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="acciones">
-          <th mat-header-cell *matHeaderCellDef style="width: 5%; text-align: center">
+          <th mat-header-cell *matHeaderCellDef class="ancho-5 texto-centro">
             ...
           </th>
-          <td mat-cell *matCellDef="let movimiento" style="text-align: center; width: 5%">
+          <td mat-cell *matCellDef="let movimiento" class="texto-centro ancho-5">
             <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
               <mat-icon>more_vert</mat-icon>
             </button>
@@ -337,30 +321,21 @@
         <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
         <ng-container matColumnDef="expandedDetail">
           <td mat-cell *matCellDef="let movimiento" [attr.colspan]="displayedColumns.length" class="expanded">
-            <div class="example-element-detail" [@detailExpand]="
+            <div class="example-element-detail texto-centro" [@detailExpand]="
                 movimiento == expandedMovimiento ? 'expanded' : 'collapsed'
-              " style="text-align: center" fxLayout="column" fxLayoutAlign="start start">
+              " fxLayout="column" fxLayoutAlign="start start">
               <ng-container *ngIf="movimiento.tipoMovimiento == 'VENTA'">
-                <div style="
-                    padding-top: 20px;
-                    padding-bottom: 20px;
-                    width: 100%;
-                    background-color: var(--frc-superficie-baja);
-                  ">
-                  <div *ngIf="loading" style="text-align: center; width: 100%">
+                <div class="relleno-arr-20 relleno-aba-20 ancho-100" style="background-color: var(--frc-superficie-baja)">
+                  <div *ngIf="loading" class="texto-centro ancho-100">
                     <mat-spinner></mat-spinner>
                   </div>
-                  <div fxLayout="column" *ngIf="!loading" style="width: 100%; text-align: center; padding: 10px">
+                  <div fxLayout="column" *ngIf="!loading" class="ancho-100 texto-centro relleno-10">
                     <br />
 
-                    <div fxFlex="5%" style="
-                        width: 100%;
-                        text-align: center;
-                        background-color: var(--frc-superficie-tabla);
-                      ">
+                    <div fxFlex="5%" class="ancho-100 texto-centro" style="background-color: var(--frc-superficie-tabla)">
                       Productos
                     </div>
-                    <div fxFlex="5" fxLayout="row" style="width: 100%; background-color: var(--frc-superficie-tabla)">
+                    <div fxFlex="5" fxLayout="row" class="ancho-100" style="background-color: var(--frc-superficie-tabla)">
                       <div fxFlex="5%">#</div>
                       <div fxFlex="35%">Descripción</div>
                       <div fxFlex="10%">Presentación</div>
@@ -369,12 +344,12 @@
                       <div fxFlex="20%">Total</div>
                     </div>
                     <div fxFlex="5%">
-                      <mat-divider style="height: 100%"></mat-divider>
+                      <mat-divider class="alto-100"></mat-divider>
                     </div>
                     <div *ngFor="
                         let ventaItem of movimiento?.data?.venta?.ventaItemList;
                         let i = index
-                      " fxLayout="column" fxFlex style="width: 100%; padding-bottom: 5px; padding-top: 5px">
+                      " fxLayout="column" fxFlex class="ancho-100 relleno-aba-5 relleno-arr-5">
                       <div fxFlex fxLayout="row">
                         <div fxFlex="5%"></div>
                         <div fxFlex="35%">
@@ -403,7 +378,7 @@
                       </div>
                     </div>
                     <div *ngIf="movimiento?.data?.venta?.delivery != null" fxLayout="column" fxFlex
-                      style="width: 100%; padding-bottom: 5px; padding-top: 5px">
+                      class="ancho-100 relleno-aba-5 relleno-arr-5">
                       <div fxFlex fxLayout="row">
                         <div fxFlex="5%"></div>
                         <div fxFlex="35%">Delivery</div>
@@ -434,14 +409,10 @@
                     </div>
                     <br />
                     <br />
-                    <div fxFlex="5%" style="
-                        width: 100%;
-                        text-align: center;
-                        background-color: var(--frc-superficie-tabla);
-                      ">
+                    <div fxFlex="5%" class="ancho-100 texto-centro" style="background-color: var(--frc-superficie-tabla)">
                       Movimientos
                     </div>
-                    <div fxFlex="5" fxLayout="row" style="width: 100%; background-color: var(--frc-superficie-tabla)">
+                    <div fxFlex="5" fxLayout="row" class="ancho-100" style="background-color: var(--frc-superficie-tabla)">
                       <div fxFlex="5%"></div>
                       <div fxFlex="25%">Operación</div>
                       <div fxFlex="20%">Forma de Pago</div>
@@ -450,12 +421,12 @@
                       <div fxFlex="20%">Valor en Gs</div>
                     </div>
                     <div fxFlex="5%">
-                      <mat-divider style="height: 100%"></mat-divider>
+                      <mat-divider class="alto-100"></mat-divider>
                     </div>
                     <div *ngFor="
                         let cobroDetalle of movimiento?.data?.venta?.cobro
                           ?.cobroDetalleList
-                      " fxLayout="column" fxFlex style="width: 100%; padding-bottom: 5px; padding-top: 5px">
+                      " fxLayout="column" fxFlex class="ancho-100 relleno-aba-5 relleno-arr-5">
                       <div *ngIf="!cobroDetalle?.aumento" fxFlex fxLayout="row">
                         <div fxFlex="5%"></div>
                         <div fxFlex="25%">
@@ -563,7 +534,7 @@
                         <ng-container *ngIf="movimiento?.data?.stockAnterior !== undefined">
                           <div fxLayout="column" fxLayoutAlign="center center">
                             <div class="titulo" style="font-size: 0.9em;">Stock Anterior</div>
-                            <div style="color: #2196f3; font-weight: bold;">
+                            <div class="negrita" style="color: #2196f3">
                               {{ movimiento?.data?.stockAnterior == null ? '—' : (movimiento?.data?.stockAnterior | number : '1.0-2') }}
                             </div>
                           </div>
@@ -576,7 +547,7 @@
                           </div>
                           <div fxLayout="column" fxLayoutAlign="center center">
                             <div class="titulo" style="font-size: 0.9em;">Stock Final</div>
-                            <div class="titulo" style="font-weight: bold;">
+                            <div class="titulo negrita">
                               {{ movimiento?.data?.stockFinal == null ? '—' : (movimiento?.data?.stockFinal | number : '1.0-2') }}
                             </div>
                           </div>
@@ -633,7 +604,7 @@
                         </div>
                       </div>
                       <div fxLayout="row" fxLayoutAlign="space-between center" class="info-stock">
-                        <div class="titulo" style="font-weight: bold;">Stock Final:</div>
+                        <div class="titulo negrita">Stock Final:</div>
                         <div class="stock-final">
                           {{ movimiento?.data?.stockFinal == null ? '—' : (movimiento?.data?.stockFinal | number : '1.0-2') }}
                         </div>
@@ -690,7 +661,7 @@
                         </div>
                       </div>
                       <div fxLayout="row" fxLayoutAlign="space-between center" class="info-stock">
-                        <div class="titulo" style="font-weight: bold;">Stock Final:</div>
+                        <div class="titulo negrita">Stock Final:</div>
                         <div class="stock-final">
                           {{ movimiento?.data?.cantidadFinal == null ? '—' : (movimiento?.data?.cantidadFinal | number : '1.0-2') }}
                         </div>
@@ -761,7 +732,7 @@
                     <div fxLayout="row" fxLayoutAlign="space-around center" fxLayoutGap="20px">
                       <div fxLayout="column" fxLayoutAlign="center center">
                         <div class="titulo" style="font-size: 0.9em;">Stock Anterior</div>
-                        <div style="color: #2196f3; font-weight: bold;">
+                        <div class="negrita" style="color: #2196f3">
                           {{ movimiento?.data?.stockAnterior == null ? '—' : (movimiento?.data?.stockAnterior | number : '1.0-2') }}
                         </div>
                       </div>
@@ -775,7 +746,7 @@
                       </div>
                       <div fxLayout="column" fxLayoutAlign="center center">
                         <div class="titulo" style="font-size: 0.9em;">Stock Final</div>
-                        <div class="titulo" style="font-weight: bold;">
+                        <div class="titulo negrita">
                           {{ movimiento?.data?.stockFinal == null ? '—' : (movimiento?.data?.stockFinal | number : '1.0-2') }}
                         </div>
                       </div>
@@ -796,7 +767,7 @@
           "></tr>
         <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
       </table>
-      <mat-paginator [paginacion]="pag" style="width: 100%"></mat-paginator>
+      <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
     </div>
   </div>
 </app-generic-list>

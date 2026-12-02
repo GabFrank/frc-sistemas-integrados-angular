@@ -5,8 +5,8 @@
                 }}</mat-icon>
         </div>
         <div>
-            <h2 class="titulo" style="margin: 0;">{{ gps?.id ? 'Editar GPS' : 'Nuevo GPS' }}</h2>
-            <p class="sub-descripcion" style="margin: 0; opacity: 0.7; font-size: 0.9em;">
+            <h2 class="titulo margen-0">{{ gps?.id ? 'Editar GPS' : 'Nuevo GPS' }}</h2>
+            <p class="sub-descripcion margen-0" style="opacity: 0.7; font-size: 0.9em">
                 {{ gps?.id ? 'ID: ' + gps.id + ' | ' + (gps.imei) :
                 'Complete los campos para registrar un nuevo dispositivo GPS' }}
             </p>
@@ -20,7 +20,7 @@
 
 <mat-divider style="opacity: 0.1;"></mat-divider>
 
-<mat-dialog-content style="padding-top: 20px;">
+<mat-dialog-content class="relleno-arr-20">
     <form [formGroup]="form" fxLayout="column" fxLayoutGap="15px">
 
         <div fxLayout="row" fxLayoutGap="20px">
@@ -44,10 +44,11 @@
             </mat-form-field>
 
             <div fxFlex="50">
-                <mat-form-field style="width: 100%;">
+                <mat-form-field class="ancho-100">
                     <mat-label>Vehículo Asociado</mat-label>
                     <input matInput [value]="vehiculoDescripcion" readonly (click)="onBuscarVehiculo()"
-                        style="cursor: pointer; font-weight: 500;">
+                        class="puntero"
+                        style="font-weight: 500">
                     <button mat-icon-button matSuffix (click)="onBuscarVehiculo()" class="search-icon-btn">
                         <mat-icon>search</mat-icon>
                     </button>
@@ -60,7 +61,8 @@
         </div>
 
         <div fxLayout="row" fxLayoutAlign="center center" fxLayoutGap="30px"
-            style="padding: 10px; background: rgba(var(--frc-tinta), 0.03); border-radius: 8px;">
+            class="relleno-10"
+            style="background: rgba(var(--frc-tinta), 0.03); border-radius: 8px">
             <mat-slide-toggle formControlName="activo" color="accent">Activo</mat-slide-toggle>
         </div>
     </form>

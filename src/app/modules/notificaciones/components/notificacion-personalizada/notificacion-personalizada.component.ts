@@ -1,3 +1,4 @@
+import { UsuariosResumenGQL } from '../../../personas/usuarios/graphql/consultasResumen';
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -44,6 +45,7 @@ import { esTimeoutDeLink } from '../../../../shared/services/timeout-link';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class NotificacionPersonalizadaComponent implements OnInit {
+  private usuariosResumenGQL = inject(UsuariosResumenGQL);
   private readonly dialogRef = inject(MatDialogRef<NotificacionPersonalizadaComponent>);
   private readonly notificacionesService = inject(NotificacionesTableroService);
   private readonly snackbarService = inject(NotificacionSnackbarService);
@@ -85,7 +87,8 @@ export class NotificacionPersonalizadaComponent implements OnInit {
     let data: SearchListtDialogData = {
       titulo: 'Buscar usuario',
       tableData: tableData,
-      query: this.usuarioSearchGQL,
+      query: this.usuariosResumenGQL,
+      queryAnterior: this.usuarioSearchGQL,
       search: true,
       isServidor: true
     };

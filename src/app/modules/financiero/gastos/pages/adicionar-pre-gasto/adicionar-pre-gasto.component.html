@@ -41,12 +41,12 @@
             {{ data.estadoCuota }}
           </div>
           <button mat-icon-button (click)="limpiarBienSeleccionado()" matTooltip="Desvincular Activo"
-            style="color: rgba(255,255,255,0.5);">
+            style="color: rgba(var(--frc-tinta), 0.5);">
             <mat-icon>close</mat-icon>
           </button>
         </div>
 
-        <div class="motivo-seleccion-container" style="margin-top: 15px;">
+        <div class="motivo-seleccion-container margen-arr-15">
           <span class="seccion-mini-titulo">
             <mat-icon class="seccion-mini-icono">auto_fix_high</mat-icon>
             ¿Qué desea registrar para este activo?
@@ -99,7 +99,7 @@
               <mat-icon class="seccion-mini-icono">receipt_long</mat-icon>
               Tipo de Gasto
             </span>
-            <mat-form-field appearance="outline" style="width: 100%; cursor: pointer;"
+            <mat-form-field appearance="outline" class="ancho-100 puntero"
               (click)="abrirBuscadorTipoGasto()">
               <mat-label>Seleccionar tipo de gasto *</mat-label>
               <input matInput [value]="getDescripcionTipoGastoSeleccionado()" readonly placeholder="Buscar tipo de gasto..." />
@@ -115,7 +115,7 @@
               <mat-icon class="seccion-mini-icono">person</mat-icon>
               Solicitante
             </span>
-            <mat-form-field appearance="outline" style="width: 100%; cursor: pointer;"
+            <mat-form-field appearance="outline" class="ancho-100 puntero"
               (click)="abrirBuscadorSolicitante()">
               <mat-label>Seleccionar Solicitante</mat-label>
               <input matInput [value]="solicitanteControl.value?.persona?.nombre" readonly
@@ -134,7 +134,7 @@
               <mat-icon class="seccion-mini-icono">storefront</mat-icon>
               Beneficiario (Proveedor)
             </span>
-            <mat-form-field appearance="outline" style="width: 100%; cursor: pointer;"
+            <mat-form-field appearance="outline" class="ancho-100 puntero"
               (click)="abrirBuscadorProveedor()">
               <mat-label>Seleccionar Proveedor</mat-label>
               <input matInput [value]="beneficiarioProveedorControl.value?.persona?.nombre" readonly
@@ -151,7 +151,7 @@
               <mat-icon class="seccion-mini-icono">person_outline</mat-icon>
               Beneficiario (Persona)
             </span>
-            <mat-form-field appearance="outline" style="width: 100%; cursor: pointer;"
+            <mat-form-field appearance="outline" class="ancho-100 puntero"
               (click)="abrirBuscadorPersona()">
               <mat-label>Seleccionar Persona</mat-label>
               <input matInput [value]="beneficiarioPersonaControl.value?.nombre" readonly
@@ -169,7 +169,7 @@
             <mat-icon class="seccion-mini-icono">description</mat-icon>
             Descripción del Gasto
           </span>
-          <mat-form-field appearance="outline" style="width: 100%;">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Descripción / Concepto del gasto *</mat-label>
             <textarea matInput [formControl]="descripcionControl"
               placeholder="Ej: Pago cuota 3/12 de Inmueble Oficina Central" rows="3" maxlength="500"></textarea>
@@ -213,7 +213,7 @@
               <mat-icon>store</mat-icon>
               Punto de Retiro
             </span>
-            <mat-form-field appearance="outline" style="width: 100%;">
+            <mat-form-field appearance="outline" class="ancho-100">
               <mat-label>Sucursal de Caja / Retiro *</mat-label>
               <mat-select [formControl]="sucursalControl">
                 <mat-option *ngFor="let sucursal of listaSucursales" [value]="sucursal.id">
@@ -228,9 +228,9 @@
 
         <div class="dialogo-seccion">
 
-          <div fxLayout="column" style="margin-top: 15px;">
+          <div fxLayout="column" class="margen-arr-15">
             <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="8px" style="margin-bottom: 16px;">
-              <span class="dialogo-seccion-titulo" style="font-size: 0.9em; margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+              <span class="dialogo-seccion-titulo relleno-aba-0" style="font-size: 0.9em; margin-bottom: 0; border-bottom: none">
                 <mat-icon class="seccion-mini-icono" style="font-size: 1.1em;">account_balance</mat-icon>
                 Formas de Pago / Detalles de Finanzas
               </span>
@@ -262,7 +262,7 @@
                   <input matInput type="text" currencyMask [options]="selectedFinanzaCurrencyOptions"
                     [formControl]="finanzaMontoControl" placeholder="Monto" />
                </mat-form-field>
-               <div fxFlex="14%" fxLayoutAlign="center center" style="padding-bottom: 20px;">
+               <div fxFlex="14%" fxLayoutAlign="center center" class="relleno-aba-20">
                   <button mat-mini-fab class="btn-agregar-finanza"
                     (click)="agregarFinanza()"
                     [disabled]="!finanzaMonedaControl.value || !finanzaFormaPagoControl.value || !finanzaMontoControl.value"
@@ -307,7 +307,7 @@
             </div>
           </div>
 
-          <mat-form-field appearance="outline" style="width: 100%; margin-top: 8px;">
+          <mat-form-field appearance="outline" class="ancho-100" style="margin-top: 8px">
             <mat-label>Observaciones Internas</mat-label>
             <textarea matInput [formControl]="observacionesControl" placeholder="Notas adicionales..." rows="4"
               maxlength="300"></textarea>

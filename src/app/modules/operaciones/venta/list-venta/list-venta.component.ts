@@ -21,7 +21,7 @@ import { TIMEOUT_POR_DEFECTO_MS } from "../../../../shared/services/timeout-link
 
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { of } from "rxjs";
-import { catchError } from "rxjs/operators";
+import { catchError, finalize } from "rxjs/operators";
 import { FormControl, FormGroup } from "@angular/forms";
 import { NotificacionSnackbarService } from "../../../../notificacion-snackbar.service";
 import { DialogosService } from "../../../../shared/components/dialogos/dialogos.service";
@@ -146,6 +146,11 @@ export class ListVentaComponent implements OnInit {
   sinAccesoCaja = false;
   textoBalanceNoDisponible = BALANCE_NO_LEIDO;
 
+  /** Reimprimir una venta: el dueño de la caja o ANALISIS DE CAJA (o ADMIN), como en el central. */
+  puedeReimprimir = false;
+  /** Ventas que se están reimprimiendo (`id-sucursal`): un doble clic no saca dos papeles. */
+  reimprimiendo: { [clave: string]: boolean } = {};
+
   /** Ver de qué lote salió cada ítem (#429 fase 2): VER PRODUCTOS y análisis de caja o de venta. */
   puedeVerLotes = false;
   /** Lotes por ítem de la venta abierta, cargados aparte; vacío si el central es viejo o falla. */
@@ -189,6 +194,7 @@ export class ListVentaComponent implements OnInit {
         // Compatibilidad: si solo viene la caja directamente
         this.selectedCaja = tabData;
       }
+      this.calcularPuedeReimprimir();
 
       // La pestaña ya recibió la caja; la lectura de abajo la completa (sucursal). Si no llega y la que vino ya
       // trae su sucursal, se sigue con esa en vez de dejar la lista vacía; si no, no se consulta a ciegas (#390).
@@ -228,6 +234,7 @@ export class ListVentaComponent implements OnInit {
             seguirConLaDeLaPestana(); // no existe: el genérico ya avisó «Item no encontrado»
           } else {
             this.selectedCaja = res;
+            this.calcularPuedeReimprimir();
             // Establecer el filtro de ventaId si existe, antes de filtrar
             if (ventaId) {
               this.idVentaControl.setValue(ventaId);
@@ -288,6 +295,17 @@ export class ListVentaComponent implements OnInit {
     // } else {
     this.pag.filtrar();
     // }
+  }
+
+  /** PDF de todas las ventas de la caja (sin los filtros de la lista), con los datos de la caja arriba. */
+  onGenerarReporte(): void {
+    const sucursalId = this.selectedCaja?.sucursalId ?? this.selectedCaja?.sucursal?.id;
+    if (this.selectedCaja?.id == null || sucursalId == null) {
+      // Sin sucursal el central mezclaría la caja de igual número de todas las sucursales
+      this.notificacionService.openWarn('No se pudo generar el reporte: la caja no tiene sucursal. Cerrá esta pestaña y volvé a abrirla.', 6);
+      return;
+    }
+    this.ventaService.onReporteGenericVentas(null, +this.selectedCaja.id, +sucursalId);
   }
 
   /** Quién reabrió la caja, cuándo y por qué (#662). Se lee del central. */
@@ -747,6 +765,27 @@ export class ListVentaComponent implements OnInit {
     }
 
     return ventas;
+  }
+
+  /** La caja de la pestaña y la releída pueden traer o no al dueño: con que una lo traiga alcanza. */
+  private calcularPuedeReimprimir(): void {
+    const duenioId = this.selectedCaja?.usuario?.id;
+    this.puedeReimprimir = this.puedeReimprimir || this.puedeVerificarCaja
+      || (duenioId != null && duenioId == this.mainService.usuarioActual?.id);
+  }
+
+  onReimprimirVenta(venta: Venta) {
+    const clave = `${venta.id}-${venta.sucursalId}`;
+    if (this.reimprimiendo[clave]) return;
+    this.reimprimiendo[clave] = true;
+    this.ventaService
+      .onReimprimirVenta(venta.id, true, venta.sucursalId)
+      .pipe(finalize(() => delete this.reimprimiendo[clave]), untilDestroyed(this))
+      .subscribe((ok) => {
+        if (ok === true) {
+          this.notificacionService.openSucess("Reimpreso con éxito");
+        }
+      });
   }
 
   onListObservaciones(venta: Venta) {
