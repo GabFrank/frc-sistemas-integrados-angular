@@ -43,6 +43,7 @@ import { CajaService } from "../../../financiero/pdv/caja/caja.service";
 import { CobroDetalle } from "../../../operaciones/venta/cobro/cobro-detalle.model";
 import { Cobro } from "../../../operaciones/venta/cobro/cobro.model";
 import { VentaItem } from "../../../operaciones/venta/venta-item.model";
+import { esReservado } from "./precio-reservado";
 import { itemConPrecioEnCero, tienePrecioVendible } from "./precio-vendible";
 import { claveMonedaDePrecio, itemsConMonedaDesactualizada, resolverPrecioDeItem } from "./precio-en-moneda";
 import {
@@ -1180,7 +1181,8 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       if (this.filteredPrecios == null || this.modoPrecio == "NOT") {
         item.precioVenta = item.presentacion.precios?.find(
           (p) => p.principal == true && p.activo == true &&
-            tienePrecioVendible(p)
+            tienePrecioVendible(p) &&
+            !esReservado(p)
         );
       } else if (
         this.modoPrecio?.includes("MIXTO") ||
@@ -1190,7 +1192,8 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           (p) =>
             this.filteredPrecios.includes(p.tipoPrecio?.descripcion) &&
             p.activo == true &&
-            tienePrecioVendible(p)
+            tienePrecioVendible(p) &&
+            !esReservado(p)
         );
       }
     }
@@ -1243,7 +1246,8 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           (p) =>
             this.filteredPrecios.includes(p.tipoPrecio?.descripcion) &&
             p.activo == true &&
-            tienePrecioVendible(p)
+            tienePrecioVendible(p) &&
+            !esReservado(p)
         );
       }
 
@@ -1464,7 +1468,8 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       if (this.filteredPrecios == null || this.modoPrecio == "NOT") {
         item.precioVenta = item?.presentacion?.precios?.find(
           (p) => p.principal == true && p.activo == true &&
-            tienePrecioVendible(p)
+            tienePrecioVendible(p) &&
+            !esReservado(p)
         );
       } else if (
         this.modoPrecio?.includes("MIXTO") ||
@@ -1474,12 +1479,14 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           (p) =>
             this.filteredPrecios.includes(p.tipoPrecio?.descripcion) &&
             p.activo == true &&
-            tienePrecioVendible(p)
+            tienePrecioVendible(p) &&
+            !esReservado(p)
         );
         if (item.precioVenta == null) {
           item.precioVenta = item?.presentacion?.precios?.find(
             (p) => p.principal == true && p.activo == true &&
-            tienePrecioVendible(p)
+            tienePrecioVendible(p) &&
+            !esReservado(p)
           );
         }
       }

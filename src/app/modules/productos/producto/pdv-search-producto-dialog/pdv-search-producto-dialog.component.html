@@ -387,6 +387,7 @@
                                       precio?.tipoPrecio?.descripcion | uppercase
                                     }}
                                     ({{ precio?.tipoPrecio?.id }})
+                                    <span class="chip-convenio" *ngIf="precio?.reservado" matTooltip="Precio reservado: solo por convenio o con factura a clientes habilitados">CONVENIO</span>
                                   </div>
                                   <div class="texto-centro" style="font-size: 1em">
                                     <ng-container *ngIf="monedaDe(precio) as m; else sinMoneda">{{ m.simbolo }} {{ precio?.precio | number : digitosDe(m) }}</ng-container><ng-template #sinMoneda>{{ precio?.precio | number : "1.0-0" }}</ng-template>
