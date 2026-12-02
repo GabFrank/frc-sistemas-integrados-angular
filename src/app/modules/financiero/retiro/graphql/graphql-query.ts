@@ -375,6 +375,34 @@ export const retirosIngresadosDeCajaQuery = gql`
   }
 `;
 
+/** Cajas del PDV sin retiros con ese número (cerradas sin ingresar, o ya ingresadas sin retiro). */
+export const cajasSinRetiroQuery = gql`
+  query ($cajaId: ID!, $sucId: ID, $cajaVirtualDestinoId: ID) {
+    data: cajasSinRetiro(cajaId: $cajaId, sucId: $sucId, cajaVirtualDestinoId: $cajaVirtualDestinoId) {
+      cajaId
+      sucursalId
+      sucursalNombre
+      cajero
+      fechaCierre
+      abierta
+      cajaVirtualNombre
+      usuario
+      ingresadoEn
+      montoGs
+      montoRs
+      montoDs
+    }
+  }
+`;
+
+export const ingresarCajaSinRetiroMutation = gql`
+  mutation ingresarCajaSinRetiro($cajaId: ID!, $sucId: ID!, $cajaVirtualId: ID!, $montos: [MontoMonedaCajaInput!]!,
+                                 $observacion: String) {
+    data: ingresarCajaSinRetiro(cajaId: $cajaId, sucId: $sucId, cajaVirtualId: $cajaVirtualId, montos: $montos,
+                                observacion: $observacion)
+  }
+`;
+
 export const ingresarRetiroACajaMayorMutation = gql`
   mutation ingresarRetiroACajaMayor($retiroId: ID!, $sucId: ID!, $cajaVirtualId: ID!) {
     data: ingresarRetiroACajaMayor(retiroId: $retiroId, sucId: $sucId, cajaVirtualId: $cajaVirtualId) {

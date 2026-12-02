@@ -127,7 +127,7 @@ const SIN_CONFIRMAR_ANULACION = 'No se pudo confirmar la anulación: se vuelve a
 const ORIGENES_SIN_DETALLE_EN_MODO_ACOTADO = ['OPERACION_FINANCIERA', 'RRHH_VALE', 'RETIRO_CAJA'];
 
 /** Espejo de TesoreriaService.anular (central): los únicos orígenes que anula como movimiento suelto. Cambiar juntos. */
-const ORIGENES_ANULABLES_EN_CAJA = ['MANUAL', 'MALETIN', 'VUELTO'];
+const ORIGENES_ANULABLES_EN_CAJA = ['MANUAL', 'MALETIN', 'VUELTO', 'CAJA_SIN_RETIRO'];
 
 /** Orígenes que se anulan en la pantalla de su módulo (que devuelve también la caja), con el rol que hace falta. */
 const ANULACION_EN_SU_MODULO: Record<string, string> = {
@@ -913,6 +913,8 @@ export class CajaVirtualDashboardComponent implements OnInit {
   private esAnulable(m: MovimientoCajaVirtual): boolean {
     // Deshacer la acreditación de un retiro anula su verificación, que no entra en el rol acotado.
     if (this.operaAcotado && m.origenTipo === 'RETIRO_CAJA') return false;
+    // Una caja sin retiro la carga y la anula solo TESORERIA GESTIONAR: es plata sin declaración del PDV.
+    if (this.operaAcotado && m.origenTipo === 'CAJA_SIN_RETIRO') return false;
     return this.puedeOperar
       && m.tipoMovimiento !== CajaVirtualTipoMovimiento.AJUSTE
       && m.activo !== false
@@ -938,6 +940,8 @@ export class CajaVirtualDashboardComponent implements OnInit {
    */
   private claveAnulacion(m: MovimientoCajaVirtual): string {
     if (m.origenTipo === 'RETIRO_CAJA' && m.origenId && m.origenSucursalId) return `RETIRO:${m.origenId}:${m.origenSucursalId}`;
+    // El central anula todas las monedas del ingreso juntas.
+    if (m.origenTipo === 'CAJA_SIN_RETIRO' && m.origenId && m.origenSucursalId) return `CAJA_SIN_RETIRO:${m.origenId}:${m.origenSucursalId}`;
     if (m.esPagoConsolidado && m.referenciaId) return `PAGO:${m.referenciaId}`;
     if (m.origenTipo === 'OPERACION_FINANCIERA' && m.referenciaId) return `OPERACION:${m.referenciaId}`;
     const entradaVariaId = this.entradaVariaIdDe(m);
@@ -985,8 +989,15 @@ export class CajaVirtualDashboardComponent implements OnInit {
         || mov.tipoMovimiento === CajaVirtualTipoMovimiento.TRANSFERENCIA_SALIDA)
       && (!mov.origenTipo || mov.origenTipo === 'MANUAL');
 
+    const esCajaSinRetiro = mov.origenTipo === 'CAJA_SIN_RETIRO';
+
     let titulo: string, mensaje: string, exito: string;
-    if (esRetiro) {
+    if (esCajaSinRetiro) {
+      // Va por anularMovimientoCajaVirtual (la rama de abajo): el central revierte todas las monedas.
+      titulo = 'Anular ingreso de caja sin retiro';
+      mensaje = `¿Anular el ingreso de la caja #${mov.origenId}? Se revierten todas sus monedas y la caja vuelve a quedar para cargar.`;
+      exito = 'Ingreso de caja sin retiro anulado';
+    } else if (esRetiro) {
       titulo = 'Anular verificación del retiro';
       mensaje = `¿Deshacer la verificación del retiro #${mov.origenId}? Se revierte lo acreditado, el retiro vuelve a quedar pendiente y se cierra el caso abierto.`;
       exito = 'Verificación anulada';

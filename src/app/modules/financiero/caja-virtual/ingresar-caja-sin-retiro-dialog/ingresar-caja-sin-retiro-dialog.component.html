@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>Ingresar caja sin retiro</h2>
+
+<mat-dialog-content>
+  <div class="encabezado">
+    <div class="caja">{{ titulo }}</div>
+    <div class="detalle">
+      Cerró<span *ngIf="data.caja.fechaCierre"> el {{ data.caja.fechaCierre | date: 'dd/MM/yy HH:mm' }}</span>
+      sin retiros<span *ngIf="data.caja.cajero"> · cajero {{ data.caja.cajero }}</span>
+    </div>
+    <div class="detalle">Destino: {{ data.cajaVirtual?.nombre }}</div>
+  </div>
+
+  <div class="montos">
+    <mat-form-field appearance="outline" *ngFor="let f of filas" class="campo">
+      <mat-label>{{ f.moneda.denominacion }}</mat-label>
+      <input matInput currencyMask [options]="f.opciones" [formControl]="f.control" />
+    </mat-form-field>
+  </div>
+
+  <mat-form-field appearance="outline" class="campo">
+    <mat-label>Observación (opcional)</mat-label>
+    <input matInput [formControl]="observacionControl" maxlength="200"
+           placeholder="Por ejemplo: sin luz, el cajero no pudo hacer el retiro" />
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="onCancel()" [disabled]="isSaving">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="onIngresar()" [disabled]="isSaving || !hayMontos">
+    Ingresar
+  </button>
+</mat-dialog-actions>
