@@ -62,14 +62,14 @@ describe('AddVentaCreditoDialogComponent', () => {
   }));
 
   describe('cliente precargado', () => {
-    it('con su saldo arranca con él elegido, sin consultar', fakeAsync(() => {
-      crear({ valor: 12000, clientePrecargado: cliente });
-      flush();
-
+    it('aunque traiga saldo lo vuelve a buscar en el servidor (el filial lo devuelve en 0)', fakeAsync(() => {
+      crear({ valor: 12000, clientePrecargado: { ...cliente, saldo: 0 } });
+      expect(clienteService.onGetByPersonaIdFromServer).toHaveBeenCalledWith(934);
+      tick(RED_MS);
       expect(component.selectedCliente).toBe(cliente);
-      expect(component.clienteControl.value).toBe(cliente);
       expect(component.saldoEnCredito).toBe(8416000);
-      expect(clienteService.onGetByPersonaIdFromServer).not.toHaveBeenCalled();
+      expect(notificacion.openWarn).not.toHaveBeenCalled();
+      flush();
     }));
 
     it('sin saldo (viene de la factura) lo busca por la persona, como el buscador', fakeAsync(() => {

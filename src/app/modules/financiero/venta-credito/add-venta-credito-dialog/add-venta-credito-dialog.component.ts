@@ -92,16 +92,12 @@ export class AddVentaCreditoDialogComponent implements OnInit, OnDestroy, AfterV
   }
 
   /**
-   * Arranca con el cliente del cobro, como si se lo hubiera buscado. Sin su saldo de crédito (viene de la factura) se
-   * lo busca igual que el buscador, por la persona.
+   * Arranca con el cliente del cobro, como si se lo hubiera buscado: siempre se lo vuelve a buscar en el servidor,
+   * igual que el buscador, por la persona. El saldo que trae no sirve: el filial lo devuelve siempre en 0 (el de la
+   * factura) y el de un convenio anterior puede estar viejo.
    */
   private precargarCliente(cliente: Cliente): void {
     if (cliente?.id == null) return;
-    if (cliente.saldo != null) {
-      this.clienteControl.setValue(cliente);
-      this.onClienteSelect(cliente);
-      return;
-    }
     const personaId = cliente.persona?.id;
     if (personaId == null) return;
     this.clienteService
