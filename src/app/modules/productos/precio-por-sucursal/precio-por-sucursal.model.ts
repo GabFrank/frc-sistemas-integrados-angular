@@ -20,4 +20,11 @@ export class PrecioPorSucursal {
      * (`PrecioMonedaService`); `undefined` = no se leyó, se trata como la de la empresa.
      */
     moneda?: Moneda;
+    /**
+     * Reservado para ciertos clientes: solo se cobra por convenio o con factura a uno de ellos. Solo lo traen las
+     * queries que lo piden; `undefined` = no se leyó.
+     */
+    reservado?: boolean;
+    /** Clientes habilitados para el precio reservado (vacío si es para todos). */
+    clientesReservadosIds?: number[];
 }

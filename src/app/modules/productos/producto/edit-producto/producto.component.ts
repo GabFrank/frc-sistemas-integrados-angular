@@ -1,3 +1,4 @@
+import { PrecioClienteDialogComponent, PrecioClienteDialogData } from '../../precio-cliente/precio-cliente-dialog/precio-cliente-dialog.component';
 import {
   animate,
   state,
@@ -224,6 +225,7 @@ export class ProductoComponent implements OnInit, OnDestroy {
     "precio",
     "principal",
     "especial",
+    "clientes",
     "eliminar",
   ];
   puedeGestionarPrecios = false;
@@ -1488,6 +1490,21 @@ export class ProductoComponent implements OnInit, OnDestroy {
     data.costoMedio = this.selectedProducto?.costo?.costoMedio;
     data.productoDescripcion = this.selectedProducto?.descripcion;
     this.matDialog.open(PrecioEspecialDialogComponent, { data, disableClose: true, panelClass: 'precio-especial-panel' });
+  }
+
+  /** Clientes para los que está reservado el precio (SPEC-PRECIO-RESERVADO-CLIENTE). */
+  onPrecioClientes(precio: PrecioPorSucursal, presentacionIndex: number) {
+    const data = new PrecioClienteDialogData();
+    data.precio = precio;
+    data.presentacion = this.presentacionesDataSource.data[presentacionIndex];
+    data.productoDescripcion = this.selectedProducto?.descripcion;
+    this.matDialog
+      .open(PrecioClienteDialogComponent, { data, disableClose: true, panelClass: 'precio-cliente-panel' })
+      .afterClosed()
+      .pipe(untilDestroyed(this))
+      .subscribe((huboCambios) => {
+        if (huboCambios && this.selectedProducto?.id != null) this.getPresentacionPorProductoId(this.selectedProducto.id);
+      });
   }
 
   onDeletePrecio(precio: PrecioPorSucursal, precioIndex) {

@@ -1,0 +1,82 @@
+// Diálogo de clientes de un precio reservado. Mismos tokens de color que el de promociones.
+:host {
+  display: block;
+  color: rgba(var(--frc-tinta), 0.92);
+}
+
+.pc {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  background: var(--frc-superficie);
+}
+
+.pc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 16px 8px;
+}
+
+.pc-titulo {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.pc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pc-chip {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: var(--frc-superficie-alta);
+}
+
+.pc-cuerpo {
+  padding: 8px 16px;
+  overflow: auto;
+}
+
+.pc-ayuda {
+  margin: 0 0 12px;
+  color: rgba(var(--frc-tinta), 0.7);
+}
+
+.pc-aviso {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f57c00;
+}
+
+.pc-buscador {
+  width: 100%;
+}
+
+.pc-subtitulo {
+  margin: 4px 0 8px;
+  font-size: 14px;
+}
+
+.pc-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.08);
+}
+
+.pc-tenue {
+  color: rgba(var(--frc-tinta), 0.58);
+}
+
+.pc-pie {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 16px 16px;
+}

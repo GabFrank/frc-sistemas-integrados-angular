@@ -748,6 +748,26 @@ body .mat-mdc-outlined-button > .mat-icon {
   }
 }
 
+// Dialogo de clientes de un precio reservado (SPEC-PRECIO-RESERVADO-CLIENTE).
+.precio-cliente-panel {
+  .mat-mdc-dialog-container {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+
+    .mat-mdc-dialog-surface {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .mdc-dialog__surface {
+      width: 560px;
+      max-width: 94vw;
+      max-height: 90vh;
+    }
+  }
+}
+
 // Dialogo de ultimas ventas del PDV (reimpresion / cancelacion). Va por panelClass y no en el
 // scss del componente: ahi solo se alcanzaba la superficie con un ::ng-deep global, que le
 // imponia min-width 800px a todos los dialogos de la sesion (#327).

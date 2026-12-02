@@ -1538,6 +1538,19 @@
                             </td>
                           </ng-container>
 
+                          <ng-container matColumnDef="clientes">
+                            <th mat-header-cell *matHeaderCellDef></th>
+                            <td mat-cell *matCellDef="let element">
+                              <span class="precio-reservado" *ngIf="element?.clientesReservadosIds?.length > 0"
+                                matTooltip="Solo por convenio o con factura a estos clientes">
+                                Reservado ({{ element.clientesReservadosIds.length }})
+                              </span>
+                              <mat-icon *ngIf="puedeGestionarPrecios" class="puntero"
+                                matTooltip="Clientes para los que está reservado este precio"
+                                (click)="onPrecioClientes(element, presentacionIndex); $event.stopPropagation()">group</mat-icon>
+                            </td>
+                          </ng-container>
+
                           <ng-container matColumnDef="eliminar">
                             <th mat-header-cell *matHeaderCellDef></th>
                             <td
