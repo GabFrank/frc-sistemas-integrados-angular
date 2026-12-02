@@ -18,6 +18,7 @@ import {
 } from "@angular/material/dialog";
 import { CurrencyMaskInputMode } from "ngx-currency";
 import { of, Subscription } from "rxjs";
+import { itemsBloqueados, mensajeBloqueo } from "../precio-reservado";
 import { catchError, take } from "rxjs/operators";
 import { MainService } from "../../../../../main.service";
 import { MonedasGetAllGQL } from "../../../../../modules/financiero/moneda/graphql/monedasGetAll";
@@ -990,6 +991,13 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     if (this.data?.delivery?.cobroIncierto) {
       this.notificacionSnackbar.openWarn('Un cobro de este delivery quedó sin confirmar: cerrá y abrilo de nuevo desde la lista de deliverys.', 8);
+      return;
+    }
+    // Precio reservado para clientes (SPEC-PRECIO-RESERVADO-CLIENTE): solo por convenio o con factura a un cliente
+    // habilitado. Misma regla que la filial: el cliente del convenio o, si no, el de la factura.
+    const reservados = itemsBloqueados(this.data?.itemList, ventaCredito?.cliente?.id ?? this.selectedCliente?.id);
+    if (reservados.length > 0) {
+      this.notificacionSnackbar.openWarn(mensajeBloqueo(reservados), 8);
       return;
     }
     // Todos los caminos de cierre pasan por acá (Enter, F10, botón, saldo 0 en addCobroDetalle):

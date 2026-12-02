@@ -16,6 +16,7 @@ import {
 import { MatSelect } from "@angular/material/select";
 import { MatTableDataSource } from "@angular/material/table";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
+import { itemsBloqueados, mensajeBloqueo } from "../../../pdv/comercial/venta-touch/precio-reservado";
 import { Observable, Subject, of } from "rxjs";
 import { map, switchMap } from "rxjs/operators";
 import { MainService } from "../../../../main.service";
@@ -1043,6 +1044,13 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
   }
 
   onSaveFactura(deseaImprimir: boolean = false) {
+    // Precio reservado para clientes (SPEC-PRECIO-RESERVADO-CLIENTE): se avisa ANTES de emitir. Después la venta no se
+    // guardaría (la filial la rechaza) y quedaría una factura emitida sin venta.
+    const reservados = itemsBloqueados(this.data?.ventaItemList, this.selectedCliente?.id);
+    if (reservados.length > 0) {
+      this.notificacionService.openWarn(mensajeBloqueo(reservados), 8);
+      return;
+    }
     let factura = new FacturaLegal();
     factura.credito = this.creditoControl.value;
     factura.direccion = this.direccionControl.value;

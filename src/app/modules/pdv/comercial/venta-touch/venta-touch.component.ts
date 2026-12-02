@@ -43,7 +43,7 @@ import { CajaService } from "../../../financiero/pdv/caja/caja.service";
 import { CobroDetalle } from "../../../operaciones/venta/cobro/cobro-detalle.model";
 import { Cobro } from "../../../operaciones/venta/cobro/cobro.model";
 import { VentaItem } from "../../../operaciones/venta/venta-item.model";
-import { esReservado } from "./precio-reservado";
+import { esReservado, itemsBloqueados, mensajeBloqueo } from "./precio-reservado";
 import { itemConPrecioEnCero, tienePrecioVendible } from "./precio-vendible";
 import { claveMonedaDePrecio, itemsConMonedaDesactualizada, resolverPrecioDeItem } from "./precio-en-moneda";
 import {
@@ -2157,6 +2157,13 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     if (this.isDelivery) venta.delivery = this.selectedDelivery;
     if (this.modoConsulta) return;
+    // Precio reservado para clientes: el cobro rápido (F8/F11) no pasa por el diálogo de cobro. Misma regla que la
+    // filial (cliente del convenio o, si no, el de la venta); null = no se guardó, como los demás rechazos.
+    const reservados = itemsBloqueados(venta?.ventaItemList, ventaCreditoInput?.clienteId ?? venta?.cliente?.id);
+    if (reservados.length > 0) {
+      this.notificacionSnackbar.openWarn(mensajeBloqueo(reservados), 8);
+      return of(null);
+    }
     // Foto de los ítems: la lista es la del carrito vivo, y si el filial pide el cliente la venta se
     // reenvía con el total y el cobro de este intento (#473).
     if (venta.ventaItemList != null) venta.ventaItemList = [...venta.ventaItemList];
