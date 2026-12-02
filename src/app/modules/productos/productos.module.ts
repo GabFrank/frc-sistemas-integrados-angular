@@ -23,6 +23,7 @@ import { GestionProductosProveedorDialogComponent } from './producto-proveedor/g
 import { ConteoRapidoLotesDialogComponent } from './producto/conteo-rapido-lotes-dialog/conteo-rapido-lotes-dialog.component';
 import { LotesProductoDialogComponent } from './producto/lotes-producto-dialog/lotes-producto-dialog.component';
 import { PrecioEspecialDialogComponent } from './precio-especial/precio-especial-dialog/precio-especial-dialog.component';
+import { PrecioClienteDialogComponent } from './precio-cliente/precio-cliente-dialog/precio-cliente-dialog.component';
 import { ListPrecioEspecialComponent } from './precio-especial/list-precio-especial/list-precio-especial.component';
 import { SugerenciasImagenPanelComponent } from './presentacion/sugerencias-imagen-panel/sugerencias-imagen-panel.component';
 
@@ -48,6 +49,7 @@ import { SugerenciasImagenPanelComponent } from './presentacion/sugerencias-imag
     ConteoRapidoLotesDialogComponent,
     ReasignarLoteDialogComponent,
     PrecioEspecialDialogComponent,
+    PrecioClienteDialogComponent,
     ListPrecioEspecialComponent,
     SugerenciasImagenPanelComponent
   ],

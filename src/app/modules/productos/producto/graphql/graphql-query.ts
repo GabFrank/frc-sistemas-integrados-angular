@@ -402,6 +402,8 @@ export const productoPorCodigoQuery = gql`
         cantidad
         imagenPrincipal
         precios {
+          reservado
+          clientesReservadosIds
           id
           precio
           tipoPrecio {
@@ -517,6 +519,8 @@ export const productoQuery = gql`
           precio
         }
         precios {
+          reservado
+          clientesReservadosIds
           id
           precio
           tipoPrecio {
@@ -577,6 +581,8 @@ export const productoPresentacionesQuery = gql`
           precio
         }
         precios {
+          reservado
+          clientesReservadosIds
           id
           precio
           tipoPrecio {
@@ -807,6 +813,8 @@ export const findByPdvGrupoProductoQuery = gql`
         }
         imagenPrincipal
         precios {
+          reservado
+          clientesReservadosIds
           id
           precio
           tipoPrecio {

@@ -1,0 +1,73 @@
+<div class="pc">
+  <header class="pc-header">
+    <div>
+      <h2 class="pc-titulo">{{ titulo }}</h2>
+      <div class="pc-chips">
+        <span class="pc-chip">{{ presentacionTexto }}</span>
+        <span class="pc-chip" *ngIf="tipoPrecioTexto">{{ tipoPrecioTexto | titlecase }}</span>
+        <span class="pc-chip" *ngIf="precioTexto != null">{{ precioTexto | number: '1.0-2' }}</span>
+      </div>
+    </div>
+    <button mat-icon-button (click)="onCerrar()" matTooltip="Cerrar" aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <div class="pc-cuerpo">
+    <p class="pc-ayuda">
+      Con clientes cargados, este precio solo se cobra <strong>por convenio</strong> o <strong>con factura</strong>
+      a uno de ellos. Sin clientes es para todos, como siempre.
+    </p>
+
+    <p class="pc-aviso" *ngIf="esPrincipal">
+      <mat-icon>info</mat-icon>
+      Es el precio principal: no se puede reservar. Elegí otro precio como principal primero.
+    </p>
+
+    <div class="pc-agregar" *ngIf="!esPrincipal">
+    <mat-form-field class="pc-buscador" appearance="outline">
+      <mat-label>Agregar cliente</mat-label>
+      <input matInput [formControl]="buscadorControl" [matAutocomplete]="auto"
+        placeholder="Nombre del cliente (mínimo 2 letras)" [readonly]="guardando" />
+      <mat-icon matSuffix>{{ buscando || guardando ? 'hourglass_empty' : 'search' }}</mat-icon>
+      <mat-autocomplete #auto="matAutocomplete" [displayWith]="mostrarSugerencia" (optionSelected)="onElegir($event)">
+        <mat-option *ngFor="let s of sugerencias" [value]="s">
+          <span>{{ s.nombre }}</span>
+          <small class="pc-tenue"> · {{ s.detalle }}</small>
+        </mat-option>
+      </mat-autocomplete>
+    </mat-form-field>
+    <button mat-raised-button color="primary" class="pc-boton-agregar" (click)="onAgregar()"
+      [disabled]="seleccionado == null || guardando">
+      {{ guardando ? 'Guardando…' : 'Agregar' }}
+    </button>
+    </div>
+
+    <section class="pc-lista">
+      <h3 class="pc-subtitulo">Clientes habilitados</h3>
+      <ng-container [ngSwitch]="listaEstado">
+        <p *ngSwitchCase="'cargando'" class="pc-tenue">Cargando…</p>
+        <div *ngSwitchCase="'error'" class="pc-tenue">
+          No se pudieron cargar los clientes.
+          <button mat-button color="primary" (click)="onReintentar()">Reintentar</button>
+        </div>
+        <ng-container *ngSwitchDefault>
+          <p *ngIf="filas.length === 0" class="pc-tenue">Ninguno: el precio es para todos.</p>
+          <div class="pc-fila" *ngFor="let f of filas">
+            <div>
+              <div>{{ f.nombre }}</div>
+              <small class="pc-tenue">{{ f.detalle }}</small>
+            </div>
+            <button mat-icon-button (click)="onQuitar(f)" matTooltip="Quitar" aria-label="Quitar cliente">
+              <mat-icon color="warn">person_remove</mat-icon>
+            </button>
+          </div>
+        </ng-container>
+      </ng-container>
+    </section>
+  </div>
+
+  <footer class="pc-pie">
+    <button mat-raised-button (click)="onCerrar()">Cerrar</button>
+  </footer>
+</div>
