@@ -2,79 +2,39 @@ import { discardPeriodicTasks, fakeAsync, flush, tick } from '@angular/core/test
 import { of } from 'rxjs';
 import { delay } from 'rxjs/operators';
 
-import { AddVentaCreditoDialogComponent } from './add-venta-credito-dialog.component';
+import { AddVentaCreditoData, AddVentaCreditoDialogComponent } from './add-venta-credito-dialog.component';
 
 /**
- * Elegir el cliente no puede borrarlo. Al elegirlo de la lista, mat-autocomplete escribe el cliente en el control
- * marcándolo dirty y recién después emite optionSelected; antes eso disparaba el «editar invalida la selección» de
- * #390 y el diálogo quedaba sin cliente ni saldo: «No posee saldo suficiente» con 8.416.000 disponibles (15/10).
+ * El cliente lo elige el buscador (`app-buscador-field`), que emite `seleccionado`: acá se prueba lo que hace el
+ * diálogo con esa elección, el cliente precargado desde el cobro y el «Descuento (F9)» del convenio.
  */
 describe('AddVentaCreditoDialogComponent', () => {
   const cliente: any = { id: '798', saldo: 8416000, credito: 10000000, persona: { id: '934', nombre: 'FARMACIA FRANCO AREVALOS S.A' } };
-  const otro: any = { id: '832', saldo: 0, credito: 0, persona: { id: '968', nombre: 'FRANCO AREVALOS SOCIEDAD ANONIMA' } };
-  /** El central responde después de que onSearch volvió, como Apollo: nunca dentro de la misma llamada. */
+  /** El central responde después de que la llamada volvió, como Apollo. */
   const RED_MS = 100;
-  const respuesta = (valor) => of(valor).pipe(delay(RED_MS));
 
   let component: AddVentaCreditoDialogComponent;
   let notificacion: jasmine.SpyObj<any>;
   let clienteService: jasmine.SpyObj<any>;
+  let dialogRef: jasmine.SpyObj<any>;
+
+  function crear(data: AddVentaCreditoData) {
+    component = new AddVentaCreditoDialogComponent(
+      data, dialogRef, notificacion, null, { sucursalActual: { id: 1 }, usuarioActual: { id: 2 } } as any, null, clienteService);
+    component.clienteField = { select: () => { }, focus: () => { } } as any;
+    component.ngOnInit();
+  }
 
   beforeEach(() => {
     notificacion = jasmine.createSpyObj('NotificacionSnackbarService', ['openWarn']);
-    clienteService = jasmine.createSpyObj('ClienteService', ['onGetByPersonaIdFromServer', 'onSearchFromServer']);
-    clienteService.onGetByPersonaIdFromServer.and.returnValue(respuesta(cliente));
-    clienteService.onSearchFromServer.and.returnValue(respuesta([]));
-    component = new AddVentaCreditoDialogComponent(
-      { valor: 12000 }, null, clienteService, notificacion, null, null, null);
-    component.nombreInput = { nativeElement: { select: () => { }, focus: () => { } } } as any;
-    component.ngOnInit();
+    clienteService = jasmine.createSpyObj('ClienteService', ['onGetByPersonaIdFromServer']);
+    clienteService.onGetByPersonaIdFromServer.and.returnValue(of(cliente).pipe(delay(RED_MS)));
+    dialogRef = jasmine.createSpyObj('MatDialogRef', ['close']);
   });
 
-  /** Lo que hace MatAutocompleteTrigger._setValueAndClose: _onChange (dirty + valueChanges) y después optionSelected. */
-  function elegirDeLaLista(c) {
-    component.nombreClienteControl.markAsDirty();
-    component.nombreClienteControl.setValue(c);
-    component.onClienteSelect(c);
-  }
-
-  it('elegido de la lista queda seleccionado con su saldo y sin aviso', fakeAsync(() => {
-    component.nombreClienteControl.markAsDirty();
-    component.nombreClienteControl.setValue('FARMACIA FRANCO');
-    tick(1000 + RED_MS);
-
-    elegirDeLaLista(cliente);
-    flush();
-    discardPeriodicTasks();
-
-    expect(component.selectedCliente).toBe(cliente);
-    expect(component.saldoEnCredito).toBe(8416000);
-    expect(notificacion.openWarn).not.toHaveBeenCalled();
-    // La búsqueda pendiente por el texto escrito no puede pisar la elección
-    expect(clienteService.onSearchFromServer).toHaveBeenCalledTimes(1);
-  }));
-
-  it('buscado por número queda seleccionado con su saldo y sin aviso', fakeAsync(() => {
-    component.nombreClienteControl.markAsDirty();
-    component.nombreClienteControl.setValue('934');
-    tick(1000 + RED_MS);
-
-    expect(clienteService.onGetByPersonaIdFromServer).toHaveBeenCalledWith('934', jasmine.anything());
-    expect(component.selectedCliente).toBe(cliente);
-    expect(component.saldoEnCredito).toBe(8416000);
-    expect(notificacion.openWarn).not.toHaveBeenCalled();
-    flush();
-    discardPeriodicTasks();
-    expect(component.selectedCliente).toBe(cliente);
-  }));
-
-  it('una búsqueda que ya salió no cambia el cliente elegido de la lista', fakeAsync(() => {
-    clienteService.onSearchFromServer.and.returnValue(respuesta([otro]));
-    component.nombreClienteControl.markAsDirty();
-    component.nombreClienteControl.setValue('FRANCO');
-    tick(1000); // la búsqueda salió y todavía no volvió
-
-    elegirDeLaLista(cliente);
+  it('elegido en el buscador queda seleccionado con su saldo y sin aviso', fakeAsync(() => {
+    crear({ valor: 12000 });
+    component.onClienteSelect(cliente);
     flush();
     discardPeriodicTasks();
 
@@ -83,25 +43,77 @@ describe('AddVentaCreditoDialogComponent', () => {
     expect(notificacion.openWarn).not.toHaveBeenCalled();
   }));
 
-  it('editar el texto después de elegir sigue invalidando la selección (#390)', fakeAsync(() => {
-    elegirDeLaLista(cliente);
-    tick(1000);
-
-    component.nombreClienteControl.markAsDirty();
-    component.nombreClienteControl.setValue('OTRO');
+  it('limpiar el campo invalida la selección (#390)', () => {
+    crear({ valor: 12000 });
+    component.onClienteSelect(cliente);
+    component.onClienteSelect(null);
 
     expect(component.selectedCliente).toBeNull();
     expect(component.saldoEnCredito).toBeNull();
-    flush();
-    discardPeriodicTasks();
-  }));
+  });
 
   it('con saldo menor al total avisa y no habilita la confirmación', fakeAsync(() => {
-    elegirDeLaLista({ ...cliente, saldo: 5000 });
+    crear({ valor: 12000 });
+    component.onClienteSelect({ ...cliente, saldo: 5000 });
     flush();
-    discardPeriodicTasks();
 
     expect(notificacion.openWarn).toHaveBeenCalledWith('No posee saldo suficiente. Verifique en el aplicativo.');
     expect(component.total > component.saldoEnCredito).toBeTrue();
   }));
+
+  describe('cliente precargado', () => {
+    it('aunque traiga saldo lo vuelve a buscar en el servidor (el filial lo devuelve en 0)', fakeAsync(() => {
+      crear({ valor: 12000, clientePrecargado: { ...cliente, saldo: 0 } });
+      expect(clienteService.onGetByPersonaIdFromServer).toHaveBeenCalledWith(934);
+      tick(RED_MS);
+      expect(component.selectedCliente).toBe(cliente);
+      expect(component.saldoEnCredito).toBe(8416000);
+      expect(notificacion.openWarn).not.toHaveBeenCalled();
+      flush();
+    }));
+
+    it('sin saldo (viene de la factura) lo busca por la persona, como el buscador', fakeAsync(() => {
+      crear({ valor: 12000, clientePrecargado: { id: '798', persona: { id: '934' } } as any });
+      expect(component.selectedCliente).toBeUndefined();
+      tick(RED_MS);
+      flush();
+
+      expect(clienteService.onGetByPersonaIdFromServer).toHaveBeenCalledWith(934);
+      expect(component.selectedCliente).toBe(cliente);
+      expect(component.saldoEnCredito).toBe(8416000);
+    }));
+
+    it('sin precargado arranca vacío', () => {
+      crear({ valor: 12000 });
+      expect(component.selectedCliente).toBeUndefined();
+      expect(clienteService.onGetByPersonaIdFromServer).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Descuento (F9)', () => {
+    it('con permitirDescuento y cliente elegido cierra pidiendo el descuento', () => {
+      crear({ valor: 12000, permitirDescuento: true });
+      component.onClienteSelect(cliente);
+      component.onPedirDescuento();
+
+      expect(dialogRef.close).toHaveBeenCalledWith({ pedirDescuento: true, cliente });
+    });
+
+    it('sin cliente elegido avisa y no cierra', () => {
+      crear({ valor: 12000, permitirDescuento: true });
+      component.onPedirDescuento();
+
+      expect(notificacion.openWarn).toHaveBeenCalledWith('Elegí el cliente antes de pedir su descuento.');
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('sin permitirDescuento (FIRMA) no hace nada', () => {
+      crear({ valor: 12000 });
+      component.onClienteSelect(cliente);
+      component.onPedirDescuento();
+
+      expect(component.permitirDescuento).toBeFalse();
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+  });
 });
