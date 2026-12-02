@@ -122,6 +122,40 @@ export function textoRetiroIngresado(r: RetiroIngresado): string {
   return `${conMontos} procesado en ${r.cajaVirtualNombre} por ${r.usuario || 'el sistema'}${fecha}`;
 }
 
+/**
+ * Una caja del PDV sin retiros (query `cajasSinRetiro`): cerrada y sin ingresar (`cajaVirtualNombre` null), o ya
+ * ingresada sin retiro. `abierta` con ingreso = se reabrió después de cargarla.
+ */
+export interface CajaSinRetiro {
+  cajaId: number;
+  sucursalId: number;
+  sucursalNombre: string;
+  cajero: string;
+  fechaCierre: string;
+  abierta: boolean;
+  cajaVirtualNombre: string;
+  usuario: string;
+  ingresadoEn: string;
+  montoGs: number;
+  montoRs: number;
+  montoDs: number;
+}
+
+/** «Caja #N (sucursal)», el encabezado de los avisos de una caja sin retiro. */
+export function nombreCajaSinRetiro(c: CajaSinRetiro): string {
+  return `Caja #${c.cajaId} (${c.sucursalNombre || 'sucursal ' + c.sucursalId})`;
+}
+
+/** Aviso de una caja ya ingresada sin retiro, con el mismo formato que el de un retiro procesado. */
+export function textoCajaSinRetiroIngresada(c: CajaSinRetiro): string {
+  const fecha = c.ingresadoEn ? ` el ${formatDate(c.ingresadoEn, 'dd/MM/yy HH:mm', 'en-US')}` : '';
+  const montos = formatMontosRetiro({ retiroGs: c.montoGs, retiroRs: c.montoRs, retiroDs: c.montoDs });
+  const texto = `${nombreCajaSinRetiro(c)}: ingresada sin retiro (${montos}) en ${c.cajaVirtualNombre} por ${c.usuario || 'el sistema'}${fecha}`;
+  return c.abierta
+    ? `${texto}. La caja se reabrió: si el cajero hizo el retiro, anulá este ingreso desde la caja mayor antes de procesarlo.`
+    : texto;
+}
+
 // Enum de strings: GraphQL devuelve el estado como texto ("CONCLUIDO"), asi que un
 // enum numerico nunca matcheaba al comparar. Mismo formato que VentaEstado.
 export enum EstadoRetiro {

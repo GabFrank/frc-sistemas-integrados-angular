@@ -1,4 +1,4 @@
-import { RetiroIngresado, textoRetiroIngresado } from './retiro.model';
+import { CajaSinRetiro, RetiroIngresado, textoCajaSinRetiroIngresada, textoRetiroIngresado } from './retiro.model';
 
 describe('textoRetiroIngresado', () => {
   const base: RetiroIngresado = {
@@ -45,5 +45,22 @@ describe('textoRetiroIngresado', () => {
 
   it('sin nombre de sucursal usa el id', () => {
     expect(textoRetiroIngresado({ ...base, sucursalNombre: null })).toContain('Caja #662 (sucursal 24)');
+  });
+});
+
+describe('textoCajaSinRetiroIngresada', () => {
+  const base = {
+    cajaId: 662, sucursalId: 24, sucursalNombre: 'SUC. KM2', abierta: false, cajaVirtualNombre: 'TESORERIA',
+    usuario: 'JUAN PEREZ', ingresadoEn: '2026-12-01 22:05', montoGs: 500000, montoRs: 150.5,
+  } as CajaSinRetiro;
+
+  it('dice dónde, cuánto, quién y cuándo', () => {
+    expect(textoCajaSinRetiroIngresada(base))
+      .toBe('Caja #662 (SUC. KM2): ingresada sin retiro (500.000 Gs · 150,5 R$) en TESORERIA por JUAN PEREZ el 01/12/26 22:05');
+  });
+
+  it('si la caja se reabrió, avisa qué hacer con el retiro que llegue', () => {
+    expect(textoCajaSinRetiroIngresada({ ...base, abierta: true }))
+      .toContain('. La caja se reabrió: si el cajero hizo el retiro, anulá este ingreso desde la caja mayor antes de procesarlo.');
   });
 });

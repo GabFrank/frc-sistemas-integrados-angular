@@ -255,6 +255,7 @@ export const ORIGEN_MOVIMIENTO_LABELS: Record<string, string> = {
   ACREDITACION_POS: 'Acreditación POS',
   MALETIN: 'Maletín',
   VUELTO: 'Vuelto',
+  CAJA_SIN_RETIRO: 'Caja sin retiro',
 };
 
 /** Fila de la lista de egresos para vuelto: devuelto y pendiente en la moneda del egreso. */
