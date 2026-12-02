@@ -54,8 +54,20 @@
   color: #f57c00;
 }
 
+.pc-agregar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .pc-buscador {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+}
+
+// Misma altura que el campo outline (56px) para que queden alineados.
+.pc-boton-agregar {
+  height: 56px;
 }
 
 .pc-subtitulo {

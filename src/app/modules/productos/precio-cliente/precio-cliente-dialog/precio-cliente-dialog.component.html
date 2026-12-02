@@ -24,7 +24,8 @@
       Es el precio principal: no se puede reservar. Elegí otro precio como principal primero.
     </p>
 
-    <mat-form-field class="pc-buscador" appearance="outline" *ngIf="!esPrincipal">
+    <div class="pc-agregar" *ngIf="!esPrincipal">
+    <mat-form-field class="pc-buscador" appearance="outline">
       <mat-label>Agregar cliente</mat-label>
       <input matInput [formControl]="buscadorControl" [matAutocomplete]="auto"
         placeholder="Nombre del cliente (mínimo 2 letras)" [readonly]="guardando" />
@@ -36,6 +37,11 @@
         </mat-option>
       </mat-autocomplete>
     </mat-form-field>
+    <button mat-raised-button color="primary" class="pc-boton-agregar" (click)="onAgregar()"
+      [disabled]="seleccionado == null || guardando">
+      {{ guardando ? 'Guardando…' : 'Agregar' }}
+    </button>
+    </div>
 
     <section class="pc-lista">
       <h3 class="pc-subtitulo">Clientes habilitados</h3>

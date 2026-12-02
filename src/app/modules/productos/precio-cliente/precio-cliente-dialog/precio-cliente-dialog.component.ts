@@ -4,7 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { of } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, filter, switchMap } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, filter, switchMap, tap } from 'rxjs/operators';
 import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.service';
 import { DialogosService } from '../../../../shared/components/dialogos/dialogos.service';
 import { Cliente } from '../../../personas/clientes/cliente.model';
@@ -52,6 +52,8 @@ export class PrecioClienteDialogComponent implements OnInit {
   filas: FilaCliente[] = [];
   listaEstado: 'cargando' | 'ok' | 'error' = 'cargando';
   guardando = false;
+  /** El cliente elegido en el buscador, que se guarda recién con «Agregar». */
+  seleccionado: Sugerencia | null = null;
   /** Hubo algún cambio: al cerrar la ficha recarga las presentaciones para mostrar «Reservado (N)». */
   private huboCambios = false;
   private lecturaLista = 0;
@@ -80,6 +82,10 @@ export class PrecioClienteDialogComponent implements OnInit {
     this.cargarLista();
     this.buscadorControl.valueChanges
       .pipe(
+        // Escribir de nuevo descarta el cliente elegido: «Agregar» guarda solo uno elegido de la lista.
+        tap((v) => {
+          if (typeof v === 'string') this.seleccionado = null;
+        }),
         filter((v): v is string => typeof v === 'string'),
         debounceTime(350),
         distinctUntilChanged(),
@@ -108,7 +114,11 @@ export class PrecioClienteDialogComponent implements OnInit {
   }
 
   onElegir(evento: MatAutocompleteSelectedEvent): void {
-    const s: Sugerencia = evento.option.value;
+    this.seleccionado = evento.option.value ?? null;
+  }
+
+  onAgregar(): void {
+    const s = this.seleccionado;
     if (s?.cliente?.id == null || this.data.precio?.id == null || this.guardando) return;
     this.guardando = true;
     this.service
@@ -118,6 +128,7 @@ export class PrecioClienteDialogComponent implements OnInit {
         next: (lista) => {
           this.guardando = false;
           this.buscadorControl.setValue('');
+          this.seleccionado = null;
           this.sugerencias = [];
           if (lista != null) {
             this.huboCambios = true;
