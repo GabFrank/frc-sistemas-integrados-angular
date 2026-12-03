@@ -5,6 +5,7 @@ import { OperacionFinanciera } from '../operacion-financiera.model';
 import { OperacionFinancieraService } from '../operacion-financiera.service';
 import { DialogosService } from '../../../../shared/components/dialogos/dialogos.service';
 import { NotificacionSnackbarService, NotificacionColor } from '../../../../notificacion-snackbar.service';
+import { cotizacionLegible } from '../cotizacion-formato';
 
 export interface OperacionFinancieraDetalleData {
   operacionId: number;
@@ -33,6 +34,14 @@ export class OperacionFinancieraDetalleDialogComponent implements OnInit {
   destinoLabel = '';
   mostrarDestino = false;
   mostrarCotizacion = false;
+  /** Cotización en formato de casa de cambio, precalculada (no se llaman funciones desde el HTML). */
+  cotizacionTexto = '';
+  cotizacionInversa = '';
+  /** Quién la registró y quién/cuándo/por qué se anuló (desk #721); vacíos con un central anterior. */
+  registradaPor = '';
+  anuladaPor = '';
+  anuladaEn: string | null = null;
+  motivoAnulacion = '';
 
   private tipoLabels: Record<string, string> = {
     CAMBIO_DIVISA: 'Cambio de divisa',
@@ -76,11 +85,20 @@ export class OperacionFinancieraDetalleDialogComponent implements OnInit {
           return;
         }
         this.op = op;
+        this.registradaPor = op.usuario?.persona?.nombre || '';
+        this.anuladaPor = op.anulacion?.usuario?.persona?.nombre || '';
+        this.anuladaEn = op.anulacion?.fecha || null;
+        this.motivoAnulacion = op.anulacion?.motivo || '';
         this.tipoLabel = this.tipoLabels[op.tipoOperacion as any] || op.tipoOperacion;
         this.origenLabel = this.fuenteLabel(op.cajaMayorOrigen, op.cuentaBancariaOrigen);
         this.destinoLabel = this.fuenteLabel(op.cajaMayorDestino, op.cuentaBancariaDestino);
         this.mostrarDestino = !!(op.cajaMayorDestino || op.cuentaBancariaDestino || op.montoDestino);
         this.mostrarCotizacion = !!(op.cotizacion && op.cotizacion !== 1);
+        if (this.mostrarCotizacion) {
+          const c = cotizacionLegible(op.montoOrigen, op.monedaOrigen, op.montoDestino, op.monedaDestino, op.cotizacion);
+          this.cotizacionTexto = c ? c.texto : String(op.cotizacion);
+          this.cotizacionInversa = c ? c.inversa : '';
+        }
       }
     });
   }

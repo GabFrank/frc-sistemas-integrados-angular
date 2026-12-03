@@ -140,7 +140,7 @@
               <div class="form-row">
                 <!-- Proveedor -->
                 <div style="flex: 1" *ngIf="!showProveedorCard">
-                  <mat-form-field appearance="outline" style="width: 100%">
+                  <mat-form-field appearance="outline" class="ancho-100">
                     <mat-label>Proveedor</mat-label>
                     <input
                       #proveedorInput
@@ -173,9 +173,9 @@
                   *ngIf="showProveedorCard && selectedProveedorComputed"
                   class="proveedor-card"
                 >
-                  <mat-card class="selected-proveedor-card" style="width: 100%">
+                  <mat-card class="selected-proveedor-card ancho-100">
                     <mat-card-content
-                      style="padding-top: 0px; padding-bottom: 0px"
+                      class="relleno-arr-0 relleno-aba-0"
                     >
                       <div class="proveedor-info">
                         <div class="proveedor-details">
@@ -618,8 +618,8 @@
                           >
                           <!-- ID Column -->
                           <ng-container matColumnDef="id">
-                            <th mat-header-cell *matHeaderCellDef class="text-center" style="width: 8%;">ID</th>
-                            <td mat-cell *matCellDef="let producto" class="text-center" style="width: 8%;">
+                            <th mat-header-cell *matHeaderCellDef class="text-center ancho-8">ID</th>
+                            <td mat-cell *matCellDef="let producto" class="text-center ancho-8">
                               {{ producto.producto?.id }}
                             </td>
                           </ng-container>
@@ -634,16 +634,16 @@
 
                           <!-- Precio Principal Column -->
                           <ng-container matColumnDef="precioPrincipal">
-                            <th mat-header-cell *matHeaderCellDef class="text-center" style="width: 18%;">Precio</th>
-                            <td mat-cell *matCellDef="let producto" class="text-center" style="width: 18%;">
+                            <th mat-header-cell *matHeaderCellDef class="text-center ancho-18">Precio</th>
+                            <td mat-cell *matCellDef="let producto" class="text-center ancho-18">
                               {{ producto.precioDisplayComputed }}
                             </td>
                           </ng-container>
 
                           <!-- Stock Column -->
                           <ng-container matColumnDef="stock">
-                            <th mat-header-cell *matHeaderCellDef class="text-center" style="width: 15%;">Stock</th>
-                            <td mat-cell *matCellDef="let producto" class="text-center" style="width: 15%;">
+                            <th mat-header-cell *matHeaderCellDef class="text-center ancho-15">Stock</th>
+                            <td mat-cell *matCellDef="let producto" class="text-center ancho-15">
                               <mat-spinner
                                 *ngIf="producto.stockTotalLoading"
                                 diameter="18"
@@ -719,19 +719,19 @@
                               (click)="onProductoProveedorClick(row)"
                               [class.selected-row]="row.isSelectedComputed"
                               [class.producto-ya-en-pedido]="row.yaEnPedidoComputed"
-                              style="cursor: pointer;"
+                              class="puntero"
                             ></tr>
                           </table>
 
                           <!-- Indicador de carga -->
-                          <div *ngIf="productosProveedorLoading" class="loading-indicator">
+                          <div *ngIf="productosProveedorPag.cargando$ | async" class="loading-indicator">
                             <mat-spinner diameter="30"></mat-spinner>
                             <span>Cargando productos...</span>
                           </div>
 
                           <!-- Mensaje cuando no hay productos -->
                           <div
-                            *ngIf="!productosProveedorLoading && productosProveedorDataSource.data.length === 0"
+                            *ngIf="(productosProveedorPag.cargando$ | async) === false && productosProveedorDataSource.data.length === 0"
                             class="no-items-container-small"
                           >
                             <mat-icon>inventory_2</mat-icon>
@@ -742,16 +742,10 @@
                         <!-- Paginador en el footer -->
                         <div class="table-footer">
                           <mat-paginator
-                            [pageSizeOptions]="[5, 10, 25, 50, 100]"
-                            [pageSize]="productosProveedorPageSize"
-                            [pageIndex]="productosProveedorPageIndex"
-                            [length]="productosProveedorTotalElements"
-                            [disabled]="productosProveedorLoading"
-                            showFirstLastButtons
+                            [paginacion]="productosProveedorPag"
                             aria-label="Seleccionar página de productos del proveedor"
-                            (page)="onProductosProveedorPageChange($event)"
-                          >
-                          </mat-paginator>
+                            (page)="onProductosProveedorPageChange()"
+                          ></mat-paginator>
                         </div>
                       </div>
                     </div>
@@ -871,7 +865,7 @@
               >
                 <!-- Producto Column -->
                 <ng-container matColumnDef="producto">
-                  <th mat-header-cell *matHeaderCellDef style="width: 30%">
+                  <th mat-header-cell *matHeaderCellDef class="ancho-30">
                     <div *ngIf="!showItemsSearch" style="display: flex; align-items: center; justify-content: space-between;">
                       <span>Producto</span>
                       <button
@@ -884,7 +878,7 @@
                       </button>
                     </div>
                     <div *ngIf="showItemsSearch">
-                      <mat-form-field appearance="outline" style="width: 100%;">
+                      <mat-form-field appearance="outline" class="ancho-100">
                         <input
                           matInput
                           type="text"
@@ -906,12 +900,11 @@
                       </mat-form-field>
                     </div>
                   </th>
-                  <td mat-cell *matCellDef="let item" style="width: 30%">
+                  <td mat-cell *matCellDef="let item" class="ancho-30">
                     <div class="product-cell">
                       <span
-                        class="product-name"
+                        class="product-name negrita"
                         copiarAClipboard="{{item.producto.descripcion}}"
-                        style="font-weight: bold"
                         >{{ item.producto.id }} -
                         {{ item.producto.descripcion }}</span
                       >
@@ -1071,13 +1064,13 @@
 
                 <!-- Acciones Column -->
                 <ng-container matColumnDef="acciones">
-                  <th mat-header-cell *matHeaderCellDef style="width: 10%">
+                  <th mat-header-cell *matHeaderCellDef class="ancho-10">
                     Acciones
                   </th>
                   <td
                     mat-cell
                     *matCellDef="let item; let i = index"
-                    style="width: 10%"
+                    class="ancho-10"
                   >
                     <button
                       mat-icon-button
@@ -1126,19 +1119,12 @@
               </div>
                   </div>
               <mat-paginator
-                [pageSizeOptions]="[5, 10, 25, 50, 100]"
-                [pageSize]="itemsPageSize"
-                [pageIndex]="itemsPageIndex"
-                [length]="itemsTotalElements"
-                [disabled]="itemsLoading"
-                showFirstLastButtons
+                [paginacion]="itemsPag"
                 aria-label="Seleccionar página de items"
-                (page)="onItemsPageChange($event)"
-              >
-              </mat-paginator>
+              ></mat-paginator>
               
               <!-- Indicador de carga -->
-              <div *ngIf="itemsLoading" class="loading-indicator">
+              <div *ngIf="itemsPag.cargando$ | async" class="loading-indicator">
                 <mat-spinner diameter="40"></mat-spinner>
                 <span>Cargando ítems...</span>
               </div>
@@ -1243,8 +1229,8 @@
                     class="items-table items-pendientes-table"
                   >
                     <!-- Checkbox Column -->
-                    <ng-container matColumnDef="seleccionar" style="width: 10%">
-                      <th mat-header-cell *matHeaderCellDef style="width: 10%">
+                    <ng-container matColumnDef="seleccionar">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-10">
                         <mat-checkbox
                           (change)="onToggleAllItemsPendientes($event.checked)"
                           [checked]="selectAllItemsPendientes"
@@ -1256,7 +1242,7 @@
                           "
                         ></mat-checkbox>
                       </th>
-                      <td mat-cell *matCellDef="let item" style="width: 10%">
+                      <td mat-cell *matCellDef="let item" class="ancho-10">
                         <mat-checkbox
                           (change)="onToggleItemPendiente(item, $event.checked)"
                           [checked]="item.isSelectedComputed"
@@ -1265,25 +1251,25 @@
                     </ng-container>
 
                     <!-- Producto Column -->
-                    <ng-container matColumnDef="producto" style="width: 50%">
-                      <th mat-header-cell *matHeaderCellDef style="width: 50%">Producto</th>
-                      <td mat-cell *matCellDef="let item" style="width: 50%">
+                    <ng-container matColumnDef="producto">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-50">Producto</th>
+                      <td mat-cell *matCellDef="let item" class="ancho-50">
                         {{ item.producto.descripcion }}
                       </td>
                     </ng-container>
 
                     <!-- Cantidad Pendiente Column -->
                     <ng-container matColumnDef="cantidadPendiente">
-                      <th mat-header-cell *matHeaderCellDef style="width: 15%; text-align: center;">Cant. Pendiente</th>
-                      <td mat-cell *matCellDef="let item" style="width: 15%; text-align: center;">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-15 texto-centro">Cant. Pendiente</th>
+                      <td mat-cell *matCellDef="let item" class="ancho-15 texto-centro">
                         {{ item.cantidadPendienteComputed | number }}
                       </td>
                     </ng-container>
 
                     <!-- Estado Distribucion Column -->
                     <ng-container matColumnDef="estadoDistribucion">
-                      <th mat-header-cell *matHeaderCellDef style="width: 15%; text-align: center;">Distribución</th>
-                      <td mat-cell *matCellDef="let item" style="width: 15%; text-align: center;">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-15 texto-centro">Distribución</th>
+                      <td mat-cell *matCellDef="let item" class="ancho-15 texto-centro">
                         <mat-chip-option
                           [ngClass]="item.distributionStatusClassComputed"
                           selected
@@ -1296,8 +1282,8 @@
 
                     <!-- Acciones Column -->
                     <ng-container matColumnDef="acciones">
-                      <th mat-header-cell *matHeaderCellDef style="width: 10%">Acciones</th>
-                      <td mat-cell *matCellDef="let item" style="width: 10%">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-10">Acciones</th>
+                      <td mat-cell *matCellDef="let item" class="ancho-10">
                         <button
                           mat-icon-button
                           [matMenuTriggerFor]="menuItemPendiente"
@@ -1333,20 +1319,12 @@
 
                   <!-- Paginador para ítems pendientes -->
                   <mat-paginator
-                    #itemsPendientesPaginator
-                    [pageSizeOptions]="[5, 10, 25, 50, 100]"
-                    [pageSize]="itemsPendientesPageSize"
-                    [pageIndex]="itemsPendientesPageIndex"
-                    [length]="itemsPendientesTotalElements"
-                    [disabled]="itemsPendientesLoading"
-                    showFirstLastButtons
+                    [paginacion]="itemsPendientesPag"
                     aria-label="Seleccionar página de ítems pendientes"
-                    (page)="onItemsPendientesPageChange($event)"
-                  >
-                  </mat-paginator>
+                  ></mat-paginator>
 
                   <!-- Indicador de carga -->
-                  <div *ngIf="itemsPendientesLoading" class="loading-indicator">
+                  <div *ngIf="itemsPendientesPag.cargando$ | async" class="loading-indicator">
                     <mat-spinner diameter="40"></mat-spinner>
                     <span>Cargando ítems pendientes...</span>
                   </div>
@@ -1391,30 +1369,30 @@
                   >
                     <!-- Numero Column -->
                     <ng-container matColumnDef="numero">
-                      <th mat-header-cell *matHeaderCellDef style="width: 20%; text-align: center;">Número</th>
-                      <td mat-cell *matCellDef="let nota" style="width: 20%; text-align: center;">{{ nota.numero }}</td>
+                      <th mat-header-cell *matHeaderCellDef class="ancho-20 texto-centro">Número</th>
+                      <td mat-cell *matCellDef="let nota" class="ancho-20 texto-centro">{{ nota.numero }}</td>
                     </ng-container>
 
                     <!-- Fecha Column -->
                     <ng-container matColumnDef="fecha">
-                      <th mat-header-cell *matHeaderCellDef style="width: 20%; text-align: center;">Fecha</th>
-                      <td mat-cell *matCellDef="let nota" style="width: 20%; text-align: center;">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-20 texto-centro">Fecha</th>
+                      <td mat-cell *matCellDef="let nota" class="ancho-20 texto-centro">
                         {{ nota.fechaFormattedComputed }}
                       </td>
                     </ng-container>
 
                     <!-- Monto Column -->
                     <ng-container matColumnDef="monto">
-                      <th mat-header-cell *matHeaderCellDef style="width: 20%; text-align: center;">Monto</th>
-                      <td mat-cell *matCellDef="let nota" style="width: 20%; text-align: center;">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-20 texto-centro">Monto</th>
+                      <td mat-cell *matCellDef="let nota" class="ancho-20 texto-centro">
                         {{ nota.moneda?.simbolo || pedidoMonedaSimbolo }} {{ nota.montoComputed | number:'1.0-2' }}
                       </td>
                     </ng-container>
 
                     <!-- Estado Column -->
                     <ng-container matColumnDef="estado">
-                      <th mat-header-cell *matHeaderCellDef style="width: 25%; text-align: center;">Estado</th>
-                      <td mat-cell *matCellDef="let nota" style="width: 25%; text-align: center;">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-25 texto-centro">Estado</th>
+                      <td mat-cell *matCellDef="let nota" class="ancho-25 texto-centro">
                         <mat-chip-option
                           [color]="nota.estadoChipColorComputed"
                           selected
@@ -1427,8 +1405,8 @@
 
                     <!-- Acciones Column -->
                     <ng-container matColumnDef="acciones">
-                      <th mat-header-cell *matHeaderCellDef style="width: 15%; text-align: center;">Acciones</th>
-                      <td mat-cell *matCellDef="let nota; let i = index" style="width: 15%; text-align: center;">
+                      <th mat-header-cell *matHeaderCellDef class="ancho-15 texto-centro">Acciones</th>
+                      <td mat-cell *matCellDef="let nota; let i = index" class="ancho-15 texto-centro">
                         <!-- Botón Asignar cuando hay ítems seleccionados -->
                         <button 
                           *ngIf="selectedItemsPendientes.length > 0"
@@ -1487,20 +1465,12 @@
 
                   <!-- Paginador para notas de recepción -->
                   <mat-paginator
-                    #notasRecepcionPaginator
-                    [pageSizeOptions]="[5, 10, 25, 50, 100]"
-                    [pageSize]="notasRecepcionPageSize"
-                    [pageIndex]="notasRecepcionPageIndex"
-                    [length]="notasRecepcionTotalElements"
-                    [disabled]="notasRecepcionLoading"
-                    showFirstLastButtons
+                    [paginacion]="notasRecepcionPag"
                     aria-label="Seleccionar página de notas de recepción"
-                    (page)="onNotasRecepcionPageChange($event)"
-                  >
-                  </mat-paginator>
+                  ></mat-paginator>
 
                   <!-- Indicador de carga -->
-                  <div *ngIf="notasRecepcionLoading" class="loading-indicator">
+                  <div *ngIf="notasRecepcionPag.cargando$ | async" class="loading-indicator">
                     <mat-spinner diameter="40"></mat-spinner>
                     <span>Cargando notas de recepción...</span>
                   </div>
@@ -1527,13 +1497,13 @@
         label="4. Recepción Fisica"
         [disabled]="mercaderiaTabState === 'disabled'"
       >
-        <ng-template matTabContent style="height: 100%;">
-          <div class="tab-content" style="height: 100%;">
+        <ng-template matTabContent class="alto-100">
+          <div class="tab-content alto-100">
             <app-recepcion-mercaderia 
               [pedidoId]="pedidoId"
               [pedido]="currentPedido"
               (recepcionFinalizada)="onRecepcionFinalizada()"
-              style="height: 100%;">
+              class="alto-100">
             </app-recepcion-mercaderia>
           </div>
         </ng-template>

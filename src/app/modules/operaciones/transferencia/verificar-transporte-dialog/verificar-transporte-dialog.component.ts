@@ -1,4 +1,5 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { PersonasResumenGQL } from '../../../personas/usuarios/graphql/consultasResumen';
+import { Component, Inject, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { finalize } from 'rxjs/operators';
@@ -41,6 +42,7 @@ export interface VerificarTransporteDialogData {
   styleUrls: ['../ruta-hoja/ruta-hoja.component.scss', './verificar-transporte-dialog.component.scss']
 })
 export class VerificarTransporteDialogComponent implements OnInit {
+  private personasResumenGQL = inject(PersonasResumenGQL);
 
   selectedChofer: Usuario;
   selectedVehiculo: Vehiculo;
@@ -152,7 +154,8 @@ export class VerificarTransporteDialogComponent implements OnInit {
 
   onAddAcompanhante(): void {
     const data: SearchListtDialogData = {
-      query: this.personaSearchPageGQL,
+      query: this.personasResumenGQL,
+      queryAnterior: this.personaSearchPageGQL,
       tableData: [
         { id: 'id', nombre: 'ID', width: '10%' },
         { id: 'nombre', nombre: 'Nombre' },

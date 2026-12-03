@@ -64,17 +64,17 @@
         <div fxFlex fxFlex.lt-md="100">
           <mat-form-field class="full-width">
             <span matTextPrefix>{{
-              tributaControl.value == true ? "RUC:" : "Cédula"
+              esExtranjero ? "Documento:" : tributaControl.value == true ? "RUC:" : "Cédula"
             }}</span>
             <input
-              numericOnly
+              [numericOnly]="!esExtranjero"
               #rucInput
               type="text"
               matInput
               [formControl]="rucControl"
               (keydown.enter)="onRucEnter($event)"
               (keydown.tab)="buscarCliente(); $event.preventDefault()"
-              style="text-align: center"
+              class="texto-centro"
             />
             <span
               *ngIf="tributaControl.value == true"
@@ -118,6 +118,22 @@
       </div>
 
       <div fxLayout="row" fxLayout.lt-md="column" fxLayoutGap="16px">
+        <div fxFlex="20" fxFlex.lt-md="100" *ngIf="!isServidor && mostrarPais">
+          <mat-form-field class="full-width">
+            <mat-label>País</mat-label>
+            <input
+              type="text"
+              matInput
+              readonly
+              [value]="selectedPais?.descripcion ?? 'PARAGUAY'"
+              (click)="onBuscarPais()"
+            />
+            <button mat-icon-button matSuffix type="button" (click)="onBuscarPais()">
+              <mat-icon>public</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+
         <div fxFlex fxFlex.lt-md="100">
           <mat-form-field class="full-width">
             <mat-label>Dirección</mat-label>
@@ -194,14 +210,29 @@
             class="btn-accion"
           ></app-boton>
           <app-boton
+            *ngIf="permitirDescuento"
+            [nombre]="'Descuento (F9)'"
+            color="primary"
+            [disableExpression]="guardando"
+            (clickEvent)="onPedirDescuento()"
+            class="btn-accion btn-descuento"
+          ></app-boton>
+          <app-boton
             #imprimirBtb
             (focusEvent)="guardarSub.asObservable()"
-            [nombre]="data?.ligarAVenta ? 'Finalizar venta' : 'Imprimir'"
+            [nombre]="
+              !puedeEmitir
+                ? 'Complete el pago para emitir'
+                : data?.ligarAVenta
+                ? 'Finalizar venta'
+                : 'Imprimir'
+            "
             color="accent"
             [disableExpression]="
               rucControl.invalid ||
               clienteDescripcionControl.invalid ||
-              guardando
+              guardando ||
+              !puedeEmitir
             "
             (clickEvent)="onGuardar()"
             class="btn-accion"
@@ -213,54 +244,53 @@
         <table
           mat-table
           [dataSource]="dataSource"
-          class="mat-elevation-z8"
-          style="width: 100%"
+          class="mat-elevation-z8 ancho-100"
         >
           <ng-container matColumnDef="cantidad" [sticky]="true">
-            <th mat-header-cell *matHeaderCellDef style="width: 10%">Cant.</th>
-            <td mat-cell *matCellDef="let item" style="width: 10%">
+            <th mat-header-cell *matHeaderCellDef class="ancho-10">Cant.</th>
+            <td mat-cell *matCellDef="let item" class="ancho-10">
               {{ item.cantidad }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="descripcion">
-            <th mat-header-cell *matHeaderCellDef style="width: 50%">
+            <th mat-header-cell *matHeaderCellDef class="ancho-50">
               Descripción
             </th>
-            <td mat-cell *matCellDef="let item" style="width: 50%">
+            <td mat-cell *matCellDef="let item" class="ancho-50">
               {{ item.descripcion | titlecase }}
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="precioUnitario" style="text-align: center">
+          <ng-container matColumnDef="precioUnitario">
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="width: 15%; text-align: center"
+              class="ancho-15 texto-centro"
             >
               Precio Unit.
             </th>
             <td
               mat-cell
               *matCellDef="let item"
-              style="width: 15%; text-align: center"
+              class="ancho-15 texto-centro"
             >
               {{ item.precioUnitario | number : "1.0-0" }}
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="total" style="text-align: center">
+          <ng-container matColumnDef="total">
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="width: 20%; text-align: center"
+              class="ancho-20 texto-centro"
             >
               Total
             </th>
             <td
               mat-cell
               *matCellDef="let item"
-              style="width: 20%; text-align: center"
+              class="ancho-20 texto-centro"
             >
               {{ item.total | number : "1.0-0" }}
             </td>
@@ -270,14 +300,14 @@
             <th
               mat-header-cell
               *matHeaderCellDef
-              style="width: 5%; text-align: center"
+              class="ancho-5 texto-centro"
             >
               ...
             </th>
             <td
               mat-cell
               *matCellDef="let item; let i = index"
-              style="text-align: center; width: 5%"
+              class="texto-centro ancho-5"
             >
               <button
                 mat-icon-button
@@ -293,7 +323,7 @@
                   mat-menu-item
                   (click)="deleteItem(item, i)"
                 >
-                  <mat-icon style="color: red">delete</mat-icon>
+                  <mat-icon>delete</mat-icon>
                   <span>Eliminar</span>
                 </button>
               </mat-menu>

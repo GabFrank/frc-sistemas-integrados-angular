@@ -88,6 +88,8 @@ export const presentacionPorProductoId = gql`
         }
         principal
         activo
+        reservado
+        clientesReservadosIds
       }
       codigoPrincipal {
         id

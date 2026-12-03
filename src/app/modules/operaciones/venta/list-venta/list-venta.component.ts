@@ -21,7 +21,7 @@ import { TIMEOUT_POR_DEFECTO_MS } from "../../../../shared/services/timeout-link
 
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { of } from "rxjs";
-import { catchError } from "rxjs/operators";
+import { catchError, finalize } from "rxjs/operators";
 import { FormControl, FormGroup } from "@angular/forms";
 import { NotificacionSnackbarService } from "../../../../notificacion-snackbar.service";
 import { DialogosService } from "../../../../shared/components/dialogos/dialogos.service";
@@ -30,8 +30,7 @@ import { FormaPago } from "../../../financiero/forma-pago/forma-pago.model";
 import { FormaPagoService } from "../../../financiero/forma-pago/forma-pago.service";
 import { Tab } from "../../../../layouts/tab/tab.model";
 import { ListRetiroComponent } from "../../../financiero/retiro/list-retiro/list-retiro.component";
-import { PageInfo } from "../../../../app.component";
-import { MatPaginator, PageEvent } from "@angular/material/paginator";
+import { PaginacionLista } from "../../../../shared/components/paginacion/paginacion-lista";
 import { MatSort } from "@angular/material/sort";
 import { MatDialog } from "@angular/material/dialog";
 import { AdicionarCajaDialogComponent } from "../../../financiero/pdv/caja/adicionar-caja-dialog/adicionar-caja-dialog.component";
@@ -76,7 +75,6 @@ function rechazoDe(error: any): any {
   ],
 })
 export class ListVentaComponent implements OnInit {
-  @ViewChild(MatPaginator) paginator: MatPaginator;
   @ViewChild(MatSort) sort: MatSort;
 
   @Input()
@@ -102,7 +100,6 @@ export class ListVentaComponent implements OnInit {
   ventaObservacionList: VentaObservacion[];
   loading = false;
   isCargando = false;
-  isLastPage = false;
   idVentaControl = new FormControl();
   formaPagoControl = new FormControl();
   modoControl = new FormControl();
@@ -124,13 +121,19 @@ export class ListVentaComponent implements OnInit {
   conDescuentoControl = new FormControl(false);
   conAumentoControl = new FormControl(false);
 
-  length = 15;
-  pageSize = 15;
-  pageIndex = 0;
-  pageEvent: PageEvent;
   orderById = null;
   orderByNombre = null;
-  selectedPageInfo: PageInfo<Venta>;
+
+  /** Ventas de la caja paginadas en el central (#772): cada página se pide con los filtros a la vista. */
+  pag: PaginacionLista<Venta> = new PaginacionLista<Venta>({
+    cargar: (page, size) => this.consultar(page, size),
+    pageSize: 15,
+    alCargar: (res) => this.ventaDataSource.data = this.onObservado(res.getContent ?? []),
+    // Filtro nuevo sin respuesta: sin filas del filtro anterior a la vista como si fueran del nuevo (#390).
+    alFallar: (filtroNuevo) => {
+      if (filtroNuevo) this.ventaDataSource.data = [];
+    },
+  });
   form: FormGroup;
   isLoading = false;
 
@@ -142,6 +145,11 @@ export class ListVentaComponent implements OnInit {
   /** El central rechazó la caja a este usuario: se muestran sus ventas, sin balance ni accesos a la caja (#672). */
   sinAccesoCaja = false;
   textoBalanceNoDisponible = BALANCE_NO_LEIDO;
+
+  /** Reimprimir una venta: el dueño de la caja o ANALISIS DE CAJA (o ADMIN), como en el central. */
+  puedeReimprimir = false;
+  /** Ventas que se están reimprimiendo (`id-sucursal`): un doble clic no saca dos papeles. */
+  reimprimiendo: { [clave: string]: boolean } = {};
 
   /** Ver de qué lote salió cada ítem (#429 fase 2): VER PRODUCTOS y análisis de caja o de venta. */
   puedeVerLotes = false;
@@ -186,6 +194,7 @@ export class ListVentaComponent implements OnInit {
         // Compatibilidad: si solo viene la caja directamente
         this.selectedCaja = tabData;
       }
+      this.calcularPuedeReimprimir();
 
       // La pestaña ya recibió la caja; la lectura de abajo la completa (sucursal). Si no llega y la que vino ya
       // trae su sucursal, se sigue con esa en vez de dejar la lista vacía; si no, no se consulta a ciegas (#390).
@@ -225,6 +234,7 @@ export class ListVentaComponent implements OnInit {
             seguirConLaDeLaPestana(); // no existe: el genérico ya avisó «Item no encontrado»
           } else {
             this.selectedCaja = res;
+            this.calcularPuedeReimprimir();
             // Establecer el filtro de ventaId si existe, antes de filtrar
             if (ventaId) {
               this.idVentaControl.setValue(ventaId);
@@ -265,10 +275,6 @@ export class ListVentaComponent implements OnInit {
 
   // Un filtro nuevo arranca en la página 1: la página actual puede no existir en el resultado filtrado.
   onFiltrar() {
-    this.pageIndex = 0;
-    if (this.paginator) {
-      this.paginator.pageIndex = 0;
-    }
     this.buscar();
   }
 
@@ -287,8 +293,19 @@ export class ListVentaComponent implements OnInit {
     //       }
     //     });
     // } else {
-    this.onGetVentas();
+    this.pag.filtrar();
     // }
+  }
+
+  /** PDF de todas las ventas de la caja (sin los filtros de la lista), con los datos de la caja arriba. */
+  onGenerarReporte(): void {
+    const sucursalId = this.selectedCaja?.sucursalId ?? this.selectedCaja?.sucursal?.id;
+    if (this.selectedCaja?.id == null || sucursalId == null) {
+      // Sin sucursal el central mezclaría la caja de igual número de todas las sucursales
+      this.notificacionService.openWarn('No se pudo generar el reporte: la caja no tiene sucursal. Cerrá esta pestaña y volvé a abrirla.', 6);
+      return;
+    }
+    this.ventaService.onReporteGenericVentas(null, +this.selectedCaja.id, +sucursalId);
   }
 
   /** Quién reabrió la caja, cuándo y por qué (#662). Se lee del central. */
@@ -349,15 +366,13 @@ export class ListVentaComponent implements OnInit {
     this.filterChanged = true;
   }
 
-  onGetVentas() {
-    // this.cargandoService.openDialog()
-    // this.isCargando = true;
-    this.ventaService
+  private consultar(page: number, size: number) {
+    return this.ventaService
       .onSearch(
         this.idVentaControl.value,
         this.selectedCaja.id,
-        this.pageIndex,
-        this.pageSize,
+        page,
+        size,
         true,
         this.selectedCaja.sucursalId,
         this.formaPagoControl.value,
@@ -372,33 +387,18 @@ export class ListVentaComponent implements OnInit {
         undefined,
         { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true }
       )
-      .pipe(untilDestroyed(this))
-      .subscribe({ error: (e) => {
-        // Sin filas del filtro anterior a la vista como si fueran del nuevo (#390)
-        this.selectedPageInfo = null;
-        this.ventaDataSource.data = [];
+      .pipe(catchError((e) => {
         if (erroresDeRechazo(rechazoDe(e)) != null) {
           const motivo = motivoDelRechazo(rechazoDe(e)) ?? '';
           if (!/^No autorizado/i.test(motivo)) {
             this.notificacionService.openWarn(
               `No se pudo cargar la lista de ventas: ${motivo.replace(/\.+$/, '') || 'sin detalle'}.`, 5);
           }
-          return;
-        }
-        this.notificacionService.openWarn('No se pudo cargar la lista de ventas: el servidor no responde. Intentá de nuevo.', 5);
-      }, next: (res) => {
-        // this.cargandoService.closeDialog()
-        // this.isCargando = false;
-        if (res != null) {
-          this.selectedPageInfo = res;
-          let ventas: Venta[] = res.getContent;
-          ventas = this.onObservado(ventas);
-          this.ventaDataSource.data = ventas;
         } else {
-          this.selectedPageInfo = null;
-          this.ventaDataSource.data = []; // error GraphQL: el servicio ya avisó
+          this.notificacionService.openWarn('No se pudo cargar la lista de ventas: el servidor no responde. Intentá de nuevo.', 5);
         }
-      } });
+        return of(null); // error GraphQL: el servicio ya avisó y devuelve null
+      }));
   }
 
   /**
@@ -671,11 +671,7 @@ export class ListVentaComponent implements OnInit {
     this.selectedFormaPago = null;
     this.ventaDataSource.data = [];
     // Sin consulta, como antes, pero sin dejar el paginador en la página y el total del filtro anterior.
-    this.selectedPageInfo = null;
-    this.pageIndex = 0;
-    if (this.paginator) {
-      this.paginator.pageIndex = 0;
-    }
+    this.pag.limpiar();
     this.conObsControl.setValue(false);
     this.conDescuentoControl.setValue(false);
     this.conAumentoControl.setValue(false);
@@ -711,12 +707,6 @@ export class ListVentaComponent implements OnInit {
         ListVentaComponent
       )
     );
-  }
-
-  handlePageEvent(e: PageEvent) {
-    this.pageIndex = e.pageIndex;
-    this.pageSize = e.pageSize;
-    this.buscar();
   }
 
   abrirConteo() {
@@ -775,6 +765,27 @@ export class ListVentaComponent implements OnInit {
     }
 
     return ventas;
+  }
+
+  /** La caja de la pestaña y la releída pueden traer o no al dueño: con que una lo traiga alcanza. */
+  private calcularPuedeReimprimir(): void {
+    const duenioId = this.selectedCaja?.usuario?.id;
+    this.puedeReimprimir = this.puedeReimprimir || this.puedeVerificarCaja
+      || (duenioId != null && duenioId == this.mainService.usuarioActual?.id);
+  }
+
+  onReimprimirVenta(venta: Venta) {
+    const clave = `${venta.id}-${venta.sucursalId}`;
+    if (this.reimprimiendo[clave]) return;
+    this.reimprimiendo[clave] = true;
+    this.ventaService
+      .onReimprimirVenta(venta.id, true, venta.sucursalId)
+      .pipe(finalize(() => delete this.reimprimiendo[clave]), untilDestroyed(this))
+      .subscribe((ok) => {
+        if (ok === true) {
+          this.notificacionService.openSucess("Reimpreso con éxito");
+        }
+      });
   }
 
   onListObservaciones(venta: Venta) {

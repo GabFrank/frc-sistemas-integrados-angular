@@ -1,7 +1,7 @@
 <app-generic-list titulo="Gestión de Transferencia" [data]="dataSource.data"
   [isLastPage]="isLastPage" [isMenu]="false">
-  <div filtros style="width: 100%; height: 100%">
-    <div fxLayout="column" fxLayoutGap="10px" style="height: 100%; width: 100%">
+  <div filtros class="ancho-100 alto-100">
+    <div fxLayout="column" fxLayoutGap="10px" class="alto-100 ancho-100">
       <div fxFlex fxLayout="row">
         <div fxFlex="25" fxLayout="column">
           <div class="title" fxFlex="50">Id</div>
@@ -82,7 +82,7 @@
       </div>
 
       <div fxFlex fxLayout="row" fxLayoutGap="10px" fxLayoutAlign="start center">
-        <div fxFlex="70%" fxLayout="row" fxLayoutGap="25px" style="width: 100%" fxLayoutAlign="start center">
+        <div fxFlex="70%" fxLayout="row" fxLayoutGap="25px" class="ancho-100" fxLayoutAlign="start center">
           <div *ngIf="selectedTransferencia?.id != null" class="raised-button" (click)="onQrClick()">
             Generar QR
           </div>
@@ -125,7 +125,7 @@
               isPreTransferenciaCreacion ||
               isPreTransferenciaOrigen ||
               isPreparacionMercaderia
-            " style="width: 100%" mat-raised-button (click)="selectSucursales()">
+            " class="ancho-100" mat-raised-button (click)="selectSucursales()">
             {{
             selectedTransferencia?.id == null
             ? "Selec. Sucursales"
@@ -134,58 +134,58 @@
           </button>
         </div>
         <div fxFlex="15%" *ngIf="false">
-          <button *ngIf="isPreTransferenciaCreacion" style="width: 100%" mat-raised-button color="primary"
+          <button *ngIf="isPreTransferenciaCreacion" class="ancho-100" mat-raised-button color="primary"
             (click)="onAddItem()">
             + Producto (F9)
           </button>
         </div>
         <div fxFlex="15%" *ngIf="isPreTransferenciaCreacion">
-          <button style="width: 100%" mat-raised-button color="accent"
+          <button class="ancho-100" mat-raised-button color="accent"
             (click)="onAvanzarEtapa('PRE_TRANSFERENCIA_ORIGEN')" [disabled]="dataSource.data.length == 0">
             Finalizar
           </button>
         </div>
         <div fxFlex="15%" *ngIf="isPreTransferenciaOrigen && puedePrepararEnvio">
-          <button style="width: 100%" mat-raised-button color="accent"
+          <button class="ancho-100" mat-raised-button color="accent"
             (click)="onAvanzarEtapa('PREPARACION_MERCADERIA')" [disabled]="dataSource.data.length == 0">
             Preparar para envio
           </button>
         </div>
         <div fxFlex="15%" *ngIf="isPreparacionMercaderia && puedeEditar">
-          <button style="width: 100%" mat-raised-button color="accent"
+          <button class="ancho-100" mat-raised-button color="accent"
             (click)="onAvanzarEtapa('PREPARACION_MERCADERIA_CONCLUIDA')" [disabled]="!isAllConfirmedPreparacion">
             Finalizar
           </button>
         </div>
         <div fxFlex="15%" *ngIf="isPreparacionMercaderiaConcluida">
-          <button style="width: 100%" mat-raised-button color="accent"
+          <button class="ancho-100" mat-raised-button color="accent"
             (click)="onVerificarParaTransporte()">
             Verificar para transporte
           </button>
         </div>
 
         <div fxFlex="15%" *ngIf="isTransporteVerificacion && puedeEditar">
-          <button style="width: 100%" mat-raised-button color="accent" (click)="onAvanzarEtapa('TRANSPORTE_EN_CAMINO')"
+          <button class="ancho-100" mat-raised-button color="accent" (click)="onAvanzarEtapa('TRANSPORTE_EN_CAMINO')"
             [disabled]="!isAllConfirmedTransporte">
             Iniciar transporte
           </button>
         </div>
         <div fxFlex="15%" *ngIf="(isTransporteEnCamino || isTransporteEnDestino) && (isDestino || esCompras)">
-          <button style="width: 100%" mat-raised-button color="accent"
+          <button class="ancho-100" mat-raised-button color="accent"
             (click)="onAvanzarEtapa('RECEPCION_EN_VERIFICACION')">
             Iniciar Recepción
           </button>
         </div>
         <div fxFlex="15%" *ngIf="isRecepcionEnVerificacion && (isDestino || esCompras) && puedeEditar">
-          <button style="width: 100%" mat-raised-button color="accent" (click)="onAvanzarEtapa('RECEPCION_CONCLUIDA')"
+          <button class="ancho-100" mat-raised-button color="accent" (click)="onAvanzarEtapa('RECEPCION_CONCLUIDA')"
             [disabled]="!isAllConfirmedRecepcion">
             Finalizar
           </button>
         </div>
       </div>
-      <mat-card appearance="outlined" fxFlex fxLayout="column" style="width: 100%; height: 100%" fxLayoutGap="10px"
+      <mat-card appearance="outlined" fxFlex fxLayout="column" class="ancho-100 alto-100" fxLayoutGap="10px"
         style="background-color: var(--frc-superficie-elevada); padding: 10px" *ngIf="isPreTransferenciaCreacion">
-        <div fxFlex fxLayout="row" style="width: 100%" fxLayoutGap="10px" fxLayoutAlign="start center">
+        <div fxFlex fxLayout="row" class="ancho-100" fxLayoutGap="10px" fxLayoutAlign="start center">
           <!-- <div fxFlex="5%" style="text-align: center">
             <img
               [src]="
@@ -197,7 +197,7 @@
             />
           </div> -->
           <div fxFlex="30" fxLayout="column" fxLayoutAlign="center start">
-            <div style="width: 100%; text-align: center">Producto</div>
+            <div class="ancho-100 texto-centro">Producto</div>
             <div style="color: var(--frc-texto-fuerte); font-size: medium">
               {{ selectedProducto?.id }}
               <span *ngIf="selectedProducto?.id !== undefined"> - </span>
@@ -208,7 +208,7 @@
             </div>
           </div>
           <div fxFlex="20%">
-            <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field"
+            <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100"
               floatLabel="always">
               <mat-label>Código de barra</mat-label>
               <input #codigoInput matInput type="text" [formControl]="codigoControl" (keyup.enter)="onSearchPorCodigo()"
@@ -216,8 +216,8 @@
             </mat-form-field>
           </div>
           <div fxFlex="10%">
-            <mat-form-field style="width: 100%; text-align: center" appearance="outline"
-              class="shrinking-mat-form-field" floatLabel="always">
+            <mat-form-field appearance="outline"
+              class="shrinking-mat-form-field ancho-100 texto-centro" floatLabel="always">
               <mat-label>Present.</mat-label>
               <mat-select #matSelect [formControl]="presentacionControl" name="presentacion"
                 (keyup.enter)="onPresentacionSelect(); $event.stopPropagation()">
@@ -228,8 +228,8 @@
             </mat-form-field>
           </div>
           <div fxFlex="10%">
-            <mat-form-field style="width: 100%; text-align: center" appearance="outline"
-              class="shrinking-mat-form-field" floatLabel="always">
+            <mat-form-field appearance="outline"
+              class="shrinking-mat-form-field ancho-100 texto-centro" floatLabel="always">
               <mat-label>Cant. por present.</mat-label>
               <input #cantPresentacionInput matInput type="text" [formControl]="cantidadPresentacionControl"
                 (keyup.enter)="onCantidadPresentacionEnter()" (keyup.tab)="onCantidadPresentacionEnter()"
@@ -237,15 +237,15 @@
             </mat-form-field>
           </div>
           <div fxFlex="10%">
-            <mat-form-field style="width: 100%; text-align: center" appearance="outline"
-              class="shrinking-mat-form-field" floatLabel="always">
+            <mat-form-field appearance="outline"
+              class="shrinking-mat-form-field ancho-100 texto-centro" floatLabel="always">
               <mat-label>Cant. por unid.</mat-label>
               <input #cantUnidadInput matInput type="text" [formControl]="cantidadUnidadControl"
                 (keyup.enter)="onCantidadUnidadEnter()" (keyup.tab)="onCantidadUnidadEnter()" />
             </mat-form-field>
           </div>
           <div fxFlex="10">
-            <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field"
+            <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100"
               floatLabel="always">
               <mat-label>Vencimiento</mat-label>
               <input matInput #vencimientoInput [formControl]="vencimientoControl" (input)="onDateInput($event)"
@@ -270,26 +270,26 @@
               ></mat-datepicker> -->
             </mat-form-field>
           </div>
-          <div fxFlex style="width: 100%; text-align: center">
+          <div fxFlex class="ancho-100 texto-centro">
             <mat-icon class="highlight-hover" (click)="onSave()" style="font-size: 2em">save</mat-icon>
           </div>
 
-          <div fxFlex style="width: 100%; text-align: center">
+          <div fxFlex class="ancho-100 texto-centro">
             <mat-icon class="highlight-hover-danger" (click)="onClear()" style="font-size: 2em">clear</mat-icon>
           </div>
         </div>
         <div *ngIf="
             selectedTransferencia.sucursalOrigen?.nombre?.includes('COMPRAS')
-          " fxFlex fxLayout="row" style="width: 100%" fxLayoutGap="10px">
+          " fxFlex fxLayout="row" class="ancho-100" fxLayoutGap="10px">
           <div fxFlex="15"></div>
           <div fxFlex="15"></div>
           <div fxFlex="15">
-            <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field"
+            <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100"
               floatLabel="always">
               <mat-label>Moneda</mat-label>
               <input #monedaInput type="text" matInput [formControl]="monedaControl"
                 oninput="this.value == ' ' ? this.value = '': null" [matAutocomplete]="autoMoneda" />
-              <span matSuffix style="cursor: pointer">(F9)</span>
+              <span matSuffix class="puntero">(F9)</span>
 
               <mat-autocomplete #autoMoneda="matAutocomplete" (optionSelected)="onMonedaSelect($event.option.value)"
                 (closed)="onMonedaAutocompleteClose()">
@@ -301,7 +301,7 @@
             </mat-form-field>
           </div>
           <div fxFlex="10%">
-            <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field"
+            <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100"
               floatLabel="always">
               <mat-label>Costo por unid.</mat-label>
               <input #precioUnidadInput matInput type="text" [formControl]="precioUnidadControl"
@@ -310,7 +310,7 @@
             </mat-form-field>
           </div>
           <div fxFlex="10%">
-            <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field"
+            <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100"
               floatLabel="always">
               <mat-label>Costo por present.</mat-label>
               <input #precioPresentacionInput matInput type="text" [formControl]="precioPresentacionControl"
@@ -323,18 +323,18 @@
     </div>
   </div>
 
-  <div table style="height: 100%" fxLayout="column"
+  <div table class="alto-100" fxLayout="column"
     fxLayoutAlign="space-between start">
     <table *ngIf="isPreTransferenciaCreacion" mat-table [dataSource]="dataSource" multiTemplateDataRows
       class="mat-elevation-z8">
       <ng-container matColumnDef="producto">
-        <th mat-header-cell *matHeaderCellDef style="width: 30%">
+        <th mat-header-cell *matHeaderCellDef class="ancho-30">
           <div fxLayout="row" fxLayoutAlign="start space-between">
             <div fxFlex="90" fxLayout="column" fxLayoutAlign="center start">
               <span *ngIf="!filtroProductosOpen"> Producto </span>
-              <span *ngIf="filtroProductosOpen" style="width: 100%">
+              <span *ngIf="filtroProductosOpen" class="ancho-100">
                 <div>
-                  <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field">
+                  <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100">
                     <input #filtroProductoInput matInput type="text" [formControl]="filtroProductoControl"
                       (keyup.enter)="onFilterProducto()" (keyup.tab)="onSearchPorCodigo()"
                       (focusin)="filtroProductoInput.select()" />
@@ -356,7 +356,7 @@
             </div>
           </div>
         </th>
-        <td mat-cell *matCellDef="let item" style="width: 30%">
+        <td mat-cell *matCellDef="let item" class="ancho-30">
           <span copiarAClipboard>{{
             item?.presentacionPreTransferencia?.producto?.id
             }}</span>
@@ -376,28 +376,28 @@
       </ng-container>
 
       <ng-container matColumnDef="presentacion">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Presentacion
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.presentacionPreTransferencia?.cantidad | number : "1.0-3" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="cantidad">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Cantidad
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.cantidadPreTransferencia | number : "1.0-3" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="precio">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Precio venta
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center" [copiarAClipboard]="
+        <td mat-cell *matCellDef="let item" class="texto-centro" [copiarAClipboard]="
             item?.presentacionPreTransferencia?.precioPrincipal?.precio
           ">
           {{
@@ -408,11 +408,11 @@
       </ng-container>
 
       <ng-container matColumnDef="vencimiento">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Vencimiento
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center; height: 100%">
-          <div fxLayout="row" style="width: 100%; height: 100%" fxLayoutGap="10px">
+        <td mat-cell *matCellDef="let item" class="texto-centro alto-100">
+          <div fxLayout="row" class="ancho-100 alto-100" fxLayoutGap="10px">
             <div fxFlex>
               {{ item?.vencimientoPreTransferencia | date : "shortDate" }}
             </div>
@@ -421,26 +421,26 @@
       </ng-container>
 
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Estado
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           Falta verificar
         </td>
       </ng-container>
 
       <ng-container matColumnDef="vencido">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Vencido
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item.textoVencido }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="menu">
-        <th mat-header-cell *matHeaderCellDef style="width: 5%; text-align: center"></th>
-        <td mat-cell *matCellDef="let item; let itemIndex = dataIndex" style="width: 5%; text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="ancho-5 texto-centro"></th>
+        <td mat-cell *matCellDef="let item; let itemIndex = dataIndex" class="ancho-5 texto-centro">
           <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
             <mat-icon>more_vert</mat-icon>
           </button>
@@ -459,7 +459,7 @@
             </button>
             <button mat-menu-item (click)="onDeleteItem(item, itemIndex)" style="color: red"
               [disabled]="isPreparacionMercaderia">
-              <mat-icon style="color: red">delete</mat-icon>
+              <mat-icon>delete</mat-icon>
               <span>Eliminar</span>
             </button>
           </mat-menu>
@@ -487,13 +487,13 @@
     <table *ngIf="isPreTransferenciaOrigen || isPreparacionMercaderia" mat-table [dataSource]="dataSource"
       multiTemplateDataRows class="mat-elevation-z8">
       <ng-container matColumnDef="producto">
-        <th mat-header-cell *matHeaderCellDef style="width: 30%">
+        <th mat-header-cell *matHeaderCellDef class="ancho-30">
           <div fxLayout="row" fxLayoutAlign="start space-between">
             <div fxFlex="90" fxLayout="column" fxLayoutAlign="center start">
               <span *ngIf="!filtroProductosOpen"> Producto </span>
-              <span *ngIf="filtroProductosOpen" style="width: 100%">
+              <span *ngIf="filtroProductosOpen" class="ancho-100">
                 <div>
-                  <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field">
+                  <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100">
                     <input #filtroProductoInput matInput type="text" [formControl]="filtroProductoControl"
                       (keyup.enter)="onFilterProducto()" (keyup.tab)="onSearchPorCodigo()"
                       (focusin)="filtroProductoInput.select()" />
@@ -515,7 +515,7 @@
             </div>
           </div>
         </th>
-        <td mat-cell *matCellDef="let item" style="width: 30%">
+        <td mat-cell *matCellDef="let item" class="ancho-30">
           {{ item?.presentacionPreTransferencia?.producto?.id }} -
           {{
           item?.presentacionPreTransferencia?.producto?.descripcion
@@ -532,19 +532,19 @@
       </ng-container>
 
       <ng-container matColumnDef="presentacion">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Presentacion
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.presentacionPreTransferencia?.cantidad | number : "1.0-3" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="cantidad">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Cantidad
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.cantidadPreTransferencia | number : "1.0-3" }}
           {{
           item?.motivoModificacionPreparacion == "CANTIDAD_INCORRECTA"
@@ -555,10 +555,10 @@
       </ng-container>
 
       <ng-container matColumnDef="precio">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Precio venta
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{
           item?.presentacionPreTransferencia?.precioPrincipal?.precio
           | number : "1.0-2"
@@ -567,11 +567,11 @@
       </ng-container>
 
       <ng-container matColumnDef="vencimiento">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Vencimiento
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center; height: 100%">
-          <div fxLayout="row" style="width: 100%; height: 100%" fxLayoutGap="10px">
+        <td mat-cell *matCellDef="let item" class="texto-centro alto-100">
+          <div fxLayout="row" class="ancho-100 alto-100" fxLayoutGap="10px">
             <div fxFlex>
               {{ item?.vencimientoPreTransferencia | date : "shortDate" }}
             </div>
@@ -590,10 +590,10 @@
       </ng-container>
 
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Estado
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{
           item?.cantidadPreparacion != null ||
           item?.vencimientoPreparacion != null ||
@@ -605,17 +605,17 @@
       </ng-container>
 
       <ng-container matColumnDef="vencido">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Vencido
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item.textoVencido }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="menu">
-        <th mat-header-cell *matHeaderCellDef style="width: 5%; text-align: center"></th>
-        <td mat-cell *matCellDef="let item; let i = tabIndex" style="width: 5%; text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="ancho-5 texto-centro"></th>
+        <td mat-cell *matCellDef="let item; let i = tabIndex" class="ancho-5 texto-centro">
           <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
             [disabled]="!isPreparacionMercaderia || !puedeEditar">
             <mat-icon>more_vert</mat-icon>
@@ -692,13 +692,13 @@
         isTransporteEnCamino
       " mat-table [dataSource]="dataSource" multiTemplateDataRows class="mat-elevation-z8">
       <ng-container matColumnDef="producto">
-        <th mat-header-cell *matHeaderCellDef style="width: 30%">
+        <th mat-header-cell *matHeaderCellDef class="ancho-30">
           <div fxLayout="row" fxLayoutAlign="start space-between">
             <div fxFlex="90" fxLayout="column" fxLayoutAlign="center start">
               <span *ngIf="!filtroProductosOpen"> Producto </span>
-              <span *ngIf="filtroProductosOpen" style="width: 100%">
+              <span *ngIf="filtroProductosOpen" class="ancho-100">
                 <div>
-                  <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field">
+                  <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100">
                     <input #filtroProductoInput matInput type="text" [formControl]="filtroProductoControl"
                       (keyup.enter)="onFilterProducto()" (keyup.tab)="onSearchPorCodigo()"
                       (focusin)="filtroProductoInput.select()" />
@@ -720,7 +720,7 @@
             </div>
           </div>
         </th>
-        <td mat-cell *matCellDef="let item" style="width: 30%">
+        <td mat-cell *matCellDef="let item" class="ancho-30">
           {{ item?.presentacionPreTransferencia?.producto?.id }} -
           {{
           item?.presentacionPreTransferencia?.producto?.descripcion
@@ -737,28 +737,28 @@
       </ng-container>
 
       <ng-container matColumnDef="presentacion">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Presentacion
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.presentacionPreparacion?.cantidad | number : "1.0-3" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="cantidad">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Cantidad
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.cantidadPreparacion | number : "1.0-3" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="precio">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Precio venta
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{
           item?.presentacionPreparacion?.precioPrincipal?.precio
           | number : "1.0-2"
@@ -767,11 +767,11 @@
       </ng-container>
 
       <ng-container matColumnDef="vencimiento">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Vencimiento
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center; height: 100%">
-          <div fxLayout="row" style="width: 100%; height: 100%" fxLayoutGap="10px">
+        <td mat-cell *matCellDef="let item" class="texto-centro alto-100">
+          <div fxLayout="row" class="ancho-100 alto-100" fxLayoutGap="10px">
             <div fxFlex>
               {{ item?.vencimientoPreparacion | date : "shortDate" }}
             </div>
@@ -780,10 +780,10 @@
       </ng-container>
 
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Estado
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{
           item?.cantidadTransporte != null ||
           item?.vencimientoTransporte != null ||
@@ -795,17 +795,17 @@
       </ng-container>
 
       <ng-container matColumnDef="vencido">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Vencido
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item.textoVencido }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="menu">
-        <th mat-header-cell *matHeaderCellDef style="width: 5%; text-align: center"></th>
-        <td mat-cell *matCellDef="let item; let i = tabIndex" style="width: 5%; text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="ancho-5 texto-centro"></th>
+        <td mat-cell *matCellDef="let item; let i = tabIndex" class="ancho-5 texto-centro">
           <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
             [disabled]="!isTransporteVerificacion || !puedeEditar">
             <mat-icon>more_vert</mat-icon>
@@ -868,13 +868,13 @@
     <table *ngIf="isRecepcionEnVerificacion || isRecepcionConcluida" mat-table [dataSource]="dataSource"
       multiTemplateDataRows class="mat-elevation-z8">
       <ng-container matColumnDef="producto">
-        <th mat-header-cell *matHeaderCellDef style="width: 30%">
+        <th mat-header-cell *matHeaderCellDef class="ancho-30">
           <div fxLayout="row" fxLayoutAlign="start space-between">
             <div fxFlex="90" fxLayout="column" fxLayoutAlign="center start">
               <span *ngIf="!filtroProductosOpen"> Producto </span>
-              <span *ngIf="filtroProductosOpen" style="width: 100%">
+              <span *ngIf="filtroProductosOpen" class="ancho-100">
                 <div>
-                  <mat-form-field style="width: 100%" appearance="outline" class="shrinking-mat-form-field">
+                  <mat-form-field appearance="outline" class="shrinking-mat-form-field ancho-100">
                     <input #filtroProductoInput matInput type="text" [formControl]="filtroProductoControl"
                       (keyup.enter)="onFilterProducto()" (keyup.tab)="onSearchPorCodigo()"
                       (focusin)="filtroProductoInput.select()" />
@@ -896,7 +896,7 @@
             </div>
           </div>
         </th>
-        <td mat-cell *matCellDef="let item" style="width: 30%">
+        <td mat-cell *matCellDef="let item" class="ancho-30">
           {{ item?.presentacionPreTransferencia?.producto?.id }} -
           {{
           item?.presentacionPreTransferencia?.producto?.descripcion
@@ -913,28 +913,28 @@
       </ng-container>
 
       <ng-container matColumnDef="presentacion">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Presentacion
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.presentacionTransporte?.cantidad | number : "1.0-3" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="cantidad">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Cantidad
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item?.cantidadTransporte | number : "1.0-3" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="precio">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Precio venta
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{
           item?.presentacionTransporte?.precioPrincipal?.precio
           | number : "1.0-2"
@@ -943,11 +943,11 @@
       </ng-container>
 
       <ng-container matColumnDef="vencimiento">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Vencimiento
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center; height: 100%">
-          <div fxLayout="row" style="width: 100%; height: 100%" fxLayoutGap="10px">
+        <td mat-cell *matCellDef="let item" class="texto-centro alto-100">
+          <div fxLayout="row" class="ancho-100 alto-100" fxLayoutGap="10px">
             <div fxFlex>
               {{ item?.vencimientoTransporte | date : "shortDate" }}
             </div>
@@ -956,10 +956,10 @@
       </ng-container>
 
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Estado
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{
           item?.cantidadRecepcion != null ||
           item?.vencimientoRecepcion != null ||
@@ -971,17 +971,17 @@
       </ng-container>
 
       <ng-container matColumnDef="vencido">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Vencido
         </th>
-        <td mat-cell *matCellDef="let item" style="text-align: center">
+        <td mat-cell *matCellDef="let item" class="texto-centro">
           {{ item.textoVencido }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="menu">
-        <th mat-header-cell *matHeaderCellDef style="width: 5%; text-align: center"></th>
-        <td mat-cell *matCellDef="let item; let i = tabIndex" style="width: 5%; text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="ancho-5 texto-centro"></th>
+        <td mat-cell *matCellDef="let item; let i = tabIndex" class="ancho-5 texto-centro">
           <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
             [disabled]="!isRecepcionEnVerificacion && !isDestino">
             <mat-icon>more_vert</mat-icon>
@@ -1037,8 +1037,6 @@
         [class.producto-averiado]="element.alertaAveriado"></tr>
       <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
     </table>
-    <mat-paginator itemsPerPageLabel="Itens por pagina" [pageSizeOptions]="[15, 25, 50, 100]"
-      (page)="handlePageEvent($event)" [length]="selectedPageInfo?.getTotalElements" style="width: 100%"
-      showFirstLastButtons></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

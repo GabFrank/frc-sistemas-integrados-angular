@@ -4,7 +4,7 @@
             <mat-icon style="color: white;">{{ vehiculo?.id ? 'edit' : 'directions_car' }}</mat-icon>
         </div>
         <div>
-            <h2 class="titulo" style="margin: 0;">{{ vehiculo?.id ? 'Editar Vehículo' : 'Nuevo Vehículo' }}</h2>
+            <h2 class="titulo margen-0">{{ vehiculo?.id ? 'Editar Vehículo' : 'Nuevo Vehículo' }}</h2>
         </div>
         <span fxFlex></span>
         <button mat-icon-button (click)="onCancelar()">
@@ -15,7 +15,7 @@
 
 <mat-divider style="opacity: 0.1;"></mat-divider>
 
-<mat-dialog-content style="padding-top: 20px;">
+<mat-dialog-content class="relleno-arr-20">
     <app-bien-estado-carga [bien]="estado.bien" [cuotas]="estado.cuotas" [eraPagando]="estado.eraPagando"
         [enteFallo]="estado.enteFallo" (reintentarBien)="cargarBien()" (reintentarCuotas)="cargarEnteYCuotas()"
         [altaSinConfirmar]="estado.altaSinConfirmar" (cerrar)="onCancelar()">
@@ -24,7 +24,7 @@
 
         <mat-tab-group>
             <mat-tab label="General">
-                <div fxLayout="column" fxLayoutGap="15px" style="padding-top: 15px;">
+                <div fxLayout="column" fxLayoutGap="15px" class="relleno-arr-15">
                     <div fxLayout="row" fxLayoutGap="20px">
                         <mat-form-field fxFlex="40">
                             <mat-label>Chapa / Matrícula</mat-label>
@@ -44,14 +44,14 @@
                         <mat-form-field fxFlex="50">
                             <mat-label>Modelo</mat-label>
                             <input matInput [value]="modeloDescripcion" readonly (click)="onBuscarModelo()"
-                                style="cursor: pointer;">
+                                class="puntero">
                             <mat-icon matSuffix>search</mat-icon>
                         </mat-form-field>
 
                         <mat-form-field fxFlex="50">
                             <mat-label>Tipo de Vehículo</mat-label>
                             <input matInput [value]="tipoVehiculoDescripcion" readonly (click)="onBuscarTipoVehiculo()"
-                                style="cursor: pointer;">
+                                class="puntero">
                             <mat-icon matSuffix>search</mat-icon>
                         </mat-form-field>
                     </div>
@@ -74,8 +74,8 @@
                         <mat-form-field fxFlex="50">
                             <mat-label>Propietario</mat-label>
                             <input matInput [value]="propietarioDescripcion" readonly (click)="onBuscarPropietario()"
-                                style="cursor: pointer;" placeholder="Persona dueña del activo">
-                            <mat-icon matSuffix style="cursor: pointer;"
+                                class="puntero" placeholder="Persona dueña del activo">
+                            <mat-icon matSuffix class="puntero"
                                 (click)="onBuscarPropietario()">search</mat-icon>
                         </mat-form-field>
                         <mat-form-field fxFlex="50">
@@ -86,7 +86,7 @@
                 </div>
             </mat-tab>
             <mat-tab label="Especificaciones">
-                <div fxLayout="column" fxLayoutGap="15px" style="padding-top: 15px;">
+                <div fxLayout="column" fxLayoutGap="15px" class="relleno-arr-15">
                     <div fxLayout="row" fxLayoutGap="20px">
                         <mat-form-field fxFlex="50">
                             <mat-label>Número de Chasis</mat-label>
@@ -145,7 +145,8 @@
                     </div>
 
                     <div fxLayout="row wrap" fxLayoutGap="20px"
-                        style="padding: 10px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                        class="relleno-10"
+                        style="background: rgba(var(--frc-tinta), 0.03); border-radius: 8px">
                         <mat-slide-toggle formControlName="aireAcondicionado">Aire Acondicionado</mat-slide-toggle>
                         <mat-slide-toggle formControlName="refrigerado">Refrigerado</mat-slide-toggle>
                         <mat-slide-toggle formControlName="documentacion">Documentación al día</mat-slide-toggle>
@@ -153,7 +154,7 @@
                 </div>
             </mat-tab>
             <mat-tab label="Finanzas">
-                <div fxLayout="column" fxLayoutGap="15px" style="padding-top: 15px;">
+                <div fxLayout="column" fxLayoutGap="15px" class="relleno-arr-15">
                     <mat-form-field>
                         <mat-label>Situación de Pago</mat-label>
                         <mat-select formControlName="situacionPago">
@@ -169,14 +170,14 @@
                         <mat-form-field fxFlex="70">
                             <mat-label>Proveedor / Vendedor</mat-label>
                             <input matInput [value]="proveedorDescripcion" readonly (click)="onBuscarProveedor()"
-                                style="cursor: pointer;" placeholder="Empresa o persona proveedora">
-                            <mat-icon matSuffix style="cursor: pointer;" (click)="onBuscarProveedor()">search</mat-icon>
+                                class="puntero" placeholder="Empresa o persona proveedora">
+                            <mat-icon matSuffix class="puntero" (click)="onBuscarProveedor()">search</mat-icon>
                         </mat-form-field>
                         <mat-form-field fxFlex="30">
                             <mat-label>Moneda</mat-label>
                             <input matInput [value]="monedaDescripcion" readonly (click)="onBuscarMoneda()"
-                                style="cursor: pointer;" placeholder="Moneda">
-                            <mat-icon matSuffix style="cursor: pointer;" (click)="onBuscarMoneda()">search</mat-icon>
+                                class="puntero" placeholder="Moneda">
+                            <mat-icon matSuffix class="puntero" (click)="onBuscarMoneda()">search</mat-icon>
                         </mat-form-field>
                     </div>
 

@@ -12,8 +12,7 @@
     </div>
     <div>
       <h2
-        class="titulo"
-        style="margin: 0;"
+        class="titulo margen-0"
       >
         {{ data?.id ? 'Editar Equipo' : 'Nuevo Equipo' }}
       </h2>
@@ -30,7 +29,7 @@
 
 <mat-divider style="opacity: 0.1;"></mat-divider>
 
-<mat-dialog-content style="padding-top: 20px;">
+<mat-dialog-content class="relleno-arr-20">
   <app-bien-estado-carga [bien]="estado.bien" [cuotas]="estado.cuotas" [eraPagando]="estado.eraPagando"
     [enteFallo]="estado.enteFallo" (reintentarBien)="cargarBien()" (reintentarCuotas)="cargarEnteYCuotas()"
     [altaSinConfirmar]="estado.altaSinConfirmar" (cerrar)="onCancelar()">
@@ -45,7 +44,7 @@
         <div
           fxLayout="column"
           fxLayoutGap="15px"
-          style="padding-top: 15px;"
+          class="relleno-arr-15"
         >
           <div
             fxLayout="row"
@@ -58,12 +57,12 @@
                 [value]="propietarioDescripcion"
                 readonly
                 (click)="onBuscarPropietario()"
-                style="cursor: pointer;"
+                class="puntero"
                 placeholder="Persona dueña del activo"
               >
               <mat-icon
                 matSuffix
-                style="cursor: pointer;"
+                class="puntero"
                 (click)="onBuscarPropietario()"
               >
                 search
@@ -87,12 +86,12 @@
               [value]="modeloDescripcion"
               readonly
               (click)="onBuscarModelo()"
-              style="cursor: pointer;"
+              class="puntero"
               placeholder="Ej: PROBOOK 450 (HP)"
             >
             <mat-icon
               matSuffix
-              style="cursor: pointer;"
+              class="puntero"
               (click)="onBuscarModelo()"
             >
               search
@@ -115,11 +114,11 @@
               [value]="tipoEquipoDescripcion"
               readonly
               (click)="onBuscarTipoEquipo()"
-              style="cursor: pointer;"
+              class="puntero"
             >
             <mat-icon
               matSuffix
-              style="cursor: pointer;"
+              class="puntero"
               (click)="onBuscarTipoEquipo()"
             >
               search
@@ -190,7 +189,7 @@
         <div
           fxLayout="column"
           fxLayoutGap="15px"
-          style="padding-top: 15px;"
+          class="relleno-arr-15"
         >
           <mat-form-field>
             <mat-label>Situación de Pago</mat-label>
@@ -213,11 +212,11 @@
                   [value]="proveedorDescripcion"
                   readonly
                   (click)="onBuscarProveedor()"
-                  style="cursor: pointer;"
+                  class="puntero"
                 >
                 <mat-icon
                   matSuffix
-                  style="cursor: pointer;"
+                  class="puntero"
                   (click)="onBuscarProveedor()"
                 >
                   search
@@ -229,7 +228,8 @@
               *ngIf="situacion === 'PAGADO' || situacion === 'PAGANDO'"
               fxLayout="column"
               fxLayoutGap="15px"
-              style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;"
+              class="relleno-15"
+              style="background: rgba(var(--frc-tinta), 0.05); border-radius: 8px"
             >
               <div
                 fxLayout="row"
@@ -242,11 +242,11 @@
                     [value]="proveedorDescripcion"
                     readonly
                     (click)="onBuscarProveedor()"
-                    style="cursor: pointer;"
+                    class="puntero"
                   >
                   <mat-icon
                     matSuffix
-                    style="cursor: pointer;"
+                    class="puntero"
                     (click)="onBuscarProveedor()"
                   >
                     search
@@ -260,11 +260,11 @@
                     [value]="monedaDescripcion"
                     readonly
                     (click)="onBuscarMoneda()"
-                    style="cursor: pointer;"
+                    class="puntero"
                   >
                   <mat-icon
                     matSuffix
-                    style="cursor: pointer;"
+                    class="puntero"
                     (click)="onBuscarMoneda()"
                   >
                     search

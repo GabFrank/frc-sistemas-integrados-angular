@@ -360,8 +360,8 @@ export class CajaService {
   }
 
   /**
-   * Muestra «Reabrir caja»: ADMIN y caja cerrada sin verificar. El resto de las reglas (mismo dia,
-   * maletin, cajero con otra caja) las valida la filial y su rechazo explica el motivo.
+   * Muestra «Reabrir caja»: ADMIN y caja cerrada sin verificar. El resto de las reglas (maletin,
+   * cajero con otra caja; no hay limite de fecha) las valida la filial y su rechazo explica el motivo.
    */
   puedeReabrir(caja: PdvCaja): boolean {
     return caja != null

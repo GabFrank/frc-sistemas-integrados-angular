@@ -1,5 +1,5 @@
 <form [formGroup]="formGroup" fxLayout="column">
-    <div style="width: 100%; text-align: center">
+    <div class="ancho-100 texto-centro">
       <h2>Crear nueva Subfamilia</h2>
     </div>
     <div fxFlex fxLayout="row">
@@ -22,7 +22,7 @@
           <div fxFlex>
               Icono: 
           </div>
-          <mat-icon fxFlex style="font-size: 3em; height: 100%;">{{iconoControl.value}}</mat-icon>
+          <mat-icon fxFlex class="alto-100" style="font-size: 3em">{{iconoControl.value}}</mat-icon>
           <button mat-raised-button color="primary">
               <mat-icon (click)="searchIcon()">search</mat-icon>
           </button>
@@ -39,7 +39,7 @@
       </mat-form-field>
     </div>
     <!-- Alta sin respuesta (#390): pudo haberse guardado; no se vuelve a guardar desde acá -->
-    <div *ngIf="altaSinConfirmar" fxLayout="column" fxLayoutGap="8px" style="padding: 10px; border: 1px solid #ffb74d; border-radius: 6px; margin-bottom: 10px">
+    <div *ngIf="altaSinConfirmar" fxLayout="column" fxLayoutGap="8px" class="relleno-10 margen-aba-10" style="border: 1px solid #ffb74d; border-radius: 6px">
       <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="8px">
         <mat-icon>warning</mat-icon>
         <span>No se pudo confirmar si la subfamilia se guardó. No vuelvas a cargarla sin revisar: cerrá y buscala en la lista.</span>

@@ -77,12 +77,12 @@
     opacity: 0.55;
     font-weight: 500;
     padding: 6px 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
   }
 
   td {
     padding: 8px 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.06);
     font-variant-numeric: tabular-nums;
   }
 
@@ -102,7 +102,7 @@
     margin: 4px 0 0;
     padding: 8px 10px;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(var(--frc-tinta), 0.04);
     font-size: 13px;
   }
 }
@@ -160,7 +160,7 @@
   }
 
   tr.destacada td {
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(var(--frc-tinta), 0.16);
     font-weight: 500;
     color: #ffb74d;
   }

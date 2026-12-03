@@ -265,7 +265,7 @@ tr.example-element-row {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(255, 255, 255, 0);
+  background-color: rgba(var(--frc-tinta), 0);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -278,7 +278,7 @@ tr.example-element-row {
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  background: rgba(255, 255, 255, 0);
+  background: rgba(var(--frc-tinta), 0);
   padding: 30px;
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);

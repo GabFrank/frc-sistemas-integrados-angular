@@ -1,5 +1,5 @@
-<div style="padding: 20px; min-height: 300px;" fxLayout="column">
-  <div style="width: 100%; text-align: center;">
+<div class="relleno-20" style="min-height: 300px" fxLayout="column">
+  <div class="ancho-100 texto-centro">
     <h2>Observación de la venta {{ selectedVenta?.id }}</h2>
   </div>
 
@@ -30,7 +30,7 @@
     </div>
   </div>
 
-  <div fxFlex fxLayout="row" style="margin-top: 10px; text-align: center;">
+  <div fxFlex fxLayout="row" class="margen-arr-10 texto-centro">
     <div fxFlex="50%" fxLayout="column">
       <frc-searchable-select 
         #categoriaObsSelect 
@@ -40,7 +40,7 @@
         [compareFields]="['id', 'descripcion']"
         [currentData]="categoriaObsControl.value" 
         [isAutoSelect]="true"
-        style="padding-right: 10px;"
+        class="relleno-der-10"
       >
         <ng-template let-item>
           {{item.id}} - {{item.descripcion}}
@@ -56,7 +56,7 @@
         [compareFields]="['id', 'descripcion']"
         [currentData]="subCategoriaObsControl.value" 
         [isAutoSelect]="true"
-        style="padding-left: 10px;"
+        class="relleno-izq-10"
       >
         <ng-template let-item>
           {{item.id}} - {{item.descripcion}}
@@ -64,7 +64,7 @@
       </frc-searchable-select>
     </div>    
   </div>
- <div fxFlex fxLayout="row" style="margin-top: 10px; text-align: center;">
+ <div fxFlex fxLayout="row" class="margen-arr-10 texto-centro">
   <div fxFlex="100%" fxLayout="column">
     <frc-searchable-select 
       #motivoObservacionSelect 

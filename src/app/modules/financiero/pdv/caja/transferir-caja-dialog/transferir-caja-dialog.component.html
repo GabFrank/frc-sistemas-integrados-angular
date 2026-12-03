@@ -1,19 +1,19 @@
-<div fxLayout="column" style="width: 100%; height: 100%">
+<div fxLayout="column" class="ancho-100 alto-100">
   <div 
     fxFlex="10" 
-    style="text-align: center; padding-top: 10px;"
+    class="texto-centro relleno-arr-10"
   >
     <h3>Transferir Caja</h3>
   </div>
   <div 
     fxFlex="80" 
     fxLayout="column" 
-    style="padding: 10px"
+    class="relleno-10"
   >
     <div fxFlex>
       <mat-form-field 
         appearance="outline" 
-        style="width: 100%; margin-bottom: 10px"
+        class="ancho-100 margen-aba-10"
       >
         <mat-label>Usuario</mat-label>
         <input
@@ -24,7 +24,7 @@
         />
         <mat-icon matPrefix>person</mat-icon>
       </mat-form-field>
-      <mat-form-field appearance="outline" style="width: 100%">
+      <mat-form-field appearance="outline" class="ancho-100">
         <mat-label>Contraseña</mat-label>
         <input
           [type]="hidePassword ? 'password' : 'text'"
@@ -50,7 +50,7 @@
     fxLayout="row" 
     fxLayoutAlign="end center" 
     fxLayoutGap="10px" 
-    style="padding: 10px"
+    class="relleno-10"
   >
     <button 
       mat-raised-button 

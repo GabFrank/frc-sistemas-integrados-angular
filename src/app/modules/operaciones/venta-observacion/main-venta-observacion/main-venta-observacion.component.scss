@@ -17,8 +17,8 @@ th {
   text-align: center;
 }
 
-::ng-deep .mat-horizontal-stepper-wrapper,
-::ng-deep .mat-horizontal-content-container,
-::ng-deep .mat-horizontal-stepper-content {
+:host ::ng-deep .mat-horizontal-stepper-wrapper,
+:host ::ng-deep .mat-horizontal-content-container,
+:host ::ng-deep .mat-horizontal-stepper-content {
   height: 100%; 
 }

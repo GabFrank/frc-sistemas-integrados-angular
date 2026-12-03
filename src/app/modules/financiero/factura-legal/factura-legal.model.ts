@@ -41,6 +41,10 @@ export class FacturaLegal {
     documentoElectronico: DocumentoElectronico
     monedaExtranjera: string
     tipoCambio: number
+    /** Solo hacia el filial (#134): pais de la persona del cliente. */
+    paisId: number
+    /** Solo hacia el filial: la parte F9 de `descuento` (sin los descuentos por producto), la que valida contra el tope. */
+    descuentoCobro?: number
 
     toInput(): FacturaLegalInput {
         let input = new FacturaLegalInput;
@@ -54,6 +58,8 @@ export class FacturaLegal {
         input.ruc = this.ruc
         input.direccion = this.direccion
         input.email = this.email
+        // Sin pais la clave no viaja: el central no la conoce
+        if (this.paisId != null) input.paisId = this.paisId
         input.cdc = this.cdc
         input.ivaParcial0 = this.ivaParcial0
         input.ivaParcial5 = this.ivaParcial5
@@ -66,6 +72,8 @@ export class FacturaLegal {
         input.viaTributaria = this.viaTributaria
         input.sucursalId = this.sucursalId
         input.descuento = this.descuento
+        // Sin descuento del cobro la clave no viaja: el central no la conoce
+        if (this.descuentoCobro != null) input.descuentoCobro = this.descuentoCobro
         input.activo = this.activo
     input.timbradoDetalleId = this.timbradoDetalle?.id
     input.monedaExtranjera = this.monedaExtranjera
@@ -86,6 +94,7 @@ export class FacturaLegalInput {
     ruc: string
     direccion: string
     email: string
+    paisId?: number
     cdc: string
     ivaParcial0: number
     ivaParcial5: number
@@ -96,6 +105,7 @@ export class FacturaLegalInput {
     viaTributaria: boolean
     totalFinal: number
     descuento: number
+    descuentoCobro?: number
     usuarioId: number
     activo: boolean
     timbradoDetalleId: number

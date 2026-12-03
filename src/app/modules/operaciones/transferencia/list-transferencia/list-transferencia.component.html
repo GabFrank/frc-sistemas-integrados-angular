@@ -2,7 +2,7 @@
   [isAdicionar]="mainService?.usuarioActual?.roles.includes('ADMIN') || mainService?.usuarioActual?.roles.includes('CREAR_TRANSFERENCIA') ? true : false"
   [isCustom]="true" customName="Entregadores" [disableCustom]="selection.selected.length == 0"
   (customFunction)="onAsignarRuta()">
-  <div filtros fxLayout="column" style="width: 100%">
+  <div filtros fxLayout="column" class="ancho-100">
     <div fxLayout="row wrap" fxLayoutGap="10px">
       <mat-form-field fxFlex="10">
         <input placeholder="Id" matInput [formControl]="idControl" (keyup.enter)="onFilter()" type="number" />
@@ -51,17 +51,17 @@
           <input matInput readonly [formControl]="ultimoResponsableControl"
             (click)="onBuscarUltimoResponsable()" />
         </mat-form-field>
-        <div fxFlex="10" style="text-align: center">
+        <div fxFlex="10" class="texto-centro">
           <mat-icon class="icon" (click)="onBuscarUltimoResponsable()">search</mat-icon>
         </div>
-        <div fxFlex="10" style="text-align: center" *ngIf="selectedUltimoResponsable != null">
+        <div fxFlex="10" class="texto-centro" *ngIf="selectedUltimoResponsable != null">
           <mat-icon class="icon" (click)="onClearUltimoResponsable()">clear</mat-icon>
         </div>
       </div>
 
       <mat-form-field fxFlex="25">
         <mat-label>Rango de fecha</mat-label>
-        <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" style="font-size: 1em; width: 100%">
+        <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" class="ancho-100" style="font-size: 1em">
           <input matStartDate formControlName="inicio" placeholder="Inicio" [max]="today" />
           <input matEndDate formControlName="fin" placeholder="Fin" [max]="fechaInicioControl.value" />
         </mat-date-range-input>
@@ -75,7 +75,7 @@
     </div>
 
     <div style="height: 10px"></div>
-    <div fxLayout="row" style="width: 100%" fxLayoutAlign="start center">
+    <div fxLayout="row" class="ancho-100" fxLayoutAlign="start center">
       <div fxFlex="3%">
         <mat-icon style="color: #43a047">circle</mat-icon>
       </div>
@@ -97,11 +97,11 @@
       <div fxFlex="10%">En Recepción</div>
     </div>
   </div>
-  <div table style="height: 100%" fxLayout="column"
+  <div table class="alto-100" fxLayout="column"
     fxLayoutAlign="space-between start">
-    <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="mat-elevation-z8" style="width: 100%">
+    <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="mat-elevation-z8 ancho-100">
       <ng-container matColumnDef="select">
-        <th mat-header-cell *matHeaderCellDef style="width: 4%">
+        <th mat-header-cell *matHeaderCellDef class="ancho-4">
           <mat-checkbox (change)="$event ? masterToggle() : null" [checked]="selection.hasValue() && isAllSelected()"
             [indeterminate]="selection.hasValue() && !isAllSelected()">
           </mat-checkbox>
@@ -114,82 +114,82 @@
         </td>
       </ng-container>
 
-      <ng-container matColumnDef="id" style="width: 4%">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 4%">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-4">
           Id
         </th>
-        <td mat-cell *matCellDef="let transferencia" style="text-align: center; width: 4%">
+        <td mat-cell *matCellDef="let transferencia" class="texto-centro ancho-4">
           {{ transferencia.id }}
         </td>
       </ng-container>
       <ng-container matColumnDef="origen">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 14%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-14">
           Suc. Origen
         </th>
-        <td mat-cell *matCellDef="let transferencia" style="text-align: center; width: 14%">
+        <td mat-cell *matCellDef="let transferencia" class="texto-centro ancho-14">
           {{ transferencia?.sucursalOrigen?.nombre | uppercase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="destino">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 14%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-14">
           Suc. Destino
         </th>
-        <td mat-cell *matCellDef="let transferencia" style="text-align: center; width: 14%">
+        <td mat-cell *matCellDef="let transferencia" class="texto-centro ancho-14">
           {{ transferencia?.sucursalDestino?.nombre | uppercase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 13%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-13">
           Estado
         </th>
-        <td mat-cell *matCellDef="let transferencia" style="text-align: center; width: 13%">
+        <td mat-cell *matCellDef="let transferencia" class="texto-centro ancho-13">
           {{ transferencia?.estado | enumToString | titlecase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="etapa">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 15%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-15">
           Etapa
         </th>
-        <td mat-cell *matCellDef="let transferencia" style="text-align: center; width: 15%">
+        <td mat-cell *matCellDef="let transferencia" class="texto-centro ancho-15">
           {{ transferencia?.etapa }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="responsable">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 13%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-13">
           Responsable
         </th>
-        <td mat-cell *matCellDef="let transferencia" style="text-align: center; width: 13%">
+        <td mat-cell *matCellDef="let transferencia" class="texto-centro ancho-13">
           {{ transferencia?.ultimoResponsable | uppercase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="fecha">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 12%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-12">
           Fecha
         </th>
-        <td mat-cell *matCellDef="let transferencia" class="celda-fecha" style="text-align: center; width: 12%">
+        <td mat-cell *matCellDef="let transferencia" class="celda-fecha texto-centro ancho-12">
           {{ transferencia?.creadoEn | date : "short" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="tipo">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 7%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-7">
           Tipo
         </th>
-        <td mat-cell *matCellDef="let transferencia" style="text-align: center; width: 7%">
+        <td mat-cell *matCellDef="let transferencia" class="texto-centro ancho-7">
           {{ transferencia?.tipo }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef style="width: 4%; text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="ancho-4 texto-centro">
           ...
         </th>
-        <td mat-cell *matCellDef="let transferencia; let i = dataIndex" style="text-align: center; width: 4%">
+        <td mat-cell *matCellDef="let transferencia; let i = dataIndex" class="texto-centro ancho-4">
           <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
             <mat-icon>more_vert</mat-icon>
           </button>
@@ -211,7 +211,7 @@
               <span>{{ notaRemisionPorTransferencia[transferencia.id] ? 'Imprimir nota de remisión' : 'Nota de remisión' }}</span>
             </button>
             <button mat-menu-item (click)="onDelete(transferencia, i)" style="color: red">
-              <mat-icon style="color: red">delete</mat-icon>
+              <mat-icon>delete</mat-icon>
               <span>Eliminar</span>
             </button>
           </mat-menu>
@@ -221,13 +221,13 @@
       <mat-divider></mat-divider>
       <ng-container matColumnDef="expandedDetail">
         <td mat-cell *matCellDef="let transferencia" [attr.colspan]="displayedColumns.length" class="expanded">
-          <div class="example-element-detail" [@detailExpand]="
+          <div class="example-element-detail texto-centro" [@detailExpand]="
               transferencia == expandedTransferencia ? 'expanded' : 'collapsed'
-            " style="text-align: center" fxLayout="column" fxLayoutAlign="start start">
-            <div fxLayout="row" fxLayoutAlign="center start" style="width: 100%">
-              <div fxLayout="column" style="width: 90%">
+            " fxLayout="column" fxLayoutAlign="start start">
+            <div fxLayout="row" fxLayoutAlign="center start" class="ancho-100">
+              <div fxLayout="column" class="ancho-90">
                 <br />
-                <div fxLayout="row" style="width: 100%" class="responsables">
+                <div fxLayout="row" class="responsables ancho-100">
                   <div fxFlex="20%" fxLayout="column">
                     <div class="titulo responsable-etapa">Solicitante</div>
                     <div class="responsable-usuario">
@@ -291,8 +291,6 @@
 
       <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
     </table>
-    <mat-paginator itemsPerPageLabel="Itens por pagina" [pageSizeOptions]="[15, 25, 50, 100]"
-      (page)="handlePageEvent($event)" [length]="selectedPageInfo?.getTotalElements" style="width: 100%"
-      showFirstLastButtons></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

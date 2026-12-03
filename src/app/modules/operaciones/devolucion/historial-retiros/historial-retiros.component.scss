@@ -88,7 +88,7 @@
     td {
       padding: 4px 6px;
       font-size: 13px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(var(--frc-tinta), 0.06);
     }
 
     .ln-id {

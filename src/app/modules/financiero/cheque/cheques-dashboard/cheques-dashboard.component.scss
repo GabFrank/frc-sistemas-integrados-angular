@@ -40,15 +40,31 @@
 .filtro-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  // Arriba, a la altura del rango: los atajos de fecha van en una segunda fila debajo.
+  align-items: flex-start;
   gap: 10px;
   margin-bottom: 16px;
 
-  .f-rango { width: 230px; }
+  > button { margin-top: 2px; }
+
+  // Ancho para las dos fechas completas («12/11/2026 – 12/11/2026») sin cortarlas.
+  .f-rango { width: 270px; }
   .f-sel { width: 190px; }
+
+  .f-fechas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .f-fechas-campos {
+    display: flex;
+    gap: 10px;
+  }
 
   .presets {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
 
     button {
@@ -196,24 +212,12 @@
   }
 }
 
-::ng-deep .section-card .mat-mdc-card-content {
+:host ::ng-deep .section-card .mat-mdc-card-content {
   flex: 1;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding-top: 0;
-}
-
-.grafico-area {
-  flex: 0 0 auto;
-  padding: 6px 4px 10px;
-  border-bottom: 1px solid rgba(var(--frc-tinta), 0.08);
-  margin-bottom: 4px;
-}
-
-.grafico-cheques {
-  width: 100%;
-  height: 220px;
 }
 
 .lista-scroll {
@@ -294,4 +298,43 @@
 
   span { flex: 1; }
   mat-icon { color: #fb923c; }
+}
+
+.f-texto {
+  flex: 1 1 320px;
+  min-width: 320px;
+}
+
+.concepto {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+// Origen del cheque: suelto (manual) o de un pago, que se anula desde la caja mayor.
+.chip-origen {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--frc-relleno-suave);
+  color: var(--frc-texto-suave);
+
+  &.chip-pago {
+    background: rgba(92, 107, 192, 0.18);
+    color: #9fa8da;
+  }
+}
+
+// Chequera agotada/anulada que sigue en el panel por sus cheques pendientes.
+.chip-estado-chequera {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #ff9800;
+  border: 1px solid #ff9800;
 }

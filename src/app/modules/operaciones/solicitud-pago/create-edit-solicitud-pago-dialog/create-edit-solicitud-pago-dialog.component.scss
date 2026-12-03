@@ -38,8 +38,8 @@
 
   .bstat {
     flex: 1;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(var(--frc-tinta), 0.05);
+    border: 1px solid rgba(var(--frc-tinta), 0.1);
     border-radius: 6px;
     padding: 6px 12px;
     display: flex;
@@ -118,7 +118,7 @@
   th.mat-mdc-header-cell {
     position: sticky;
     top: 0;
-    background: #424242;
+    background: var(--frc-superficie-elevada);
     z-index: 2;
   }
 }
@@ -134,7 +134,7 @@
 .nota-detail { overflow: hidden; }
 .nota-detail-inner {
   padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--frc-tinta), 0.03);
   font-size: 12px;
   text-align: left;
 

@@ -18,6 +18,7 @@ import {
 } from "@angular/material/dialog";
 import { CurrencyMaskInputMode } from "ngx-currency";
 import { of, Subscription } from "rxjs";
+import { itemsBloqueados, mensajeBloqueo } from "../precio-reservado";
 import { catchError, take } from "rxjs/operators";
 import { MainService } from "../../../../../main.service";
 import { MonedasGetAllGQL } from "../../../../../modules/financiero/moneda/graphql/monedasGetAll";
@@ -98,6 +99,7 @@ import { Delivery } from "../../../../operaciones/delivery/delivery.model";
 import { VentaService } from "../../../../operaciones/venta/venta.service";
 import { CobroDetalle } from "../../../../operaciones/venta/cobro/cobro-detalle.model";
 import { Cliente } from "../../../../personas/clientes/cliente.model";
+import { ClienteService } from "../../../../personas/clientes/cliente.service";
 import { BotonComponent } from "../../../../../shared/components/boton/boton.component";
 import { MonedaService } from "../../../../financiero/moneda/moneda.service";
 import { ScanTerminalPosDialogComponent, ScanTerminalPosResult } from "../../../../financiero/terminal-pos/scan-terminal-pos-dialog/scan-terminal-pos-dialog.component";
@@ -105,12 +107,12 @@ import { ConfiguracionVentaTarjetaService } from "../../../../financiero/venta-t
 import { VentaTarjetaService } from "../../../../financiero/venta-tarjeta/venta-tarjeta.service";
 import { ConfiguracionFacturaConVentaService } from "../../../../financiero/factura-legal/configuracion-factura-con-venta-dialog/configuracion-factura-con-venta.service";
 import { EscanearCuponDialogComponent, EscanearCuponDialogData } from "../../../../financiero/venta-tarjeta/qr-pos/escanear-cupon-dialog/escanear-cupon-dialog.component";
-import { esCobroTarjetaRegistrable, lineasTarjetaSinTerminal } from "../../../../financiero/venta-tarjeta/qr-pos/cobro-tarjeta";
+import { esCobroTarjetaRegistrable, lineaConMismoCupon, lineasTarjetaSinTerminal } from "../../../../financiero/venta-tarjeta/qr-pos/cobro-tarjeta";
 import { cuponVencido, DecimalesPorMoneda, HORAS_ANTIGUEDAD_MAXIMA } from "../../../../financiero/venta-tarjeta/qr-pos/qr-pos-parser";
 import { DatosCupon } from "../../../../financiero/venta-tarjeta/qr-pos/formato-qr-pos.model";
 import { CajaService } from "../../../../financiero/pdv/caja/caja.service";
 import { ConfiguracionCobroService } from "../../../../financiero/configuracion-cobro/configuracion-cobro.service";
-import { aumentoPermitido, aumentosRegistradosGs, ConfiguracionCobro, descuentosRegistradosGs, mensajeTopeAumento, mensajeTopeDescuento, topeDescuento } from "../../../../financiero/configuracion-cobro/configuracion-cobro.model";
+import { aumentoPermitido, aumentosRegistradosGs, ConfiguracionCobro, descuentoPermitido, descuentosRegistradosGs, mensajeTopeAumento, mensajeTopeDescuento, tieneTopePropio, topeDescuento } from "../../../../financiero/configuracion-cobro/configuracion-cobro.model";
 import {
   ContextoConsulta,
   TIMEOUT_CONSULTA_DE_FONDO_MS,
@@ -177,6 +179,29 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   formaPagoSub: Subscription;
   facturado = false;
   selectedCliente: Cliente;
+  /**
+   * La línea de descuento que arma el cobro con `data.descuento` (los descuentos por producto). No es un
+   * descuento del cobro (F9): no entra en el `descuentoCobro` que viaja a la factura.
+   */
+  private lineaDescuentoPrecargada: CobroDetalle = null;
+  /**
+   * La línea de descuento que se registró con el tope del cliente (F9 pedido desde la factura). Ese tope solo
+   * vale con la factura: sin ella el cobro no cierra si el descuento no entra en el tope global.
+   */
+  private lineaDescuentoCliente: CobroDetalle = null;
+  /** Mientras dura el `addCobroDetalle` del F9 del cliente: la línea que se registre es la del cliente. */
+  private registrandoDescuentoCliente = false;
+  /** El F9 del cliente en curso: a qué cliente es y qué hacer cuando su línea quede registrada. */
+  private descuentoClienteEnCurso: { cliente: Cliente; alRegistrar?: () => void } = null;
+  /** El cliente de `lineaDescuentoCliente`: el convenio solo cierra con ese cliente y su tope. */
+  private clienteDelDescuento: Cliente = null;
+  /**
+   * El descuento del cliente se pidió desde la factura ligada con saldo pendiente: al llegar al cierre se abre la
+   * factura en lugar del aviso. Una sola vez: si el cajero la cierra sin emitir, sigue el aviso.
+   */
+  private facturaAlCompletarPago = false;
+  /** La tarifa de envío del delivery (en la moneda base) que se sumó a `data.valor`. 0 sin delivery. */
+  private envioDelivery = 0;
   isCredito = false;
   finalizarConFacturaHabilitado = false;
   facturaLegalId: number;
@@ -258,7 +283,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     private configuracionFacturaConVentaService: ConfiguracionFacturaConVentaService,
     private cajaService: CajaService,
     private configuracionCobroService: ConfiguracionCobroService,
-    private monedaModulo: MonedaModuloService
+    private monedaModulo: MonedaModuloService,
+    private clienteService: ClienteService
   ) {
     this.formaPagoList = [];
     this.optionsValor = this.currencyOptionsGuarani;
@@ -277,6 +303,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           envio / (cotizacionEmpresa(data.monedaBase, this.monedaEmpresa()) ?? 1), data.monedaBase);
       }
       data.valor += envio;
+      this.envioDelivery = envio;
     }
     if (data?.isCredito == true) this.isCredito = true;
   }
@@ -306,7 +333,13 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     this.configuracionVentaTarjetaService.onGetConfiguracion(false, contextoFilial).subscribe({
       next: (config) => {
         if (config == null) return this.configNoCargo("tarjeta");
-        this.ventaTarjetaHabilitada = config.habilitado === true;
+        // ⚠️ Y solo si la caja habla con el filial (#151 del filial). Con `isLocal: false` no hay link
+        // local: esta consulta la contesta el central --que la tiene y dice `habilitado`--, pero el
+        // central no tiene `crearCapturaCupon` ni `completarVentaTarjeta`, y su `saveVentaTarjeta`
+        // escribiría `venta_tarjeta` del lado que solo la recibe por réplica. «Sacar foto» fallaba
+        // con un error de esquema. TARJETA queda como con el módulo apagado; no es un fallo de
+        // configuración, así que `configTarjeta` sigue en "ok" y no se bloquea el cobro.
+        this.ventaTarjetaHabilitada = config.habilitado === true && this.mainService.isLocal();
         this.configTarjeta = "ok";
       },
       error: () => this.configNoCargo("tarjeta"),
@@ -370,6 +403,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           item.descuento = true;
           item.aumento = false;
           item.pago = false;
+          this.lineaDescuentoPrecargada = item;
           this.valorParcialPagado += item.valor;
           this.formGroup.controls.valor.setValue(
             this.data.valor - this.valorParcialPagado
@@ -847,6 +881,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       item.descuento = this.isDescuento;
       item.aumento = this.isAumento;
       item.pago = !this.isVuelto && !this.isDescuento && !this.isAumento;
+      const esDescuentoCliente = this.registrandoDescuentoCliente && item.descuento;
+      const descuentoEnCurso = esDescuentoCliente ? this.descuentoClienteEnCurso : null;
       // Una línea de delivery se guarda al agregarla (antes de finalizar): ya lleva la cotización de su moneda.
       if (this.esOtraMoneda && esLineaNueva && this.data?.delivery != null) {
         const cotizacion = cotizacionEmpresa(item.moneda, this.monedaEmpresa());
@@ -878,6 +914,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
                 item.id = cbRes.id;
                 item.requiereRegistroTarjeta = esLineaNueva;
                 this.cobroDetalleList.push(item);
+                if (esDescuentoCliente) this.registrarLineaDescuentoCliente(item, descuentoEnCurso);
                 if (esLineaNueva) this.escanearSiEsTarjeta(item);
               } else {
                 // El filial responde vacío sin guardar nada (p. ej. ya hay un descuento en el cobro)
@@ -890,8 +927,13 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
             }
           });
       } else {
-        item.requiereRegistroTarjeta = esLineaNueva;
+        // Una línea ya guardada de un delivery también se registra: su venta_tarjeta no existe hasta que el
+        // delivery se concluye acá, y un delivery concluido no vuelve a este cobro. Antes se la daba por
+        // registrada y el delivery cobraba con tarjeta sin terminal ni registro (#358). El escaneo sigue
+        // solo para la línea nueva: la terminal de las guardadas se pide al finalizar.
+        item.requiereRegistroTarjeta = esLineaNueva || this.data?.delivery != null;
         this.cobroDetalleList.push(item);
+        if (esDescuentoCliente) this.registrarLineaDescuentoCliente(item, descuentoEnCurso);
         if (esLineaNueva) abrioEscaneo = this.escanearSiEsTarjeta(item);
       }
     }
@@ -902,6 +944,24 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     // ⚠️ No enfocar el cobro si se abrió el escaneo: este llamado le ganaba el foco al diálogo de
     // terminal, el lector escribía en «valor» y su Enter finalizaba la venta sin terminal.
     if (!abrioEscaneo) this.setFocusToValorInput();
+  }
+
+  /**
+   * La línea del F9 del cliente quedó en el cobro (en un delivery, cuando el filial la guardó). Lo que sigue
+   * (reabrir la factura o el convenio) corre después de que `addCobroDetalle` termine: saldo y foco ya puestos.
+   */
+  private registrarLineaDescuentoCliente(item: CobroDetalle, enCurso: { cliente: Cliente; alRegistrar?: () => void } | null): void {
+    this.lineaDescuentoCliente = item;
+    this.clienteDelDescuento = enCurso?.cliente ?? null;
+    const alRegistrar = enCurso?.alRegistrar;
+    if (alRegistrar != null) setTimeout(() => alRegistrar(), 0);
+  }
+
+  /** Se quitó la línea del descuento del cliente: el cobro vuelve al tope global. */
+  private olvidarDescuentoCliente(): void {
+    this.lineaDescuentoCliente = null;
+    this.clienteDelDescuento = null;
+    this.facturaAlCompletarPago = false;
   }
 
   setFocusToValorInput() {
@@ -921,7 +981,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   onFinalizar(
     ventaCredito?: VentaCredito,
     itens?: VentaCreditoCuotaInput[],
-    ticket?: boolean
+    ticket?: boolean,
+    desdeFactura = false
   ) {
     // Con una línea del delivery guardándose el saldo ya la cuenta: finalizar cerraría el delivery sin ella. Con
     // un cobro sin confirmar, cerrarlo podría dejarlo incompleto o cobrarlo dos veces (#390).
@@ -932,9 +993,35 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       this.notificacionSnackbar.openWarn('Un cobro de este delivery quedó sin confirmar: cerrá y abrilo de nuevo desde la lista de deliverys.', 8);
       return;
     }
+    // Precio reservado para clientes (SPEC-PRECIO-RESERVADO-CLIENTE): solo por convenio o con factura a un cliente
+    // habilitado. Misma regla que la filial: el cliente del convenio o, si no, el de la factura.
+    const reservados = itemsBloqueados(this.data?.itemList, ventaCredito?.cliente?.id ?? this.selectedCliente?.id);
+    if (reservados.length > 0) {
+      this.notificacionSnackbar.openWarn(mensajeBloqueo(reservados), 8);
+      return;
+    }
     // Todos los caminos de cierre pasan por acá (Enter, F10, botón, saldo 0 en addCobroDetalle):
     // es el único lugar donde la regla no se puede saltear.
     if (this.hayTarjetaNueva() && this.bloqueaPorConfig("tarjeta")) {
+      return;
+    }
+    // El convenio con el descuento del cliente es un cierre válido sin factura: ya lo validó `onConvenioClick` y lo
+    // valida el filial.
+    const cierreConvenio = ventaCredito != null
+      && this.cobroDetalleList?.some((l) => !l.descuento && l.formaPago?.descripcion == "CONVENIO");
+    // El descuento se pidió desde la factura con saldo pendiente: al cerrar se abre la factura, entre o no el
+    // descuento en el tope global (se le prometió la factura al cajero).
+    if (
+      this.facturaAlCompletarPago && !cierreConvenio && ventaCredito == null && !desdeFactura && !this.facturado
+      && this.lineaDescuentoCliente != null && this.cobroDetalleList?.includes(this.lineaDescuentoCliente)
+    ) {
+      this.facturaAlCompletarPago = false;
+      this.onFactura();
+      return;
+    }
+    if (!cierreConvenio && this.descuentoClienteSinFactura()) {
+      this.notificacionSnackbar.openWarn("Emita la factura (F12) o quite el descuento del cliente.", 6);
+      setTimeout(() => this.setFocusToValorInput(), 0);
       return;
     }
     if (this.ventaTarjetaHabilitada && this.terminalObligatoria) {
@@ -953,9 +1040,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     const tarjetaPagos: TarjetaPago[] = this.ventaTarjetaHabilitada
       ? this.cobroDetalleList
-          // `requiereRegistroTarjeta` y no solo el predicado: al reabrir un delivery, sus líneas
-          // ya cobradas vuelven a la lista y su venta_tarjeta YA existe. Registrarlas otra vez
-          // crearía pendientes duplicados que después traban el cierre de caja.
+          // `requiereRegistroTarjeta` y no solo el predicado: la marca la pone addCobroDetalle (las
+          // líneas nuevas, y todas las de un delivery, que todavía no tienen venta_tarjeta: #358).
           .filter(cd => esCobroTarjetaRegistrable(cd) && cd.requiereRegistroTarjeta)
           .map(cd => ({
             terminalPosId: cd.terminalPos?.id ?? null,
@@ -1166,6 +1252,15 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     // cobro para confirmar lo mismo. El chequeo se queda igual para cualquier puerta que NO haya
     // preguntado -- que es la garantía de que la regla no se puede saltear agregando una puerta
     // nueva, justamente el hueco que este código tenía.
+    //
+    // Antes que todo, incluso que el atajo `verificado`: el backend solo ve cupones ya guardados,
+    // y el mismo cupón en dos líneas de este cobro pasaba las dos veces (#625, venta 81509 de
+    // Itaipú). No se aplica: si la línea tenía un cupón bueno de antes, se conserva.
+    if (lineaConMismoCupon(this.cobroDetalleList, item, datosCupon)) {
+      this.avisarCuponNoUsable('Ese cupón ya está cargado en otra línea de este cobro.');
+      this.finEscaneoTarjeta();
+      return;
+    }
     if (datosCupon.verificado) { this.evaluarCupon(item, datosCupon); return; }
 
     this.ventaTarjetaService
@@ -1277,6 +1372,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
               this.factorDe(this.selectedMoneda)
             );
             this.cobroDetalleList.splice(i, 1);
+            if (item === this.lineaDescuentoCliente) this.olvidarDescuentoCliente();
             this.setFocusToValorInput();
           }
         });
@@ -1289,8 +1385,23 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         (this.data.valor - this.valorParcialPagado) / this.factorDe(this.selectedMoneda)
       );
       this.cobroDetalleList.splice(i, 1);
+      if (item === this.lineaDescuentoCliente) this.olvidarDescuentoCliente();
       this.setFocusToValorInput();
     }
+  }
+
+  /**
+   * El tope del cliente solo vale con su factura («el cobro sin factura sigue con el tope global»). Si la línea del
+   * descuento del cliente sigue en el cobro, no se facturó, y el descuento no entra en el tope global (misma cuenta
+   * que el F9 sin cliente), el cobro no se puede cerrar como ticket.
+   */
+  private descuentoClienteSinFactura(): boolean {
+    if (this.lineaDescuentoCliente == null || this.facturado) return false;
+    if (!this.cobroDetalleList?.includes(this.lineaDescuentoCliente)) return false;
+    const descontado = this.esOtraMoneda
+      ? descuentosRegistradosGs(this.cobroDetalleList, (l) => this.factorDeLinea(l))
+      : descuentosRegistradosGs(this.cobroDetalleList);
+    return !descuentoPermitido(descontado, this.data.valor, this.configCobro);
   }
 
   private avisoDescuentoPrecargado = false;
@@ -1311,19 +1422,33 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  onDescuento() {
+  /**
+   * F9. Con `cliente` (pedido desde la factura o el convenio) el tope es el propio del cliente si lo tiene (> 0),
+   * que reemplaza al global; sin cliente, el de Configuración › Cobro en PDV. `alRegistrar` corre solo si la línea
+   * del cliente quedó registrada; `alCancelar`, si el descuento no se registra (diálogo cancelado o tope agotado).
+   */
+  onDescuento(cliente?: Cliente, alRegistrar?: () => void, alCancelar?: () => void) {
+    // Con CONVENIO elegido el descuento no se registraba (addCobroDetalle abre el convenio) y la marca quedaba
+    // puesta: el siguiente Enter guardaba el pago como descuento.
+    if (this.selectedFormaPago?.descripcion == "CONVENIO") {
+      this.notificacionSnackbar.openWarn("No se puede aplicar descuento a una venta por convenio.", 5);
+      return;
+    }
     if (this.cobroDetalleList.some(item => item.descuento)) {
       this.notificacionSnackbar.openWarn("Ya se aplicó un descuento a esta venta.");
       return;
     }
-    let total = this.data.valor;
+    // Con el cliente en un delivery la base es la suma de los ítems, sin el envío: la misma que usan la factura y el
+    // filial. El F9 sin cliente sigue como siempre (con el envío).
+    let total = cliente != null && this.data?.delivery != null ? this.data.valor - this.envioDelivery : this.data.valor;
     // Tope de Configuración › Cobro en PDV, menos los descuentos que el cobro ya tiene (en la moneda base).
-    const topeTotal = topeDescuento(total, this.configCobro);
+    const topeTotal = topeDescuento(total, this.configCobro, cliente);
     const yaDescontado = this.esOtraMoneda
       ? descuentosRegistradosGs(this.cobroDetalleList, (l) => this.factorDeLinea(l))
       : descuentosRegistradosGs(this.cobroDetalleList);
     if (topeTotal != null && topeTotal - yaDescontado <= 0) {
-      this.notificacionSnackbar.openWarn(mensajeTopeDescuento(this.configCobro), 5);
+      this.notificacionSnackbar.openWarn(mensajeTopeDescuento(this.configCobro, cliente), 5);
+      alCancelar?.();
       return;
     }
     this.isDialogOpen = true;
@@ -1337,7 +1462,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       monedaBase: this.esOtraMoneda ? this.monedaBase : undefined,
       saldo: saldo,
       tope: topeTotal != null ? topeTotal - yaDescontado : null,
-      mensajeTope: mensajeTopeDescuento(this.configCobro),
+      mensajeTope: mensajeTopeDescuento(this.configCobro, cliente),
     };
     this.matDialog
       .open(DescuentoDialogComponent, {
@@ -1351,7 +1476,16 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           this.isVuelto = false;
           this.isDescuento = true;
           this.formGroup.controls.valor.setValue(res);
-          this.addCobroDetalle(res);
+          this.registrandoDescuentoCliente = cliente != null;
+          this.descuentoClienteEnCurso = cliente != null ? { cliente, alRegistrar } : null;
+          try {
+            this.addCobroDetalle(res);
+          } finally {
+            this.registrandoDescuentoCliente = false;
+            this.descuentoClienteEnCurso = null;
+          }
+        } else {
+          alCancelar?.();
         }
       });
   }
@@ -1401,12 +1535,13 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /**
-   * Líneas TARJETA cargadas en este cobro (no las ya guardadas de un delivery reabierto, que no se
-   * bloquean: misma marca que usa la regla de terminal).
+   * Líneas TARJETA que este cobro va a registrar en venta_tarjeta: misma marca y mismo predicado que
+   * `onFinalizar`. Un aumento con TARJETA no se registra, así que tampoco bloquea. Las de un delivery
+   * cuentan aunque ya estén guardadas (#358): sin la config no se pueden registrar.
    */
   private hayTarjetaNueva(): boolean {
     return this.cobroDetalleList?.some(
-      (cd) => cd?.formaPago?.descripcion == "TARJETA" && cd.requiereRegistroTarjeta
+      (cd) => esCobroTarjetaRegistrable(cd) && cd.requiereRegistroTarjeta
     ) === true;
   }
 
@@ -1434,34 +1569,36 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     // La factura ligada termina en onFinalizar: si ese cierre se fuera a bloquear, la factura quedaría
     // emitida sin venta. Se frena antes de emitirla.
     if (this.hayTarjetaNueva() && this.bloqueaPorConfig("tarjeta")) return;
-    if (
-      this.finalizarConFacturaHabilitado &&
-      !this.saldoCero()
-    ) {
-      this.notificacionSnackbar.openWarn(
-        "Debe completar el pago antes de finalizar con factura"
-      );
-      return;
-    }
+    // Factura ligada con saldo pendiente: se abre igual, pero solo para elegir el cliente y pedir su
+    // descuento (F9); no emite hasta completar el pago.
+    const puedeEmitir = !(this.finalizarConFacturaHabilitado && !this.saldoCero());
     this.isDialogOpen = true;
     let venta = new Venta();
     let descuento = 0;
+    // Solo el descuento del cobro (F9), sin la línea precargada de los descuentos por producto. En un delivery,
+    // solo la línea del descuento del cliente: las guardadas que se reabren no se pidieron con su tope.
+    let descuentoCobro = 0;
+    const esDelivery = this.data?.delivery != null;
     const empresa = this.monedaEmpresa();
     this.cobroDetalleList?.forEach((c) => {
       // Guaraníes de siempre; con otra moneda del PDV, en la moneda de la empresa (la factura va en ella).
       const unidad = this.esOtraMoneda ? (cotizacionEmpresa(c.moneda, empresa) ?? 0) : c.moneda.cambio;
       if (c.descuento) {
         descuento += c.valor * unidad;
+        const delCobro = esDelivery ? c === this.lineaDescuentoCliente : c !== this.lineaDescuentoPrecargada;
+        if (delCobro) descuentoCobro += c.valor * unidad;
       }
       if (c.aumento) {
         descuento -= c.valor * unidad;
       }
     });
+    // Sin descuento del cobro la clave no viaja: un filial sin el campo rechazaría la factura.
+    const conDescuentoCobro = descuentoCobro > 0 ? { descuentoCobro } : {};
     venta.totalGs = this.formGroup.get("valorTotal").value;
     // Con el id de la venta del delivery el filial no emite otra si PARA ENTREGA ya la facturó (#221)
     venta.id = this.data?.delivery?.venta?.id;
     if (!this.esOtraMoneda) {
-      this.abrirDialogoFactura(venta, this.data.itemList, descuento, {});
+      this.abrirDialogoFactura(venta, this.data.itemList, descuento, { puedeEmitir, ...conDescuentoCobro });
       return;
     }
     // Otra moneda del PDV: totales y precios llevados a la moneda de la empresa, y la factura en la moneda de
@@ -1487,7 +1624,11 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         const tipoCambio = cotizacionEmpresa(moneda, empresa);
         this.abrirDialogoFactura(
           venta, items, descuento,
-          tipoCambio != null && tipoCambio !== 1 ? { monedaFacturacion: moneda, tipoCambioFacturacion: tipoCambio } : {}
+          {
+            puedeEmitir,
+            ...conDescuentoCobro,
+            ...(tipoCambio != null && tipoCambio !== 1 ? { monedaFacturacion: moneda, tipoCambioFacturacion: tipoCambio } : {}),
+          }
         );
       });
   }
@@ -1500,6 +1641,9 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           ventaItemList: itemList,
           descuento,
           ligarAVenta: this.finalizarConFacturaHabilitado,
+          // F9 en la factura vuelve acá con el cliente elegido para aplicar el descuento con su tope.
+          permitirDescuento: true,
+          clientePrecargado: this.selectedCliente,
           ...extra,
         },
         width: "100%",
@@ -1507,6 +1651,12 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       })
       .afterClosed()
       .subscribe((res) => {
+        if (res?.pedirDescuento) {
+          this.isDialogOpen = false;
+          this.selectedCliente = res.cliente;
+          this.pedirDescuentoDelCliente(res.cliente);
+          return;
+        }
         if (res) {
           this.facturado = res?.facturado;
           this.selectedCliente = res?.cliente;
@@ -1514,7 +1664,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         }
         this.isDialogOpen = false;
         if (res?.facturado && this.finalizarConFacturaHabilitado) {
-          this.onFinalizar();
+          this.onFinalizar(undefined, undefined, undefined, true);
           return;
         }
         setTimeout(() => {
@@ -1523,10 +1673,120 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       });
   }
 
+  /**
+   * F9 desde la factura. El descuento cambia el total que cobra la tarjeta: con una tarjeta ya cargada no se
+   * aplica. Y uno solo por cobro: si ya hay uno (F9 o el de los descuentos por producto), hay que quitarlo.
+   */
+  private pedirDescuentoDelCliente(cliente: Cliente): void {
+    if (this.cobroDetalleList?.some((l) => !l.descuento && l.formaPago?.descripcion == "TARJETA")) {
+      this.notificacionSnackbar.openWarn("Hay un pago con tarjeta: aplique el descuento antes de pasar la tarjeta.");
+      setTimeout(() => this.setFocusToValorInput(), 0);
+      return;
+    }
+    if (this.cobroDetalleList?.some((l) => l.descuento)) {
+      this.notificacionSnackbar.openWarn("Ya hay un descuento en este cobro; quítelo para aplicar el del cliente.");
+      setTimeout(() => this.setFocusToValorInput(), 0);
+      return;
+    }
+    this.onDescuento(cliente, () => this.reabrirFacturaTrasDescuento());
+  }
+
+  /**
+   * El descuento del cliente pedido desde la factura quedó registrado: se vuelve a la factura para emitir y cerrar.
+   * Con la factura ligada y saldo pendiente no podría emitir: se avisa y se abre sola en el cierre (`onFinalizar`).
+   */
+  private reabrirFacturaTrasDescuento(): void {
+    if (this.finalizarConFacturaHabilitado && !this.saldoCero()) {
+      this.facturaAlCompletarPago = true;
+      this.notificacionSnackbar.openWarn("Complete el pago: al cerrar (Enter) se abre la factura.", 6);
+      setTimeout(() => this.setFocusToValorInput(), 0);
+      return;
+    }
+    this.onFactura();
+  }
+
+  /**
+   * «Descuento (F9)» del convenio. Solo clientes con tope propio (> 0): el tope se vuelve a leer, el cliente del
+   * diálogo de crédito puede venir sin él. Registrado el descuento, el convenio se reabre con el nuevo saldo; si no
+   * se aplica (ya hay uno, se canceló, sin tope), también se reabre, una vez, con el cliente cargado.
+   */
+  private pedirDescuentoEnConvenio(cliente: Cliente): void {
+    this.selectedCliente = cliente;
+    // Con CONVENIO elegido `onDescuento` no registra: se vuelve a la forma de pago de siempre.
+    this.setFormaPago(this.formaPagoList[0]?.descripcion);
+    if (this.cobroDetalleList?.some((l) => l.descuento)) {
+      this.notificacionSnackbar.openWarn("Ya hay un descuento en este cobro; quítelo para aplicar el del cliente.");
+      this.onConvenioClick();
+      return;
+    }
+    // Mientras se consulta, los atajos del cobro (F6, Enter, F12) quedan apagados: otro diálogo abierto en ese
+    // intervalo quedaba debajo del de descuento.
+    this.isDialogOpen = true;
+    // Contra el filial (false), que es el que valida el convenio con este mismo tope.
+    this.clienteService
+      .onGetById(+cliente.id, false)
+      .pipe(take(1), untilDestroyed(this))
+      .subscribe({
+        next: (fresco) => {
+          this.isDialogOpen = false;
+          this.seguirDescuentoEnConvenio(cliente, fresco);
+        },
+        // El aviso del error ya lo dio la consulta: se sigue con el convenio, sin descuento.
+        error: () => {
+          this.isDialogOpen = false;
+          this.seguirDescuentoEnConvenio(cliente, null);
+        },
+      });
+  }
+
+  private seguirDescuentoEnConvenio(cliente: Cliente, fresco: Cliente | null): void {
+    const conTope: Cliente = Object.assign(new Cliente(), cliente, {
+      descuentoTopePorcentaje: fresco?.descuentoTopePorcentaje ?? null,
+    });
+    this.selectedCliente = conTope;
+    if (!tieneTopePropio(conTope)) {
+      if (fresco != null) this.notificacionSnackbar.openWarn("Este cliente no tiene descuento habilitado.");
+      this.onConvenioClick();
+      return;
+    }
+    this.onDescuento(conTope, () => this.onConvenioClick(), () => this.onConvenioClick());
+  }
+
+  /**
+   * `null` si el convenio confirmado puede cerrar con el descuento del cliente que tenga el cobro; si no, el aviso.
+   * Lo mismo que valida el filial: mismo cliente, con tope propio, y el descuento dentro de ese tope.
+   */
+  private avisoDescuentoEnConvenio(ventaCredito: VentaCredito): string | null {
+    if (this.lineaDescuentoCliente == null || !this.cobroDetalleList?.includes(this.lineaDescuentoCliente)) return null;
+    const cliente = this.clienteDelDescuento;
+    if (cliente?.id == null || String(cliente.id) !== String(ventaCredito?.cliente?.id)) {
+      return "El descuento es de otro cliente: confirme el convenio con ese cliente o quite el descuento.";
+    }
+    if (!tieneTopePropio(cliente)) return "No se puede aplicar descuento a una venta por convenio.";
+    const base = this.data?.delivery != null ? this.data.valor - this.envioDelivery : this.data.valor;
+    const descontado = this.esOtraMoneda
+      ? descuentosRegistradosGs(this.cobroDetalleList, (l) => this.factorDeLinea(l))
+      : descuentosRegistradosGs(this.cobroDetalleList);
+    if (!descuentoPermitido(descontado, base, null, cliente)) return mensajeTopeDescuento(this.configCobro, cliente);
+    return null;
+  }
+
   onConvenioClick() {
     // `isDialogOpen` se marca recién al abrir el diálogo y se apaga al cerrarlo. Antes se ponía en
     // true acá arriba --incluso en los return tempranos-- y nunca volvía a false: después de un
     // CONVENIO los atajos del cobro (Enter, F10, F1-F6) quedaban muertos.
+    // El convenio paga toda la venta: con cualquier línea cargada no se abre (el filial también lo rechaza). La única
+    // excepción es el descuento del cliente (F9 en el convenio): el convenio paga el saldo que queda.
+    const soloDescuentoCliente = this.cobroDetalleList?.length === 1 && this.cobroDetalleList[0] === this.lineaDescuentoCliente;
+    if (this.cobroDetalleList?.length > 0 && !soloDescuentoCliente) {
+      this.setFormaPago(this.formaPagoList[0]?.descripcion);
+      return this.notificacionSnackbar.openWarn(
+        this.cobroDetalleList.some((l) => l.descuento)
+          ? "No se puede aplicar descuento a una venta por convenio."
+          : "El convenio solo se puede usar como única forma de pago.",
+        5
+      );
+    }
     this.setFormaPago("CONVENIO");
     if (this.saldoCero()) {
       return this.notificacionSnackbar.openWarn("El valor no puede ser 0.");
@@ -1541,13 +1801,25 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         .open(AddVentaCreditoDialogComponent, {
           width: "100%",
           height: "80%",
-          data: { valor: this.saldoAMonedaDelCredito() },
+          // Solo el convenio ofrece el descuento del cliente (FIRMA no).
+          data: { valor: this.saldoAMonedaDelCredito(), permitirDescuento: true, clientePrecargado: this.selectedCliente },
         })
         .afterClosed()
         .subscribe((res) => {
           this.isDialogOpen = false;
+          if (res?.pedirDescuento) {
+            this.pedirDescuentoEnConvenio(res.cliente);
+            return;
+          }
           if (res?.ventaCredito != null) {
             let ventaCredito: VentaCredito = res["ventaCredito"];
+            const aviso = this.avisoDescuentoEnConvenio(ventaCredito);
+            if (aviso != null) {
+              this.setFormaPago(this.formaPagoList[0]?.descripcion);
+              this.notificacionSnackbar.openWarn(aviso, 6);
+              setTimeout(() => this.setFocusToValorInput(), 0);
+              return;
+            }
             let cobroDetalle = new CobroDetalle();
             cobroDetalle.pago = true;
             cobroDetalle.descuento = false;

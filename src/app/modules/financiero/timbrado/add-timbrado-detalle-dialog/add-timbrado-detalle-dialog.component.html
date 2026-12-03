@@ -1,8 +1,7 @@
 <div 
-  class="dialog-container"
+  class="dialog-container margen-20"
   fxLayout="column"
   fxLayoutGap="8px"
-  style="margin: 20px;"
 >
   <h2 mat-dialog-title>
     {{ selectedTimbradoDetalle?.id != null ? 'Editar Timbrado Detalle' : 'Nuevo Timbrado Detalle' }}
@@ -11,7 +10,7 @@
     <!-- LAYOUT PARA TIMBRADO ELECTRÓNICO (layout actual) -->
     <div *ngIf="timbradoPadre?.isElectronico" fxLayout="row" fxLayoutGap="10px">
       <div fxFlex="50%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Sucursal</mat-label>
           <mat-select [formControl]="sucursalControl">
             <mat-option *ngFor="let sucursal of sucursales" [value]="sucursal">
@@ -21,7 +20,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="25%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Punto de Venta</mat-label>
           <mat-select [formControl]="puntoVentaControl">
             <mat-option 
@@ -40,7 +39,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="25%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Punto Expedición</mat-label>
           <input matInput [formControl]="puntoExpedicionControl"/>
         </mat-form-field>
@@ -56,7 +55,7 @@
       <!-- Fila 1: Sucursal (75%) + Punto de Venta (25%) -->
       <div fxLayout="row" fxLayoutGap="10px">
         <div fxFlex="75%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Sucursal</mat-label>
             <mat-select [formControl]="sucursalControl">
               <mat-option *ngFor="let sucursal of sucursales" [value]="sucursal">
@@ -66,7 +65,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="25%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Punto de Venta</mat-label>
             <mat-select [formControl]="puntoVentaControl">
               <mat-option 
@@ -88,13 +87,13 @@
       <!-- Fila 2: Punto Expedición (50%) + Cantidad (50%) -->
       <div fxLayout="row" fxLayoutGap="10px">
         <div fxFlex="50%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Punto Expedición</mat-label>
             <input matInput [formControl]="puntoExpedicionControl"/>
           </mat-form-field>
         </div>
         <div fxFlex="50%">
-          <mat-form-field appearance="outline" style="width: 100%">
+          <mat-form-field appearance="outline" class="ancho-100">
             <mat-label>Cantidad</mat-label>
             <input matInput type="number" [formControl]="cantidadControl"/>
           </mat-form-field>
@@ -109,13 +108,13 @@
     *ngIf="timbradoPadre?.isElectronico" 
     >
       <div fxFlex="50%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Departamento</mat-label>
           <input matInput [formControl]="departamentoControl"/>
         </mat-form-field>
       </div>
       <div fxFlex="50%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Ciudad</mat-label>
           <input matInput [formControl]="ciudadControl"/>
         </mat-form-field>
@@ -128,19 +127,19 @@
       *ngIf="timbradoPadre?.isElectronico"
     >
       <div fxFlex="40%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Localidad</mat-label>
           <input matInput [formControl]="localidadControl"/>
         </mat-form-field>
       </div>
       <div fxFlex="35%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Barrio</mat-label>
           <input matInput [formControl]="barrioControl"/>
         </mat-form-field>
       </div>
       <div fxFlex="25%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Teléfono</mat-label>
           <input matInput [formControl]="telefonoControl"/>
         </mat-form-field>
@@ -153,18 +152,18 @@
       *ngIf="timbradoPadre?.isElectronico"
     >
       <div fxFlex="18%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Cód. Ciudad</mat-label>
           <input matInput [formControl]="codCiudadControl"/>
         </mat-form-field>
       </div>
       <div fxFlex="68%">
-        <mat-form-field appearance="outline" style="width: 100%">
+        <mat-form-field appearance="outline" class="ancho-100">
           <mat-label>Dirección</mat-label>
           <input matInput [formControl]="direccionControl"/>
         </mat-form-field>
       </div>
-      <div fxFlex="15%" style="text-align: center">
+      <div fxFlex="15%" class="texto-centro">
         <mat-slide-toggle 
           [formControl]="activoControl" 
           [checked]="activoControl.value"

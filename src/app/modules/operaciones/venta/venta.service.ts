@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
-import { BehaviorSubject, Observable, of, throwError } from "rxjs";
+import { BehaviorSubject, EMPTY, Observable, of, throwError } from "rxjs";
 import { catchError, map, switchMap, tap } from "rxjs/operators";
+import { erroresDeRechazo, esRechazoDelServidor, motivoDelRechazo } from "../../../commons/core/utils/graphqlErrorUtils";
 import { ContextoConsulta, GenericCrudService, QueryError } from "../../../generics/generic-crud.service";
 import { PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_DE_FONDO_MS } from "../../../generics/generic-crud.constantes";
 import { esTimeoutDeLink, TIMEOUT_POR_DEFECTO_MS } from "../../../shared/services/timeout-link";
@@ -73,6 +74,11 @@ const PROPAGAR_RED_VENTAS: QueryError = { networkError: { propagate: true, show:
 const CONSULTA_LISTA_VENTAS: ContextoConsulta = { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true };
 /** Reportes: conservan su espera larga; solo se propaga el error para poder avisar. */
 const REPORTE_PROPAGA: QueryError = { networkError: { propagate: true, show: false } };
+/** Reporte de ventas: también el rechazo del central llega al llamador, que da un solo aviso con el motivo. */
+const REPORTE_PROPAGA_RECHAZO: QueryError = {
+  graphError: { show: false, propagate: true },
+  networkError: { propagate: true, show: false },
+};
 
 export type ResultadoCancelacionVenta =
   /** Se mandó: `aplicada` si el central la alternó, `rechazada` si respondió que no. */
@@ -260,22 +266,44 @@ export class VentaService {
     );
   }
 
-  onReimprimirVenta(id, servidor = true): Observable<boolean> {
+  /**
+   * PDV: `servidor=false`, contra el filial. Lista de ventas de la caja: `servidor=true` con `sucId`, contra el
+   * central (en "Imprimir desde esta PC" el central arma el ticket y sale por la impresora de esta PC).
+   */
+  onReimprimirVenta(id, servidor = true, sucId?: number): Observable<boolean> {
     if (this.impresionPos.porCliente(servidor)) {
       // null si no salió: quien llama solo avisa "Reimpreso con éxito" con un resultado no nulo.
       return this.impresionPos
         .imprimirTicket("VENTA", id, "La reimpresión de la venta")
         .pipe(map((ok) => (ok ? true : null)));
     }
-    return this.genericService.onCustomMutation(
-      this.reimprimirVenta,
-      {
-        id,
-        printerName: this.configService?.getConfig()?.printers?.ticket,
-        local: this.configService?.getConfig()?.local,
-      },
-      servidor
-    );
+    const variables = {
+      id,
+      printerName: this.configService?.getConfig()?.printers?.ticket,
+      local: this.configService?.getConfig()?.local,
+      sucId,
+    };
+    if (servidor === false) {
+      return this.genericService.onCustomMutation(this.reimprimirVenta, variables, servidor);
+    }
+    if (sucId != null && this.impresionPos.imprimeEstaPc()) {
+      return this.impresionPos
+        .imprimirTicketCentral("VENTA", id, sucId, "La reimpresión de la venta")
+        .pipe(map((ok) => (ok ? true : null)));
+    }
+    return this.genericService
+      .onCustomMutation(
+        this.reimprimirVenta,
+        variables,
+        servidor,
+        false,
+        this.impresionPos.contextoImpresionServidor
+      )
+      .pipe(
+        // El rechazo del servidor ya lo avisó el genérico; solo la falta de respuesta lleva aviso propio.
+        catchError((err) => (esRechazoDelServidor(err) ? EMPTY : throwError(() => err))),
+        this.impresionPos.avisarSinRespuesta("la reimpresión de la venta")
+      );
   }
 
   onReimprimirSorteo(id, servidor = true): Observable<boolean> {
@@ -495,14 +523,25 @@ export class VentaService {
           usuarioId: this.mainService?.usuarioActual?.id
         },
         servidor,
-        REPORTE_PROPAGA
+        REPORTE_PROPAGA_RECHAZO
       )
-      .subscribe({ error: (err) => this.avisarReporteFallido(err), next: (res: string) => {
+      .subscribe({ error: (err) => {
+        // Con graphError.propagate el rechazo llega como { message, errors }; el de red, tal cual
+        const rechazo = err?.errors ?? err;
+        if (erroresDeRechazo(rechazo) != null) {
+          this.notificacionBar.openWarn(`No se pudo generar el reporte: ${motivoDelRechazo(rechazo) ?? 'sin detalle'}`, 6);
+        } else {
+          this.avisarReporteFallido(err);
+        }
+      }, next: (res: string) => {
         if (res != null) {
           this.reporteService.onAdd('Reporte de Ventas ' + Date.now(), res);
           this.tabService.addTab(
             new Tab(ReportesComponent, 'Reportes', null, null)
           );
+        } else {
+          // El central devuelve null si el PDF no se pudo armar: antes el botón no hacía nada
+          this.notificacionBar.openWarn('No se pudo generar el reporte.', 5);
         }
       } });
   }

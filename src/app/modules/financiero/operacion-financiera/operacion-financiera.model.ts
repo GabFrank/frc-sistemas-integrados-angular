@@ -11,10 +11,30 @@ export enum TipoOperacionFinanciera {
   TRANSFERENCIA_BANCARIA = 'TRANSFERENCIA_BANCARIA'
 }
 
+/**
+ * Los tipos en su orden por defecto (develop ce6e0fe3: «Transf. entre Cajas» primero, «Cambio de Divisa» al final).
+ * La caja mayor puede reordenarlos y ocultarlos en su configuración (desk #720): eso solo ordena y oculta, el rol
+ * sigue decidiendo qué se puede hacer.
+ */
+export const TIPOS_OPERACION_FINANCIERA: { label: string; value: TipoOperacionFinanciera; icono: string; desc: string }[] = [
+  { label: 'Transf. entre Cajas', value: TipoOperacionFinanciera.TRANSFERENCIA_ENTRE_CAJAS, icono: 'swap_horiz', desc: 'Caja → caja' },
+  { label: 'Depósito Bancario', value: TipoOperacionFinanciera.DEPOSITO_BANCARIO, icono: 'account_balance', desc: 'Caja → cuenta bancaria' },
+  { label: 'Retiro Bancario', value: TipoOperacionFinanciera.RETIRO_BANCARIO, icono: 'savings', desc: 'Cuenta bancaria → caja' },
+  { label: 'Transf. Bancaria', value: TipoOperacionFinanciera.TRANSFERENCIA_BANCARIA, icono: 'sync_alt', desc: 'Cuenta → cuenta' },
+  { label: 'Cambio de Divisa', value: TipoOperacionFinanciera.CAMBIO_DIVISA, icono: 'currency_exchange', desc: 'Entre monedas en caja' },
+];
+
 export enum DiferenciaDestinoTipo {
   IGNORAR = 'IGNORAR',
   GASTO = 'GASTO',
   VALE = 'VALE'
+}
+
+/** Quién, cuándo y por qué se anuló (el central lo lee del contra-movimiento de la anulación). */
+export interface OperacionFinancieraAnulacion {
+  motivo: string;
+  usuario: Usuario;
+  fecha: string;
 }
 
 export class OperacionFinancieraCategoria {
@@ -39,12 +59,17 @@ export class OperacionFinanciera {
   monedaDestino: Moneda;
   montoDestino: number;
   cotizacion: number;
+  /** La moneda que vale 1 en la cotización (central #603). Solo se manda, no se lee. */
+  cotizacionMonedaId?: number;
   numeroComprobante: string;
   diferencia: number;
   diferenciaDestinoTipo: DiferenciaDestinoTipo;
   diferenciaObservacion: string;
   anulado: boolean;
   creadoEn: Date;
+  /** Solo en el detalle (desk #721); null con un central anterior. */
+  usuario?: Usuario;
+  anulacion?: OperacionFinancieraAnulacion;
   // Calculados en el componente de listado (no son campos del backend) — evita llamar
   // funciones desde el HTML para armar el texto de origen/destino.
   origenLabel?: string;
@@ -64,6 +89,7 @@ export class OperacionFinanciera {
     input.monedaDestinoId = this.monedaDestino?.id;
     input.montoDestino = this.montoDestino;
     input.cotizacion = this.cotizacion;
+    if (this.cotizacionMonedaId != null) input.cotizacionMonedaId = this.cotizacionMonedaId;
     input.numeroComprobante = this.numeroComprobante?.toUpperCase();
     input.diferencia = this.diferencia;
     input.diferenciaDestinoTipo = this.diferenciaDestinoTipo;
@@ -85,6 +111,7 @@ export class OperacionFinancieraInput {
   monedaDestinoId?: number;
   montoDestino?: number;
   cotizacion?: number;
+  cotizacionMonedaId?: number;
   numeroComprobante?: string;
   diferencia?: number;
   diferenciaDestinoTipo?: DiferenciaDestinoTipo;

@@ -215,3 +215,15 @@ input {
   background-color: #43a047;
   color: #fff;
 }
+
+/* Precio reservado para clientes (SPEC-PRECIO-RESERVADO-CLIENTE): naranja de estado, igual en los dos modos. */
+.chip-convenio {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 0.7em;
+  color: #f57c00;
+  border: 1px solid #f57c00;
+  vertical-align: middle;
+}

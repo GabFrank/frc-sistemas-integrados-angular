@@ -45,7 +45,7 @@
   display: flex;
   justify-content: center;
   gap: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(var(--frc-tinta), 0.12);
   margin-top: 8px;
 }
 
@@ -61,9 +61,9 @@ input {
 .totales-item {
   margin-top: 16px;
   padding: 16px;
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgba(var(--frc-tinta), 0.05);
   border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(var(--frc-tinta), 0.1);
 
   .total-label {
     font-weight: 500;

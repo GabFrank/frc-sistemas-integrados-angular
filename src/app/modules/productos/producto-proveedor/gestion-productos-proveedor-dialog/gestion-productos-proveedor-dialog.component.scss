@@ -9,7 +9,7 @@
 .proveedor-card {
   width: 100%;
   margin-bottom: 1rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--frc-tinta), 0.05);
   flex-shrink: 0;
 
   mat-card-content {
@@ -29,13 +29,13 @@
   }
 
   .card-label {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(var(--frc-tinta), 0.6);
     font-size: 0.9em; /* 10% menor que el valor (1em) */
     flex-shrink: 0;
   }
 
   .card-value {
-    color: #fff;
+    color: var(--frc-texto-fuerte);
     font-size: 1rem; /* tamaño por defecto */
   }
 }
@@ -91,7 +91,7 @@
     overflow: auto;
     flex: 1 1 0;
     min-height: 0;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(var(--frc-tinta), 0.12);
     border-radius: 4px;
   }
 

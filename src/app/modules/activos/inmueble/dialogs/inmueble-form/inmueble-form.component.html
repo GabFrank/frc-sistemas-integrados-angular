@@ -4,7 +4,7 @@
             <mat-icon style="color: white;">domain</mat-icon>
         </div>
         <div>
-            <h2 class="titulo" style="margin: 0;">{{ registroGuardado ? 'Editar Inmueble' : 'Nuevo Inmueble' }}</h2>
+            <h2 class="titulo margen-0">{{ registroGuardado ? 'Editar Inmueble' : 'Nuevo Inmueble' }}</h2>
         </div>
         <span fxFlex></span>
         <button mat-icon-button (click)="onCancelar()">
@@ -15,7 +15,7 @@
 
 <mat-divider style="opacity: 0.1;"></mat-divider>
 
-<mat-dialog-content style="padding-top: 20px;">
+<mat-dialog-content class="relleno-arr-20">
     <app-bien-estado-carga [bien]="estado.bien" [cuotas]="estado.cuotas" [eraPagando]="estado.eraPagando"
         [enteFallo]="estado.enteFallo" (reintentarBien)="cargarBien()" (reintentarCuotas)="cargarEnteYCuotas()"
         [altaSinConfirmar]="estado.altaSinConfirmar" (cerrar)="onCancelar()">
@@ -24,13 +24,13 @@
 
         <mat-tab-group animationDuration="0ms">
             <mat-tab label="General">
-                <div fxLayout="column" fxLayoutGap="15px" style="padding-top: 15px;">
+                <div fxLayout="column" fxLayoutGap="15px" class="relleno-arr-15">
                     <div fxLayout="row" fxLayoutGap="20px">
                         <mat-form-field fxFlex="70">
                             <mat-label>Propietario</mat-label>
                             <input matInput [value]="propietarioDescripcion" readonly (click)="onBuscarPropietario()"
-                                style="cursor: pointer;" placeholder="Buscar propietario (Persona)">
-                            <mat-icon matSuffix style="cursor: pointer;"
+                                class="puntero" placeholder="Buscar propietario (Persona)">
+                            <mat-icon matSuffix class="puntero"
                                 (click)="onBuscarPropietario()">search</mat-icon>
                         </mat-form-field>
 
@@ -44,8 +44,8 @@
                         <mat-form-field fxFlex="50">
                             <mat-label>País</mat-label>
                             <input matInput [value]="paisDescripcion" readonly (click)="onBuscarPais()"
-                                style="cursor: pointer;">
-                            <mat-icon matSuffix style="cursor: pointer;" (click)="onBuscarPais()">search</mat-icon>
+                                class="puntero">
+                            <mat-icon matSuffix class="puntero" (click)="onBuscarPais()">search</mat-icon>
                             <mat-hint *ngIf="form.controls['paisId'].invalid && form.controls['paisId'].touched">
                                 Seleccione un país (o elija una ciudad que lo asigne automáticamente)
                             </mat-hint>
@@ -54,8 +54,8 @@
                         <mat-form-field fxFlex="50">
                             <mat-label>Ciudad</mat-label>
                             <input matInput [value]="ciudadDescripcion" readonly (click)="onBuscarCiudad()"
-                                style="cursor: pointer;">
-                            <mat-icon matSuffix style="cursor: pointer;" (click)="onBuscarCiudad()">search</mat-icon>
+                                class="puntero">
+                            <mat-icon matSuffix class="puntero" (click)="onBuscarCiudad()">search</mat-icon>
                         </mat-form-field>
                     </div>
 
@@ -100,7 +100,7 @@
                 </div>
             </mat-tab>
             <mat-tab label="Finanzas">
-                <div fxLayout="column" fxLayoutGap="15px" style="padding-top: 15px;">
+                <div fxLayout="column" fxLayoutGap="15px" class="relleno-arr-15">
                     <mat-form-field>
                         <mat-label>Situación de Pago</mat-label>
                         <mat-select formControlName="situacionPago">
@@ -110,22 +110,23 @@
 
                     <div *ngIf="(situacionPago$ | async) === 'PAGADO' || (situacionPago$ | async) === 'PAGANDO'"
                         fxLayout="column" fxLayoutGap="15px"
-                        style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+                        class="relleno-15"
+                        style="background: rgba(var(--frc-tinta), 0.05); border-radius: 8px">
 
                         <div fxLayout="row" fxLayoutGap="20px">
                             <mat-form-field fxFlex="70">
                                 <mat-label>Proveedor (Vendedor)</mat-label>
                                 <input matInput [value]="proveedorDescripcion" readonly (click)="onBuscarProveedor()"
-                                    style="cursor: pointer;">
-                                <mat-icon matSuffix style="cursor: pointer;"
+                                    class="puntero">
+                                <mat-icon matSuffix class="puntero"
                                     (click)="onBuscarProveedor()">search</mat-icon>
                             </mat-form-field>
 
                             <mat-form-field fxFlex="30">
                                 <mat-label>Moneda</mat-label>
                                 <input matInput [value]="monedaDescripcion" readonly (click)="onBuscarMoneda()"
-                                    style="cursor: pointer;">
-                                <mat-icon matSuffix style="cursor: pointer;"
+                                    class="puntero">
+                                <mat-icon matSuffix class="puntero"
                                     (click)="onBuscarMoneda()">search</mat-icon>
                             </mat-form-field>
                         </div>

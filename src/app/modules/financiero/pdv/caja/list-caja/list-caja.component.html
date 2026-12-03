@@ -4,23 +4,23 @@
   (filtrar)="onFilter()"
   (resetFiltro)="onResetFilter()"
 >
-  <div filtros fxLayout="column" style="width: 100%; height: 100%">
+  <div filtros fxLayout="column" class="ancho-100 alto-100">
     <div
       fxFlex
       fxLayout="row"
-      style="width: 100%"
+      class="ancho-100"
       fxLayoutAlign="start center"
       fxLayoutGap="10px"
     >
       <div fxFlex="10">
-        <mat-form-field style="width: 90%" class="shrinking-mat-form-field">
+        <mat-form-field class="shrinking-mat-form-field ancho-90">
           <mat-label>Caja:</mat-label>
           <input
             type="number"
             matInput
             [formControl]="codigoControl"
             (keyup.enter)="onFilter()"
-            style="text-align: end"
+            class="texto-fin"
           />
         </mat-form-field>
       </div>
@@ -80,12 +80,12 @@
       <!-- Mismo ancho que Sucursal (código 10% + nombre 30% + su separación), alineado arriba de ella. -->
       <div fxFlex="0 0 calc(40% + 10px)" fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px">
       <div fxFlex>
-        <mat-form-field style="width: 100%" class="shrinking-mat-form-field">
+        <mat-form-field class="shrinking-mat-form-field ancho-100">
           <mat-label>Rango de fecha</mat-label>
           <mat-date-range-input
             [formGroup]="fechaFormGroup"
             [rangePicker]="picker"
-            style="width: 100%"
+            class="ancho-100"
           >
             <input
               matStartDate
@@ -120,7 +120,7 @@
       </div>
       <div fxFlex="0 0 150px">
         <!-- Etiqueta siempre arriba y «Todos» en la línea del valor: queda a la altura del rango de fecha. -->
-        <mat-form-field style="width: 100%" class="shrinking-mat-form-field" floatLabel="always">
+        <mat-form-field class="shrinking-mat-form-field ancho-100" floatLabel="always">
           <mat-label>Turno</mat-label>
           <mat-select [formControl]="turnoControl" (selectionChange)="onFilter()" placeholder="Todos">
             <mat-option [value]="null">Todos</mat-option>
@@ -148,24 +148,24 @@
     <div
       fxFlex
       fxLayout="row"
-      style="width: 100%"
+      class="ancho-100"
       fxLayoutAlign="start center"
       fxLayoutGap="10px"
     >
       <div fxFlex="10%">
-        <mat-form-field style="width: 90%" class="shrinking-mat-form-field">
+        <mat-form-field class="shrinking-mat-form-field ancho-90">
           <mat-label>Maletin:</mat-label>
           <input
             type="number"
             matInput
             [formControl]="codigoMaletinControl"
-            style="text-align: end"
+            class="texto-fin"
             readonly
           />
         </mat-form-field>
       </div>
       <div fxFlex="30%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <input
             type="text"
             matInput
@@ -188,7 +188,7 @@
         <mat-icon
           *ngIf="selectedMaletin != null"
           (click)="onSelectMaletin(null)"
-          style="cursor: pointer"
+          class="puntero"
           >clear</mat-icon
         >
         <!-- </button> -->
@@ -202,24 +202,24 @@
     <div
       fxFlex
       fxLayout="row"
-      style="width: 100%"
+      class="ancho-100"
       fxLayoutAlign="start center"
       fxLayoutGap="10px"
     >
       <div fxFlex="10%">
-        <mat-form-field style="width: 90%" class="shrinking-mat-form-field">
+        <mat-form-field class="shrinking-mat-form-field ancho-90">
           <mat-label>Cajero:</mat-label>
           <input
             type="number"
             matInput
             [formControl]="codigoCajeroControl"
-            style="text-align: end"
+            class="texto-fin"
             readonly
           />
         </mat-form-field>
       </div>
       <div fxFlex="30%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <input
             type="text"
             matInput
@@ -242,26 +242,26 @@
         <mat-icon
           *ngIf="selectedCajero != null"
           (click)="onClearCajero()"
-          style="cursor: pointer"
+          class="puntero"
           >clear</mat-icon
         >
         <!-- </button> -->
       </div>
 
       <div fxFlex="10%">
-        <mat-form-field style="width: 90%">
+        <mat-form-field class="ancho-90">
           <mat-label>Sucursal:</mat-label>
           <input
             type="number"
             matInput
             [formControl]="sucursalCodigoControl"
             (keyup.enter)="onSucursalSearchById(sucursalCodigoControl.value)"
-            style="text-align: center"
+            class="texto-centro"
           />
         </mat-form-field>
       </div>
       <div fxFlex="30%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <input
             type="text"
             matInput
@@ -286,7 +286,7 @@
   </div>
   <div
     table
-    style="height: 100%;"
+    class="alto-100"
     fxLayout="column"
     fxLayoutAlign="space-between start"
   >
@@ -294,21 +294,20 @@
       mat-table
       [dataSource]="dataSource"
       multiTemplateDataRows
-      class="mat-elevation-z8"
-      style="width: 100%"
+      class="mat-elevation-z8 ancho-100"
     >
-      <ng-container matColumnDef="id" style="width: 5%">
+      <ng-container matColumnDef="id">
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           Id
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           {{ caja.id }}
         </td>
@@ -318,14 +317,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Sucursal
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{ caja?.sucursal?.nombre | titlecase }}
         </td>
@@ -336,14 +335,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Estado
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{ caja?.activo == true ? "Abierto" : "Cerrado" }}
         </td>
@@ -353,14 +352,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Fecha de apertura
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{ caja?.fechaApertura }}
         </td>
@@ -370,14 +369,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Fecha de cierre
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{ caja?.fechaCierre }}
         </td>
@@ -387,14 +386,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Observación
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{ caja?.observacion | uppercase }}
         </td>
@@ -404,14 +403,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Maletin
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{ caja?.maletin?.descripcion | uppercase }}
         </td>
@@ -421,14 +420,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Verificado
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{ caja?.verificado ? "Si" : "No" }}
         </td>
@@ -438,14 +437,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           Responsable
         </th>
         <td
           mat-cell
           *matCellDef="let caja"
-          style="text-align: center; width: 15%"
+          class="texto-centro ancho-15"
         >
           {{ caja?.usuario?.persona?.nombre | uppercase }}
         </td>
@@ -455,14 +454,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="width: 5%; text-align: center"
+          class="ancho-5 texto-centro"
         >
           ...
         </th>
         <td
           mat-cell
           *matCellDef="let caja; let i = dataIndex"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           <button
             mat-icon-button
@@ -477,7 +476,7 @@
             <button mat-menu-item (click)="irObservacion(caja)"><mat-icon>add_comment</mat-icon><span>Adicionar observación</span></button>
             <button mat-menu-item *ngIf="esAdmin && caja?.activo === false && caja?.verificado !== true"
               (click)="onReabrir(caja)">
-              <mat-icon color="warn">lock_open</mat-icon>
+              <mat-icon>lock_open</mat-icon>
               Reabrir caja
             </button>
           </mat-menu>
@@ -495,9 +494,8 @@
           class="expanded"
         >
           <div
-            class="example-caja-detail"
+            class="example-caja-detail texto-centro"
             [@detailExpand]="caja == expandedCaja ? 'expanded' : 'collapsed'"
-            style="text-align: center"
             fxLayout="column"
             fxLayoutAlign="start start"
           ></div>
@@ -517,14 +515,7 @@
         class="example-detail-row"
       ></tr>
     </table>
-    <mat-paginator
-      itemsPerPageLabel="Itens por pagina"
-      [pageSizeOptions]="[15, 25, 50, 100]"
-      (page)="handlePageEvent($event)"
-      [length]="selectedPageInfo?.getTotalElements"
-      style="width: 100%"
-      showFirstLastButtons
-    ></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
     <!-- <br />
     <div [hidden]="dataSource.data.length == 0" style="text-align: center">
       <button

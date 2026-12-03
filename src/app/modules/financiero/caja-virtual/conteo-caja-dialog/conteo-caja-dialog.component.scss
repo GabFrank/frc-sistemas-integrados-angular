@@ -50,7 +50,7 @@
   font-size: 12px;
   opacity: 0.55;
   padding: 0 2px 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
 }
 
 .conteo-fila {
@@ -59,7 +59,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 3px 2px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--frc-tinta), 0.06);
 
   .col-valor {
     font-variant-numeric: tabular-nums;
@@ -76,8 +76,8 @@
   width: 86px;
   padding: 5px 8px;
   text-align: center;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(var(--frc-tinta), 0.06);
+  border: 1px solid rgba(var(--frc-tinta), 0.18);
   border-radius: 4px;
   color: #fff;
   font-size: 15px;
@@ -99,7 +99,7 @@
   margin-top: 18px;
   padding: 12px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--frc-tinta), 0.05);
 
   .resumen-row {
     display: flex;

@@ -1,20 +1,20 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
-import { auditTime, catchError, filter, switchMap } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { ChequeAnulacionService, MotivoCheques } from '../../cheque/cheque-anulacion.service';
+import { auditTime, catchError, filter, map, switchMap } from 'rxjs/operators';
+import { PaginacionLista, PaginaCentral } from '../../../../shared/components/paginacion/paginacion-lista';
 import { TesoreriaCambio } from '../graphql/tesoreriaCambioSub';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
-import { PageEvent } from '@angular/material/paginator';
 import { FormControl } from '@angular/forms';
 import { Tab } from '../../../../layouts/tab/tab.model';
 import { TabService } from '../../../../layouts/tab/tab.service';
 import { ListValeComponent } from '../../../rrhh/vale/list-vale/list-vale.component';
 import { CajaVirtual, CajaVirtualTipoMovimiento, MovimientoCajaVirtual,
          CajaVirtualSaldoItem, CuentaBancariaResumen, CajaVirtualConfiguracion,
-         labelMovimiento, formatoDe } from '../caja-virtual.model';
+         labelMovimiento, formatoDe, ordenarSegun, parseListaJson } from '../caja-virtual.model';
 import { CajaVirtualService } from '../caja-virtual.service';
-import { PageInfo } from '../../../../app.component';
 import { AddMovimientoCajaVirtualDialogComponent, MovimientoDialogData } from '../add-movimiento-caja-virtual-dialog/add-movimiento-caja-virtual-dialog.component';
 import { TransferenciaCajaVirtualDialogComponent } from '../transferencia-caja-virtual-dialog/transferencia-caja-virtual-dialog.component';
 import { ConfigurarCajaVirtualDialogComponent } from '../configurar-caja-virtual-dialog/configurar-caja-virtual-dialog.component';
@@ -27,6 +27,9 @@ import { AddEntradaVariaDialogComponent, EntradaVariaDialogData } from '../../en
 import { ListEntradasVariasDialogComponent } from '../../entrada-varia/list-entradas-varias-dialog/list-entradas-varias-dialog.component';
 import { AddOperacionFinancieraDialogComponent } from '../../operacion-financiera/add-operacion-financiera-dialog/add-operacion-financiera-dialog.component';
 import { DetallePagoDialogComponent, DetallePagoDialogData } from '../detalle-pago-dialog/detalle-pago-dialog.component';
+import { DetalleRetiroDialogComponent, DetalleRetiroDialogData } from '../detalle-retiro-dialog/detalle-retiro-dialog.component';
+import { DatoDetalle, DetalleMovimientoDialogComponent, DetalleMovimientoDialogData } from '../detalle-movimiento-dialog/detalle-movimiento-dialog.component';
+import { ChequesDashboardComponent } from '../../cheque/cheques-dashboard/cheques-dashboard.component';
 import { ConteoCajaDialogComponent, ConteoCajaDialogData } from '../conteo-caja-dialog/conteo-caja-dialog.component';
 import { QrLectorDialogComponent, QrLectorDialogData, QrLectorResultado } from '../../../../shared/qr-lector/qr-lector-dialog/qr-lector-dialog.component';
 import { QrTipoSoportado } from '../../../../shared/qr-lector/qr-lector.model';
@@ -85,12 +88,25 @@ interface SaldoCard {
 /** Movimiento bancario con lo que ofrece su menú, precalculado al cargar la página. */
 interface MovimientoBancarioRow extends MovimientoBancario {
   _accion: AccionAnularMovimientoBancario;
+  /** «Ver detalle» según el origen (desk #721), precalculado al cargar; null = sin detalle. */
+  _detalle: ((row: MovimientoBancarioRow) => void) | null;
+  /** El menú se muestra si hay algo que hacer: anular o ver el detalle (también en una fila anulada). */
+  _conMenu: boolean;
 }
 
 /** Card de cuenta bancaria del sidebar, con el formato de su moneda precalculado. */
 interface BancoCard {
   resumen: CuentaBancariaResumen;
   formato: string;
+}
+
+/** «12/11/2026 15:50» para los detalles; vacío si no hay fecha. */
+function fechaHora(f: Date | string): string {
+  if (!f) return '—';
+  const d = new Date(f);
+  if (isNaN(d.getTime())) return String(f);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 /** Fecha de hoy como "14-09-2026". Con guiones y no barras: termina en un nombre de archivo. */
@@ -105,12 +121,13 @@ const SIN_CONFIRMAR_ANULACION = 'No se pudo confirmar la anulación: se vuelve a
 
 /**
  * Orígenes cuyo «ir al origen» abre una pantalla que el rol acotado no puede leer: el detalle de una
- * operación financiera (trae cuentas bancarias) y la lista de vales de RRHH.
+ * operación financiera (trae cuentas bancarias), la lista de vales de RRHH y el retiro del PDV (la query `retiro`
+ * no admite TESORERIA CAJA: el diálogo quedaba vacío).
  */
-const ORIGENES_SIN_DETALLE_EN_MODO_ACOTADO = ['OPERACION_FINANCIERA', 'RRHH_VALE'];
+const ORIGENES_SIN_DETALLE_EN_MODO_ACOTADO = ['OPERACION_FINANCIERA', 'RRHH_VALE', 'RETIRO_CAJA'];
 
 /** Espejo de TesoreriaService.anular (central): los únicos orígenes que anula como movimiento suelto. Cambiar juntos. */
-const ORIGENES_ANULABLES_EN_CAJA = ['MANUAL', 'MALETIN', 'VUELTO'];
+const ORIGENES_ANULABLES_EN_CAJA = ['MANUAL', 'MALETIN', 'VUELTO', 'CAJA_SIN_RETIRO'];
 
 /** Orígenes que se anulan en la pantalla de su módulo (que devuelve también la caja), con el rol que hace falta. */
 const ANULACION_EN_SU_MODULO: Record<string, string> = {
@@ -118,6 +135,9 @@ const ANULACION_EN_SU_MODULO: Record<string, string> = {
   RRHH_LIQUIDACION_SUELDO: 'Se anula en R.R.H.H. → Liquidaciones (rol RRHH PAGAR)',
   RRHH_LIQUIDACION_FINAL: 'Se anula en R.R.H.H. → Liquidaciones → Finiquito (rol RRHH PAGAR)',
 };
+
+/** Página de movimientos con el número de su lectura y de qué fuente es. */
+type PaginaMovimientos = PaginaCentral<any> & { carga: number; banco: boolean };
 
 @UntilDestroy({ checkProperties: true })
 @Component({
@@ -155,12 +175,13 @@ export class CajaVirtualDashboardComponent implements OnInit {
   config: CajaVirtualConfiguracion;
   /** La configuración se leyó bien al menos una vez: `recargar()` ya no la pide (solo cambia por «Configurar»). */
   private configCargada = false;
+  /** Orden configurado de las cards de moneda (ids). Vacío = por id de moneda. */
+  private monedasOrden: number[] = [];
   /** Número de la última carga del resumen bancario: una respuesta vieja no pisa a la nueva. */
   private bancosCargaId = 0;
 
   // Movimientos (tabla)
   dataSource = new MatTableDataSource<MovimientoRow>([]);
-  isLoading = false;
   /** La última lectura de movimientos (de caja o de banco) falló: la tabla muestra lo que había antes. */
   movimientosNoCargados = false;
   /** Número de la última lectura de movimientos: una respuesta vieja (dos recargas seguidas) no pisa a la nueva. */
@@ -173,9 +194,34 @@ export class CajaVirtualDashboardComponent implements OnInit {
    * filas se reconstruyen en cada lectura.
    */
   private anulacionesPendientes = new Map<string, number | null>();
-  pageIndex = 0;
-  pageSize = 15;
-  selectedPageInfo: PageInfo<MovimientoCajaVirtual> | any;
+
+  /**
+   * Movimientos de la fuente elegida (la caja o una cuenta bancaria), paginados en el central (#772). La respuesta
+   * lleva el número de su lectura: las anulaciones pendientes se liberan con la lectura de caja que las incluye.
+   */
+  pag: PaginacionLista<any> = new PaginacionLista<any>({
+    cargar: (page, size) => this.consultarMovimientos(page, size),
+    pageSize: 15,
+    pageSizeOptions: [15, 30, 50],
+    alCargar: (pagina) => {
+      const res = pagina as PaginaMovimientos;
+      this.movimientosNoCargados = false;
+      if (res.banco) {
+        this.dataSourceBanco.data = res.getContent ?? [];
+        return;
+      }
+      this.liberarAnulacionesLeidas(res.carga);
+      this.dataSource.data = res.getContent ?? [];
+    },
+    // Un cambio de página que falla deja la página anterior, con el aviso; un filtro nuevo, la tabla vacía.
+    alFallar: (filtroNuevo) => {
+      this.movimientosNoCargados = true;
+      if (filtroNuevo) {
+        this.dataSource.data = [];
+        this.dataSourceBanco.data = [];
+      }
+    },
+  });
   displayedColumns = ['creadoEn', 'usuario', 'entregadoA', 'tipoMovimiento', 'descripcion', 'cantidad', 'saldoPosterior', 'acciones'];
 
   // Fuente de la tabla: caja mayor o una cuenta bancaria (los movimientos de banco no
@@ -272,6 +318,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
   };
 
   constructor(
+    private chequeAnulacion: ChequeAnulacionService,
     private cajaVirtualService: CajaVirtualService,
     private operacionFinancieraService: OperacionFinancieraService,
     private pagarComprasService: PagarComprasService,
@@ -296,6 +343,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
       gestionar: this.puedeGestionar,
       pagarCpp: this.mainService.tieneAlgunRol([ROLES.TESORERIA_CPP_PAGAR]),
     };
+    this.cargarOrdenes();
     this.recargar();
     // Lo que mueve esta caja desde otro lado (otro usuario, otra pantalla) se ve sin recargar. A lo sumo una
     // relectura por segundo: un pago genera varios cambios seguidos.
@@ -350,9 +398,23 @@ export class CajaVirtualDashboardComponent implements OnInit {
     if (!silenciosa) this.notificacion.openWarn('No se pudieron cargar los saldos de la caja: no se puede ajustar hasta recargar.', 5);
   }
 
+  /**
+   * Orden de las cards de moneda (#540). El central nuevo ya devuelve los saldos ordenados; acá se aplica la misma
+   * regla para que con un central viejo (que los manda sin orden) las cards tampoco salten.
+   */
+  private cargarOrdenes() {
+    if (!this.cajaVirtual?.id) return;
+    this.cajaVirtualService.onGetOrdenes(this.cajaVirtual.id).pipe(untilDestroyed(this)).subscribe(o => {
+      this.monedasOrden = parseListaJson<any>(o.monedasOrden).map(x => Number(x));
+      if (this.saldos?.length) this.construirCards();
+    });
+  }
+
   /** Arma las cards de saldo por moneda con su color estable y el estado de selección. */
   private construirCards() {
-    this.saldoCards = this.saldos.map(s => ({
+    const porId = (a: CajaVirtualSaldoItem, b: CajaVirtualSaldoItem) => Number(a.moneda?.id || 0) - Number(b.moneda?.id || 0);
+    const ordenados = ordenarSegun(this.saldos || [], s => Number(s.moneda?.id), this.monedasOrden, porId);
+    this.saldoCards = ordenados.map(s => ({
       saldo: s,
       color: this.monedaPaleta[(s.moneda?.id || 0) % this.monedaPaleta.length],
       seleccionada: this.monedaSelId != null && this.monedaSelId === s.moneda?.id,
@@ -370,8 +432,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
     if (id == null) return;
     this.monedaSelId = this.monedaSelId === id ? null : id;
     this.saldoCards.forEach(c => c.seleccionada = c.saldo?.moneda?.id === this.monedaSelId);
-    this.pageIndex = 0;
-    this.cargarMovimientos();
+    this.cargarMovimientos(true, true);
   }
 
   /**
@@ -467,8 +528,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
   onFuenteChange(f: { label: string; tipo: 'CAJA' | 'BANCO'; cuentaId: number | null }) {
     this.fuenteSel = f;
     this.setFuenteEsBanco(f.tipo === 'BANCO');
-    this.pageIndex = 0;
-    this.cargarMovimientos();
+    this.cargarMovimientos(true, true);
   }
 
   /** Al pasar de caja a banco (o al revés) el tipo elegido deja de existir: se limpia. */
@@ -488,78 +548,58 @@ export class CajaVirtualDashboardComponent implements OnInit {
     };
   }
 
-  /** `releerFiltros = false`: con los filtros de la última carga (la relectura de fondo). */
-  cargarMovimientos(releerFiltros = true) {
+  /**
+   * `releerFiltros = false`: con los filtros de la última carga (la relectura de fondo). `primeraPagina`: un filtro
+   * nuevo (vuelve a la página 1); si no, se repite la página a la vista.
+   */
+  cargarMovimientos(releerFiltros = true, primeraPagina = false) {
     if (releerFiltros || !this.filtrosAplicados) this.filtrosAplicados = this.leerFiltros();
-    if (this.fuenteEsBanco) { this.cargarMovimientosBancarios(); return; }
-    if (!this.cajaVirtual?.id) return;
-    this.isLoading = true;
+    if (!this.fuenteEsBanco && !this.cajaVirtual?.id) return;
+    if (primeraPagina) this.pag.filtrar();
+    else this.pag.recargar();
+  }
+
+  private consultarMovimientos(page: number, size: number): Observable<PaginaMovimientos | null> {
     const carga = ++this.movimientosCargaId;
     const f = this.filtrosAplicados;
-    this.cajaVirtualService.onGetMovimientosFilter(this.cajaVirtual.id, {
+    if (this.fuenteEsBanco) {
+      const cuentaId = this.fuenteSel.cuentaId;
+      // Sin cuenta elegida no hay qué leer: la tabla del banco queda vacía.
+      if (!cuentaId) return of({ getContent: [], getTotalElements: 0, carga, banco: true });
+      return this.operacionFinancieraService.onGetMovimientosBancarios(cuentaId, page, size, {
+        desde: f.desde, fin: f.fin, tipo: f.tipo, soloActivos: f.soloActivos,
+      }).pipe(
+        // Clonar: Apollo congela los resultados (mismo motivo que toRow).
+        map(res => res == null ? null : {
+          getTotalElements: res.getTotalElements,
+          getContent: (res.getContent || []).map(m => {
+            const row = { ...m, _accion: accionAnularMovimientoBancario(m, this.permisosAnulacionBanco) } as MovimientoBancarioRow;
+            row._detalle = this.detalleBancoDe(row);
+            row._conMenu = !!row._accion.visible || !!row._detalle;
+            return row;
+          }),
+          carga,
+          banco: true,
+        }),
+        catchError(() => of(null))
+      );
+    }
+    return this.cajaVirtualService.onGetMovimientosFilter(this.cajaVirtual.id, {
       desde: f.desde,
       fin: f.fin,
       tipo: f.tipo as CajaVirtualTipoMovimiento,
       monedaId: f.monedaId,
       soloActivos: f.soloActivos,
-    }, this.pageIndex, this.pageSize)
-      .pipe(untilDestroyed(this))
-      .subscribe({
-        next: res => {
-          if (carga !== this.movimientosCargaId) return;
-          this.isLoading = false;
-          // Un resultado vacío sin error tampoco es una lectura: antes dejaba las filas viejas sin avisar.
-          this.movimientosNoCargados = res == null;
-          if (res != null) {
-            this.liberarAnulacionesLeidas(carga);
-            this.selectedPageInfo = res;
-            const rows = (res.getContent || []).map(m => this.toRow(m));
-            this.marcarGruposOperacion(rows);
-            this.dataSource.data = rows;
-          }
-        },
-        error: () => {
-          if (carga !== this.movimientosCargaId) return;
-          this.isLoading = false;
-          this.movimientosNoCargados = true;
-        }
-      });
-  }
-
-  /** Carga los movimientos de la cuenta bancaria seleccionada como fuente. */
-  private cargarMovimientosBancarios() {
-    const cuentaId = this.fuenteSel.cuentaId;
-    if (!cuentaId) {
-      // También cuenta como lectura: una respuesta bancaria anterior todavía en vuelo no debe llenar la tabla.
-      ++this.movimientosCargaId;
-      this.dataSourceBanco.data = [];
-      this.movimientosNoCargados = false;
-      return;
-    }
-    this.isLoading = true;
-    const carga = ++this.movimientosCargaId;
-    const f = this.filtrosAplicados;
-    this.operacionFinancieraService.onGetMovimientosBancarios(cuentaId, this.pageIndex, this.pageSize, {
-      desde: f.desde, fin: f.fin, tipo: f.tipo, soloActivos: f.soloActivos,
-    })
-      .pipe(untilDestroyed(this))
-      .subscribe({
-        next: res => {
-          if (carga !== this.movimientosCargaId) return;
-          this.isLoading = false;
-          this.movimientosNoCargados = res == null;
-          if (res == null) return;
-          // Clonar: Apollo congela los resultados (mismo motivo que toRow).
-          this.dataSourceBanco.data = (res.getContent || []).map(m => (
-            { ...m, _accion: accionAnularMovimientoBancario(m, this.permisosAnulacionBanco) }));
-          this.selectedPageInfo = { getTotalElements: res.getTotalElements };
-        },
-        error: () => {
-          if (carga !== this.movimientosCargaId) return;
-          this.isLoading = false;
-          this.movimientosNoCargados = true;
-        }
-      });
+    }, page, size).pipe(
+      // Un resultado vacío sin error tampoco es una lectura: null es «no se pudo leer».
+      map(res => {
+        if (res == null) return null;
+        const rows = (res.getContent || []).map(m => this.toRow(m));
+        this.marcarGruposOperacion(rows);
+        return { getTotalElements: res.getTotalElements, getContent: rows, carga, banco: false };
+      }),
+      catchError(() => of(null))
+    );
   }
 
   /**
@@ -597,7 +637,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
     // Un pago del motor ofrece su desglose; si no, se cae al registro por origen.
     if (m.esPagoConsolidado && m.referenciaId) {
       row._verOrigen = true;
-      row._origenLabel = 'Ver detalle del pago';
+      row._origenLabel = 'Ver detalle';
       row._origenIcon = 'receipt_long';
     } else {
       row._verOrigen = !!nav && !(this.soloCaja && ORIGENES_SIN_DETALLE_EN_MODO_ACOTADO.includes(m.origenTipo as any));
@@ -637,8 +677,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
   }
 
   aplicarFiltros() {
-    this.pageIndex = 0;
-    this.cargarMovimientos();
+    this.cargarMovimientos(true, true);
   }
 
   limpiarFiltros() {
@@ -647,14 +686,12 @@ export class CajaVirtualDashboardComponent implements OnInit {
     this.tipoControl.setValue(null);
     this.monedaSelId = null;
     this.saldoCards.forEach(c => c.seleccionada = false);
-    this.pageIndex = 0;
-    this.cargarMovimientos();
+    this.cargarMovimientos(true, true);
   }
 
   onToggleVerAnulaciones() {
     this.verAnulaciones = !this.verAnulaciones;
-    this.pageIndex = 0;
-    this.cargarMovimientos();
+    this.cargarMovimientos(true, true);
   }
 
   // ---- Acciones ----
@@ -721,7 +758,9 @@ export class CajaVirtualDashboardComponent implements OnInit {
   }
 
   onOperacionFinanciera() {
-    this.dialog.open(AddOperacionFinancieraDialogComponent, { width: '880px', maxWidth: '95vw', maxHeight: '92vh', data: null })
+    // Con la caja: el diálogo ordena y oculta las operaciones según su configuración y la precarga como origen (#720).
+    this.dialog.open(AddOperacionFinancieraDialogComponent, { width: '880px', maxWidth: '95vw', maxHeight: '92vh',
+      data: { cajaVirtual: this.cajaVirtual } })
       .afterClosed().subscribe(res => { if (res) this.recargar(); });
   }
 
@@ -739,7 +778,8 @@ export class CajaVirtualDashboardComponent implements OnInit {
 
   onConfigurar() {
     this.dialog.open(ConfigurarCajaVirtualDialogComponent, { width: '520px', maxHeight: '90vh', data: { cajaVirtual: this.cajaVirtual } })
-      .afterClosed().subscribe(res => { if (res) { this.cargarConfig(); this.cargarBancos(); } });
+      // La configuración cambia también el orden de las cards de moneda: se releen órdenes y saldos (#540).
+      .afterClosed().subscribe(res => { if (res) { this.cargarConfig(); this.cargarBancos(); this.cargarOrdenes(); this.cargarSaldos(); } });
   }
 
   /**
@@ -762,16 +802,87 @@ export class CajaVirtualDashboardComponent implements OnInit {
       open: () => this.tabService.addTab(new Tab(ListValeComponent, 'Vales', null, null)),
     },
     OPERACION_FINANCIERA: {
-      label: 'Ver operación financiera', icon: 'swap_horiz',
-      open: (row) => {
-        if (!row.referenciaId) return;
-        this.dialog.open(OperacionFinancieraDetalleDialogComponent, {
-          width: '640px', maxWidth: '95vw', maxHeight: '90vh',
-          data: { operacionId: row.referenciaId, puedeGestionar: this.puedeGestionar },
-        }).afterClosed().pipe(untilDestroyed(this)).subscribe(r => { if (r) this.recargar(); });
-      },
+      label: 'Ver detalle', icon: 'swap_horiz',
+      open: (row) => this.abrirDetalleOperacion(row.referenciaId),
+    },
+    // El ingreso más común de la caja (desk #721): el retiro del PDV con lo declarado y lo verificado.
+    RETIRO_CAJA: {
+      label: 'Ver detalle', icon: 'point_of_sale',
+      open: (row) => this.abrirDetalleRetiro(row),
+    },
+    ANULACION: {
+      label: 'Ver detalle', icon: 'info',
+      open: (row) => this.abrirDetalleMovimiento('Anulación', row.descripcion, this.datosMovimientoCaja(row)),
+    },
+    MANUAL: {
+      label: 'Ver detalle', icon: 'info',
+      open: (row) => this.abrirDetalleMovimiento('Movimiento manual', row.descripcion, this.datosMovimientoCaja(row)),
     },
   };
+
+  private abrirDetalleOperacion(operacionId: number) {
+    if (!operacionId) return;
+    this.dialog.open(OperacionFinancieraDetalleDialogComponent, {
+      width: '640px', maxWidth: '95vw', maxHeight: '90vh',
+      data: { operacionId, puedeGestionar: this.puedeGestionar },
+    }).afterClosed().pipe(untilDestroyed(this)).subscribe(r => { if (r) this.recargar(); });
+  }
+
+  /** El id del retiro no es global (cada filial numera desde 1): sin la sucursal no se encuentra. */
+  private abrirDetalleRetiro(row: MovimientoRow) {
+    const retiroId = row.origenId || row.referenciaId;
+    if (!retiroId || row.origenSucursalId == null) {
+      this.notificacion.openWarn('Este ingreso no registra de qué sucursal vino el retiro: no se puede abrir su detalle.', 5);
+      return;
+    }
+    const data: DetalleRetiroDialogData = {
+      retiroId, sucursalId: row.origenSucursalId, descripcion: row.descripcion,
+      conVerificacion: !this.soloCaja && !this.operaAcotado,
+    };
+    this.dialog.open(DetalleRetiroDialogComponent, { width: '65vw', maxWidth: '95vw', maxHeight: '70vh', data });
+  }
+
+  private abrirDetalleMovimiento(titulo: string, subtitulo: string, datos: DatoDetalle[]) {
+    const data: DetalleMovimientoDialogData = { titulo, subtitulo, datos };
+    this.dialog.open(DetalleMovimientoDialogComponent, { width: '520px', maxWidth: '95vw', maxHeight: '70vh', data });
+  }
+
+  private datosMovimientoCaja(row: MovimientoRow): DatoDetalle[] {
+    return [
+      { etiqueta: 'Tipo', valor: row._label || String(row.tipoMovimiento || '') },
+      { etiqueta: 'Monto', valor: `${row.moneda?.simbolo || ''} ${(row.cantidad ?? 0).toLocaleString('es-PY')}` },
+      { etiqueta: 'Usuario', valor: row.usuario?.persona?.nombre || '—' },
+      { etiqueta: 'Fecha', valor: fechaHora(row.creadoEn) },
+      { etiqueta: 'Estado', valor: row.activo === false ? 'Anulado' : 'Activo' },
+    ];
+  }
+
+  /**
+   * «Ver detalle» de una fila de banco, por origen (desk #721). Lo mismo que la tabla de caja: operación financiera,
+   * evento de pago, cheque suelto; el resto (manual, anulación, acreditación) abre un detalle simple.
+   */
+  private detalleBancoDe(m: MovimientoBancarioRow): ((row: MovimientoBancarioRow) => void) | null {
+    if (m.origenTipo === 'OPERACION_FINANCIERA' && m.origenId) return r => this.abrirDetalleOperacion(r.origenId);
+    if (m.pagoId) {
+      return r => {
+        const data: DetallePagoDialogData = { pagoId: r.pagoId, descripcion: r.descripcion };
+        this.dialog.open(DetallePagoDialogComponent, { width: '65vw', maxWidth: '95vw', height: '70vh', data });
+      };
+    }
+    if (m.origenTipo === 'CHEQUE') return () => this.tabService.addTab(new Tab(ChequesDashboardComponent, 'Cheques', null, null));
+    const titulo = m.origenTipo === 'ANULACION' ? 'Anulación' : 'Movimiento bancario';
+    return r => this.abrirDetalleMovimiento(titulo, r.descripcion, [
+      { etiqueta: 'Tipo', valor: String(r.tipoMovimiento || '') },
+      { etiqueta: 'Monto', valor: (r.monto ?? 0).toLocaleString('es-PY') },
+      { etiqueta: 'Usuario', valor: r.usuario?.persona?.nombre || '—' },
+      { etiqueta: 'Fecha', valor: fechaHora(r.creadoEn) },
+      { etiqueta: 'Estado', valor: r.anulado ? 'Anulado' : 'Activo' },
+    ]);
+  }
+
+  onVerDetalleBanco(row: MovimientoBancarioRow) {
+    row._detalle?.(row);
+  }
 
 
   /**
@@ -789,6 +900,11 @@ export class CajaVirtualDashboardComponent implements OnInit {
     });
   }
 
+  /** Doble clic en una fila de caja: abre su detalle, si tiene. */
+  onDobleClicCaja(row: MovimientoRow) {
+    if (row._verOrigen) this.irAlOrigen(row);
+  }
+
   irAlOrigen(row: MovimientoRow) {
     if (row.esPagoConsolidado && row.referenciaId) return this.abrirDetallePago(row);
     this.origenNav[row.origenTipo as any]?.open(row);
@@ -797,6 +913,8 @@ export class CajaVirtualDashboardComponent implements OnInit {
   private esAnulable(m: MovimientoCajaVirtual): boolean {
     // Deshacer la acreditación de un retiro anula su verificación, que no entra en el rol acotado.
     if (this.operaAcotado && m.origenTipo === 'RETIRO_CAJA') return false;
+    // Una caja sin retiro la carga y la anula solo TESORERIA GESTIONAR: es plata sin declaración del PDV.
+    if (this.operaAcotado && m.origenTipo === 'CAJA_SIN_RETIRO') return false;
     return this.puedeOperar
       && m.tipoMovimiento !== CajaVirtualTipoMovimiento.AJUSTE
       && m.activo !== false
@@ -822,6 +940,8 @@ export class CajaVirtualDashboardComponent implements OnInit {
    */
   private claveAnulacion(m: MovimientoCajaVirtual): string {
     if (m.origenTipo === 'RETIRO_CAJA' && m.origenId && m.origenSucursalId) return `RETIRO:${m.origenId}:${m.origenSucursalId}`;
+    // El central anula todas las monedas del ingreso juntas.
+    if (m.origenTipo === 'CAJA_SIN_RETIRO' && m.origenId && m.origenSucursalId) return `CAJA_SIN_RETIRO:${m.origenId}:${m.origenSucursalId}`;
     if (m.esPagoConsolidado && m.referenciaId) return `PAGO:${m.referenciaId}`;
     if (m.origenTipo === 'OPERACION_FINANCIERA' && m.referenciaId) return `OPERACION:${m.referenciaId}`;
     const entradaVariaId = this.entradaVariaIdDe(m);
@@ -869,8 +989,15 @@ export class CajaVirtualDashboardComponent implements OnInit {
         || mov.tipoMovimiento === CajaVirtualTipoMovimiento.TRANSFERENCIA_SALIDA)
       && (!mov.origenTipo || mov.origenTipo === 'MANUAL');
 
+    const esCajaSinRetiro = mov.origenTipo === 'CAJA_SIN_RETIRO';
+
     let titulo: string, mensaje: string, exito: string;
-    if (esRetiro) {
+    if (esCajaSinRetiro) {
+      // Va por anularMovimientoCajaVirtual (la rama de abajo): el central revierte todas las monedas.
+      titulo = 'Anular ingreso de caja sin retiro';
+      mensaje = `¿Anular el ingreso de la caja #${mov.origenId}? Se revierten todas sus monedas y la caja vuelve a quedar para cargar.`;
+      exito = 'Ingreso de caja sin retiro anulado';
+    } else if (esRetiro) {
       titulo = 'Anular verificación del retiro';
       mensaje = `¿Deshacer la verificación del retiro #${mov.origenId}? Se revierte lo acreditado, el retiro vuelve a quedar pendiente y se cierra el caso abierto.`;
       exito = 'Verificación anulada';
@@ -898,8 +1025,15 @@ export class CajaVirtualDashboardComponent implements OnInit {
 
     this.dialogosService.confirm(
       titulo, mensaje, mov.descripcion || null, null, true, 'Sí, anular', 'No'
-    ).pipe(untilDestroyed(this)).subscribe(res => {
-      if (res !== true || this.anulacionesPendientes.has(clave)) return;
+    ).pipe(
+      // Los cheques del pago se anulan con él: su motivo de la lista se pide acá (#807). null = no se anula nada.
+      switchMap(res => res !== true ? of(null)
+        : esPagoCpp ? this.chequeAnulacion.motivoParaChequesDe({ pagoId: mov.referenciaId },
+            'Se anulan con el pago #' + mov.referenciaId + '.')
+          : of<MotivoCheques>({ anulacion: null, cheques: [] })),
+      untilDestroyed(this),
+    ).subscribe((motivoCheques: MotivoCheques | null) => {
+      if (!motivoCheques || this.anulacionesPendientes.has(clave)) return;
       this.anulacionesPendientes.set(clave, null);
       this.actualizarAnulables();
       // Con cualquier resultado se relee la caja (movimientos y saldos): si se anuló hay que mostrarlo, un
@@ -923,7 +1057,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
               ? yaAvisado(this.retiroVerificacionService.onAnular(v.id, undefined, sinExitoGenerico))
               : throwError(() => new Error('No se encontró la verificación de este retiro'))))
         : esPagoCpp
-          ? this.pagarComprasService.onAnularPago(mov.referenciaId)
+          ? this.pagarComprasService.onAnularPago(mov.referenciaId, undefined, motivoCheques.anulacion)
           : esOpFinanciera
             ? yaAvisado(this.operacionFinancieraService.onAnular(mov.referenciaId, undefined, sinExitoGenerico))
             : entradaVariaId
@@ -933,6 +1067,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
         next: r => {
           if (r != null) {
             this.notificacion.notification$.next({ texto: exito, color: NotificacionColor.success, duracion: 3 });
+            this.chequeAnulacion.imprimirComprobantes(motivoCheques.cheques);
           } else {
             // Ni error ni resultado: nadie avisó y no se sabe si se anuló.
             this.notificacion.openWarn(SIN_CONFIRMAR_ANULACION, 6);
@@ -971,9 +1106,4 @@ export class CajaVirtualDashboardComponent implements OnInit {
       });
   }
 
-  handlePageEvent(e: PageEvent) {
-    this.pageIndex = e.pageIndex;
-    this.pageSize = e.pageSize;
-    this.cargarMovimientos();
-  }
 }

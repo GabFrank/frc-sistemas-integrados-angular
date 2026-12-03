@@ -14,7 +14,7 @@ import { TicketEscposCentralGQL } from "./graphql/ticketEscposCentral";
 export type TicketEscposTipo = "VENTA" | "FACTURA" | "BALANCE" | "GASTO" | "RETIRO" | "DELIVERY" | "SORTEO";
 
 /** Qué comprobante genera el central (enum TicketEscposTipo del central). */
-export type TicketEscposCentralTipo = "FACTURA" | "BALANCE";
+export type TicketEscposCentralTipo = "FACTURA" | "BALANCE" | "VENTA";
 
 /**
  * Impresión del POS desde esta PC ("Imprimir desde esta PC" en Configuración).
@@ -25,7 +25,7 @@ export type TicketEscposCentralTipo = "FACTURA" | "BALANCE";
  *
  * Contra la filial (`servidor === false`) cubre todo el POS (`porCliente`, `imprimirTicket`).
  * Contra el central solo lo que tiene su consulta ahí (`imprimirTicketCentral`: factura de la lista
- * de facturas y cierre de caja); el resto del central sigue imprimiendo por servidor.
+ * de facturas, cierre de caja y venta de la lista de ventas de la caja); el resto del central sigue imprimiendo por servidor.
  * Ver docs/impresion-pos-desde-cliente.md.
  *
  * Imprimir nunca rompe la operación: si falla, lo que se guardó ya está guardado y se avisa con un

@@ -7,7 +7,7 @@ import {
   NotificacionSnackbarService,
 } from "../../../notificacion-snackbar.service";
 import { SaveRetiroGQL } from "./graphql/saveRetiro";
-import { Retiro, RetiroIngresado } from "./retiro.model";
+import { CajaSinRetiro, Retiro, RetiroIngresado } from "./retiro.model";
 
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { CargandoDialogService } from "../../../shared/components/cargando-dialog/cargando-dialog.service";
@@ -20,6 +20,7 @@ import { FilterRetirosGQL } from "./graphql/filterRetiros";
 import { RetirosFlotantesDeCajaGQL, RetirosFlotantesGQL, RetirosIngresadosDeCajaGQL } from "./graphql/retirosFlotantes";
 import { IngresarRetiroACajaMayorGQL } from "./graphql/ingresarRetiroACajaMayor";
 import { CancelarRetiroGQL } from "./graphql/cancelarRetiro";
+import { CajasSinRetiroGQL, IngresarCajaSinRetiroGQL } from "./graphql/cajaSinRetiro";
 import { Tab } from "../../../layouts/tab/tab.model";
 import { PageInfo } from "../../../app.component";
 import { ConfiguracionService } from "../../../shared/services/configuracion.service";
@@ -47,7 +48,9 @@ export class RetiroService {
     private cancelarRetiro: CancelarRetiroGQL,
     private configService: ConfiguracionService,
     private saveRetiroCliente: SaveRetiroClienteGQL,
-    private impresionPos: ImpresionPosService
+    private impresionPos: ImpresionPosService,
+    private cajasSinRetiroGQL: CajasSinRetiroGQL,
+    private ingresarCajaSinRetiroGQL: IngresarCajaSinRetiroGQL
   ) { }
 
   /**
@@ -89,6 +92,20 @@ export class RetiroService {
     return this.crudService.onCustomQuery(this.retirosIngresadosDeCajaGQL,
       { cajaId, sucId: sucId ?? null, cajaVirtualDestinoId: cajaVirtualDestinoId ?? null }, true,
       LECTURA_ESTRICTA, true, { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true, sinAviso: true });
+  }
+
+  /** Mismo contexto que onGetIngresadosDeCaja: es una ayuda del diálogo y un error no avisa. */
+  onGetCajasSinRetiro(cajaId: number, sucId?: number, cajaVirtualDestinoId?: number): Observable<CajaSinRetiro[]> {
+    return this.crudService.onCustomQuery(this.cajasSinRetiroGQL,
+      { cajaId, sucId: sucId ?? null, cajaVirtualDestinoId: cajaVirtualDestinoId ?? null }, true,
+      LECTURA_ESTRICTA, true, { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true, sinAviso: true });
+  }
+
+  /** Ingresa a la caja mayor el efectivo de una caja cerrada sin retiros. El rechazo del central lo avisa onSaveCustom. */
+  onIngresarCajaSinRetiro(cajaId: number, sucId: number, cajaVirtualId: number,
+                          montos: { monedaId: number; monto: number }[], observacion: string | null): Observable<boolean> {
+    return this.crudService.onSaveCustom(this.ingresarCajaSinRetiroGQL,
+      { cajaId, sucId, cajaVirtualId, montos, observacion }, true, { avisarExito: false });
   }
 
   // servidor = true: la mutation vive en el central, igual que la lista que se

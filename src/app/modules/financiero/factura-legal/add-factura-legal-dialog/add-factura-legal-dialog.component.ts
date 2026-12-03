@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  HostListener,
   Inject,
   OnInit,
   ViewChild,
@@ -15,6 +16,7 @@ import {
 import { MatSelect } from "@angular/material/select";
 import { MatTableDataSource } from "@angular/material/table";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
+import { itemsBloqueados, mensajeBloqueo } from "../../../pdv/comercial/venta-touch/precio-reservado";
 import { Observable, Subject, of } from "rxjs";
 import { map, switchMap } from "rxjs/operators";
 import { MainService } from "../../../../main.service";
@@ -54,6 +56,14 @@ import { MonedaService } from "../../moneda/moneda.service";
 import { MonedaModuloService } from "../../../../shared/services/moneda-modulo.service";
 import { CambioService } from "../../cambio/cambio.service";
 import { Cambio } from "../../cambio/cambio.model";
+import { Pais } from "../../../general/pais/pais.model";
+import { BuscadorService } from "../../../../shared/services/buscador.service";
+import { ConfiguracionCobroService } from "../../configuracion-cobro/configuracion-cobro.service";
+import {
+  ConfiguracionCobro,
+  mensajeTopeDescuento,
+  topeDescuento,
+} from "../../configuracion-cobro/configuracion-cobro.model";
 
 export interface FacturaLegalData {
   venta?: Venta;
@@ -69,7 +79,24 @@ export interface FacturaLegalData {
   monedaFacturacion?: Moneda;
   /** Unidades de la moneda de la empresa por 1 unidad de `monedaFacturacion`. */
   tipoCambioFacturacion?: number;
+  /**
+   * Solo desde el cobro: F9 (o el botón «Descuento (F9)») cierra sin emitir con `{ pedirDescuento: true, cliente }`
+   * para que el cobro aplique el descuento con el tope del cliente elegido.
+   */
+  permitirDescuento?: boolean;
+  /** `false`: falta saldo en el cobro; el diálogo solo sirve para elegir el cliente y pedir el descuento. Sin definir = true. */
+  puedeEmitir?: boolean;
+  /** Cliente ya elegido en el cobro: el diálogo arranca con él cargado, como si se hubiera buscado su RUC. */
+  clientePrecargado?: Cliente;
+  /**
+   * La parte F9 de `descuento` (sin los descuentos por producto), en la moneda de la empresa. Viaja al filial. Solo
+   * llega si es > 0; sin definir = 0.
+   */
+  descuentoCobro?: number;
 }
+
+/** Tolerancia del tope de descuento al emitir, la misma del filial: 1 unidad de la moneda de la empresa. */
+const TOLERANCIA_TOPE_CENTESIMOS = 100;
 
 @UntilDestroy()
 @Component({
@@ -135,6 +162,19 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
   // Totales calculados por moneda
   totalFinalEnMoneda: number = 0;
 
+  // Pais del cliente, solo contra el filial (#134). Se muestra PARAGUAY sin elegir pero no se manda: el filial carga
+  // el pais solo si la persona no tiene, y mandarlo siempre dejaria a todo cliente nuevo fijo como paraguayo.
+  // shortcut: no se precarga al encontrar el cliente (la query detallada tambien va al central, que no tiene pais).
+  selectedPais: Pais = null;
+  esExtranjero = false;
+  // Solo si el filial factura electrónico: en papel el país no cambia nada. Sin respuesta (filial viejo), oculto.
+  mostrarPais = false;
+
+  // Descuento desde el cobro (tope por cliente). Se copian de `data` en ngOnInit para no evaluar en el template.
+  permitirDescuento = false;
+  puedeEmitir = true;
+  configCobro: ConfiguracionCobro = null;
+
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: FacturaLegalData,
     private matDialogRef: MatDialogRef<AddFacturaLegalDialogComponent>,
@@ -152,8 +192,32 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
     private monedaService: MonedaService,
     private cambioService: CambioService,
     private mainService: MainService,
-    private monedaModulo: MonedaModuloService
+    private monedaModulo: MonedaModuloService,
+    private buscador: BuscadorService,
+    private configuracionCobroService: ConfiguracionCobroService
   ) {}
+
+  @HostListener("document:keydown", ["$event"])
+  onKeydownHandler(event: KeyboardEvent) {
+    if (event?.key !== "F9" || !this.permitirDescuento || this.guardando) return;
+    // Con otro diálogo abierto encima (búsqueda, ítem, confirmación) la tecla es de ese diálogo.
+    const abiertos = this.matDialog?.openDialogs;
+    if (abiertos?.length > 0 && abiertos[abiertos.length - 1] !== this.matDialogRef) return;
+    event.preventDefault();
+    this.onPedirDescuento();
+  }
+
+  /** F9 / «Descuento (F9)»: cierra sin emitir para que el cobro aplique el descuento con el tope de este cliente. */
+  onPedirDescuento() {
+    if (!this.permitirDescuento || this.guardando) return;
+    if (this.selectedCliente?.id == null) {
+      this.notificacionService.openWarn(
+        "Busque y seleccione un cliente guardado para aplicar su descuento."
+      );
+      return;
+    }
+    this.matDialogRef.close({ pedirDescuento: true, cliente: this.selectedCliente });
+  }
   ngAfterViewInit(): void {
     setTimeout(() => {
       if (this.isServidor && this.sucursalSelect) {
@@ -181,8 +245,33 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
     
     // Detectar modo filial
     this.isServidor = this.data?.isServidor === true;
+    this.permitirDescuento = this.data?.permitirDescuento === true;
+    this.puedeEmitir = this.data?.puedeEmitir !== false;
+    if (this.data?.permitirDescuento === true || this.data?.descuentoCobro > 0) {
+      // El tope global; si falla queda null y solo cuenta el tope propio del cliente.
+      this.configuracionCobroService
+        .onGetConfiguracionPdv()
+        .pipe(untilDestroyed(this))
+        .subscribe({
+          next: (config) => (this.configCobro = config ?? null),
+          error: () => (this.configCobro = null),
+        });
+    }
+    if (!this.isServidor) {
+      this.facturaService
+        .onGetFacturaElectronicaHabilitada()
+        .pipe(untilDestroyed(this))
+        .subscribe({
+          next: (res) => (this.mostrarPais = res === true),
+          error: () => (this.mostrarPais = false),
+        });
+    }
     
     this.cargarDatos();
+
+    if (this.data?.clientePrecargado != null) {
+      this.precargarCliente(this.data.clientePrecargado);
+    }
     
     // Si es modo filial, cargar datos adicionales
     if (this.isServidor) {
@@ -241,6 +330,15 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
     }
   }
   
+  /** El cliente que ya eligió el cobro: se carga como si se hubiera buscado su RUC. */
+  precargarCliente(cliente: Cliente) {
+    const documento = ((cliente?.persona?.documento ?? cliente?.documento ?? "") + "")
+      .trim()
+      .split("-")[0];
+    if (documento) this.rucControl.setValue(documento);
+    this.setCliente(cliente);
+  }
+
   cargarDatosFilial() {
     // Cargar sucursales activas
     // this.sucursalService.onGetAllSucursalesByActive(true, true)
@@ -711,6 +809,26 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
       // mientras la primera solicitud todavía está en curso.
       return;
     }
+    if (!this.puedeEmitir) {
+      // Falta saldo en el cobro: el diálogo solo sirve para elegir el cliente y pedir el descuento (F9).
+      return;
+    }
+    if (this.data?.descuentoCobro > 0) {
+      // El cliente pudo cambiar entre el F9 y la emisión: el descuento del cobro tiene que entrar en el tope del
+      // cliente elegido ahora. Base: el total sin descontar, la suma de los ítems (la misma que emite y que valida el
+      // filial como totalFinal + descuento), no el `venta.totalGs` con que arrancó el control.
+      this.calcularTotal();
+      const totalBruto = this.totalFinalControl.value || 0;
+      // Con la tolerancia del filial (1 unidad de la moneda de la empresa): con otra moneda del PDV el redondeo por
+      // ítem puede dejar el descuento al máximo apenas arriba del tope recalculado acá.
+      const tope = topeDescuento(totalBruto, this.configCobro, this.selectedCliente);
+      if (tope != null && Math.round(this.data.descuentoCobro * 100) > Math.round(tope * 100) + TOLERANCIA_TOPE_CENTESIMOS) {
+        this.notificacionService.openWarn(
+          mensajeTopeDescuento(this.configCobro, this.selectedCliente)
+        );
+        return;
+      }
+    }
     this.guardando = true;
     // Antes de emitir, avisar si ya se generó una factura casi idéntica en este turno
     // de caja. Va acá y no después de guardar porque emitir imprime y consume un
@@ -864,6 +982,24 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
     this.tributaControl.setValue(true);
     this.emailControl.setValue(null);
     this.emailControl.disable();
+    this.setPais(null);
+  }
+
+  onBuscarPais() {
+    this.buscador
+      .abrir("pais", { servidor: false })
+      .pipe(untilDestroyed(this))
+      .subscribe((pais: Pais) => {
+        if (pais != null) this.setPais(pais);
+      });
+  }
+
+  /** El filial factura B2F a un extranjero (#134): admite pasaporte con letras y no lleva RUC. */
+  setPais(pais: Pais) {
+    this.selectedPais = pais;
+    const codigo = pais?.codigo?.trim().toUpperCase();
+    this.esExtranjero = codigo != null && codigo !== "PY" && codigo !== "PRY";
+    if (this.esExtranjero) this.tributaControl.setValue(false);
   }
 
   onRucEnter(event: Event) {
@@ -908,6 +1044,13 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
   }
 
   onSaveFactura(deseaImprimir: boolean = false) {
+    // Precio reservado para clientes (SPEC-PRECIO-RESERVADO-CLIENTE): se avisa ANTES de emitir. Después la venta no se
+    // guardaría (la filial la rechaza) y quedaría una factura emitida sin venta.
+    const reservados = itemsBloqueados(this.data?.ventaItemList, this.selectedCliente?.id);
+    if (reservados.length > 0) {
+      this.notificacionService.openWarn(mensajeBloqueo(reservados), 8);
+      return;
+    }
     let factura = new FacturaLegal();
     factura.credito = this.creditoControl.value;
     factura.direccion = this.direccionControl.value;
@@ -917,6 +1060,8 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
     factura.ruc = this.rucControl.value;
     factura.caja = this.cajaService?.selectedCaja;
     factura.descuento = this.data?.descuento || 0;
+    // Solo desde el cobro: sin el dato no viaja (el central no conoce el campo)
+    if (this.data?.descuentoCobro > 0) factura.descuentoCobro = this.data.descuentoCobro;
     // Solo la venta de un delivery trae id: el filial liga la factura y rechaza otra si ya tiene una (#221)
     factura.venta = this.data?.venta;
 
@@ -941,6 +1086,10 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
       factura.tipoCambio = this.tipoCambioControl.value;
     }
     
+    if (!this.isServidor && this.mostrarPais && this.selectedPais != null) {
+      factura.paisId = this.selectedPais.id;
+    }
+
     // Preparar datos del cliente para enviar al backend (el backend manejará creación/actualización)
     if (this.selectedCliente?.id != null) {
       // Cliente existente con ID

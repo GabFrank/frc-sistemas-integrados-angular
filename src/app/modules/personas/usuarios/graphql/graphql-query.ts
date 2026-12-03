@@ -27,7 +27,6 @@ export const usuariosSearch = gql`
         id
         nombre
         imagenes
-        embeddingFacial
       }
       creadoEn
       usuario {
@@ -131,7 +130,6 @@ export const usuarioPorPersonaIdQuery = gql`
         id
         nombre
         imagenes
-        embeddingFacial
       }
       creadoEn
       usuario {
@@ -169,7 +167,6 @@ export const saveUsuario = gql`
         id
         nombre
         imagenes
-        embeddingFacial
       }
       creadoEn
       usuario {
@@ -276,6 +273,25 @@ export const getUsuarioImagesQuery = gql`
   }
 `;
 
+/**
+ * Un usuario por id con lo justo para mostrarlo en un buscador (id, nickname y nombre). Sin `imagenes` ni
+ * `embeddingFacial`, que pesan: es la busqueda por id del campo rapido de usuario (#802).
+ */
+export const usuarioSimpleQuery = gql`
+  query ($id: ID!) {
+    data: usuario(id: $id) {
+      id
+      nickname
+      activo
+      persona {
+        id
+        nombre
+        documento
+      }
+    }
+  }
+`;
+
 export const usuariosSearchPaginated = gql`
   query ($texto: String, $page: Int, $size: Int) {
     data: usuarioSearchPaginated(texto: $texto, page: $page, size: $size) {
@@ -308,6 +324,35 @@ export const usuariosSearchPaginated = gql`
 export const usuariosSearchPaginatedPorRoles = gql`
   query ($texto: String, $page: Int, $size: Int, $roleIds: [ID]) {
     data: usuarioSearchPaginatedPorRoles(texto: $texto, page: $page, size: $size, roleIds: $roleIds) {
+      getTotalPages
+      getTotalElements
+      getNumberOfElements
+      isFirst
+      isLast
+      hasNext
+      hasPrevious
+      getContent {
+        id
+        nickname
+        activo
+        creadoEn
+        persona {
+          id
+          nombre
+          telefono
+          documento
+          imagenes
+        }
+      }
+    }
+  }
+`;
+
+// Solo se usa al filtrar por estado (activo true/false): con "Todos" van las queries de siempre,
+// que existen tambien en centrales que todavia no tienen esta.
+export const usuariosSearchPaginatedConFiltros = gql`
+  query ($texto: String, $page: Int, $size: Int, $roleIds: [ID], $activo: Boolean) {
+    data: usuarioSearchPaginatedConFiltros(texto: $texto, page: $page, size: $size, roleIds: $roleIds, activo: $activo) {
       getTotalPages
       getTotalElements
       getNumberOfElements

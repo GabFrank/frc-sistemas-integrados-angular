@@ -196,23 +196,34 @@ const chequeDashboardFields = `
   concepto
   estado
   motivoAnulacion
+  motivoAnulacionTipo
+  observacionAnulacion
+  fechaAnulacion
   moneda { id simbolo denominacion }
   cuentaBancaria { id numero banco { id nombre } }
   chequera { id nombre }
   pagoDetalleCuota { id }
+  creadoEn
+  usuario { id persona { nombre } }
+  proveedor { id persona { id nombre } }
+  pagoId
 `;
 
 export const chequesDashboardQuery = gql`
-  query chequesDashboard($desde: String!, $hasta: String!, $cuentaBancariaId: ID, $chequeraId: ID, $estado: EstadoCheque) {
-    data: chequesDashboard(desde: $desde, hasta: $hasta, cuentaBancariaId: $cuentaBancariaId, chequeraId: $chequeraId, estado: $estado) {
+  query chequesDashboard($desde: String!, $hasta: String!, $cuentaBancariaId: ID, $chequeraId: ID, $estado: EstadoCheque,
+                         $tipoFecha: String, $estados: [EstadoCheque], $texto: String, $proveedorId: ID) {
+    data: chequesDashboard(desde: $desde, hasta: $hasta, cuentaBancariaId: $cuentaBancariaId, chequeraId: $chequeraId,
+                           estado: $estado, tipoFecha: $tipoFecha, estados: $estados, texto: $texto, proveedorId: $proveedorId) {
       ${chequeDashboardFields}
     }
   }
 `;
 
 export const chequesResumenPorDiaQuery = gql`
-  query chequesResumenPorDia($desde: String!, $hasta: String!, $cuentaBancariaId: ID, $chequeraId: ID, $estado: EstadoCheque) {
-    data: chequesResumenPorDia(desde: $desde, hasta: $hasta, cuentaBancariaId: $cuentaBancariaId, chequeraId: $chequeraId, estado: $estado) {
+  query chequesResumenPorDia($desde: String!, $hasta: String!, $cuentaBancariaId: ID, $chequeraId: ID, $estado: EstadoCheque,
+                             $tipoFecha: String, $estados: [EstadoCheque], $texto: String, $proveedorId: ID) {
+    data: chequesResumenPorDia(desde: $desde, hasta: $hasta, cuentaBancariaId: $cuentaBancariaId, chequeraId: $chequeraId,
+                               estado: $estado, tipoFecha: $tipoFecha, estados: $estados, texto: $texto, proveedorId: $proveedorId) {
       fecha
       total
       cantidad
@@ -227,7 +238,7 @@ export const chequesSaldosPorChequeraQuery = gql`
       saldoCuenta
       saldoReservado
       hojasDisponibles
-      chequera { id nombre siguienteNumero rangoHasta }
+      chequera { id nombre siguienteNumero rangoHasta estado }
       cuentaBancaria { id numero banco { id nombre } moneda { id simbolo } }
     }
   }
@@ -242,9 +253,32 @@ export const cobrarChequeMutation = gql`
 `;
 
 export const anularChequeMutation = gql`
-  mutation anularCheque($chequeId: ID!, $motivo: String) {
-    data: anularCheque(chequeId: $chequeId, motivo: $motivo) {
+  mutation anularCheque($chequeId: ID!, $motivo: String, $anulacionCheque: AnulacionChequeInput) {
+    data: anularCheque(chequeId: $chequeId, motivo: $motivo, anulacionCheque: $anulacionCheque) {
       ${chequeDashboardFields}
+    }
+  }
+`;
+
+/** Comprobante térmico (base64 ESC/POS) de un cheque anulado (#807). */
+export const imprimirChequeAnuladoQuery = gql`
+  query imprimirChequeAnulado($chequeId: ID!, $anchoMm: Int) {
+    data: imprimirChequeAnulado(chequeId: $chequeId, anchoMm: $anchoMm)
+  }
+`;
+
+/** Los cheques que anula la anulación de un pago, una liquidación o un finiquito (#807). */
+export const chequesAAnularQuery = gql`
+  query chequesAAnular($pagoId: ID, $liquidacionId: ID, $liquidacionFinalId: ID) {
+    data: chequesAAnular(pagoId: $pagoId, liquidacionId: $liquidacionId, liquidacionFinalId: $liquidacionFinalId) {
+      id
+      numero
+      total
+      diferido
+      estado
+      beneficiario
+      moneda { id simbolo }
+      cuentaBancaria { id numero banco { id nombre } }
     }
   }
 `;
@@ -256,3 +290,19 @@ export const emitirChequeMutation = gql`
     }
   }
 `; 
+/**
+ * N cheques de una chequera en una sola operación (central #601): todos o ninguno, con una clave para el lote. Lo usa
+ * Emitir cheque también para uno solo.
+ */
+export const emitirChequesMutation = gql`
+  mutation emitirCheques($chequeraId: Int!, $cheques: [CuotaChequeInput!]!, $diferido: Boolean!, $nominal: Boolean,
+                         $beneficiario: String, $proveedorId: Int, $fechaEmision: String, $concepto: String,
+                         $claveIdempotencia: String) {
+    data: emitirCheques(chequeraId: $chequeraId, cheques: $cheques, diferido: $diferido, nominal: $nominal,
+                        beneficiario: $beneficiario, proveedorId: $proveedorId, fechaEmision: $fechaEmision,
+                        concepto: $concepto, claveIdempotencia: $claveIdempotencia) {
+      ${chequeDashboardFields}
+      avisoFondos
+    }
+  }
+`;

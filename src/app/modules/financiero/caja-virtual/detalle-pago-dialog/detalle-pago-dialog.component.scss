@@ -54,7 +54,7 @@
 .dp-chip {
   padding: 3px 10px;
   border-radius: 12px;
-  background: #424242;
+  background: var(--frc-superficie-elevada);
   font-size: 0.8em;
 
   &.dp-total { font-weight: 600; }

@@ -112,7 +112,7 @@
     border: 1px dashed var(--g-border);
     border-radius: 10px;
     padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.015);
+    background: rgba(var(--frc-tinta), 0.015);
   }
 
   .gb-ctrl {

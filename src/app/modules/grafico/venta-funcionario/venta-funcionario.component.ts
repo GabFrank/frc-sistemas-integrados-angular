@@ -1,3 +1,4 @@
+import { UsuariosResumenGQL } from '../../personas/usuarios/graphql/consultasResumen';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -63,6 +64,7 @@ import { switchMapSinCortar } from '../../../commons/core/utils/rxjsUtils';
   },
 })
 export class VentaFuncionarioComponent implements OnInit {
+  private usuariosResumenGQL = inject(UsuariosResumenGQL);
   @Input() data: Tab;
 
   modoExterno = false;
@@ -150,7 +152,8 @@ export class VentaFuncionarioComponent implements OnInit {
   buscarFuncionario(): void {
     const dialogData: SearchListtDialogData = {
       titulo: "Buscar Funcionario",
-      query: this.usuarioSearchGQL,
+      query: this.usuariosResumenGQL,
+      queryAnterior: this.usuarioSearchGQL,
       tableData: [
         { id: "id", nombre: "ID", width: "50px" },
         { id: "nombre", nombre: "Nombre", nested: true, nestedId: "persona" },

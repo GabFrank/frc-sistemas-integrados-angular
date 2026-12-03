@@ -19,10 +19,7 @@ import { BuscarLoteComponent } from './lote/buscar-lote/buscar-lote.component';
 import { ListProductoRechazadoComponent } from './producto-rechazado/list-producto-rechazado/list-producto-rechazado.component';
 import { PendientesLoteComponent } from './lote/pendientes-lote/pendientes-lote.component';
 import { CompletarLotePendienteDialogComponent } from './lote/pendientes-lote/completar-lote-pendiente-dialog.component';
-import { EditNecesidadComponent } from './necesidad/edit-necesidad/edit-necesidad.component';
-import { ListNecesidadComponent } from './necesidad/list-necesidad/list-necesidad.component';
 
-import { AdicionarProgramarPrecioDialogComponent } from './precio/programar-precio/adicionar-programar-precio-dialog/adicionar-programar-precio-dialog.component';
 import { SalidaDialogComponent } from './salida/salida-dialog/salida-dialog.component';
 import { CreateItemDialogComponent } from './transferencia/create-item-dialog/create-item-dialog.component';
 import { EditTransferenciaComponent } from './transferencia/edit-transferencia/edit-transferencia.component';
@@ -33,7 +30,6 @@ import { SeleccionarSucursalDialogComponent } from './transferencia/seleccionar-
 import { TransferenciaComponent } from './transferencia/transferencia.component';
 import { ListVentaComponent } from './venta/list-venta/list-venta.component';
 import { LucroPorProductoComponent } from './venta/reportes/lucro-por-producto/lucro-por-producto.component';
-import { VentaPorPeriodoComponent } from './venta/reportes/venta-por-periodo/venta-por-periodo.component';
 import { UltimasVentasDialogComponent } from './venta/ultimas-ventas-dialog/ultimas-ventas-dialog.component';
 import { FlexLayoutModule } from 'ngx-flexible-layout';
 import { CompraDashboardComponent } from './compra/compra-dashboard/compra-dashboard.component';
@@ -105,8 +101,6 @@ import { MascaraFechaDirective } from "../../shared/directives/mascara-fecha.dir
     SorteoDialogComponent,
     SorteoParticipacionesDialogComponent,
     ListCompraComponent,
-    ListNecesidadComponent,
-    EditNecesidadComponent,
     ListMovimientoStockComponent,
     ListStockLoteComponent,
     BuscarLoteComponent,
@@ -117,10 +111,8 @@ import { MascaraFechaDirective } from "../../shared/directives/mascara-fecha.dir
     EntradaSalidaComponent,
     EntradaDialogComponent,
     SalidaDialogComponent,
-    AdicionarProgramarPrecioDialogComponent,
     UltimasVentasDialogComponent,
     ListVentaComponent,
-    VentaPorPeriodoComponent,
     TransferenciaComponent,
     ListTransferenciaComponent,
     EditTransferenciaComponent,

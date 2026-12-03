@@ -14,8 +14,8 @@ export type { ContextoConsulta, QueryError } from "./generic-crud.constantes";
 import type { ContextoConsulta, QueryError } from "./generic-crud.constantes";
 import { Injectable, Injector } from "@angular/core";
 import { Mutation, Query, Subscription } from "apollo-angular";
-import { Observable, OperatorFunction } from "rxjs";
-import { map } from "rxjs/operators";
+import { Observable, OperatorFunction, of, throwError } from "rxjs";
+import { catchError, map } from "rxjs/operators";
 import { MainService } from "../main.service";
 import {
   NotificacionColor,
@@ -341,6 +341,41 @@ export class GenericCrudService {
         cerrar();
       };
     });
+  }
+
+  /**
+   * `onCustomQuery` de `nueva`, y de `anterior` en el mismo servidor si `esAnterior(error)` dice que el servidor
+   * todavía no conoce `nueva`. Cualquier otro error se trata como lo haría `onCustomQuery` con `errorConf`.
+   */
+  onCustomQueryConRespaldo(
+    nueva: Query,
+    anterior: Query,
+    esAnterior: (error: any) => boolean,
+    data,
+    servidor: boolean = true,
+    errorConf?: QueryError,
+    silentLoad?: boolean,
+    contexto?: ContextoConsulta
+  ): Observable<any> {
+    // Solo el rechazo del servidor llega callado: ahí viene el error de esquema. La red, como pida quien llama.
+    const conf: QueryError = {
+      graphError: { show: false, propagate: true },
+      networkError: errorConf?.networkError ?? { show: true, propagate: true },
+    };
+    return this.onCustomQuery(nueva, data, servidor, conf, silentLoad, contexto).pipe(
+      catchError(error => {
+        if (esAnterior(error)) return this.onCustomQuery(anterior, data, servidor, errorConf, silentLoad, contexto);
+        if (!Array.isArray(error?.errors)) return throwError(() => error);
+        if (errorConf?.graphError?.show !== false) {
+          this.notificacionSnackBar.notification$.next({
+            texto: "Ups! Algo salió mal: " + error.message,
+            color: NotificacionColor.danger,
+            duracion: 3,
+          });
+        }
+        return errorConf?.graphError?.propagate === true ? throwError(() => error) : of(null);
+      })
+    );
   }
 
   /**
