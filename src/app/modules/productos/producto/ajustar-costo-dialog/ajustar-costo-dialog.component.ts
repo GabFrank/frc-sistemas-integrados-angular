@@ -210,7 +210,7 @@ export class AjustarCostoDialogComponent implements OnInit {
         
         this.dialogosService.confirm(
           "Atención!!",
-          `Costo ingresado: ${costoIngresado.toLocaleString()} ${this.simboloCosto}${equivalente}`,
+          `Costo ingresado: ${this.formatoCosto(costoIngresado)} ${this.simboloCosto}${equivalente}`,
           "¿Está seguro de que desea guardar este costo?",
           [referencias],
           true,
@@ -224,6 +224,11 @@ export class AjustarCostoDialogComponent implements OnInit {
     });
   }
 
+  /** En la moneda de costeo hasta 4 decimales (0,4014 US$, no 0,401); en Gs, como siempre. */
+  private formatoCosto(valor: number): string {
+    return this.modoCosteo ? valor.toLocaleString('es-PY', { maximumFractionDigits: 4 }) : valor.toLocaleString();
+  }
+
   calcularVariacionPorcentual(costoActual: number, costoReferencia: number): number {
     if (!costoReferencia || costoReferencia === 0) return 0;
     return ((costoActual - costoReferencia) / costoReferencia) * 100;
@@ -233,11 +238,11 @@ export class AjustarCostoDialogComponent implements OnInit {
     const referencias = [];
     
     if (costoMedio) {
-      referencias.push(`Costo actual: ${costoMedio.toLocaleString()} ${this.simboloCosto} (${varMedio > 0 ? '+' : ''}${varMedio.toFixed(0)}%)`);
+      referencias.push(`Costo actual: ${this.formatoCosto(costoMedio)} ${this.simboloCosto} (${varMedio > 0 ? '+' : ''}${varMedio.toFixed(0)}%)`);
     }
     
     if (ultimoPrecioCompra && ultimoPrecioCompra !== costoMedio) {
-      referencias.push(`Última compra: ${ultimoPrecioCompra.toLocaleString()} ${this.simboloCosto} (${varUltimo > 0 ? '+' : ''}${varUltimo.toFixed(0)}%)`);
+      referencias.push(`Última compra: ${this.formatoCosto(ultimoPrecioCompra)} ${this.simboloCosto} (${varUltimo > 0 ? '+' : ''}${varUltimo.toFixed(0)}%)`);
     }
     
     return referencias.join(' | ');
