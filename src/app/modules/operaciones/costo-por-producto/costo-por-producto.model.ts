@@ -17,4 +17,8 @@ export class CostoPorProducto {
     existencia: number
     creadoEn: Date
     usuario: Usuario
+    /** Moneda de costeo (módulo COSTOS) de los dos campos siguientes; los de arriba siguen en la de la empresa. */
+    monedaCosteo?: Moneda
+    costoMedioCosteo?: number
+    ultimoPrecioCompraCosteo?: number
 }
