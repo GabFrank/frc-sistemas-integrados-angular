@@ -34,7 +34,8 @@ function tokenDeSesion(servidor: boolean): string | null {
   return servidor ? (localStorage.getItem("token_central") || localStorage.getItem("token")) : localStorage.getItem("token");
 }
 
-function parametrosDeConexion(servidor: boolean): { Authorization?: string } {
+/** Lo que el central espera al abrir un websocket (#177): `Authorization: Token …`; sin sesión, vacío. */
+export function parametrosDeConexion(servidor: boolean): { Authorization?: string } {
   const token = tokenDeSesion(servidor);
   return token ? { Authorization: `Token ${token}` } : {};
 }
