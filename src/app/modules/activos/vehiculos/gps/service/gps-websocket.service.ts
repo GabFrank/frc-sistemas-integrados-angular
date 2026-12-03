@@ -5,6 +5,7 @@ import SockJS from 'sockjs-client';
 import { ConfiguracionService, ConfiguracionSistema } from '../../../../../shared/services/configuracion.service';
 import { environment } from '../../../../../../environments/environment.prod';
 import { urlsDeServidor } from '../../../../../commons/core/utils/webEndpoints';
+import { parametrosDeConexion } from '../../../../../shared/services/graphql-connection.service';
 export interface TelemetriaWsDTO {
     gpsId: number;
     imei: string;
@@ -103,6 +104,11 @@ export class GpsWebSocketService implements OnDestroy {
 
         this.client = new Client({
             webSocketFactory: () => new SockJS(wsUrl),
+            // El central identifica al usuario en el CONNECT (#177). Se lee en cada (re)conexión: el token puede
+            // cambiar con un nuevo login sin que este cliente se recree.
+            beforeConnect: (cliente: Client) => {
+                cliente.connectHeaders = parametrosDeConexion(true);
+            },
             reconnectDelay: this.reconnectDelay,
             heartbeatIncoming: 4000,
             heartbeatOutgoing: 4000,

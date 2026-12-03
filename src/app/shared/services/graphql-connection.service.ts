@@ -29,6 +29,17 @@ export const connectionStatusSub = new BehaviorSubject<boolean>(null);
 export const cloudConnectionStatusSub = new BehaviorSubject<boolean>(null);
 export const errorObs = new BehaviorSubject<any>(null);
 
+/** El token de la sesión: el del central (o el único) para el servidor, el de la filial para el local. */
+function tokenDeSesion(servidor: boolean): string | null {
+  return servidor ? (localStorage.getItem("token_central") || localStorage.getItem("token")) : localStorage.getItem("token");
+}
+
+/** Lo que el central espera al abrir un websocket (#177): `Authorization: Token …`; sin sesión, vacío. */
+export function parametrosDeConexion(servidor: boolean): { Authorization?: string } {
+  const token = tokenDeSesion(servidor);
+  return token ? { Authorization: `Token ${token}` } : {};
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -50,6 +61,9 @@ export class GraphqlConnectionService {
   // Varias operaciones cortadas por timeout a la vez dan un solo aviso.
   private readonly ventanaAvisoTimeoutMs = 5000;
   private ultimoAvisoTimeout = new Map<TipoOperacion, number>();
+  /** Reconexión pedida por renovarTokenWebSockets: su desconexión y su «restablecida» no se informan. */
+  private renovandoToken = false;
+  private silenciarReconexion = new Set<SubscriptionClient>();
 
   constructor(
     private configService: ConfiguracionService,
@@ -186,8 +200,7 @@ export class GraphqlConnectionService {
 
     // Create the context for token-based authentication
     const auth = setContext((_, context) => {
-      const isServidor = context.clientName === "servidor";
-      const token = isServidor ? (localStorage.getItem("token_central") || localStorage.getItem("token")) : localStorage.getItem("token");
+      const token = tokenDeSesion(context.clientName === "servidor");
 
       if (token === null) {
         return {};
@@ -503,6 +516,9 @@ export class GraphqlConnectionService {
     // Primary WebSocket client
     this.wsClient = new SubscriptionClient(wUri, {
       reconnect: true,
+      // El token va en connection_init y se lee en cada conexión (#177): el servidor identifica al usuario
+      // de las subscriptions. Un servidor que no lo pide lo ignora.
+      connectionParams: () => parametrosDeConexion(false),
       connectionCallback: (error) => {
         if (error) {
           // console.error('WebSocket connection error:', error);
@@ -527,6 +543,7 @@ export class GraphqlConnectionService {
     });
 
     this.wsClient.onDisconnected(() => {
+      if (this.renovandoToken) return;
       if (connectionStatusSub.value != false) {
         connectionStatusSub.next(false);
       }
@@ -535,6 +552,7 @@ export class GraphqlConnectionService {
 
     this.wsClient.onReconnected(() => {
       connectionStatusSub.next(true);
+      if (this.silenciarReconexion.delete(this.wsClient)) return;
       // console.log("Local WebSocket reconnected");
 
       // Only show notification if both connections are now established
@@ -559,6 +577,7 @@ export class GraphqlConnectionService {
     // Central server WebSocket client
     this.wsClient2 = new SubscriptionClient(wUri2, {
       reconnect: true,
+      connectionParams: () => parametrosDeConexion(true),
       connectionCallback: (error) => {
         if (error) {
           // console.error('Cloud WebSocket connection error:', error);
@@ -583,6 +602,7 @@ export class GraphqlConnectionService {
     });
 
     this.wsClient2.onDisconnected(() => {
+      if (this.renovandoToken) return;
       if (cloudConnectionStatusSub.value != false) {
         cloudConnectionStatusSub.next(false);
       }
@@ -591,6 +611,7 @@ export class GraphqlConnectionService {
 
     this.wsClient2.onReconnected(() => {
       cloudConnectionStatusSub.next(true);
+      if (this.silenciarReconexion.delete(this.wsClient2)) return;
       // console.log("Cloud WebSocket reconnected");
 
       // Only show notification if both connections are now established or if not using local
@@ -606,6 +627,25 @@ export class GraphqlConnectionService {
     this.wsClient2.onReconnecting(() => {
       // console.log(`Cloud WebSocket reconnecting... Attempt ${this.cloudRetryCount}`);
     });
+  }
+
+  /**
+   * Reconecta los websockets para que manden el token recién guardado (#177): se conectan al abrir la app, antes
+   * del login, y el token solo viaja al conectar. Las subscriptions abiertas se vuelven a pedir solas. Sin avisos:
+   * para quien usa la app no pasó nada.
+   */
+  renovarTokenWebSockets(): void {
+    for (const cliente of [this.wsClient, this.wsClient2]) {
+      // Uno cerrado o conectando manda el token solo al conectar.
+      if (!cliente || cliente.status !== WebSocket.OPEN) continue;
+      this.silenciarReconexion.add(cliente);
+      this.renovandoToken = true;
+      try {
+        cliente.close(false, false); // sin forzar: el cliente se reconecta solo
+      } finally {
+        this.renovandoToken = false;
+      }
+    }
   }
 
   /**
