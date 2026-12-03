@@ -129,3 +129,20 @@ export const costoCosteoDeProductoQuery = gql`
     }
   }
 `;
+
+/**
+ * Cotización de compras con que el central convierte un ajuste de costo cargado en la moneda de costeo
+ * (#836). Va aparte de costoCosteoDeProductoQuery: contra un central sin el campo falla esta sola, el
+ * diálogo queda en la moneda de la empresa y la referencia en la moneda de costeo sigue a la vista.
+ */
+export const cotizacionAjusteCostoQuery = gql`
+  query ($id: ID!) {
+    data: producto(id: $id) {
+      id
+      costo {
+        id
+        cotizacionCompraCosteo
+      }
+    }
+  }
+`;

@@ -59,7 +59,7 @@
       </div>
 
     <mat-form-field appearance="outline" class="ancho-100">
-      <mat-label>Nuevo Costo ({{ simboloEmpresa }})</mat-label>
+      <mat-label>Nuevo Costo ({{ simboloCosto }})</mat-label>
       <input 
         #costoInput
         matInput 
@@ -103,7 +103,14 @@
               trending_down
             </mat-icon>
               {{ diferenciaCosto >= 0 ? '+' : '' }}
-              <app-costo-display [valor]="diferenciaCosto"></app-costo-display>
+              <app-costo-display
+                [valor]="diferenciaCosto"
+                [valorCosteo]="modoCosteo ? diferenciaCosto : null"
+                [monedaCosteo]="modoCosteo ? monedaCosteoAjuste : null"
+              ></app-costo-display>
+          </div>
+          <div *ngIf="modoCosteo" class="equivalente-empresa">
+            ≈ {{ diferenciaEmpresa >= 0 ? '+' : '' }}{{ diferenciaEmpresa | number: '1.0-0' }} {{ simboloEmpresa }}
           </div>
         </div>
         <div fxFlex="33">
@@ -131,7 +138,14 @@
         <div fxFlex="33">
             <div class="titulo-center">Nuevo costo</div>
             <div class="info-text">
-            <app-costo-display [valor]="costoControl.value"></app-costo-display>
+            <app-costo-display
+              [valor]="costoControl.value"
+              [valorCosteo]="modoCosteo ? costoControl.value : null"
+              [monedaCosteo]="modoCosteo ? monedaCosteoAjuste : null"
+            ></app-costo-display>
+          </div>
+          <div *ngIf="modoCosteo" class="equivalente-empresa">
+            ≈ {{ nuevoCostoEmpresa | number: '1.0-0' }} {{ simboloEmpresa }} (cotiz. {{ cotizacionAjuste | number: '1.0-2' }})
           </div>
         </div>
       </div>
