@@ -28,7 +28,8 @@
               <mat-icon>add_circle</mat-icon>
             </button>
           </span>
-          <span>Salario: <b>{{ funcionario.sueldo | number:'1.0-2' }}</b></span>
+          <!-- El central solo manda el sueldo al titular y a RRHH (#177): sin el dato, la línea no se muestra. -->
+          <span *ngIf="funcionario.sueldo != null">Salario: <b>{{ funcionario.sueldo | number:'1.0-2' }}</b></span>
           <span>Antigüedad: <b>{{ antiguedadTexto }}</b></span>
           <span>Ingreso: <b>{{ funcionario.fechaIngreso ? (funcionario.fechaIngreso | date:'dd/MM/yyyy') : '—' }}</b></span>
           <span>Sucursal: <b>{{ funcionario.sucursal?.nombre || '—' }}</b></span>
