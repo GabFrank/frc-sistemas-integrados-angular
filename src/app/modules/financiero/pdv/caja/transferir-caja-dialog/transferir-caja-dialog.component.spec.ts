@@ -127,7 +127,7 @@ describe('LoginService.verificarCredenciales', () => {
   beforeEach(() => {
     http = jasmine.createSpyObj('HttpClient', ['post']);
     const config = { getConfig: () => ({ isLocal: true, serverIp: 'localhost', serverPort: '8082' }) };
-    servicio = new LoginService(http, null, null, null, null, config as any, null);
+    servicio = new LoginService(http, null, null, null, null, config as any, null, null);
     localStorage.setItem('token', 'TOKEN-DEL-DUENIO');
   });
 
