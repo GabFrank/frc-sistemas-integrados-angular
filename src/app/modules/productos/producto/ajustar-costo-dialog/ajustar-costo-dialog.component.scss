@@ -134,3 +134,9 @@ input[type="number"] {
   font-size: 16px;
   font-weight: bold;
 }
+
+// Equivalente en la moneda de la empresa cuando el costo se carga en la de costeo (#836)
+.equivalente-empresa {
+  font-size: 12px;
+  opacity: 0.7;
+}

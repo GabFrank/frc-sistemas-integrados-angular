@@ -49,6 +49,24 @@ export class AjustarCostoDialogComponent implements OnInit {
   costoCosteo: CostoEnCosteo | null = null;
   variacionPorcentual: number = 0;
 
+  /**
+   * El nuevo costo se carga en la moneda de costeo (#836). Se decide una vez: se prende cuando el central
+   * da la cotización con el input sin tocar y no se apaga, para no reinterpretar en otra moneda un número
+   * ya cargado. Si COSTOS cambia con el diálogo abierto, el central rechaza el guardado.
+   */
+  modoCosteo = false;
+  monedaCosteoAjuste: Moneda | null = null;
+  /** Gs por unidad de la moneda de costeo con que el central convierte el ajuste (aproximada: la recalcula al guardar). */
+  cotizacionAjuste: number | null = null;
+  /** Símbolo de la moneda en que se carga el nuevo costo. */
+  simboloCosto = 'Gs.';
+  /** Costo medio y última compra contra los que se compara el nuevo, en la moneda en que se carga. */
+  costoReferencia = 0;
+  ultimoReferencia = 0;
+  /** Equivalentes en la moneda de la empresa, en modo costeo. */
+  diferenciaEmpresa = 0;
+  nuevoCostoEmpresa = 0;
+
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: AjustarCostoDialogData,
     private dialogRef: MatDialogRef<AjustarCostoDialogComponent>,
@@ -67,10 +85,14 @@ export class AjustarCostoDialogComponent implements OnInit {
       this.monedaEmpresa = m;
       if (m) {
         this.simboloEmpresa = (m.denominacion || '').toUpperCase().includes('GUARANI') ? 'Gs.' : (m.simbolo || 'Gs.');
+        // En la moneda de costeo el valor, el step y el símbolo son los suyos: empresa$ re-emite y los pisaría
+        if (this.modoCosteo) return;
+        this.simboloCosto = this.simboloEmpresa;
         this.stepCosto = m.decimales > 0 ? (1 / Math.pow(10, m.decimales)).toFixed(m.decimales) : '1';
         // A los decimales de la empresa, como se muestra: el input arrancaba con 5161.1111111111 (#712)
         if (this.costoControl.pristine) {
           this.costoActual = redondearMonto(this.costoActual, m.decimales) ?? 0;
+          this.costoReferencia = this.costoActual;
           this.costoControl.setValue(this.costoActual);
         }
       }
@@ -84,13 +106,31 @@ export class AjustarCostoDialogComponent implements OnInit {
     combineLatest([
       this.costoPorProductoService.getCostoEnCosteo(this.data.producto.id),
       this.monedaModuloService.monedaDe(ModuloMoneda.COSTOS),
+      this.costoPorProductoService.getCotizacionAjusteCosto(this.data.producto.id),
     ])
       .pipe(untilDestroyed(this))
-      .subscribe(([costo, monedaCostos]) => {
+      .subscribe(([costo, monedaCostos, cotizacion]) => {
         this.costoCosteo = costo
           && String(costo.moneda?.id) === String(monedaCostos.id)
           && !this.monedaModuloService.esMonedaEmpresa(costo.moneda) ? costo : null;
+        this.activarModoCosteo(cotizacion);
       });
+  }
+
+  /** Pasa a cargar en la moneda de costeo si el central la soporta y el usuario todavía no escribió (#836). */
+  private activarModoCosteo(cotizacion: number | null): void {
+    if (this.modoCosteo || !this.costoCosteo || !(cotizacion > 0) || !this.costoControl.pristine) return;
+    const moneda = this.costoCosteo.moneda;
+    // Como lo guarda el central (CosteoMoneda.DECIMALES_COSTO): los de la moneda y nunca menos de 4
+    const decimales = Math.max(moneda?.decimales ?? 2, 4);
+    this.modoCosteo = true;
+    this.monedaCosteoAjuste = moneda;
+    this.cotizacionAjuste = cotizacion;
+    this.simboloCosto = moneda?.simbolo || moneda?.denominacion || '';
+    this.stepCosto = (1 / Math.pow(10, decimales)).toFixed(decimales);
+    this.costoReferencia = redondearMonto(this.costoCosteo.costoMedio ?? 0, decimales) ?? 0;
+    this.ultimoReferencia = this.costoCosteo.ultimoPrecioCompra ?? 0;
+    this.costoControl.setValue(this.costoReferencia);
   }
 
   createForm(): void {
@@ -115,6 +155,8 @@ export class AjustarCostoDialogComponent implements OnInit {
     this.costoMoneda = this.data.producto.costo?.moneda || null;
     this.costoCotizacion = this.data.producto.costo?.cotizacion ?? null;
 
+    this.costoReferencia = this.costoActual;
+    this.ultimoReferencia = this.ultimoPrecioCompra;
     this.costoControl.setValue(this.costoActual);
     this.isLoadingCosto = false;
     
@@ -137,7 +179,7 @@ export class AjustarCostoDialogComponent implements OnInit {
 
     const nuevoCosto = this.costoControl.value;
 
-    if (nuevoCosto === this.costoActual) {
+    if (nuevoCosto === this.costoReferencia) {
       this.notificacionService.openWarn('No hay diferencia en el costo para ajustar');
       return;
     }
@@ -151,21 +193,24 @@ export class AjustarCostoDialogComponent implements OnInit {
 
   validarVariacionCosto(costoIngresado: number): Promise<boolean> {
     return new Promise((resolve) => {
-      if (!costoIngresado || (!this.costoActual && !this.ultimoPrecioCompra)) {
+      if (!costoIngresado || (!this.costoReferencia && !this.ultimoReferencia)) {
         resolve(true);
         return;
       }
       
-      const variacionVsMedio = this.calcularVariacionPorcentual(costoIngresado, this.costoActual);
-      const variacionVsUltimo = this.calcularVariacionPorcentual(costoIngresado, this.ultimoPrecioCompra);
+      const variacionVsMedio = this.calcularVariacionPorcentual(costoIngresado, this.costoReferencia);
+      const variacionVsUltimo = this.calcularVariacionPorcentual(costoIngresado, this.ultimoReferencia);
       const variacionMaxima = Math.max(Math.abs(variacionVsMedio), Math.abs(variacionVsUltimo));
       
       if (variacionMaxima > 75) {
-        const referencias = this.construirMensajeReferencias(this.costoActual, this.ultimoPrecioCompra, variacionVsMedio, variacionVsUltimo);
+        const referencias = this.construirMensajeReferencias(this.costoReferencia, this.ultimoReferencia, variacionVsMedio, variacionVsUltimo);
+        const equivalente = this.modoCosteo
+          ? ` (≈ ${(costoIngresado * this.cotizacionAjuste).toLocaleString('es-PY', { maximumFractionDigits: 0 })} ${this.simboloEmpresa})`
+          : '';
         
         this.dialogosService.confirm(
           "Atención!!",
-          `Costo ingresado: ${costoIngresado.toLocaleString()} ${this.simboloEmpresa}`,
+          `Costo ingresado: ${costoIngresado.toLocaleString()} ${this.simboloCosto}${equivalente}`,
           "¿Está seguro de que desea guardar este costo?",
           [referencias],
           true,
@@ -188,11 +233,11 @@ export class AjustarCostoDialogComponent implements OnInit {
     const referencias = [];
     
     if (costoMedio) {
-      referencias.push(`Costo actual: ${costoMedio.toLocaleString()} ${this.simboloEmpresa} (${varMedio > 0 ? '+' : ''}${varMedio.toFixed(0)}%)`);
+      referencias.push(`Costo actual: ${costoMedio.toLocaleString()} ${this.simboloCosto} (${varMedio > 0 ? '+' : ''}${varMedio.toFixed(0)}%)`);
     }
     
     if (ultimoPrecioCompra && ultimoPrecioCompra !== costoMedio) {
-      referencias.push(`Última compra: ${ultimoPrecioCompra.toLocaleString()} ${this.simboloEmpresa} (${varUltimo > 0 ? '+' : ''}${varUltimo.toFixed(0)}%)`);
+      referencias.push(`Última compra: ${ultimoPrecioCompra.toLocaleString()} ${this.simboloCosto} (${varUltimo > 0 ? '+' : ''}${varUltimo.toFixed(0)}%)`);
     }
     
     return referencias.join(' | ');
@@ -211,16 +256,29 @@ export class AjustarCostoDialogComponent implements OnInit {
 
     const { requestId } = this.cargandoService.openDialog();
 
-    const costoPorProductoInput: CostoPorProductoInput = {
-      productoId: this.data.producto.id,
-      sucursalId: null,
-      costoMedio: nuevoCosto,
-      ultimoPrecioCompra: nuevoCosto,
-      usuarioId: this.mainService.usuarioActual.id,
-      // El costo se ingresa en la moneda de la empresa; si no se resolvió, el guaraní de siempre
-      monedaId: this.monedaEmpresa?.id ?? 1,
-      cotizacion: 1
-    };
+    const costoPorProductoInput: CostoPorProductoInput = this.modoCosteo
+      ? {
+        productoId: this.data.producto.id,
+        sucursalId: null,
+        // Aproximados: el central los recalcula con la cotización del momento de guardar
+        costoMedio: nuevoCosto * this.cotizacionAjuste,
+        ultimoPrecioCompra: nuevoCosto * this.cotizacionAjuste,
+        usuarioId: this.mainService.usuarioActual.id,
+        monedaId: Number(this.monedaCosteoAjuste.id),
+        cotizacion: this.cotizacionAjuste,
+        costoMedioCosteo: nuevoCosto,
+        monedaCosteoId: Number(this.monedaCosteoAjuste.id)
+      }
+      : {
+        productoId: this.data.producto.id,
+        sucursalId: null,
+        costoMedio: nuevoCosto,
+        ultimoPrecioCompra: nuevoCosto,
+        usuarioId: this.mainService.usuarioActual.id,
+        // El costo se ingresa en la moneda de la empresa; si no se resolvió, el guaraní de siempre
+        monedaId: this.monedaEmpresa?.id ?? 1,
+        cotizacion: 1
+      };
 
     this.costoPorProductoService.onSaveCostoPorProducto(costoPorProductoInput)
       .pipe(untilDestroyed(this))
@@ -251,14 +309,17 @@ export class AjustarCostoDialogComponent implements OnInit {
 
   calcularDiferenciaCosto(): void {
     const nuevoCosto = this.costoControl.value || 0;
-    this.diferenciaCosto = nuevoCosto - this.costoActual;
+    this.diferenciaCosto = nuevoCosto - this.costoReferencia;
+    const cotizacion = this.modoCosteo ? this.cotizacionAjuste : 1;
+    this.diferenciaEmpresa = this.diferenciaCosto * cotizacion;
+    this.nuevoCostoEmpresa = nuevoCosto * cotizacion;
   }
 
   calcularVariacionPorcentualTemplate(): void {
-    if (!this.costoActual || this.costoActual === 0) {
+    if (!this.costoReferencia || this.costoReferencia === 0) {
       this.variacionPorcentual = 0;
       return;
     }
-    this.variacionPorcentual = ((this.costoControl.value || 0) - this.costoActual) / this.costoActual * 100;
+    this.variacionPorcentual = ((this.costoControl.value || 0) - this.costoReferencia) / this.costoReferencia * 100;
   }
 } 
