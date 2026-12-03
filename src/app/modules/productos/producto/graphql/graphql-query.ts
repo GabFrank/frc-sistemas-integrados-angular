@@ -231,7 +231,9 @@ export const productosSearch = gql`
   }
 `;
 
-export const searchProductoWithFilters = gql`
+// La lista de productos pide además el costo en la moneda de costeo (#836); el buscador de compras y el de
+// productos del proveedor siguen con la de siempre.
+const searchProductoWithFiltersDoc = (costeo: string) => `
   query (
     $texto: String
     $codigo: String
@@ -282,7 +284,7 @@ export const searchProductoWithFilters = gql`
             denominacion
             simbolo
             cambio
-          }
+          }${costeo}
         }
         precioPrincipal
         codigoPrincipal
@@ -291,6 +293,18 @@ export const searchProductoWithFilters = gql`
     }
   }
 `;
+
+export const searchProductoWithFilters = gql(searchProductoWithFiltersDoc(''));
+
+export const searchProductoWithFiltersCosteo = gql(searchProductoWithFiltersDoc(`
+          monedaCosteo {
+            id
+            denominacion
+            simbolo
+            decimales
+          }
+          costoMedioCosteo
+          ultimoPrecioCompraCosteo`));
 
 export const productoStock = gql`
   query ($proId: ID!, $sucId: ID!) {

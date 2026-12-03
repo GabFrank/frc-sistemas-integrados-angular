@@ -270,7 +270,11 @@
           Costo medio
         </th>
         <td mat-cell *matCellDef="let producto" class="texto-centro">
-          <app-costo-display [valor]="puedeVerCostos ? producto?.costo?.costoMedio : null"></app-costo-display>
+          <app-costo-display
+            [valor]="puedeVerCostos ? producto?.costo?.costoMedio : null"
+            [valorCosteo]="puedeVerCostos ? producto?.costo?.costoMedioCosteo : null"
+            [monedaCosteo]="monedaCostosId != null && producto?.costo?.monedaCosteo?.id == monedaCostosId ? producto?.costo?.monedaCosteo : null"
+          ></app-costo-display>
         </td>
       </ng-container>
 
@@ -283,6 +287,8 @@
             [valor]="puedeVerCostos ? producto?.costo?.ultimoPrecioCompra : null"
             [moneda]="producto?.costo?.moneda"
             [cotizacion]="producto?.costo?.cotizacion"
+            [valorCosteo]="puedeVerCostos ? producto?.costo?.ultimoPrecioCompraCosteo : null"
+            [monedaCosteo]="monedaCostosId != null && producto?.costo?.monedaCosteo?.id == monedaCostosId ? producto?.costo?.monedaCosteo : null"
           ></app-costo-display>
         </td>
       </ng-container>
