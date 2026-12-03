@@ -51,7 +51,7 @@ import {
 } from "./graphql/stockPorSucursales";
 import { ProductoDescripcionExistsGQL } from "./graphql/productoDescripcionExists";
 import { PageInfo } from "../../../app.component";
-import { SearchProductoWithFiltersGQL } from "./graphql/searchWithFilters";
+import { esServidorSinCosteo, SearchProductoWithFiltersCosteoGQL, SearchProductoWithFiltersGQL } from "./graphql/searchWithFilters";
 import { ExportarProductoConFiltrosGQL } from "./graphql/exportarReporteConFiltros";
 import { LucroPorProductoListGQL } from "./graphql/lucroPorProductoList";
 
@@ -95,6 +95,7 @@ export class ProductoService {
     private productoPorSucursalStock: ProductoStockGQL,
     private stockPorSucursalesGql: StockPorSucursalesGQL,
     private searchWithFilters: SearchProductoWithFiltersGQL,
+    private searchWithFiltersCosteo: SearchProductoWithFiltersCosteoGQL,
     private productoDescripcionExistsGql: ProductoDescripcionExistsGQL,
     private lucroPorProductoList: LucroPorProductoListGQL
   ) {
@@ -123,9 +124,10 @@ export class ProductoService {
     page, 
     size, 
     servidor = true,
-    silentLoad = false
+    silentLoad = false,
+    conCosteo = false
   ): Observable<PageInfo<Producto>>{
-    return this.genericService.onCustomQuery(this.searchWithFilters, {
+    const data = {
       texto, 
       codigo, 
       activo, 
@@ -139,12 +141,16 @@ export class ProductoService {
       sucursalId, 
       page, 
       size
-    }, 
-    servidor,
+    };
     // El error de red y el del servidor llegan a la lista (60 s), que avisa una vez (#390)
-    { networkError: { propagate: true, show: false }, graphError: { propagate: true, show: false } },
-    silentLoad,
-    { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true });
+    const errorConf: QueryError = { networkError: { propagate: true, show: false }, graphError: { propagate: true, show: false } };
+    const contexto = { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true };
+    if (conCosteo) {
+      // Con el costo en la moneda de costeo; un central sin esos campos lista con la de siempre (#836)
+      return this.genericService.onCustomQueryConRespaldo(this.searchWithFiltersCosteo, this.searchWithFilters,
+        esServidorSinCosteo, data, servidor, errorConf, silentLoad, contexto);
+    }
+    return this.genericService.onCustomQuery(this.searchWithFilters, data, servidor, errorConf, silentLoad, contexto);
   }
 
   onGetStockPorProductoAndSucursal(proId, sucId, silentLoad = false, servidor = true, errorConf?: QueryError,

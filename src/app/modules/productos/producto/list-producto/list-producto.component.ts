@@ -1,4 +1,6 @@
 import { PrecioMonedaService } from "../../precio-por-sucursal/precio-moneda.service";
+import { MonedaModuloService } from "../../../../shared/services/moneda-modulo.service";
+import { ModuloMoneda } from "../../../financiero/moneda/configuracion-moneda-modulo/configuracion-moneda-modulo.model";
 import { Moneda } from "../../../financiero/moneda/moneda.model";
 import { ReasignarLoteDialogComponent } from '../reasignar-lote-dialog/reasignar-lote-dialog.component';
 import {
@@ -188,6 +190,8 @@ export class ListProductoComponent implements OnInit, AfterViewInit {
   isGenerarPdfDisabled: boolean = true;
   puedeVerStockCompras: boolean = false;
   puedeVerCostos: boolean = false;
+  /** Id de la moneda del módulo Costos; null mientras no se resuelve. */
+  monedaCostosId: string | null = null;
 
   constructor(
     private injector: Injector,
@@ -206,7 +210,8 @@ export class ListProductoComponent implements OnInit, AfterViewInit {
     private thermalPrinterService: ThermalPrinterService,
     private snackBar: MatSnackBar,
     private notificacionService: NotificacionSnackbarService,
-    private precioMonedaService: PrecioMonedaService
+    private precioMonedaService: PrecioMonedaService,
+    private monedaModuloService: MonedaModuloService
   ) {
     setTimeout(() => (this.service = injector.get(ProductoService)));
   }
@@ -216,6 +221,9 @@ export class ListProductoComponent implements OnInit, AfterViewInit {
     this.cargarSucursales();
     this.updateSucursalSelectEnabled();
     this.updatePermisos();
+    // El costo se muestra en la moneda de Costos solo si la fila está en la vigente (#836, como Ajustar costo #712)
+    this.monedaModuloService.monedaDe(ModuloMoneda.COSTOS).pipe(untilDestroyed(this))
+      .subscribe((m) => (this.monedaCostosId = m?.id != null ? String(m.id) : null));
     
     this.stockFiltroControl.valueChanges.subscribe(() => {
       this.updateSucursalSelectEnabled();
@@ -279,7 +287,8 @@ export class ListProductoComponent implements OnInit, AfterViewInit {
         page,
         size,
         true,
-        silentLoad
+        silentLoad,
+        true
       );
   }
 
