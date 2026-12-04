@@ -36,8 +36,8 @@ export class AdicionarPrecioPorSucursalData {
 }
 
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { concat, defer, forkJoin, of } from 'rxjs';
-import { catchError, take, toArray } from 'rxjs/operators';
+import { forkJoin, of } from 'rxjs';
+import { catchError, take } from 'rxjs/operators';
 import { ContextoConsulta, QueryError } from '../../../../generics/generic-crud.service';
 import { PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_DE_FONDO_MS } from '../../../../generics/generic-crud.constantes';
 import { esTimeoutDeLink } from '../../../../shared/services/timeout-link';
@@ -486,64 +486,12 @@ export class AdicionarPrecioDialogComponent implements OnInit {
     // De nuevo acá: el precio mínimo sugerido por margen se aplica después del chequeo de onSave.
     if (this.precioSinValor()) return;
     const { requestId } = this.cargandoDialog.openDialog();
-
-    if (this.principalControl.value !== true) {
-      this.guardarPrecio(requestId, false);
-      return;
-    }
-    // Precio principal: primero se baja el principal anterior. Sin poder leer los precios, o sin poder bajarlo,
-    // NO se guarda el nuevo (quedarían dos principales) (#390).
-    this.precioService.onGetPrecioPorSurursalPorPresentacionId(this.data.presentacion.id, true, LECTURA_PRECIOS,
-      CONSULTA_PRECIOS, true)
-      .pipe(untilDestroyed(this))
-      .subscribe({ error: () => {
-        this.cargandoDialog.closeDialog(requestId);
-        this.avisarPreciosSinLeer();
-      }, next: (preciosExistentes: PrecioPorSucursal[]) => {
-        if (preciosExistentes == null) {
-          this.cargandoDialog.closeDialog(requestId);
-          this.avisarPreciosSinLeer();
-          return;
-        }
-        const bajas = preciosExistentes
-          .filter(precio => precio.principal && precio.id !== this.precioInput.id)
-          .map(precio => {
-            const updateInput = new PrecioPorSucursalInput();
-            updateInput.id = precio.id;
-            updateInput.precio = precio.precio;
-            updateInput.activo = precio.activo;
-            updateInput.principal = false;
-            updateInput.presentacionId = this.data.presentacion.id;
-            updateInput.tipoPrecioId = precio.tipoPrecio?.id;
-            updateInput.sucursalId = this.mainService?.sucursalActual?.id;
-            updateInput.usuarioId = null;
-            // Al central, como el alta: los precios se replican central → filial, una baja hecha en el filial se pierde
-            // defer: onSave abre su modal «Guardando…» al llamarse; así una baja que no llega a correr no deja el suyo abierto
-            return defer(() => this.precioService.onSave(updateInput).pipe(take(1)));
-          });
-
-        if (bajas.length === 0) {
-          this.guardarPrecio(requestId, false);
-          return;
-        }
-        // De a una: si una falla no se sigue con las demás
-        concat(...bajas).pipe(toArray(), untilDestroyed(this)).subscribe({
-          next: () => this.guardarPrecio(requestId, true),
-          error: (error) => {
-            this.cargandoDialog.closeDialog(requestId);
-            // Rechazo: el motivo ya lo mostró el servicio; no decir «no se pudo» como si fuera un corte
-            this.notificacionSnackBar.openWarn(esRechazoDelServidor(error)
-              ? 'No se guardó el precio nuevo: el servidor rechazó quitar el precio principal anterior. Revisá los precios de la presentación.'
-              : 'No se pudo quitar el precio principal anterior: el precio nuevo NO se guardó. Revisá los precios de la presentación.', 10);
-            // La baja pudo haberse aplicado: el padre recarga los precios
-            this.matDialogRef.close(PRECIO_SIN_CONFIRMAR);
-          }
-        });
-      } });
+    // Un solo guardado también para el principal: el central baja al anterior en la misma transacción y, si
+    // rechaza este (por ejemplo, reservado para clientes), no toca a nadie (#719).
+    this.guardarPrecio(requestId);
   }
 
-  /** `seBajoElPrincipal`: ya se quitó el principal anterior; si este guardado falla, la presentación queda sin principal. */
-  private guardarPrecio(requestId: number, seBajoElPrincipal: boolean) {
+  private guardarPrecio(requestId: number) {
     this.precioInput.sucursalId = this.mainService?.sucursalActual?.id;
 
     this.precioService.onSave(this.precioInput).pipe(untilDestroyed(this)).subscribe(res => {
@@ -559,19 +507,11 @@ export class AdicionarPrecioDialogComponent implements OnInit {
     }, error => {
       this.cargandoDialog.closeDialog(requestId);
       // Una respuesta vacía también llega como arreglo, pero no es un rechazo: pudo haberse guardado
-      const rechazado = esRechazoDelServidor(error);
-      if (rechazado && !seBajoElPrincipal) {
-        // El servidor respondió que no (ya lo avisó el servicio) y no se tocó nada más: se puede corregir y reintentar
+      if (esRechazoDelServidor(error)) {
+        // El servidor respondió que no (ya lo avisó el servicio) y no se tocó nada: se puede corregir y reintentar
         return;
       }
-      if (rechazado) {
-        this.notificacionSnackBar.openWarn(
-          'No se guardó el precio nuevo y el principal anterior ya se había quitado: la presentación quedó sin precio principal. Revisá sus precios.', 12);
-      } else if (seBajoElPrincipal) {
-        // Se avisa siempre (también tras el corte por tiempo): el link no sabe que el principal ya se quitó
-        this.notificacionSnackBar.openWarn(
-          'No se pudo confirmar si el precio nuevo se guardó y el principal anterior ya se había quitado: la presentación pudo quedar sin precio principal. Revisá sus precios.', 12);
-      } else if (!esTimeoutDeLink(error)) {
+      if (!esTimeoutDeLink(error)) {
         // Sin respuesta: pudo haberse guardado (en el corte por tiempo ya avisa el link)
         this.notificacionSnackBar.openWarn(
           'No se pudo confirmar el guardado: pudo haberse guardado. Revisá los precios de la presentación antes de reintentar.', 10);
