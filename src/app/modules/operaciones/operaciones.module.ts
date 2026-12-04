@@ -8,8 +8,6 @@ import { TransferenciaTimelineDialogComponent } from '../transferencias/transfer
 import { ListCompraComponent } from './compra/list-compra/list-compra.component';
 import { DeliveryDashboardComponent } from './delivery/delivery-dashboard/delivery-dashboard.component';
 import { PrecioDeliveryComponent } from './delivery/precio-delivery/precio-delivery.component';
-import { EntradaSalidaComponent } from './entrada-salida/entrada-salida.component';
-import { EntradaDialogComponent } from './entrada/entrada-dialog/entrada-dialog.component';
 import { InventarioModule } from './inventario/inventario.module';
 import { ModificacionesModuleModule } from './modificaciones-sistema/modificaciones.module';
 import { ListMovimientoStockComponent } from './movimiento-stock/list-movimiento-stock/list-movimiento-stock.component';
@@ -20,7 +18,6 @@ import { ListProductoRechazadoComponent } from './producto-rechazado/list-produc
 import { PendientesLoteComponent } from './lote/pendientes-lote/pendientes-lote.component';
 import { CompletarLotePendienteDialogComponent } from './lote/pendientes-lote/completar-lote-pendiente-dialog.component';
 
-import { SalidaDialogComponent } from './salida/salida-dialog/salida-dialog.component';
 import { CreateItemDialogComponent } from './transferencia/create-item-dialog/create-item-dialog.component';
 import { EditTransferenciaComponent } from './transferencia/edit-transferencia/edit-transferencia.component';
 import { ListTransferenciaComponent } from './transferencia/list-transferencia/list-transferencia.component';
@@ -108,9 +105,6 @@ import { MascaraFechaDirective } from "../../shared/directives/mascara-fecha.dir
     PendientesLoteComponent,
     CompletarLotePendienteDialogComponent,
     HistorialLoteComponent,
-    EntradaSalidaComponent,
-    EntradaDialogComponent,
-    SalidaDialogComponent,
     UltimasVentasDialogComponent,
     ListVentaComponent,
     TransferenciaComponent,
