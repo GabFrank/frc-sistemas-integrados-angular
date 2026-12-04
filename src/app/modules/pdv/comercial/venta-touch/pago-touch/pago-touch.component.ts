@@ -370,11 +370,12 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         if (this.selectedMoneda != null) {
           setTimeout(() => {
             // El saldo está en la moneda base: se lo pasa a la moneda elegida con su factor.
+            // Number: con texto en «valor» la línea en otra moneda quedaba en NaN (#841).
             this.formGroup.controls.valor.setValue(
-              (
+              Number((
                 (this.data.valor - this.valorParcialPagado) /
                 this.factorDe(this.selectedMoneda)
-              ).toFixed(2)
+              ).toFixed(2))
             );
           }, 0);
         }
@@ -820,6 +821,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     let valor =
       selectedValor != null ? selectedValor : this.formGroup.get("valor").value;
+    // El campo puede traer texto (replay de un delivery, cambio de moneda) y redondearEnMoneda da NaN con un string (#841).
+    if (valor != null) valor = Number(valor);
     let saldo = this.formGroup.get("saldo").value;
     if (this.saldoCero(saldo)) {
       return this.onFinalizar();
@@ -864,10 +867,16 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         `No hay cotización cargada para ${this.selectedMoneda?.denominacion || "la moneda seleccionada"}: no se puede registrar el cobro en esa moneda.`
       );
     }
+    // Una línea sin monto corrompería el saldo: se avisa y se vuelve a cargar el saldo en el campo.
+    const valorInvalido = !sinCotizacion && valor != null && !isFinite(valor);
+    if (valorInvalido) {
+      this.notificacionSnackbar.openWarn("El monto ingresado no es válido: no se registró el cobro.");
+      if (factor) this.formGroup.controls.valor.setValue((this.data.valor - this.valorParcialPagado) / factor);
+    }
     // Si esta línea abre el escaneo de la tarjeta, el foco es del diálogo: el campo «valor» lo
     // recupera `finEscaneoTarjeta` cuando el escaneo termina.
     let abrioEscaneo = false;
-    if (this.formGroup.valid && !this.saldoCero(saldo) && !sinCotizacion) {
+    if (this.formGroup.valid && !this.saldoCero(saldo) && !sinCotizacion && !valorInvalido) {
       let item = new CobroDetalle();
       if (selectedItem != null) Object.assign(item, selectedItem);
       item.formaPago = this.selectedFormaPago;
