@@ -12,7 +12,6 @@ import { GastosDashboardComponent } from "../../../modules/financiero/gastos/pag
 import { ListMaletinComponent } from '../../../modules/financiero/maletin/list-maletin/list-maletin.component';
 import { ListCajaComponent } from "../../../modules/financiero/pdv/caja/list-caja/list-caja.component";
 import { DeliveryDashboardComponent } from '../../../modules/operaciones/delivery/delivery-dashboard/delivery-dashboard.component';
-import { EntradaSalidaComponent } from "../../../modules/operaciones/entrada-salida/entrada-salida.component";
 import { ListMovimientoStockComponent } from "../../../modules/operaciones/movimiento-stock/list-movimiento-stock/list-movimiento-stock.component";
 import { LucroPorProductoComponent } from '../../../modules/operaciones/venta/reportes/lucro-por-producto/lucro-por-producto.component';
 import { LucroPorFuncionarioComponent } from '../../../modules/operaciones/venta/reportes/lucro-por-funcionario/lucro-por-funcionario.component';
@@ -1115,9 +1114,6 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
         break;
       case "list-inventario":
         this.openTabIfAuthorized(ROLES.VER_INVENTARIO, InventarioDashboardComponent, "Inventario");
-        break;
-      case "list-entrada-salida":
-        this.openTabIfAuthorized("ANALISIS-PRODUCTOS", EntradaSalidaComponent, "Entrada/Salida");
         break;
       case "list-caja":
         this.openTabIfAuthorized(ROLES.ANALISIS_DE_CAJA, ListCajaComponent, "Cajas");
