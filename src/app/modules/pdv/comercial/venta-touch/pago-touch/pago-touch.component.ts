@@ -120,7 +120,7 @@ import {
 } from "../../../../../generics/generic-crud.service";
 import { esRechazoDelServidor } from '../../../../../commons/core/utils/graphqlErrorUtils';
 import { elegirMonedaEmpresa, MonedaModuloService } from '../../../../../shared/services/moneda-modulo.service';
-import { cotizacionEmpresa, factorABase, redondearEnMoneda, saldoCerrado } from '../moneda-pdv.util';
+import { cotizacionEmpresa, factorABase, redondearEnMoneda, saldoCerrado, saldoTrasLinea } from '../moneda-pdv.util';
 
 @UntilDestroy({ checkProperties: true })
 @Component({
@@ -370,11 +370,12 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         if (this.selectedMoneda != null) {
           setTimeout(() => {
             // El saldo está en la moneda base: se lo pasa a la moneda elegida con su factor.
+            // Number: con texto en «valor» la línea en otra moneda quedaba en NaN (#841).
             this.formGroup.controls.valor.setValue(
-              (
-                (this.data.valor - this.valorParcialPagado) /
+              Number((
+                this.saldoBase() /
                 this.factorDe(this.selectedMoneda)
-              ).toFixed(2)
+              ).toFixed(2))
             );
           }, 0);
         }
@@ -406,10 +407,10 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           this.lineaDescuentoPrecargada = item;
           this.valorParcialPagado += item.valor;
           this.formGroup.controls.valor.setValue(
-            this.data.valor - this.valorParcialPagado
+            this.saldoBase()
           );
           this.formGroup.controls.saldo.setValue(
-            this.data.valor - this.valorParcialPagado
+            this.saldoBase()
           );
           this.cobroDetalleList.push(item);
           this.avisarDescuentoPrecargadoSobreTope();
@@ -564,6 +565,17 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     return this.monedaBase ? this.monedasService.decimalesDeMoneda(this.monedaBase) : 0;
   }
 
+  /**
+   * Lo que falta cobrar, en la base. El resto que queda por debajo del redondeo de la moneda de alguna línea del cobro
+   * (más `linea`, la que se está agregando) se da por cobrado: R$ 78,26 por 90.000 Gs. dejaba 1 Gs. (#843). Todas y no
+   * solo la última: una línea en Gs. después de la de R$ no puede cobrar el medio guaraní que esa dejó.
+   */
+  private saldoBase(linea?: CobroDetalle): number {
+    const saldo = this.data.valor - this.valorParcialPagado;
+    const lineas = linea != null ? [...(this.cobroDetalleList ?? []), linea] : (this.cobroDetalleList ?? []);
+    return lineas.some((l) => saldoTrasLinea(saldo, l.moneda, this.factorDeLinea(l)) === 0) ? 0 : saldo;
+  }
+
   /** ¿El saldo (o cualquier diferencia) está cerrado? Sin decimales, solo el 0 de siempre. */
   private saldoCero(saldo: number = this.formGroup?.controls?.saldo?.value): boolean {
     return saldoCerrado(saldo, this.decimalesBase());
@@ -629,7 +641,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           // en 3. Con la mascara de la base ya puesta se vuelve a cargar el saldo.
           this.selectedMoneda = this.monedaBase;
           this.actualizarOpciones();
-          const saldoBase = redondearEnMoneda(this.data.valor - this.valorParcialPagado, this.monedaBase);
+          const saldoBase = redondearEnMoneda(this.saldoBase(), this.monedaBase);
           setTimeout(() => this.formGroup.controls.valor.setValue(saldoBase), 0);
         }
         this.saldoEnCero = this.saldoCero();
@@ -751,8 +763,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
             // El dialogo espera el saldo en la moneda de la empresa (lo divide por moneda.cambio). Con otra
             // moneda del PDV el saldo esta en esa moneda: se lleva a la de la empresa. Si no, el de siempre.
             valor: this.esOtraMoneda
-              ? (this.data.valor - this.valorParcialPagado) * (cotizacionEmpresa(this.monedaBase, this.monedaEmpresa()) ?? 1)
-              : this.data.valor - this.valorParcialPagado,
+              ? this.saldoBase() * (cotizacionEmpresa(this.monedaBase, this.monedaEmpresa()) ?? 1)
+              : this.saldoBase(),
           },
           width: "60%",
         })
@@ -820,6 +832,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     let valor =
       selectedValor != null ? selectedValor : this.formGroup.get("valor").value;
+    // El campo puede traer texto (replay de un delivery, cambio de moneda) y redondearEnMoneda da NaN con un string (#841).
+    if (valor != null) valor = Number(valor);
     let saldo = this.formGroup.get("saldo").value;
     if (this.saldoCero(saldo)) {
       return this.onFinalizar();
@@ -864,10 +878,16 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         `No hay cotización cargada para ${this.selectedMoneda?.denominacion || "la moneda seleccionada"}: no se puede registrar el cobro en esa moneda.`
       );
     }
+    // Una línea sin monto corrompería el saldo: se avisa y se vuelve a cargar el saldo en el campo.
+    const valorInvalido = !sinCotizacion && valor != null && !isFinite(valor);
+    if (valorInvalido) {
+      this.notificacionSnackbar.openWarn("El monto ingresado no es válido: no se registró el cobro.");
+      if (factor) this.formGroup.controls.valor.setValue(this.saldoBase() / factor);
+    }
     // Si esta línea abre el escaneo de la tarjeta, el foco es del diálogo: el campo «valor» lo
     // recupera `finEscaneoTarjeta` cuando el escaneo termina.
     let abrioEscaneo = false;
-    if (this.formGroup.valid && !this.saldoCero(saldo) && !sinCotizacion) {
+    if (this.formGroup.valid && !this.saldoCero(saldo) && !sinCotizacion && !valorInvalido) {
       let item = new CobroDetalle();
       if (selectedItem != null) Object.assign(item, selectedItem);
       item.formaPago = this.selectedFormaPago;
@@ -893,11 +913,11 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       this.formGroup
         .get("valor")
         .setValue(
-          (this.data.valor - this.valorParcialPagado) /
+          this.saldoBase(item) /
           factor
         );
       this.formGroup.controls.saldo.setValue(
-        this.data.valor - this.valorParcialPagado
+        this.saldoBase(item)
       );
       if (this.data?.delivery != null && item?.id == null) {
         item.cobro = this.data?.delivery?.venta?.cobro;
@@ -1364,27 +1384,27 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           if (res) {
             // borrado con exito
             this.valorParcialPagado -= item.valor * this.factorDeLinea(item);
+            this.cobroDetalleList.splice(i, 1);
             this.formGroup.controls.saldo.setValue(
-              this.data.valor - this.valorParcialPagado
+              this.saldoBase()
             );
             this.formGroup.controls.valor.setValue(
-              (this.data.valor - this.valorParcialPagado) /
+              this.saldoBase() /
               this.factorDe(this.selectedMoneda)
             );
-            this.cobroDetalleList.splice(i, 1);
             if (item === this.lineaDescuentoCliente) this.olvidarDescuentoCliente();
             this.setFocusToValorInput();
           }
         });
     } else {
       this.valorParcialPagado -= item.valor * this.factorDeLinea(item);
+      this.cobroDetalleList.splice(i, 1);
       this.formGroup.controls.saldo.setValue(
-        this.data.valor - this.valorParcialPagado
+        this.saldoBase()
       );
       this.formGroup.controls.valor.setValue(
-        (this.data.valor - this.valorParcialPagado) / this.factorDe(this.selectedMoneda)
+        this.saldoBase() / this.factorDe(this.selectedMoneda)
       );
-      this.cobroDetalleList.splice(i, 1);
       if (item === this.lineaDescuentoCliente) this.olvidarDescuentoCliente();
       this.setFocusToValorInput();
     }
@@ -1909,8 +1929,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
    */
   private cobroDeliveryNoRegistrado(rechazado: boolean, pagadoAntes: number, cambio: number, sinMotivo = false): void {
     this.valorParcialPagado = pagadoAntes;
-    this.formGroup.get("valor").setValue((this.data.valor - this.valorParcialPagado) / (cambio || 1));
-    this.formGroup.controls.saldo.setValue(this.data.valor - this.valorParcialPagado);
+    this.formGroup.get("valor").setValue(this.saldoBase() / (cambio || 1));
+    this.formGroup.controls.saldo.setValue(this.saldoBase());
     if (rechazado) {
       this.notificacionSnackbar.openWarn(sinMotivo
         ? 'El servidor no registró la línea (¿ya hay un descuento en este cobro?)'

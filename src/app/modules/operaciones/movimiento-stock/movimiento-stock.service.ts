@@ -1,12 +1,10 @@
-import { Component, ComponentRef, Injectable, Type } from "@angular/core";
+import { Component, ComponentRef, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import {
   NotificacionColor,
   NotificacionSnackbarService,
 } from "../../../notificacion-snackbar.service";
-import { EntradaDialogComponent } from "../entrada/entrada-dialog/entrada-dialog.component";
-import { SalidaDialogComponent } from "../salida/salida-dialog/salida-dialog.component";
 import { GetMovimientosPorFechaGQL } from "./graphql/getMovimientosPorFecha";
 import { GetStockPorProductoGQL } from "./graphql/getStockPorProducto";
 import { TipoMovimiento } from "./movimiento-stock.enums";
@@ -75,20 +73,6 @@ export class MovimientoStockService {
     private getCantidadSugeridaPorSucursalesGQL: GetCantidadSugeridaPorSucursalesGQL
   ) { }
 
-
-  getTipoMovimientoComponent(tipo: TipoMovimiento): Type<any> {
-    switch (tipo) {
-      case TipoMovimiento.ENTRADA:
-        return EntradaDialogComponent;
-        break;
-      case TipoMovimiento.SALIDA:
-        return SalidaDialogComponent;
-        break;
-
-      default:
-        break;
-    }
-  }
 
   /** `errorConf` y `contexto` son para el POS; el resto de las pantallas no los pasa y queda como antes. */
   onGetStockPorProducto(id, sucursalId?: number, servidor = true,
