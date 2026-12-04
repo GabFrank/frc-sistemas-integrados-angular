@@ -99,6 +99,22 @@ export function saldoCerrado(saldo: number | null | undefined, decimales: number
 }
 
 /**
+ * El saldo en la base después de cobrar en `monedaLinea` (que vale `factor` unidades de la base). Lo que queda por
+ * debajo del redondeo de esa moneda no se puede cobrar en ella: R$ 78,26 por 90.000 Gs. a 1.150 deja 1 Gs. (#843).
+ * Ese resto se da por cobrado. La tolerancia es media unidad del último decimal, con al menos 2 decimales: una
+ * moneda con los decimales mal cargados en 0 no cierra un pago parcial.
+ */
+export function saldoTrasLinea(
+  saldo: number,
+  monedaLinea: MonedaPdv | null | undefined,
+  factor: number | null | undefined,
+): number {
+  if (saldo == null || !isFinite(saldo) || factor == null || !isFinite(factor) || factor <= 0) return saldo;
+  const tolerancia = 0.5 * Math.pow(10, -Math.max(decimalesDe(monedaLinea), 2)) * factor;
+  return Math.abs(saldo) < tolerancia ? 0 : saldo;
+}
+
+/**
  * Múltiplos a los que se redondea un descuento. Sin decimales: 500 y 1000 (como siempre). Con decimales:
  * 0,05 / 0,10 / 1.
  */

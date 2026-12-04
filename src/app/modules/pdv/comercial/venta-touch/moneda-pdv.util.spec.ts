@@ -6,6 +6,7 @@ import {
   redondear,
   redondearDescuento,
   saldoCerrado,
+  saldoTrasLinea,
 } from "./moneda-pdv.util";
 
 const PYG = { id: 1, cambio: 1, decimales: 0 };
@@ -126,6 +127,36 @@ describe("moneda-pdv.util", () => {
         const d = Math.round(Math.random() * 10000) / 100;
         expect(redondearDescuento(d, 2)).toBeLessThanOrEqual(d + 1e-9);
       }
+    });
+  });
+  describe("saldoTrasLinea: el resto que no se cobra en la moneda de la línea (#843)", () => {
+    it("R$ 78,26 por 90.000 Gs. a 1.150 deja 1 Gs.: se da por cobrado", () => {
+      const saldo = 90000 - 78.26 * 1150;
+      expect(saldoCerrado(saldo, 0)).toBe(false);
+      expect(saldoTrasLinea(saldo, { id: 2, cambio: 1150, decimales: 2 }, 1150)).toBe(0);
+    });
+    it("un sobrepago de redondeo tampoco pide vuelto", () => {
+      expect(saldoTrasLinea(-5, { id: 2, cambio: 1150, decimales: 2 }, 1150)).toBe(0);
+    });
+    it("US$ cierra hasta media unidad del centavo (≈30 Gs. a 6.100)", () => {
+      expect(saldoTrasLinea(30, USD, 6100)).toBe(0);
+      expect(saldoTrasLinea(31, USD, 6100)).toBe(31);
+    });
+    it("lo que sí se puede cobrar en esa moneda sigue pendiente", () => {
+      expect(saldoTrasLinea(7, { id: 2, cambio: 1150, decimales: 2 }, 1150)).toBe(7);
+      expect(saldoTrasLinea(-7, { id: 2, cambio: 1150, decimales: 2 }, 1150)).toBe(-7);
+    });
+    it("una línea en guaraníes no cambia nada: el saldo entero cierra solo con 0", () => {
+      expect(saldoTrasLinea(1, PYG, 1)).toBe(1);
+      expect(saldoTrasLinea(0, PYG, 1)).toBe(0);
+    });
+    it("decimales mal cargados en 0: el tope es medio centavo (5,75 Gs.), no media unidad (575 Gs.)", () => {
+      expect(saldoTrasLinea(500, { id: 2, cambio: 1150, decimales: 0 }, 1150)).toBe(500);
+    });
+    it("sin factor o sin saldo, tal cual", () => {
+      expect(saldoTrasLinea(1, BRL, null)).toBe(1);
+      expect(saldoTrasLinea(1, BRL, 0)).toBe(1);
+      expect(saldoTrasLinea(null, BRL, 1200)).toBeNull();
     });
   });
 });
