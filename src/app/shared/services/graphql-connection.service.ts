@@ -551,8 +551,11 @@ export class GraphqlConnectionService {
     });
 
     this.wsClient.onReconnected(() => {
-      connectionStatusSub.next(true);
-      if (this.silenciarReconexion.delete(this.wsClient)) return;
+      // La reconexión de renovarTokenWebSockets (en pleno login) no vuelve a emitir: el login escucha este
+      // subject y re-verifica la sesión, y sin "mantener sesión" eso borraba el token recién guardado → 401.
+      const silenciada = this.silenciarReconexion.delete(this.wsClient);
+      if (!silenciada || connectionStatusSub.value !== true) connectionStatusSub.next(true);
+      if (silenciada) return;
       // console.log("Local WebSocket reconnected");
 
       // Only show notification if both connections are now established
@@ -610,8 +613,10 @@ export class GraphqlConnectionService {
     });
 
     this.wsClient2.onReconnected(() => {
-      cloudConnectionStatusSub.next(true);
-      if (this.silenciarReconexion.delete(this.wsClient2)) return;
+      // Igual que el local: la reconexión por renovarTokenWebSockets no re-emite un estado que no cambió.
+      const silenciada = this.silenciarReconexion.delete(this.wsClient2);
+      if (!silenciada || cloudConnectionStatusSub.value !== true) cloudConnectionStatusSub.next(true);
+      if (silenciada) return;
       // console.log("Cloud WebSocket reconnected");
 
       // Only show notification if both connections are now established or if not using local
