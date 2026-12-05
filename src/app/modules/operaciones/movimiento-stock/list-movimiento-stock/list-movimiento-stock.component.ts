@@ -7,6 +7,9 @@ import {
   animate,
 } from "@angular/animations";
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { MainService } from '../../../../main.service';
+import { ROLES } from '../../../personas/roles/roles.enum';
+import { esSucursalCompras } from '../../../empresarial/sucursal/sucursal-compras.util';
 import { FormControl, FormGroup } from "@angular/forms";
 import { MatDialog } from "@angular/material/dialog";
 import { MatTableDataSource } from "@angular/material/table";
@@ -189,6 +192,8 @@ export class ListMovimientoStockComponent implements OnInit {
 
   loading = false;
 
+  private mainService = inject(MainService);
+
   constructor(
     private service: MovimientoStockService,
     private matDialog: MatDialog,
@@ -230,8 +235,10 @@ export class ListMovimientoStockComponent implements OnInit {
         .onGetAllSucursales(true)
         .pipe(untilDestroyed(this))
         .subscribe((res) => {
+          // COMPRAS sin VER_STOCK_COMPRAS no entra: el central no manda su stock (#729).
+          const ocultarCompras = !this.mainService.tieneAlgunRol([ROLES.VER_STOCK_COMPRAS]);
           this.sucursalList = res.filter((s) => {
-            if (s.id != 0) {
+            if (s.id != 0 && !(ocultarCompras && esSucursalCompras(s))) {
               this.sucursalIdList.push(s.id);
               return s;
             }

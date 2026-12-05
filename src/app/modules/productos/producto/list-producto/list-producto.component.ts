@@ -594,10 +594,8 @@ export class ListProductoComponent implements OnInit, AfterViewInit {
       this.mainService.usuarioActual?.roles?.includes(ROLES.ADMIN) ||
       this.mainService.usuarioActual?.roles?.includes(ROLES.VER_STOCK_COMPRAS) ||
       false;
-    this.puedeVerCostos =
-      this.mainService.usuarioActual?.roles?.includes(ROLES.EDITAR_PRODUCTOS) ||
-      this.mainService.usuarioActual?.roles?.includes(ROLES.ADMIN) ||
-      false;
+    // Mismo criterio que el central (#730); ADMIN por rol o por nickname lo resuelve tieneAlgunRol.
+    this.puedeVerCostos = this.mainService.tieneAlgunRol([ROLES.EDITAR_PRODUCTOS, ROLES.VER_PRECIO_COSTO]);
   }
 
   /**
