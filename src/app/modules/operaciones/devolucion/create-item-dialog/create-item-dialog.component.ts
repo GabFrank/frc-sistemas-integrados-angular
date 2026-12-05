@@ -1,4 +1,4 @@
-import { Component, ElementRef, Inject, OnInit, ViewChild } from "@angular/core";
+import { Component, ElementRef, Inject, inject, OnInit, ViewChild } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 import { DateAdapter } from "@angular/material/core";
 import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
@@ -16,6 +16,8 @@ import {
 import { terminarSiFalla } from '../../../../commons/core/utils/rxjsUtils';
 import { LoteDeProducto } from "../../lote/lote.model";
 import { LoteService } from "../../lote/lote.service";
+import { MainService } from "../../../../main.service";
+import { ROLES } from "../../../personas/roles/roles.enum";
 
 export interface CreateDevolucionItemDialogData {
   item?: DevolucionItem;
@@ -47,6 +49,8 @@ export class CreateItemDialogComponent implements OnInit {
   ]);
   motivoAveriaControl = new FormControl(null);
   costoUnitarioControl = new FormControl(null);
+  /** Sin rol de costo no se muestra ni se manda: el central usa el costo medio (#731). */
+  readonly puedeVerCostos = inject(MainService).tieneAlgunRol([ROLES.EDITAR_PRODUCTOS, ROLES.VER_PRECIO_COSTO]);
   // El costo medio esta siempre en guaranies (aunque la compra haya sido en otra moneda).
   // nullable: el costo es opcional; vaciarlo no debe guardar un 0.
   costoUnitarioOptions = { ...new CurrencyMask().currencyOptionsGuarani, nullable: true };
@@ -225,7 +229,7 @@ export class CreateItemDialogComponent implements OnInit {
     item.presentacion = this.presentacionControl.value;
     item.cantidad = this.cantidadControl.value;
     item.motivoAveria = this.motivoAveriaControl.value;
-    item.costoUnitario = this.costoUnitarioControl.value;
+    item.costoUnitario = this.puedeVerCostos ? this.costoUnitarioControl.value : null;
     item.vencimiento = this.vencimientoControl.value;
     if (this.llevaLote) {
       // Sin elegir uno nuevo viaja solo el número que ya tenía (o nada, si se quitó).

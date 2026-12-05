@@ -218,6 +218,8 @@ export class EditTransferenciaComponent implements OnInit {
   puedePrepararEnvio = false;
   /** Compras avanza cualquier etapa sin importar sucursal ni responsable (ADMIN entra por tieneAlgunRol). */
   esCompras = false;
+  /** El costo de una transferencia desde COMPRAS solo lo carga quien tiene rol de costo (#731). */
+  puedeVerCostos = false;
   isPesable = false;
   selection = new SelectionModel<TransferenciaItem>(true, []);
 
@@ -285,6 +287,7 @@ export class EditTransferenciaComponent implements OnInit {
 
   ngOnInit(): void {
     this.esCompras = this.mainService.tieneAlgunRol([ROLES.VER_STOCK_COMPRAS]);
+    this.puedeVerCostos = this.mainService.tieneAlgunRol([ROLES.EDITAR_PRODUCTOS, ROLES.VER_PRECIO_COSTO]);
     this.selectedTransferencia = new Transferencia();
     this.dataSource.data = [];
     this.etapaList = Object.values(EtapaTransferencia);
@@ -1793,7 +1796,7 @@ export class EditTransferenciaComponent implements OnInit {
       }
     }
 
-    if (esSucursalCompras(this.selectedTransferencia?.sucursalOrigen)) {
+    if (esSucursalCompras(this.selectedTransferencia?.sucursalOrigen) && this.puedeVerCostos) {
       this.precioUnidadInput.nativeElement.select();
     } else {
       this.onValidarCostoConDialogo().then((puedeGuardar) => {

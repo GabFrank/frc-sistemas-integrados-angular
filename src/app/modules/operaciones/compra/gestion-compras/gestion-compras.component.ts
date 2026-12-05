@@ -4892,7 +4892,10 @@ export class GestionComprasComponent
                 ? this.formatDate(new Date(compra.creadoEn))
                 : 'Sin fecha',
               proveedorDisplayComputed: compra.pedido?.proveedor?.persona?.nombre || 'N/A',
-              precioDisplayComputed: (compra.moneda?.simbolo ? compra.moneda.simbolo + ' ' : '') + this.formatNumber(compra.precio),
+              // Sin rol de costo de compras el central manda el precio en null (#731): se muestra «-», no 0.
+              precioDisplayComputed: compra.precio == null
+                ? '-'
+                : (compra.moneda?.simbolo ? compra.moneda.simbolo + ' ' : '') + this.formatNumber(compra.precio),
               cantidadDisplayComputed: cantidadDisplay
             };
             return item;
