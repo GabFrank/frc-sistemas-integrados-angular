@@ -131,7 +131,8 @@
           Crédito
         </th>
         <td mat-cell *matCellDef="let cliente" class="texto-centro">
-          {{ cliente?.credito | number : "1.0-0" }}
+          {{ (cliente?.limiteCreditoEfectivo ?? cliente?.credito) | number : "1.0-0" }}
+          <span *ngIf="cliente?.credito == null && cliente?.limiteCreditoEfectivo > 0" class="del-grupo" matTooltip="Límite del grupo de convenio">(grupo)</span>
         </td>
       </ng-container>
 
@@ -149,7 +150,7 @@
           Deuda
         </th>
         <td mat-cell *matCellDef="let cliente" class="texto-centro">
-          {{ cliente?.credito - cliente?.saldo | number : "1.0-0" }}
+          {{ (cliente?.limiteCreditoEfectivo ?? cliente?.credito ?? 0) - cliente?.saldo | number : "1.0-0" }}
         </td>
       </ng-container>
 

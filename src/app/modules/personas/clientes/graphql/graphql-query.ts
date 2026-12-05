@@ -179,6 +179,7 @@ export const clienteConFiltros = gql`
         }
         nombre
         credito
+        limiteCreditoEfectivo
         descuentoTopePorcentaje
         descuentoTopeEfectivo
         grupoPrincipal {
@@ -217,6 +218,7 @@ export const clienteSearchByPersonaId = gql`
       }
       nombre
       credito
+      limiteCreditoEfectivo
       descuentoTopePorcentaje
       descuentoTopeEfectivo
       grupoPrincipal {

@@ -73,7 +73,9 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
   // Limite de venta a credito del funcionario. El backend replica este valor al Cliente
   // vinculado a la persona (FuncionarioGraphQL.saveFuncionario), que es lo que el POS
   // consulta al vender a credito.
-  creditoControl = new FormControl(0);
+  creditoControl = new FormControl<number | null>(0);
+  /** El crédito con el que se cargó el legajo (#735): si no cambió se manda null y el central conserva el que hay. */
+  private creditoCargado: number | null = null;
 
   // ---- IPS ----
   ipsActivoControl = new FormControl(false);
@@ -99,6 +101,10 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
   ];
 
   currencyMask = new CurrencyMask();
+
+  /** Vacío queda vacío (NULL), no 0 (#735). */
+
+  opcionesCredito = { ...this.currencyMask.currencyOptionsGuarani, nullable: true };
 
   sucursalList: Sucursal[] = [];
 
@@ -240,7 +246,9 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
     this.fasePruebaControl.setValue(f.fasePrueba ?? true);
     this.diaristaControl.setValue(f.diarista ?? false);
     this.codigoInternoControl.setValue(f.codigoInterno);
-    this.creditoControl.setValue(f.credito ?? 0);
+    // vacío (null) se muestra vacío: el cliente hereda el límite de su grupo de convenio (#735)
+    this.creditoCargado = f.credito ?? null;
+    this.creditoControl.setValue(this.creditoCargado);
 
     this.ipsActivoControl.setValue(!!f.ipsActivo);
     this.aplicarEstadoIps(!!f.ipsActivo);
@@ -278,6 +286,7 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
     this.fasePruebaControl.setValue(true);
     this.diaristaControl.setValue(false);
     this.codigoInternoControl.reset();
+    this.creditoCargado = null;
     this.creditoControl.setValue(0);
 
     this.ipsActivoControl.setValue(false);
@@ -479,7 +488,12 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
       // Vacio se manda como 0 (sin credito) y no como null: el backend interpreta null
       // como "no gestiono este campo" y preserva el valor anterior, con lo que nunca se
       // podria bajar el credito a cero desde el legajo.
-      input.credito = this.creditoControl.value != null ? Number(this.creditoControl.value) : 0;
+      // Sin cambios se manda null: el central conserva el que hay. Si no, guardar otro dato del legajo convertía
+      // el vacío (hereda el límite del grupo de convenio, #735) en 0, que bloquea el crédito.
+      const credito: any = this.creditoControl.value;
+      const creditoVacio = credito == null || credito === '';
+      const sinCambio = creditoVacio ? this.creditoCargado == null : this.creditoCargado != null && Number(credito) === Number(this.creditoCargado);
+      input.credito = sinCambio ? null : creditoVacio ? 0 : Number(credito);
       input.ipsActivo = this.ipsActivoControl.value;
       input.numeroIps = this.ipsActivoControl.value ? this.up(this.numeroIpsControl.value) : null;
       input.fechaIngresoIps = this.ipsActivoControl.value ? dateToString(this.fechaIngresoIpsControl.value, 'yyyy-MM-dd') : null;

@@ -110,7 +110,7 @@
           <app-boton
             (clickEvent)="onCobrarTodo()"
             nombre="Cobrar todo"
-            [disableExpression]="(selectedCliente?.credito == selectedCliente?.saldo)"
+            [disableExpression]="((selectedCliente?.limiteCreditoEfectivo ?? selectedCliente?.credito ?? 0) == selectedCliente?.saldo)"
           ></app-boton>
         </div>
         <div fxFlex="15%">
@@ -149,7 +149,7 @@
         <div fxFlex="50%">Deuda Total:</div>
         <div fxFlex="50%">
           {{
-            selectedCliente?.credito - selectedCliente?.saldo | number : "1.0-2"
+            (selectedCliente?.limiteCreditoEfectivo ?? selectedCliente?.credito ?? 0) - selectedCliente?.saldo | number : "1.0-2"
           }}
         </div>
       </div>
