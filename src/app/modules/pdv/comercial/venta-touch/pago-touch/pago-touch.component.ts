@@ -1762,6 +1762,9 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   private seguirDescuentoEnConvenio(cliente: Cliente, fresco: Cliente | null): void {
     const conTope: Cliente = Object.assign(new Cliente(), cliente, {
       descuentoTopePorcentaje: fresco?.descuentoTopePorcentaje ?? null,
+      // #735: el del grupo de convenio también habilita el descuento en convenio (lo calcula el filial)
+      descuentoTopeEfectivo: fresco?.descuentoTopeEfectivo ?? null,
+      grupoPrincipal: fresco?.grupoPrincipal ?? null,
     });
     this.selectedCliente = conTope;
     if (!tieneTopePropio(conTope)) {

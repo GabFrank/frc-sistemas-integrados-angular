@@ -109,6 +109,11 @@ export const clientePorPersonaDocumentoDetallado = gql`
         nombre
         credito
         descuentoTopePorcentaje
+        descuentoTopeEfectivo
+        grupoPrincipal {
+          id
+          nombre
+        }
         creadoEn
         usuario {
           id
@@ -175,6 +180,7 @@ export const clienteConFiltros = gql`
         nombre
         credito
         descuentoTopePorcentaje
+        descuentoTopeEfectivo
         grupoPrincipal {
           id
           nombre
@@ -212,6 +218,11 @@ export const clienteSearchByPersonaId = gql`
       nombre
       credito
       descuentoTopePorcentaje
+      descuentoTopeEfectivo
+      grupoPrincipal {
+        id
+        nombre
+      }
       contactos {
         id
         telefono
@@ -291,6 +302,11 @@ export const clienteQuery = gql`
       nombre
       credito
       descuentoTopePorcentaje
+      descuentoTopeEfectivo
+      grupoPrincipal {
+        id
+        nombre
+      }
       tipo
       contactos {
         id
@@ -340,6 +356,7 @@ export const saveClienteDescuentoTope = gql`
     data: saveClienteDescuentoTope(clienteId: $clienteId, porcentaje: $porcentaje) {
       id
       descuentoTopePorcentaje
+      descuentoTopeEfectivo
     }
   }
 `;
