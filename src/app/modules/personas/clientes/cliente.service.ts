@@ -102,8 +102,9 @@ export class ClienteService {
     return this.genericService.onGetByTexto(this.searchByPersonaNombre, texto, servidor, undefined, errorConf);
   }
 
-  onSearchConFiltros(texto: string, tipo: TipoCliente, page, size, servidor: boolean = true): Observable<PageInfo<Cliente>> {
-    return this.genericService.onCustomQuery(this.searchWithFilters, { texto, tipo, page, size }, servidor);
+  /** grupoConvenioId (#735): solo los clientes de ese grupo, sea o no su principal. */
+  onSearchConFiltros(texto: string, tipo: TipoCliente, page, size, servidor: boolean = true, grupoConvenioId: number | null = null): Observable<PageInfo<Cliente>> {
+    return this.genericService.onCustomQuery(this.searchWithFilters, { texto, tipo, page, size, grupoConvenioId, soloPrincipal: false }, servidor);
   }
 
   /** Sin `errorConf` un error falla hacia quien llama (#390). */

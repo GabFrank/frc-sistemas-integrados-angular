@@ -21,6 +21,7 @@ import { AdicionarProveedorDialogComponent } from './proveedor/adicionar-proveed
 import { ListClientesComponent } from './clientes/list-clientes/list-clientes.component';
 import { ListGrupoConvenioComponent } from './grupo-convenio/list-grupo-convenio/list-grupo-convenio.component';
 import { EditGrupoConvenioDialogComponent } from './grupo-convenio/edit-grupo-convenio-dialog/edit-grupo-convenio-dialog.component';
+import { CobrarGrupoDialogComponent } from './clientes/cobrar-grupo-dialog/cobrar-grupo-dialog.component';
 import { ProductoModule } from '../productos/productos.module';
 import { EditProveedorServicioComponent } from './proveedor-servicio/edit-proveedor-servicio/edit-proveedor-servicio.component';
 import { ListProveedorServicioComponent } from './proveedor-servicio/list-proveedor-servicio/list-proveedor-servicio.component';
@@ -44,6 +45,7 @@ import { ListProveedorServicioComponent } from './proveedor-servicio/list-provee
     ListClientesComponent,
     ListGrupoConvenioComponent,
     EditGrupoConvenioDialogComponent,
+    CobrarGrupoDialogComponent,
     EditProveedorServicioComponent,
     ListProveedorServicioComponent
   ],

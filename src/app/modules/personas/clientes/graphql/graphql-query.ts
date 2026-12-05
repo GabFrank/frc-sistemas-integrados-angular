@@ -144,12 +144,14 @@ export const clientePorPersonaDocumentoDetallado = gql`
 `;
 
 export const clienteConFiltros = gql`
-  query ($texto: String, $tipo: TipoCliente, $page: Int, $size: Int) {
+  query ($texto: String, $tipo: TipoCliente, $page: Int, $size: Int, $grupoConvenioId: ID, $soloPrincipal: Boolean) {
     data: onSearchWithFilters(
       texto: $texto
       tipo: $tipo
       page: $page
       size: $size
+      grupoConvenioId: $grupoConvenioId
+      soloPrincipal: $soloPrincipal
     ) {
       getTotalPages
       getTotalElements
@@ -173,6 +175,10 @@ export const clienteConFiltros = gql`
         nombre
         credito
         descuentoTopePorcentaje
+        grupoPrincipal {
+          id
+          nombre
+        }
         saldo
         codigo
         tipo

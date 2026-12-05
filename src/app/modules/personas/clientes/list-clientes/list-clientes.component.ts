@@ -24,6 +24,9 @@ import { PROPAGAR_ERROR_DE_RED } from '../../../../generics/generic-crud.service
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../../shared/services/timeout-link';
 import { DialogosService } from '../../../../shared/components/dialogos/dialogos.service';
 import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.service';
+import { GrupoConvenio } from '../../grupo-convenio/grupo-convenio.model';
+import { GrupoConvenioService } from '../../grupo-convenio/grupo-convenio.service';
+import { CobrarGrupoDialogComponent, CobrarGrupoDialogResult } from '../cobrar-grupo-dialog/cobrar-grupo-dialog.component';
 
 @UntilDestroy({ checkProperties: true })
 @Component({
@@ -54,6 +57,7 @@ export class ListClientesComponent implements OnInit {
     "tipo",
     "nroConvenio",
     "nombre",
+    "grupo",
     "credito",
     "saldo",
     "deuda",
@@ -64,6 +68,9 @@ export class ListClientesComponent implements OnInit {
 
   buscarControl = new FormControl(null);
   tipoClienteControl = new FormControl(null)
+  /** #735: id del grupo de convenio; null = todos. */
+  grupoControl = new FormControl<number | null>(null)
+  gruposConvenio: GrupoConvenio[] = [];
   creditoControl = new FormControl(null);
   saldoControl = new FormControl(null);
   deudaControl = new FormControl(null);
@@ -76,7 +83,7 @@ export class ListClientesComponent implements OnInit {
 
   /** Clientes paginados en el central (#772): descarta respuestas viejas; si falla, vuelve a la página anterior. */
   pag = new PaginacionLista<Cliente>({
-    cargar: (page, size) => this.clienteService.onSearchConFiltros(this.buscarControl.value, this.tipoClienteControl.value, page, size),
+    cargar: (page, size) => this.clienteService.onSearchConFiltros(this.buscarControl.value, this.tipoClienteControl.value, page, size, true, this.grupoControl.value),
     pageSize: 25,
     alCargar: (res) => this.mostrarClientes(res.getContent ?? []),
     // Falló un filtro nuevo: las filas a la vista son de otro filtro.
@@ -101,7 +108,8 @@ export class ListClientesComponent implements OnInit {
     private dialog: MatDialog,
     private ventaCreditoService: VentaCreditoService,
     private dialogoService: DialogosService,
-    private notificacionService: NotificacionSnackbarService
+    private notificacionService: NotificacionSnackbarService,
+    private grupoConvenioService: GrupoConvenioService
   ) {
 
   }
@@ -123,6 +131,8 @@ export class ListClientesComponent implements OnInit {
     });
 
     this.tipoClienteControl.valueChanges.pipe(untilDestroyed(this)).subscribe(() => this.onFiltrar());
+    this.grupoControl.valueChanges.pipe(untilDestroyed(this)).subscribe(() => this.onFiltrar());
+    this.grupoConvenioService.onGetActivos().pipe(untilDestroyed(this)).subscribe((res) => (this.gruposConvenio = res ?? []));
   }
 
   // Un filtro nuevo arranca en la página 1: la página actual puede no existir en el resultado filtrado.
@@ -142,7 +152,7 @@ export class ListClientesComponent implements OnInit {
    * espacios, % o _ también listaría todos: el central los toma como comodines.
    */
   private prepararBusqueda(keepSelection: boolean): boolean {
-    if (!/[^%_\s]/.test(this.buscarControl.value ?? '') && this.tipoClienteControl.value == null) {
+    if (!/[^%_\s]/.test(this.buscarControl.value ?? '') && this.tipoClienteControl.value == null && this.grupoControl.value == null) {
       this.pag.limpiar();
       this.dataSource.data = [];
       this.selection.clear();
@@ -170,6 +180,7 @@ export class ListClientesComponent implements OnInit {
   // El tipo se limpia sin evento: limpiar el texto ya dispara onFiltrar, una vez y sin filtro.
   resetFiltro() {
     this.tipoClienteControl.setValue(null, { emitEvent: false });
+    this.grupoControl.setValue(null, { emitEvent: false });
     this.buscarControl.setValue(null);
   }
 
@@ -223,6 +234,23 @@ export class ListClientesComponent implements OnInit {
         ? this.selection.clear()
         : this.dataSource.data.forEach((row) => this.selection.select(row));
     }
+  }
+
+  /** "Cobrar grupo" (#735): con un grupo elegido en el filtro y COBRAR CONVENIO (o ADMIN). */
+  get puedeCobrarGrupo(): boolean {
+    const roles = this.mainService.usuarioActual?.roles ?? [];
+    return this.grupoControl.value != null && (roles.includes(ROLES.COBRAR_CONVENIO) || roles.includes(ROLES.ADMIN));
+  }
+
+  onCobrarGrupo() {
+    const grupo = this.gruposConvenio.find((g) => +g.id === this.grupoControl.value);
+    if (grupo == null) return;
+    this.dialog.open(CobrarGrupoDialogComponent, { data: { grupo }, width: '760px' })
+      .afterClosed().pipe(untilDestroyed(this)).subscribe((res: CobrarGrupoDialogResult) => {
+        if (res?.cobrado) this.buscar(true);
+        // sin respuesta pudo cobrarse: se relee después, como en "Cobrar todo"
+        else if (res?.sinConfirmar) timer(RECARGA_TRAS_CORTE_MS).pipe(untilDestroyed(this)).subscribe(() => this.buscar(true));
+      });
   }
 
   isSomeSelected() {
