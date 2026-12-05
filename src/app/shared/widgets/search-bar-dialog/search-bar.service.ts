@@ -20,6 +20,7 @@ import { SolicitarRecursosDialogComponent } from '../../../modules/configuracion
 import { ROLES } from '../../../modules/personas/roles/roles.enum';
 import { PrecioDeliveryComponent } from '../../../modules/operaciones/delivery/precio-delivery/precio-delivery.component';
 import { ListClientesComponent } from '../../../modules/personas/clientes/list-clientes/list-clientes.component';
+import { ListGrupoConvenioComponent } from '../../../modules/personas/grupo-convenio/list-grupo-convenio/list-grupo-convenio.component';
 import { ListRetiroComponent } from '../../../modules/financiero/retiro/list-retiro/list-retiro.component';
 import { ListGastosComponent } from '../../../modules/financiero/gastos/pages/list-gastos/list-gastos.component';
 import { LucroPorProductoComponent } from '../../../modules/operaciones/venta/reportes/lucro-por-producto/lucro-por-producto.component';
@@ -71,6 +72,7 @@ export const componenteList: SearchData[] =
     { title: 'Solicitar Recursos', component: SolicitarRecursosDialogComponent, visibilityRoles: [ROLES.SOPORTE] },
     { title: 'Precio del Delivery', component: PrecioDeliveryComponent, visibilityRoles: [ROLES.ADMIN] },
     { title: 'Lista de clientes', component: ListClientesComponent, menuAction: 'clientes-dashboard', visibilityRoles: [ROLES.VER_PERSONAS] },
+    { title: 'Grupos de convenio', component: ListGrupoConvenioComponent, menuAction: 'grupos-convenio', visibilityRoles: [ROLES.VER_PERSONAS, ROLES.GRUPOS_CONVENIO] },
     { title: 'Lista de retiros', component: ListRetiroComponent, menuAction: 'list-retiros', visibilityRoles: [ROLES.ANALISIS_DE_CAJA] },
     { title: 'Lista de gastos', component: ListGastosComponent, visibilityRoles: [ROLES.ANALISIS_DE_CAJA] },
     { title: 'Lucro por funcionario', component: LucroPorFuncionarioComponent, menuAction: 'lucro-por-funcionario', visibilityRoles: [ROLES.ADMIN] },

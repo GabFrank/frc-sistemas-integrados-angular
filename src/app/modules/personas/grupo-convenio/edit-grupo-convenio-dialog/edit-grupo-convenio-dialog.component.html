@@ -1,0 +1,50 @@
+<div class="dialog-header">
+  <h2 mat-dialog-title>{{ titulo }}</h2>
+  <button mat-icon-button (click)="cancelar()" class="close-btn" tabindex="-1">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dialog-content-modern" [formGroup]="form">
+  <mat-form-field appearance="outline">
+    <mat-label>Nombre</mat-label>
+    <input matInput formControlName="nombre" cdkFocusInitial autocomplete="off" />
+    <mat-error>El nombre es obligatorio</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Descripción</mat-label>
+    <input matInput formControlName="descripcion" autocomplete="off" />
+  </mat-form-field>
+
+  <div class="fila">
+    <mat-form-field appearance="outline">
+      <mat-label>Tope de descuento (%)</mat-label>
+      <input matInput type="number" formControlName="descuentoTopePorcentaje" min="0.01" max="100" />
+      <mat-hint>Vacío = sin tope del grupo</mat-hint>
+      <mat-error>Entre 0,01 y 100</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Límite de crédito</mat-label>
+      <input matInput type="number" formControlName="limiteCredito" min="1" />
+      <mat-hint>Vacío = sin límite del grupo</mat-hint>
+      <mat-error>Tiene que ser mayor a 0</mat-error>
+    </mat-form-field>
+  </div>
+
+  <p class="aviso">
+    <mat-icon>info</mat-icon>
+    <span>Rigen para los clientes que tienen este grupo como principal y no tienen su propio tope o crédito.</span>
+  </p>
+
+  <mat-slide-toggle formControlName="activo">Activo</mat-slide-toggle>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions-modern">
+  <button mat-button (click)="cancelar()">Cancelar</button>
+  <button mat-flat-button color="primary" (click)="guardar()" [disabled]="guardando">
+    <mat-icon>{{ guardando ? 'hourglass_empty' : 'save' }}</mat-icon>
+    {{ guardando ? 'Guardando…' : 'Guardar' }}
+  </button>
+</mat-dialog-actions>

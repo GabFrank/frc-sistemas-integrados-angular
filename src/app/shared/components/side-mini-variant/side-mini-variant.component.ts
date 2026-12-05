@@ -18,6 +18,7 @@ import { LucroPorFuncionarioComponent } from '../../../modules/operaciones/venta
 import { UltimasCajasDialogComponent } from '../../../modules/pdv/comercial/venta-touch/ultimas-cajas-dialog/ultimas-cajas-dialog.component';
 import { VentaTouchComponent } from "../../../modules/pdv/comercial/venta-touch/venta-touch.component";
 import { ListClientesComponent } from '../../../modules/personas/clientes/list-clientes/list-clientes.component';
+import { ListGrupoConvenioComponent } from '../../../modules/personas/grupo-convenio/list-grupo-convenio/list-grupo-convenio.component';
 import { FuncionarioDashboardComponent } from '../../../modules/personas/funcionarios/funcionario-dashboard/funcionario-dashboard.component';
 import { ListFuncioarioComponent } from '../../../modules/personas/funcionarios/list-funcioario/list-funcioario.component';
 import { ListPreRegistroFuncionarioComponent } from '../../../modules/personas/funcionarios/list-pre-registro-funcionario/list-pre-registro-funcionario.component';
@@ -787,13 +788,19 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
       icon: 'admin_panel_settings',
       isExpanded: false,
       requiresServerMode: false,
-      visibilityRoles: [ROLES.VER_PERSONAS, ROLES.EDITAR_PERSONAS, ROLES.VER_USUARIOS, ROLES.EDITAR_USUARIOS, ROLES.VER_FUNCIONARIOS, ROLES.CREAR_FUNCIONARIOS],
+      visibilityRoles: [ROLES.VER_PERSONAS, ROLES.EDITAR_PERSONAS, ROLES.VER_USUARIOS, ROLES.EDITAR_USUARIOS, ROLES.VER_FUNCIONARIOS, ROLES.CREAR_FUNCIONARIOS, ROLES.GRUPOS_CONVENIO],
       items: [
         {
           name: 'Clientes',
           icon: 'person',
           action: 'clientes-dashboard',
           visibilityRoles: [ROLES.VER_PERSONAS]
+        },
+        {
+          name: 'Grupos de convenio',
+          icon: 'groups',
+          action: 'grupos-convenio',
+          visibilityRoles: [ROLES.VER_PERSONAS, ROLES.GRUPOS_CONVENIO]
         },
         {
           name: 'Usuarios',
@@ -1372,6 +1379,15 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
         if (this.mainService.usuarioActual?.roles.includes(ROLES.VER_USUARIOS)
           || this.mainService.usuarioActual?.roles.includes(ROLES.ADMIN)) {
           this.tabService.addTab(new Tab(ListUsuarioComponent, "Usuarios", null, null));
+        } else {
+          this.notificacionService.openWarn('No tenés acceso a esta opción.');
+        }
+        break;
+      case "grupos-convenio":
+        if (this.mainService.usuarioActual?.roles.includes(ROLES.GRUPOS_CONVENIO)
+          || this.mainService.usuarioActual?.roles.includes(ROLES.VER_PERSONAS)
+          || this.mainService.usuarioActual?.roles.includes(ROLES.ADMIN)) {
+          this.tabService.addTab(new Tab(ListGrupoConvenioComponent, "Grupos de convenio", null, null));
         } else {
           this.notificacionService.openWarn('No tenés acceso a esta opción.');
         }
