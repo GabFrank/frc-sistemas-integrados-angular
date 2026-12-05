@@ -43,7 +43,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0;
+  // El hint de los campos de arriba ocupa la línea de abajo: sin margen el aviso se le encima
+  margin: 20px 0 12px;
   font-size: 13px;
   opacity: 0.8;
 }
