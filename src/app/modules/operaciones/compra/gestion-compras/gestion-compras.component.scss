@@ -219,8 +219,11 @@
 }
 
 /* Tab Content Styles */
+// flex: 1 y no height: 100%: la barra .tab-actions es hermana del contenido
+// dentro del cuerpo de la pestaña; con 100% quedaba empujada fuera de la vista.
 .tab-content {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   width: 100%;
   padding: 16px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
