@@ -43,6 +43,22 @@ export const deleteGrupoConvenioMutation = gql`
   }
 `;
 
+/** Grupos de un cliente: solo el central los tiene (la filial no expone gruposConvenio). */
+export const clienteGruposConvenioQuery = gql`
+  query ($id: ID!) {
+    data: cliente(id: $id) {
+      id
+      gruposConvenio {
+        id
+        principal
+        grupoConvenio {
+          ${campos}
+        }
+      }
+    }
+  }
+`;
+
 export const saveClienteGruposConvenioMutation = gql`
   mutation ($clienteId: ID!, $grupoIds: [ID]!, $principalId: ID) {
     data: saveClienteGruposConvenio(clienteId: $clienteId, grupoIds: $grupoIds, principalId: $principalId) {

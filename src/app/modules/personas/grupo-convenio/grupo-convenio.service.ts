@@ -3,6 +3,7 @@ import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import { GenericCrudService } from "../../../generics/generic-crud.service";
 import {
+  ClienteGruposConvenioGQL,
   DeleteGrupoConvenioGQL,
   GruposConvenioActivosGQL,
   GruposConvenioPageGQL,
@@ -20,8 +21,19 @@ export class GrupoConvenioService {
     private activosGQL: GruposConvenioActivosGQL,
     private saveGQL: SaveGrupoConvenioGQL,
     private deleteGQL: DeleteGrupoConvenioGQL,
-    private saveClienteGruposGQL: SaveClienteGruposConvenioGQL
+    private saveClienteGruposGQL: SaveClienteGruposConvenioGQL,
+    private clienteGruposGQL: ClienteGruposConvenioGQL
   ) {}
+
+  /** Grupos del cliente, del central. */
+  onGetDeCliente(clienteId: number): Observable<ClienteGrupoConvenio[]> {
+    return this.genericService
+      .onCustomQuery(this.clienteGruposGQL, { id: clienteId }, true, null, true)
+      .pipe(map((res: any) => (res?.gruposConvenio ?? []).map((m: ClienteGrupoConvenio) => ({
+        ...m,
+        grupoConvenio: Object.assign(new GrupoConvenio(), m.grupoConvenio),
+      }))));
+  }
 
   /** activo: true = activos, false = inactivos, null = todos. */
   onSearch(texto: string | null, activo: boolean | null, page: number, size: number): Observable<GrupoConvenioPageResult> {

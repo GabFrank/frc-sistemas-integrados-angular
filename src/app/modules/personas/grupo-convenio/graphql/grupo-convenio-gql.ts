@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { Mutation, Query } from "apollo-angular";
 import {
+  clienteGruposConvenioQuery,
   deleteGrupoConvenioMutation,
   gruposConvenioActivosQuery,
   gruposConvenioPageQuery,
@@ -26,6 +27,11 @@ export class SaveGrupoConvenioGQL extends Mutation<any> {
 @Injectable({ providedIn: "root" })
 export class DeleteGrupoConvenioGQL extends Mutation<any> {
   document = deleteGrupoConvenioMutation;
+}
+
+@Injectable({ providedIn: "root" })
+export class ClienteGruposConvenioGQL extends Query<any> {
+  document = clienteGruposConvenioQuery;
 }
 
 @Injectable({ providedIn: "root" })
