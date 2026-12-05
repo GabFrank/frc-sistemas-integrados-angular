@@ -2,6 +2,8 @@ import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MainService } from '../../../../main.service';
+import { ROLES } from '../../../personas/roles/roles.enum';
+import { esSucursalCompras } from '../../../empresarial/sucursal/sucursal-compras.util';
 import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.service';
 import { Sucursal } from '../../../empresarial/sucursal/sucursal.model';
 import { SucursalService } from '../../../empresarial/sucursal/sucursal.service';
@@ -47,12 +49,17 @@ export class ConteoRapidoLotesDialogComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
+  /** COMPRAS sin VER_STOCK_COMPRAS no se ofrece: el central no manda su saldo (#729). */
+  private comprasOculta(s: { nombre?: string }): boolean {
+    return esSucursalCompras(s) && !this.mainService.tieneAlgunRol([ROLES.VER_STOCK_COMPRAS]);
+  }
+
   ngOnInit(): void {
     this.sucursalService.onGetAllSucursales(true, PROPAGAR_ERROR_DE_RED)
       .pipe(untilDestroyed(this))
       .subscribe({
         next: (res) => {
-          this.sucursales = (res || []).filter((s) => s.nombre !== 'SERVIDOR');
+          this.sucursales = (res || []).filter((s) => s.nombre !== 'SERVIDOR' && !this.comprasOculta(s));
           this.cdr.markForCheck();
         },
         error: () => this.notificacionService.openWarn('No se pudieron cargar las sucursales.', 5)
