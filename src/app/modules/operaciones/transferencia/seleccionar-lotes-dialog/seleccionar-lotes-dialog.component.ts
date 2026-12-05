@@ -323,7 +323,7 @@ export class SeleccionarLotesDialogComponent implements OnInit {
       estadoLabel: ESTADO_LOTE_LABELS[lote.estado] || lote.estado || '-',
       estadoClase: this.claseSegunEstado(lote.estado),
       disponible: lote.cantidadDisponiblePresentacion,
-      // `disponible` se queda con el número: la validación de sobreasignación lo necesita.
+      // Origen COMPRAS sin el rol: el central manda el saldo en null (#729) y no hay aviso de sobresaldo.
       disponibleLabel: this.ocultarDisponible
         ? '—'
         : this.formatearCantidad(lote.cantidadDisponiblePresentacion),
@@ -430,12 +430,12 @@ export class SeleccionarLotesDialogComponent implements OnInit {
 
   /**
    * Aviso (no bloqueo) cuando a un lote visible se le asigna más que su saldo: el excedente
-   * sale como SIN LOTE. Solo se valida contra filas visibles; el central recorta igual.
+   * sale como SIN LOTE. Solo se valida contra filas visibles y con saldo conocido; el central recorta igual.
    */
   private armarAvisoSobreSaldo(): string {
     const pasados = this.lotesElegidos().filter((l) => {
       const fila = this.filas.find((f) => f.loteId === l.loteId);
-      return fila != null && l.cantidad - fila.disponible > EPSILON;
+      return fila != null && fila.disponible != null && l.cantidad - fila.disponible > EPSILON;
     });
     if (pasados.length === 0) {
       return '';
