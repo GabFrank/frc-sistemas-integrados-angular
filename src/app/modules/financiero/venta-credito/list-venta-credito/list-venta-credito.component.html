@@ -105,7 +105,7 @@
       fxLayoutGap="10px"
       class="ancho-100 margen-arr-10"
     >
-      <ng-container>
+      <ng-container *ngIf="puedeCobrar">
         <div fxFlex="15%">
           <app-boton
             (clickEvent)="onCobrarTodo()"
@@ -330,7 +330,7 @@
             <button
               mat-menu-item
               *ngIf="
-                mainService.usuarioActual?.roles.includes(ROLES.ADMIN) &&
+                puedeCobrar &&
                 ventaCredito?.estado == 'ABIERTO'
               "
               (click)="onFinalizarDesdeMenu(ventaCredito, i)"
