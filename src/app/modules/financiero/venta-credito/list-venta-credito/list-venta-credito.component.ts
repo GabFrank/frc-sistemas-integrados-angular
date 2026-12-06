@@ -129,6 +129,8 @@ export class ListVentaCreditoComponent implements OnInit {
 
   // El destino muestra el resumen de la caja: mismo rol que el menú «Cajas» (side-mini-variant, list-caja)
   puedeVerVentas = false;
+  /** Cobrar y finalizar: COBRAR CONVENIO o ADMIN, la misma regla que el central (#717). */
+  puedeCobrar = false;
 
   constructor(
     private dialogRef: MatDialogRef<ListVentaCreditoComponent>,
@@ -146,6 +148,7 @@ export class ListVentaCreditoComponent implements OnInit {
 
   ngOnInit(): void {
     this.puedeVerVentas = this.mainService.tieneAlgunRol([ROLES.ANALISIS_DE_CAJA]);
+    this.puedeCobrar = this.mainService.tieneAlgunRol([ROLES.COBRAR_CONVENIO]);
     this.filtrarPorControl.setValue(this.filtrarPorFechaList[0]);
 
     this.fechaFormGroup = new FormGroup({

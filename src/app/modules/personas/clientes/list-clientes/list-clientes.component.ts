@@ -236,10 +236,14 @@ export class ListClientesComponent implements OnInit {
     }
   }
 
+  /** Cobrar (finalizar) ventas a crédito: COBRAR CONVENIO o ADMIN, la misma regla que el central (#717). */
+  get puedeCobrarCredito(): boolean {
+    return this.mainService.tieneAlgunRol([ROLES.COBRAR_CONVENIO]);
+  }
+
   /** "Cobrar grupo" (#735): con un grupo elegido en el filtro y COBRAR CONVENIO (o ADMIN). */
   get puedeCobrarGrupo(): boolean {
-    const roles = this.mainService.usuarioActual?.roles ?? [];
-    return this.grupoControl.value != null && (roles.includes(ROLES.COBRAR_CONVENIO) || roles.includes(ROLES.ADMIN));
+    return this.grupoControl.value != null && this.puedeCobrarCredito;
   }
 
   onCobrarGrupo() {
