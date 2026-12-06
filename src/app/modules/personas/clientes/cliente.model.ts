@@ -2,6 +2,7 @@ import { Sucursal } from '../../empresarial/sucursal/sucursal.model';
 import { Contacto } from '../../general/contactos/contacto';
 import { Persona } from '../persona/persona.model';
 import { Usuario } from '../usuarios/usuario.model';
+import { ClienteGrupoConvenio, GrupoConvenio } from '../grupo-convenio/grupo-convenio.model';
 
 export class Cliente {
   id: number;
@@ -11,6 +12,12 @@ export class Cliente {
   documento: string;
   credito: number;
   descuentoTopePorcentaje?: number;
+  /** #735: tope que rige (cliente → grupo principal); el global no cuenta. */
+  descuentoTopeEfectivo?: number;
+  /** #735: credito no vacío; si no, el límite del grupo principal. Solo lo da el central. */
+  limiteCreditoEfectivo?: number;
+  gruposConvenio?: ClienteGrupoConvenio[];
+  grupoPrincipal?: GrupoConvenio;
   creadoEn: Date;
   usuario: Usuario;
   saldo: number;

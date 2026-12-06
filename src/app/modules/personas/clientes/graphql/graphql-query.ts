@@ -109,6 +109,11 @@ export const clientePorPersonaDocumentoDetallado = gql`
         nombre
         credito
         descuentoTopePorcentaje
+        descuentoTopeEfectivo
+        grupoPrincipal {
+          id
+          nombre
+        }
         creadoEn
         usuario {
           id
@@ -144,12 +149,14 @@ export const clientePorPersonaDocumentoDetallado = gql`
 `;
 
 export const clienteConFiltros = gql`
-  query ($texto: String, $tipo: TipoCliente, $page: Int, $size: Int) {
+  query ($texto: String, $tipo: TipoCliente, $page: Int, $size: Int, $grupoConvenioId: ID, $soloPrincipal: Boolean) {
     data: onSearchWithFilters(
       texto: $texto
       tipo: $tipo
       page: $page
       size: $size
+      grupoConvenioId: $grupoConvenioId
+      soloPrincipal: $soloPrincipal
     ) {
       getTotalPages
       getTotalElements
@@ -172,7 +179,13 @@ export const clienteConFiltros = gql`
         }
         nombre
         credito
+        limiteCreditoEfectivo
         descuentoTopePorcentaje
+        descuentoTopeEfectivo
+        grupoPrincipal {
+          id
+          nombre
+        }
         saldo
         codigo
         tipo
@@ -205,7 +218,13 @@ export const clienteSearchByPersonaId = gql`
       }
       nombre
       credito
+      limiteCreditoEfectivo
       descuentoTopePorcentaje
+      descuentoTopeEfectivo
+      grupoPrincipal {
+        id
+        nombre
+      }
       contactos {
         id
         telefono
@@ -285,6 +304,11 @@ export const clienteQuery = gql`
       nombre
       credito
       descuentoTopePorcentaje
+      descuentoTopeEfectivo
+      grupoPrincipal {
+        id
+        nombre
+      }
       tipo
       contactos {
         id
@@ -334,6 +358,7 @@ export const saveClienteDescuentoTope = gql`
     data: saveClienteDescuentoTope(clienteId: $clienteId, porcentaje: $porcentaje) {
       id
       descuentoTopePorcentaje
+      descuentoTopeEfectivo
     }
   }
 `;

@@ -1,0 +1,86 @@
+<app-generic-list
+  [titulo]="titulo"
+  (adicionar)="onAdd()"
+  (filtrar)="onFilter()"
+  (resetFiltro)="onResetFiltro()"
+  [isAdicionar]="true"
+>
+  <div filtros fxLayout="column" class="ancho-100 alto-100">
+    <div fxLayout="row wrap" fxLayoutGap="10px">
+      <mat-form-field fxFlex="40">
+        <mat-label>Nombre</mat-label>
+        <input matInput [formControl]="textoControl" placeholder="Buscar..." (keyup.enter)="onFilter()" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-radio-group [formControl]="estadoControl" (change)="onFilter()" class="filtro-estado" aria-label="Estado">
+        <mat-radio-button [value]="null">Todos</mat-radio-button>
+        <mat-radio-button [value]="true">Activos</mat-radio-button>
+        <mat-radio-button [value]="false">Inactivos</mat-radio-button>
+      </mat-radio-group>
+    </div>
+  </div>
+
+  <div table class="alto-100" fxLayout="column" fxLayoutAlign="space-between start">
+    <table mat-table [dataSource]="pag.items$" class="mat-elevation-z8 ancho-100">
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef class="titulo-center">Nombre</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.nombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="descripcion">
+        <th mat-header-cell *matHeaderCellDef class="titulo-center">Descripción</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.descripcion }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="tope">
+        <th mat-header-cell *matHeaderCellDef class="titulo-center">Tope de descuento</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">
+          {{ row.descuentoTopePorcentaje != null ? (row.descuentoTopePorcentaje | number: '1.0-2') + '%' : '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="limite">
+        <th mat-header-cell *matHeaderCellDef class="titulo-center">Límite de crédito</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">
+          {{ row.limiteCredito != null ? (row.limiteCredito | number: '1.0-2') : '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="clientes">
+        <th mat-header-cell *matHeaderCellDef class="titulo-center">Clientes</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.cantidadClientes ?? 0 }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="activo">
+        <th mat-header-cell *matHeaderCellDef class="titulo-center">Estado</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">
+          <span class="gl-estado" [class.gl-estado-activo]="row.activo">{{ row.activo ? 'Activo' : 'Inactivo' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="titulo-center">...</th>
+        <td mat-cell *matCellDef="let row" class="texto-centro">
+          <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="onEditar(row)">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </button>
+            <button mat-menu-item (click)="onEliminar(row)">
+              <mat-icon>delete</mat-icon>
+              Eliminar
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" (dblclick)="onEditar(row)"></tr>
+    </table>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
+  </div>
+</app-generic-list>

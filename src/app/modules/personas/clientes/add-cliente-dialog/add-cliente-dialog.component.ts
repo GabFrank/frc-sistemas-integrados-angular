@@ -16,6 +16,8 @@ import { MainService } from '../../../../main.service';
 import { ROLES } from '../../roles/roles.enum';
 import { Cliente, TipoCliente } from '../cliente.model';
 import { ClienteService } from '../cliente.service';
+import { GrupoConvenio } from '../../grupo-convenio/grupo-convenio.model';
+import { GrupoConvenioService } from '../../grupo-convenio/grupo-convenio.service';
 
 export interface AdicionarClienteData {
   ruc?: string;
@@ -46,12 +48,27 @@ export class AddClienteDialogComponent implements OnInit {
   tipoControl = new FormControl(TipoCliente.NORMAL, Validators.required)
   personaControl = new FormControl()
   buscarControl = new FormControl()
-  creditoControl = new FormControl(0, Validators.min(0));
+  /** Vacío = NULL: hereda el límite del grupo principal; 0 = bloqueado (#735). */
+  creditoControl = new FormControl<number | null>(null, Validators.min(0));
   tributaControl = new FormControl(false)
   /** Tope de descuento propio del cliente, en %. Vacío = usa el tope general. */
   descuentoTopeControl = new FormControl<number | null>(null, [Validators.min(0.01), Validators.max(100)])
   /** El tope con el que se cargó el cliente: solo se guarda si cambió. */
   private descuentoTopeCargado: number | null = null;
+  /** El campo está bloqueado porque el grupo principal elegido fija el tope (#735), no por permisos. */
+  private topeBloqueadoPorGrupo = false;
+
+  /** Grupos de convenio del cliente (#735): ids elegidos y cuál es el principal. */
+  gruposControl = new FormControl<number[]>([]);
+  principalControl = new FormControl<number | null>(null);
+  /** Activos más los que el cliente ya tenía (un inactivo se conserva, no se ofrece para sumar). */
+  gruposOpciones: GrupoConvenio[] = [];
+  private gruposActivos: GrupoConvenio[] = [];
+  /** Los grupos con los que se cargó el cliente: solo se guardan si cambiaron. */
+  private gruposCargados: number[] = [];
+  private principalCargado: number | null = null;
+  /** Si los grupos del cliente no se pudieron leer, no se guardan: se pisaría lo que tiene. */
+  gruposLeidos = true;
 
   //persona
   nombreControl = new FormControl(null, Validators.required)
@@ -65,6 +82,8 @@ export class AddClienteDialogComponent implements OnInit {
   tipoClienteList = Object.keys(TipoCliente)
 
   currency = new CurrencyMask;
+  /** Como el resto, pero vacío queda vacío (NULL) en lugar de 0. */
+  opcionesCredito = { ...this.currency.currencyOptionsGuarani, nullable: true };
   maxDate = new Date()
 
   formGroup: FormGroup;
@@ -78,7 +97,8 @@ export class AddClienteDialogComponent implements OnInit {
     private notificacionService: NotificacionSnackbarService,
     private dialogRef: MatDialogRef<AddClienteDialogComponent>,
     private buscador: BuscadorService,
-    private mainService: MainService
+    private mainService: MainService,
+    private grupoConvenioService: GrupoConvenioService
   ) { }
 
   ngOnInit(): void {
@@ -99,6 +119,17 @@ export class AddClienteDialogComponent implements OnInit {
 
     this.creditoControl.disable()
 
+    this.grupoConvenioService.onGetActivos().pipe(untilDestroyed(this)).subscribe((activos) => {
+      this.gruposActivos = activos ?? [];
+      this.armarOpcionesGrupos([]);
+    });
+    this.gruposControl.valueChanges.pipe(untilDestroyed(this)).subscribe((ids) => {
+      const lista = ids ?? [];
+      if (lista.length === 1) this.principalControl.setValue(lista[0]);
+      else if (!lista.includes(this.principalControl.value)) this.principalControl.setValue(null);
+    });
+    this.principalControl.valueChanges.pipe(untilDestroyed(this)).subscribe(() => this.actualizarBloqueoTope());
+
     // Solo quien gestiona tesorería puede cambiar el tope: el central lo exige igual.
     if (!this.puedeEditarDescuentoTope()) this.descuentoTopeControl.disable()
 
@@ -117,6 +148,7 @@ export class AddClienteDialogComponent implements OnInit {
       this.creditoControl.setValue(this.selectedCliente?.credito)
       this.tributaControl.setValue(this.selectedCliente?.tributa ?? false)
       this.cargarDescuentoTope(this.selectedCliente)
+      this.cargarGrupos(this.selectedCliente?.id)
       this.nombreControl.setValue(this.selectedPersona.nombre)
       this.apodoControl.setValue(this.selectedPersona?.apodo)
       this.documentoControl.setValue(this.selectedPersona?.documento)
@@ -149,6 +181,104 @@ export class AddClienteDialogComponent implements OnInit {
   private cargarDescuentoTope(cliente: Cliente) {
     this.descuentoTopeCargado = cliente?.descuentoTopePorcentaje ?? null;
     this.descuentoTopeControl.setValue(this.descuentoTopeCargado);
+    this.actualizarBloqueoTope();
+  }
+
+  /** El grupo principal elegido, si fija el tope (activo y con tope): mientras tanto no hay tope propio (#735). */
+  get grupoQueFijaTope(): GrupoConvenio | null {
+    const g = this.gruposOpciones.find((o) => +o.id === this.principalControl.value);
+    return g != null && g.activo !== false && (g.descuentoTopePorcentaje ?? 0) > 0 ? g : null;
+  }
+
+  /** Aviso bajo el tope bloqueado: de dónde sale (#735). */
+  get avisoTopeGrupo(): string | null {
+    const g = this.grupoQueFijaTope;
+    if (g == null) return null;
+    return `Usa el tope del grupo ${g.nombre}: ${new Intl.NumberFormat('es-PY').format(g.descuentoTopePorcentaje)}%`;
+  }
+
+  /**
+   * Con un grupo principal que fija el tope, el campo se vacía y se bloquea (el central borra el propio al guardar los
+   * grupos). Sin ese grupo vuelve el tope cargado, editable solo con permiso.
+   */
+  private actualizarBloqueoTope() {
+    if (this.grupoQueFijaTope != null) {
+      this.topeBloqueadoPorGrupo = true;
+      this.descuentoTopeControl.setValue(null, { emitEvent: false });
+      this.descuentoTopeControl.disable({ emitEvent: false });
+    } else if (this.topeBloqueadoPorGrupo) {
+      this.topeBloqueadoPorGrupo = false;
+      this.descuentoTopeControl.setValue(this.descuentoTopeCargado, { emitEvent: false });
+      if (this.puedeEditarDescuentoTope()) this.descuentoTopeControl.enable({ emitEvent: false });
+    }
+  }
+
+  private cargarGrupos(clienteId: number | null) {
+    this.gruposCargados = [];
+    this.principalCargado = null;
+    this.gruposControl.setValue([], { emitEvent: false });
+    this.principalControl.setValue(null);
+    this.armarOpcionesGrupos([]);
+    if (clienteId == null) {
+      this.marcarGruposLeidos(true);
+      return;
+    }
+    this.marcarGruposLeidos(false);
+    this.grupoConvenioService.onGetDeCliente(clienteId).pipe(untilDestroyed(this)).subscribe({
+      next: (miembros) => {
+        if (this.selectedCliente?.id !== clienteId) return;
+        const lista = miembros ?? [];
+        this.gruposCargados = lista.map((m) => +m.grupoConvenio?.id);
+        this.principalCargado = lista.find((m) => m.principal)?.grupoConvenio?.id != null
+          ? +lista.find((m) => m.principal).grupoConvenio.id : null;
+        this.armarOpcionesGrupos(lista.map((m) => m.grupoConvenio));
+        this.gruposControl.setValue([...this.gruposCargados], { emitEvent: false });
+        this.principalControl.setValue(this.principalCargado);
+        this.marcarGruposLeidos(true);
+      },
+      // El aviso lo da el genérico; sin leerlos no se tocan.
+      error: () => this.marcarGruposLeidos(false),
+    });
+  }
+
+  private marcarGruposLeidos(leidos: boolean) {
+    this.gruposLeidos = leidos;
+    if (leidos) this.gruposControl.enable({ emitEvent: false });
+    else this.gruposControl.disable({ emitEvent: false });
+  }
+
+  private armarOpcionesGrupos(delCliente: GrupoConvenio[]) {
+    const porId = new Map<number, GrupoConvenio>();
+    [...this.gruposActivos, ...(delCliente ?? [])].forEach((g) => {
+      if (g?.id != null) porId.set(+g.id, g);
+    });
+    // los que ya se cargaron de un cliente anterior se mantienen si siguen elegidos
+    (this.gruposControl.value ?? []).forEach((id) => {
+      const g = this.gruposOpciones.find((o) => +o.id === id);
+      if (g && !porId.has(id)) porId.set(id, g);
+    });
+    this.gruposOpciones = [...porId.values()].sort((a, b) => (a.nombre ?? '').localeCompare(b.nombre ?? ''));
+    this.actualizarBloqueoTope();
+  }
+
+  /** Grupos elegidos, para el selector del principal. */
+  get gruposElegidos(): GrupoConvenio[] {
+    const ids = this.gruposControl.value ?? [];
+    return this.gruposOpciones.filter((g) => ids.includes(+g.id));
+  }
+
+  /** Aviso bajo el crédito vacío: de dónde sale el límite (#735). */
+  get avisoLimiteGrupo(): string | null {
+    if (this.creditoControl.value != null) return null;
+    const g = this.gruposOpciones.find((o) => +o.id === this.principalControl.value);
+    if (g?.limiteCredito == null || g.activo === false) return null;
+    return `Usa el límite del grupo ${g.nombre}: ${new Intl.NumberFormat('es-PY').format(g.limiteCredito)}`;
+  }
+
+  private gruposCambiaron(): boolean {
+    const ahora = [...(this.gruposControl.value ?? [])].sort((a, b) => a - b);
+    const antes = [...this.gruposCargados].sort((a, b) => a - b);
+    return ahora.join(',') !== antes.join(',') || (ahora.length > 0 && this.principalControl.value !== this.principalCargado);
   }
 
   /** Vacío es `null` (quitar el tope propio); nunca un string vacío. */
@@ -209,6 +339,7 @@ export class AddClienteDialogComponent implements OnInit {
               this.creditoControl.setValue(this.selectedCliente?.credito)
               this.tributaControl.setValue(this.selectedCliente?.tributa ?? false)
               this.cargarDescuentoTope(this.selectedCliente)
+              this.cargarGrupos(this.selectedCliente?.id)
             },
             // El aviso del error lo da el genérico.
             error: () => {
@@ -221,6 +352,7 @@ export class AddClienteDialogComponent implements OnInit {
           this.selectedCliente = null;
           // ni su tope: el que se ve sería el de la persona anterior
           this.cargarDescuentoTope(null);
+          this.cargarGrupos(null);
         }
         this.nombreControl.setValue(this.selectedPersona.nombre)
         this.apodoControl.setValue(this.selectedPersona?.apodo)
@@ -268,6 +400,10 @@ export class AddClienteDialogComponent implements OnInit {
 
   onSave() {
     if (this.clienteNoLeido || this.leyendoCliente) return;
+    if ((this.gruposControl.value ?? []).length > 1 && this.principalControl.value == null) {
+      this.notificacionService.openWarn('Elegí cuál es el grupo principal.');
+      return;
+    }
     let newPersona = new Persona()
     if (this.selectedPersona != null) Object.assign(newPersona, this.selectedPersona)
     newPersona.nombre = this.nombreControl.value;
@@ -294,7 +430,9 @@ export class AddClienteDialogComponent implements OnInit {
         newCliente.documento = this.selectedPersona.documento;  // ✅ Usar documento actualizado
 
         newCliente.tipo = this.tipoControl.value;
-        newCliente.credito = this.creditoControl.value;
+        // vacío = NULL, no 0: 0 bloquea el crédito y NULL hereda el límite del grupo (#735)
+        const credito: any = this.creditoControl.value;
+        newCliente.credito = credito === '' || credito == null ? null : Number(credito);
         newCliente.tributa = this.tributaControl.value;
         // Cliente nuevo cargado a mano: no pasó por la consulta de la SET.
         // Si es edición, se conserva el verificadoSet ya existente (copiado por Object.assign).
@@ -313,19 +451,51 @@ export class AddClienteDialogComponent implements OnInit {
         ).subscribe((clienteRes: Cliente) => {
           if (clienteRes != null) {
             this.selectedCliente = clienteRes;
-            this.guardarDescuentoTopeYCerrar(clienteRes);
+            this.guardarGruposYSeguir(clienteRes);
           }
         })
       }
     })
   }
 
-  /** El tope va después del cliente: necesita su id. Si no cambió, no se llama al central. */
+  /**
+   * Los grupos van primero, después del cliente (necesitan su id): un principal con tope borra el tope propio en el
+   * central, y sacar el grupo antes deja fijar uno propio en el mismo guardado (#735). Si no cambiaron, no se llama.
+   */
+  private guardarGruposYSeguir(clienteRes: Cliente) {
+    if (!this.gruposLeidos || !this.gruposCambiaron()) {
+      this.guardarDescuentoTopeYCerrar(clienteRes);
+      return;
+    }
+    const ids = [...(this.gruposControl.value ?? [])];
+    const principal = ids.length > 0 ? this.principalControl.value : null;
+    this.grupoConvenioService.onSaveClienteGrupos(clienteRes.id, ids, principal).pipe(
+      // El motivo ya lo mostró el servicio; el diálogo sigue abierto para reintentar.
+      terminarSiFalla(() => this.notificacionService.openWarn('El cliente se guardó, pero no se pudieron guardar los grupos de convenio.', 8)),
+      untilDestroyed(this)
+    ).subscribe((res) => {
+      if (res == null) {
+        this.notificacionService.openWarn('El cliente se guardó, pero no se pudieron guardar los grupos de convenio.', 8);
+        return;
+      }
+      this.gruposCargados = ids;
+      this.principalCargado = principal;
+      this.selectedCliente.gruposConvenio = res;
+      this.selectedCliente.grupoPrincipal = res.find((m) => m.principal)?.grupoConvenio;
+      if (this.grupoQueFijaTope != null) {
+        // el central borró el tope propio
+        this.descuentoTopeCargado = null;
+        this.selectedCliente.descuentoTopePorcentaje = undefined;
+      }
+      this.guardarDescuentoTopeYCerrar(clienteRes);
+    })
+  }
+
+  /** El tope va al final. Bloqueado o sin cambios, no se llama al central. */
   private guardarDescuentoTopeYCerrar(clienteRes: Cliente) {
     const tope = this.descuentoTopeActual();
     if (!this.descuentoTopeControl.enabled || tope === this.descuentoTopeCargado) {
-      this.notificacionService.openGuardadoConExito();
-      this.dialogRef.close(this.selectedCliente);
+      this.cerrarGuardado();
       return;
     }
     this.clienteService.onSaveClienteDescuentoTope(clienteRes.id, tope, true, { avisarExito: false }).pipe(
@@ -335,9 +505,13 @@ export class AddClienteDialogComponent implements OnInit {
     ).subscribe((topeRes: Cliente) => {
       this.descuentoTopeCargado = tope;
       this.selectedCliente.descuentoTopePorcentaje = topeRes?.descuentoTopePorcentaje ?? tope ?? undefined;
-      this.notificacionService.openGuardadoConExito();
-      this.dialogRef.close(this.selectedCliente);
+      this.cerrarGuardado();
     })
+  }
+
+  private cerrarGuardado() {
+    this.notificacionService.openGuardadoConExito();
+    this.dialogRef.close(this.selectedCliente);
   }
 
 }
