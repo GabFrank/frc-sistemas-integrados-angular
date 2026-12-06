@@ -162,7 +162,7 @@
         [formControl]="descuentoTopeControl"
         autocomplete="off"
       />
-      <mat-hint>Vacío = usa el tope general</mat-hint>
+      <mat-hint>{{ avisoTopeGrupo ?? 'Vacío = usa el tope general' }}</mat-hint>
       <mat-error *ngIf="descuentoTopeControl.invalid">Entre 0,01 y 100</mat-error>
     </mat-form-field>
   </div>

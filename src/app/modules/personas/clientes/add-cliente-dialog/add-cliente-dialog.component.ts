@@ -55,6 +55,8 @@ export class AddClienteDialogComponent implements OnInit {
   descuentoTopeControl = new FormControl<number | null>(null, [Validators.min(0.01), Validators.max(100)])
   /** El tope con el que se cargó el cliente: solo se guarda si cambió. */
   private descuentoTopeCargado: number | null = null;
+  /** El campo está bloqueado porque el grupo principal elegido fija el tope (#735), no por permisos. */
+  private topeBloqueadoPorGrupo = false;
 
   /** Grupos de convenio del cliente (#735): ids elegidos y cuál es el principal. */
   gruposControl = new FormControl<number[]>([]);
@@ -126,6 +128,7 @@ export class AddClienteDialogComponent implements OnInit {
       if (lista.length === 1) this.principalControl.setValue(lista[0]);
       else if (!lista.includes(this.principalControl.value)) this.principalControl.setValue(null);
     });
+    this.principalControl.valueChanges.pipe(untilDestroyed(this)).subscribe(() => this.actualizarBloqueoTope());
 
     // Solo quien gestiona tesorería puede cambiar el tope: el central lo exige igual.
     if (!this.puedeEditarDescuentoTope()) this.descuentoTopeControl.disable()
@@ -178,6 +181,36 @@ export class AddClienteDialogComponent implements OnInit {
   private cargarDescuentoTope(cliente: Cliente) {
     this.descuentoTopeCargado = cliente?.descuentoTopePorcentaje ?? null;
     this.descuentoTopeControl.setValue(this.descuentoTopeCargado);
+    this.actualizarBloqueoTope();
+  }
+
+  /** El grupo principal elegido, si fija el tope (activo y con tope): mientras tanto no hay tope propio (#735). */
+  get grupoQueFijaTope(): GrupoConvenio | null {
+    const g = this.gruposOpciones.find((o) => +o.id === this.principalControl.value);
+    return g != null && g.activo !== false && (g.descuentoTopePorcentaje ?? 0) > 0 ? g : null;
+  }
+
+  /** Aviso bajo el tope bloqueado: de dónde sale (#735). */
+  get avisoTopeGrupo(): string | null {
+    const g = this.grupoQueFijaTope;
+    if (g == null) return null;
+    return `Usa el tope del grupo ${g.nombre}: ${new Intl.NumberFormat('es-PY').format(g.descuentoTopePorcentaje)}%`;
+  }
+
+  /**
+   * Con un grupo principal que fija el tope, el campo se vacía y se bloquea (el central borra el propio al guardar los
+   * grupos). Sin ese grupo vuelve el tope cargado, editable solo con permiso.
+   */
+  private actualizarBloqueoTope() {
+    if (this.grupoQueFijaTope != null) {
+      this.topeBloqueadoPorGrupo = true;
+      this.descuentoTopeControl.setValue(null, { emitEvent: false });
+      this.descuentoTopeControl.disable({ emitEvent: false });
+    } else if (this.topeBloqueadoPorGrupo) {
+      this.topeBloqueadoPorGrupo = false;
+      this.descuentoTopeControl.setValue(this.descuentoTopeCargado, { emitEvent: false });
+      if (this.puedeEditarDescuentoTope()) this.descuentoTopeControl.enable({ emitEvent: false });
+    }
   }
 
   private cargarGrupos(clienteId: number | null) {
@@ -225,6 +258,7 @@ export class AddClienteDialogComponent implements OnInit {
       if (g && !porId.has(id)) porId.set(id, g);
     });
     this.gruposOpciones = [...porId.values()].sort((a, b) => (a.nombre ?? '').localeCompare(b.nombre ?? ''));
+    this.actualizarBloqueoTope();
   }
 
   /** Grupos elegidos, para el selector del principal. */
@@ -417,36 +451,20 @@ export class AddClienteDialogComponent implements OnInit {
         ).subscribe((clienteRes: Cliente) => {
           if (clienteRes != null) {
             this.selectedCliente = clienteRes;
-            this.guardarDescuentoTopeYCerrar(clienteRes);
+            this.guardarGruposYSeguir(clienteRes);
           }
         })
       }
     })
   }
 
-  /** El tope va después del cliente: necesita su id. Si no cambió, no se llama al central. */
-  private guardarDescuentoTopeYCerrar(clienteRes: Cliente) {
-    const tope = this.descuentoTopeActual();
-    if (!this.descuentoTopeControl.enabled || tope === this.descuentoTopeCargado) {
-      this.guardarGruposYCerrar(clienteRes);
-      return;
-    }
-    this.clienteService.onSaveClienteDescuentoTope(clienteRes.id, tope, true, { avisarExito: false }).pipe(
-      // El motivo ya lo mostró el servicio; el diálogo sigue abierto para reintentar solo el tope.
-      terminarSiFalla(() => this.notificacionService.openWarn('El cliente se guardó, pero no se pudo guardar el tope de descuento.', 8)),
-      untilDestroyed(this)
-    ).subscribe((topeRes: Cliente) => {
-      this.descuentoTopeCargado = tope;
-      this.selectedCliente.descuentoTopePorcentaje = topeRes?.descuentoTopePorcentaje ?? tope ?? undefined;
-      this.guardarGruposYCerrar(clienteRes);
-    })
-  }
-
-  /** Los grupos van al final, encadenados como el tope: necesitan el id del cliente. Si no cambiaron, no se llama. */
-  private guardarGruposYCerrar(clienteRes: Cliente) {
+  /**
+   * Los grupos van primero, después del cliente (necesitan su id): un principal con tope borra el tope propio en el
+   * central, y sacar el grupo antes deja fijar uno propio en el mismo guardado (#735). Si no cambiaron, no se llama.
+   */
+  private guardarGruposYSeguir(clienteRes: Cliente) {
     if (!this.gruposLeidos || !this.gruposCambiaron()) {
-      this.notificacionService.openGuardadoConExito();
-      this.dialogRef.close(this.selectedCliente);
+      this.guardarDescuentoTopeYCerrar(clienteRes);
       return;
     }
     const ids = [...(this.gruposControl.value ?? [])];
@@ -464,9 +482,36 @@ export class AddClienteDialogComponent implements OnInit {
       this.principalCargado = principal;
       this.selectedCliente.gruposConvenio = res;
       this.selectedCliente.grupoPrincipal = res.find((m) => m.principal)?.grupoConvenio;
-      this.notificacionService.openGuardadoConExito();
-      this.dialogRef.close(this.selectedCliente);
+      if (this.grupoQueFijaTope != null) {
+        // el central borró el tope propio
+        this.descuentoTopeCargado = null;
+        this.selectedCliente.descuentoTopePorcentaje = undefined;
+      }
+      this.guardarDescuentoTopeYCerrar(clienteRes);
     })
+  }
+
+  /** El tope va al final. Bloqueado o sin cambios, no se llama al central. */
+  private guardarDescuentoTopeYCerrar(clienteRes: Cliente) {
+    const tope = this.descuentoTopeActual();
+    if (!this.descuentoTopeControl.enabled || tope === this.descuentoTopeCargado) {
+      this.cerrarGuardado();
+      return;
+    }
+    this.clienteService.onSaveClienteDescuentoTope(clienteRes.id, tope, true, { avisarExito: false }).pipe(
+      // El motivo ya lo mostró el servicio; el diálogo sigue abierto para reintentar solo el tope.
+      terminarSiFalla(() => this.notificacionService.openWarn('El cliente se guardó, pero no se pudo guardar el tope de descuento.', 8)),
+      untilDestroyed(this)
+    ).subscribe((topeRes: Cliente) => {
+      this.descuentoTopeCargado = tope;
+      this.selectedCliente.descuentoTopePorcentaje = topeRes?.descuentoTopePorcentaje ?? tope ?? undefined;
+      this.cerrarGuardado();
+    })
+  }
+
+  private cerrarGuardado() {
+    this.notificacionService.openGuardadoConExito();
+    this.dialogRef.close(this.selectedCliente);
   }
 
 }
