@@ -50,7 +50,7 @@
       </div> -->
     </div>
     <div fxLayout="row" fxLayoutAlign="start end" fxLayoutGap="10px" class="ancho-100 margen-arr-10">
-      <div fxFlex="20%">
+      <div fxFlex="20%" *ngIf="puedeCobrarCredito">
         <app-boton (clickEvent)="onCobrarTodo()" nombre="Cobrar todo"
           [disableExpression]="selection?.selected?.length == 0"></app-boton>
       </div>
