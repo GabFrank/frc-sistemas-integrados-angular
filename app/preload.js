@@ -51,6 +51,7 @@ const CANALES_INVOKE = [
 /** Main → renderer. */
 const CANALES_ON = [
     'open-update-dialog',
+    'open-novedades',
     'max-instances-reached',
     'update-status',
     'notification-clicked',

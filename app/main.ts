@@ -2606,7 +2606,10 @@ try {
           submenu: [
             {
               label: `Version: ${app.getVersion()}`,
-              enabled: false,
+              // Abre las novedades de esta versión; el renderer decide por rol (solo ADMIN).
+              click() {
+                if (win) win.webContents.send('open-novedades');
+              }
             },
             { type: 'separator' },
             {

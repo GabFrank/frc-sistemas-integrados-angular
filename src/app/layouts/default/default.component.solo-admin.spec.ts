@@ -16,7 +16,7 @@ function mainServiceCon(usuario: { nickname?: string; roles?: string[] } | null)
 
 function layout(main: any): DefaultComponent {
   const tabService: any = { tabSub: new Subject() };
-  return new DefaultComponent(tabService, null, null, main, null, null, null, null, null);
+  return new DefaultComponent(tabService, null, null, main, null, null, null, null, null, null);
 }
 
 describe("Acciones solo para ADMIN", () => {
@@ -53,5 +53,94 @@ describe("Acciones solo para ADMIN", () => {
     expect(abrir({ nickname: "PRUEBANR", roles: ["CREAR TRANSFERENCIA"] })).toBeFalse();
     expect(abrir({ nickname: "MAURO", roles: ["ADMIN"] })).toBeTrue();
     expect(abrir({ nickname: "ADMIN", roles: [] })).toBeTrue();
+  });
+});
+
+describe("Novedades de la versión al iniciar sesión", () => {
+  const NOVEDADES = { version: "4.2.0-beta.17", nuevo: ["caja: algo nuevo"], corregido: [] };
+  let main: any;
+  let dialog: { open: jasmine.Spy };
+  let notificaciones: { openWarn: jasmine.Spy };
+
+  function layoutConNovedades(novedades = NOVEDADES): DefaultComponent {
+    const tabService: any = { tabSub: new Subject() };
+    dialog = { open: jasmine.createSpy("open") };
+    notificaciones = { openWarn: jasmine.createSpy("openWarn") };
+    const c = new DefaultComponent(tabService, dialog as any, null, main, null, null, null, notificaciones as any, null, null);
+    c.novedades = novedades;
+    c.ngOnInit();
+    return c;
+  }
+
+  const limpiar = () => {
+    localStorage.removeItem("novedades-vista-990001");
+    localStorage.removeItem("novedades-vista-990002");
+  };
+  beforeEach(limpiar);
+  afterEach(limpiar);
+
+  it("a un ADMIN se las abre una sola vez aunque la sesión emita varias veces", () => {
+    main = mainServiceCon({ id: 990001, nickname: "MAURO", roles: ["ADMIN"] } as any);
+    layoutConNovedades();
+    main.authenticationSub.next(true);
+    main.authenticationSub.next(true);
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+    expect(dialog.open.calls.argsFor(0)[1].data).toBe(NOVEDADES);
+    expect(localStorage.getItem("novedades-vista-990001")).toBe("4.2.0-beta.17");
+  });
+
+  it("ya vistas en esta PC no se vuelven a abrir; otro ADMIN sí las ve", () => {
+    localStorage.setItem("novedades-vista-990001", "4.2.0-beta.17");
+    main = mainServiceCon({ id: 990001, nickname: "MAURO", roles: ["ADMIN"] } as any);
+    layoutConNovedades();
+    main.authenticationSub.next(true);
+    expect(dialog.open).not.toHaveBeenCalled();
+
+    main.usuarioActual = { id: 990002, nickname: "ADMIN", roles: [] };
+    main.authenticationSub.next(true);
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("sin ADMIN, sin usuario cargado o sin novedades no se abre nada", () => {
+    const casos = [
+      { usuario: { id: 990001, nickname: "PRUEBANR", roles: ["VER TRANSFERENCIA"] }, novedades: NOVEDADES },
+      { usuario: { nickname: "MAURO", roles: ["ADMIN"] }, novedades: NOVEDADES },
+      { usuario: { id: 990001, nickname: "MAURO", roles: ["ADMIN"] }, novedades: null },
+    ];
+    for (const caso of casos) {
+      main = mainServiceCon(caso.usuario as any);
+      layoutConNovedades(caso.novedades);
+      main.authenticationSub.next(true);
+      expect(dialog.open).not.toHaveBeenCalled();
+    }
+    expect(localStorage.getItem("novedades-vista-990001")).toBeNull();
+  });
+
+  it("desde el menú «Version»: al ADMIN se las vuelve a abrir aunque ya las haya visto", () => {
+    localStorage.setItem("novedades-vista-990001", "4.2.0-beta.17");
+    main = mainServiceCon({ id: 990001, nickname: "MAURO", roles: ["ADMIN"] } as any);
+    const c = layoutConNovedades();
+    main.authenticationSub.next(true);
+    expect(dialog.open).not.toHaveBeenCalled();
+
+    c.verNovedades();
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+    expect(notificaciones.openWarn).not.toHaveBeenCalled();
+  });
+
+  it("desde el menú «Version»: sin ADMIN, sin sesión o sin notas no hace nada (ni avisa)", () => {
+    const casos = [
+      { usuario: { id: 990001, nickname: "PRUEBANR", roles: ["VER TRANSFERENCIA"] }, novedades: NOVEDADES },
+      { usuario: null, novedades: NOVEDADES },
+      { usuario: { id: 990001, nickname: "MAURO", roles: ["ADMIN"] }, novedades: null },
+    ];
+    for (const caso of casos) {
+      main = mainServiceCon(caso.usuario as any);
+      const c = layoutConNovedades(caso.novedades);
+      main.authenticationSub.next(!!caso.usuario);
+      c.verNovedades();
+      expect(dialog.open).not.toHaveBeenCalled();
+      expect(notificaciones.openWarn).not.toHaveBeenCalled();
+    }
   });
 });
