@@ -2,14 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { from } from 'rxjs';
-import { concatMap, map, toArray } from 'rxjs/operators';
+import { from, of } from 'rxjs';
+import { concatMap, map, switchMap, toArray } from 'rxjs/operators';
 import { ElectronService } from '../../../../commons/core/electron/electron.service';
 import { MainService } from '../../../../main.service';
 import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.service';
 import { PaginacionLista } from '../../../../shared/components/paginacion/paginacion-lista';
 import { ConfiguracionService } from '../../../../shared/services/configuracion.service';
-import { ThermalPrinterService } from '../../../configuracion/thermal-printer/thermal-printer.service';
+import { ImpresionPosService } from '../../../../shared/services/impresion-pos/impresion-pos.service';
 import { ROLES } from '../../../personas/roles/roles.enum';
 import { ComboDialogComponent, ComboDialogData } from '../combo-dialog/combo-dialog.component';
 import { Combo } from '../combo.model';
@@ -50,7 +50,7 @@ export class ListComboComponent implements OnInit {
     private mainService: MainService,
     private notificacion: NotificacionSnackbarService,
     private configService: ConfiguracionService,
-    private thermalPrinterService: ThermalPrinterService,
+    private impresionPos: ImpresionPosService,
     private electronService: ElectronService
   ) {}
 
@@ -114,33 +114,48 @@ export class ListComboComponent implements OnInit {
   }
 
   /** El ticket que va en la canasta: código de barras y descripción, por la impresora de tickets de esta PC. */
+  /** El central arma el ticket (productos, totales y código de barras) y sale N veces por la impresora USB local. */
   onImprimir(fila: FilaCombo): void {
     if (!this.electronService.isElectron) {
       this.notificacion.openWarn('Imprimir el ticket solo funciona en la aplicación de escritorio.', 4);
       return;
     }
-    const impresora = (this.configService.getConfig()?.printers?.ticket || '').trim();
-    if (!impresora) {
-      this.notificacion.openWarn('Esta PC no tiene impresora de tickets configurada (Configuración > Impresoras).', 5);
+    if (!this.configService.getConfig()?.impresoraLocal) {
+      this.notificacion.openWarn('Esta PC no tiene impresora USB local (Configuración > Imprimir desde esta PC > CONFIGURAR).', 6);
       return;
     }
     const copias = Math.min(Math.max(Math.floor(+this.copiasControl.value || 1), 1), 50);
     const combo = fila.combo;
     this.imprimiendo = true;
-    from(Array.from({ length: copias }))
+    this.service
+      .onTicket(combo.id, this.impresionPos.local)
       .pipe(
-        concatMap(() => this.thermalPrinterService.printBarcodeLabel(impresora, combo.codigo, 'CODE128', true, false, combo.descripcion)),
-        toArray(),
+        switchMap((base64) =>
+          base64
+            ? from(Array.from({ length: copias })).pipe(
+                concatMap(() => this.impresionPos.imprimir(base64, 'El ticket del combo', false)),
+                toArray()
+              )
+            : of([] as boolean[])
+        ),
         untilDestroyed(this)
       )
-      .subscribe((resultados) => {
-        this.imprimiendo = false;
-        const fallo = resultados.find((r) => !r?.success);
-        if (fallo) {
-          this.notificacion.openWarn(`No se pudo imprimir el ticket: ${fallo.error || 'error desconocido'}`, 6);
-        } else {
-          this.notificacion.openSucess(`Ticket ${combo.codigo} impreso (${copias})`, 3);
-        }
+      .subscribe({
+        next: (salieron) => {
+          this.imprimiendo = false;
+          const ok = salieron.filter((s) => s).length;
+          if (ok === copias) {
+            this.notificacion.openSucess(`Ticket ${combo.codigo} impreso (${copias})`, 3);
+          } else if (!salieron.length) {
+            this.notificacion.openWarn('El servidor no devolvió el ticket del combo.', 6);
+          } else {
+            this.notificacion.openWarn(`Salieron ${ok} de ${copias} tickets: revisá la impresora.`, 6);
+          }
+        },
+        error: (e) => {
+          this.imprimiendo = false;
+          this.notificacion.openWarn(`No se pudo armar el ticket del combo: ${e?.message || 'el servidor no responde'}.`, 6);
+        },
       });
   }
 }

@@ -14,7 +14,7 @@ import { TicketEscposCentralGQL } from "./graphql/ticketEscposCentral";
 export type TicketEscposTipo = "VENTA" | "FACTURA" | "BALANCE" | "GASTO" | "RETIRO" | "DELIVERY" | "SORTEO";
 
 /** Qué comprobante genera el central (enum TicketEscposTipo del central). */
-export type TicketEscposCentralTipo = "FACTURA" | "BALANCE" | "VENTA";
+export type TicketEscposCentralTipo = "FACTURA" | "BALANCE" | "VENTA" | "COMBO";
 
 /**
  * Impresión del POS desde esta PC ("Imprimir desde esta PC" en Configuración).

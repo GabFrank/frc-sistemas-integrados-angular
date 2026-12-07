@@ -6,6 +6,7 @@ import { TIMEOUT_CONSULTA_MOSTRADOR_MS } from '../../../generics/generic-crud.co
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../shared/services/timeout-link';
 import { ComboPorCodigoGQL, CombosGQL, DeleteComboGQL, SaveComboGQL } from './graphql/combo.gql';
 import { Combo, ComboInput } from './combo.model';
+import { TicketEscposCentralGQL } from '../../../shared/services/impresion-pos/graphql/ticketEscposCentral';
 
 /** El error de red y el del servidor llegan al llamador, que decide qué hacer (#390). */
 const PROPAGAR_TODO: QueryError = {
@@ -24,11 +25,17 @@ export class ComboService {
     private combosGQL: CombosGQL,
     private saveGQL: SaveComboGQL,
     private deleteGQL: DeleteComboGQL,
-    private porCodigoGQL: ComboPorCodigoGQL
+    private porCodigoGQL: ComboPorCodigoGQL,
+    private ticketGQL: TicketEscposCentralGQL
   ) {}
 
   onFiltrar(params: { texto?: string; activo?: boolean; page: number; size: number }): Observable<PageInfo<Combo>> {
     return this.genericService.onCustomQuery(this.combosGQL, params, true, PROPAGAR_TODO, true, CONSULTA_LISTA);
+  }
+
+  /** Ticket del combo en ESC/POS (base64) armado por el central; se imprime con ImpresionPosService.imprimir. */
+  onTicket(id: number, local: string): Observable<string> {
+    return this.genericService.onCustomQuery(this.ticketGQL, { tipo: 'COMBO', id, sucId: 0, local }, true, PROPAGAR_TODO, true, CONSULTA_LISTA);
   }
 
   onGuardar(input: ComboInput): Observable<Combo> {
