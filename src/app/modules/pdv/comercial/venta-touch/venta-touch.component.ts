@@ -64,6 +64,9 @@ import { PrecioMonedaService } from "../../../productos/precio-por-sucursal/prec
 import { elegirMonedaEmpresa, MonedaModuloService } from "../../../../shared/services/moneda-modulo.service";
 import { Venta } from "../../../operaciones/venta/venta.model";
 import { Presentacion } from "../../../productos/presentacion/presentacion.model";
+import { PrecioPorSucursal } from "../../../productos/precio-por-sucursal/precio-por-sucursal.model";
+import { Combo } from "../../../productos/combo/combo.model";
+import { armarItemsDeCombo } from "./combo-pdv";
 import {
   PagoResponseData,
   PagoTouchComponent,
@@ -237,6 +240,8 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   private _pendingTarjetaPagos: TarjetaPago[] = [];
   /** Abierto el diálogo que pide el cliente de una venta rechazada por factura sin nombre (#473). */
   private pidiendoClienteParaFacturar = false;
+  /** Se están agregando los ítems de un combo, de a uno: mientras tanto no entra otro producto ni se cobra. */
+  cargandoCombo = false;
   /**
    * Decimales por moneda. El importe del cupón viene como entero en la menor unidad y cuánto
    * vale depende de la moneda (9455 son 94,55 reales o 9.455 guaraníes), así que el parser
@@ -692,6 +697,10 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   /** Corre `seguir` solo si la moneda de los precios del carrito está vigente. Mientras verifica no se cobra ni se agrega. */
   private conPreciosVerificados(seguir: () => void): void {
     if (this.verificandoPrecios) return;
+    if (this.cargandoCombo) {
+      this.notificacionSnackbar.openWarn("Se está cargando un combo: espere a que termine.", 3);
+      return;
+    }
     this.verificandoPrecios = true;
     this.verificarMonedaDelCarrito()
       .pipe(finalize(() => (this.verificandoPrecios = false)), untilDestroyed(this))
@@ -1019,22 +1028,26 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
    * Distingue `lote === false` (el producto no lleva control) de `lote` ausente (la query que trajo
    * el producto no pidió el campo). Tratarlos igual es lo que hacía que el acceso rápido vendiera
    * sin abrir el selector.
+   *
+   * `alTerminar` (opcional) se llama una vez, cuando el ítem quedó agregado o rechazado, incluidos los diálogos de
+   * lote y de envase: el combo lo usa para cargar sus ítems de a uno.
    */
-  agregarConLote(item: VentaItem): void {
+  agregarConLote(item: VentaItem, alTerminar?: () => void): void {
     // Antes del selector de lote: que el cajero no elija lote para enterarse después.
     if (item?.precioVenta != null && !tienePrecioVendible(item.precioVenta)) {
       this.avisarSinPrecioVendible(item);
+      alTerminar?.();
       return;
     }
     const controlaLote = item?.producto?.lote;
 
     if (controlaLote === true) {
-      this.abrirSelectorDeLote(item);
+      this.abrirSelectorDeLote(item, alTerminar);
       return;
     }
 
     if (controlaLote === false || item?.producto?.id == null) {
-      this.addItem(item);
+      this.addItem(item, undefined, alTerminar);
       return;
     }
 
@@ -1049,17 +1062,17 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         next: (producto) => {
           // El filial no devolvió el producto: tampoco se sabe si lleva lote.
           if (producto == null) {
-            this.avisarLoteSinComprobar(item);
+            this.avisarLoteSinComprobar(item, alTerminar);
             return;
           }
           item.producto.lote = producto.lote === true;
           if (item.producto.lote) {
-            this.abrirSelectorDeLote(item);
+            this.abrirSelectorDeLote(item, alTerminar);
           } else {
-            this.addItem(item);
+            this.addItem(item, undefined, alTerminar);
           }
         },
-        error: () => this.avisarLoteSinComprobar(item),
+        error: () => this.avisarLoteSinComprobar(item, alTerminar),
       });
   }
 
@@ -1067,9 +1080,9 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
    * No se pudo saber si el producto lleva lote: se agrega igual y se avisa. Lotes flexibles (#429):
    * la venta nunca se traba por el lote; el servidor asigna por FEFO y lo que no cubre queda SIN LOTE.
    */
-  private avisarLoteSinComprobar(item: VentaItem): void {
+  private avisarLoteSinComprobar(item: VentaItem, alTerminar?: () => void): void {
     item.lotes = null;
-    this.addItem(item);
+    this.addItem(item, undefined, alTerminar);
     this.notificacionSnackbar.openWarn(
       `No se pudo comprobar el lote de ${item.producto?.descripcion ?? 'el producto'}. Se agregó igual: el lote lo asigna el sistema.`,
       6
@@ -1083,7 +1096,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
    * no hay stock por lote, se agrega y el servidor resuelve (FEFO / SIN LOTE). Si la consulta
    * falla, se abre el selector, que ya sabe manejar ese caso.
    */
-  private abrirSelectorDeLote(item: VentaItem): void {
+  private abrirSelectorDeLote(item: VentaItem, alTerminar?: () => void): void {
     const unidades = (+item.cantidad || 0) * (item.presentacion?.cantidad > 0 ? item.presentacion.cantidad : 1);
     this.loteService
       .onGetStockPorLoteEnPresentacion(
@@ -1099,7 +1112,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           const lotes: StockLotePresentacion[] = res?.getContent || [];
           const decision = loteUnicoParaAsignar(lotes, unidades);
           if (decision.tipo === 'selector') {
-            this.abrirDialogoDeLote(item);
+            this.abrirDialogoDeLote(item, alTerminar);
             return;
           }
           item.lotes = decision.tipo === 'unico' ? [decision.lote] : null;
@@ -1109,15 +1122,15 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           } else {
             item.lotesEtiqueta = null;
           }
-          this.addItem(item);
+          this.addItem(item, undefined, alTerminar);
           this.buscadorFocusSub.next();
         },
-        error: () => this.abrirDialogoDeLote(item),
+        error: () => this.abrirDialogoDeLote(item, alTerminar),
       });
   }
 
   /** Abre el selector de lote. Cancelar agrega el ítem igual y el lote lo asigna el sistema (FEFO). */
-  private abrirDialogoDeLote(item: VentaItem): void {
+  private abrirDialogoDeLote(item: VentaItem, alTerminar?: () => void): void {
     this.isDialogOpen = true;
     this.matDialog
       .open(SeleccionarLoteVentaDialogComponent, {
@@ -1141,28 +1154,38 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           // Lotes flexibles (#429): cancelar no frena la venta; el servidor asigna por FEFO.
           item.lotes = null;
           item.lotesEtiqueta = 'Lote automático';
-          this.addItem(item);
+          this.addItem(item, undefined, alTerminar);
           this.buscadorFocusSub.next();
           return;
         }
         item.lotes = res.lotes;
         item.lotesEtiqueta = res.etiqueta || null;
-        this.addItem(item);
+        this.addItem(item, undefined, alTerminar);
         this.buscadorFocusSub.next();
       });
   }
 
-  addItem(item: VentaItem, index?) {
+  /**
+   * `alTerminar` (opcional) se llama una vez al salir: enseguida, o al cerrarse el diálogo de envase si se abre.
+   * En delivery no espera al guardado del ítem (el combo no se carga en delivery).
+   */
+  addItem(item: VentaItem, index?, alTerminar?: () => void) {
+    if (!this.agregarItem(item, index, alTerminar)) alTerminar?.();
+  }
+
+  /** Devuelve true si abrió el diálogo de envase: en ese caso `alTerminar` lo llama el diálogo al cerrarse. */
+  private agregarItem(item: VentaItem, index?, alTerminar?: () => void): boolean {
+    let esperaEnvase = false;
     if (this.verificandoPrecios) {
       // Se está verificando el carrito para cobrar (#709): un ítem que entre ahora no quedaría verificado.
       this.notificacionSnackbar.openWarn("Verificando precios: volvé a cargar el producto en un momento.", 4);
-      return;
+      return esperaEnvase;
     }
     if (this.pidiendoClienteParaFacturar) {
       // El escáner sigue leyendo aunque haya un diálogo: lo que entre ahora no estaría en la venta
       // que se va a reenviar y se perdería al limpiar el carrito (#473).
       this.notificacionSnackbar.openWarn("Cargue el cliente o cancele antes de agregar productos.", 4);
-      return;
+      return esperaEnvase;
     }
     item.precio = item?.precioVenta?.precio;
     let cantidad: number = +item.cantidad;
@@ -1204,14 +1227,14 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       this.avisarSinPrecioVendible(item);
       this.selectedTipoPrecio = this.tiposPrecios[0];
       this.cantidadControl.setValue(1);
-      return;
+      return esperaEnvase;
     }
 
     // Precio en otra moneda: se convierte acá (con la cotización del comercio de este momento) y queda el rastro.
     if (!this.aplicarMonedaDelPrecio(item)) {
       this.selectedTipoPrecio = this.tiposPrecios[0];
       this.cantidadControl.setValue(1);
-      return;
+      return esperaEnvase;
     }
 
     let presentacionCaja: Presentacion;
@@ -1281,6 +1304,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     } else {
       if (item.cantidad > 0) {
         if (item.producto?.envase != null) {
+          esperaEnvase = true;
           this.isDialogOpen = true;
           this.dialogReference = this.dialog
             .open(SeleccionarEnvaseDialogComponent, {
@@ -1298,6 +1322,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
               if (envaseRes != null) {
                 this.addItem(envaseRes);
               }
+              alTerminar?.();
             });
         }
         if (this.isDelivery == true) {
@@ -1307,7 +1332,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           let itemAGuardar: VentaItem = item;
           if (this.esOtraMoneda) {
             const contexto = this.contextoDelivery();
-            if (contexto == null) return;
+            if (contexto == null) return esperaEnvase;
             itemAGuardar = itemAEmpresa(item, contexto);
           }
           this.ventaService
@@ -1332,6 +1357,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     if (item.cantidad > 0) this.ultimoAdicionado.push(item);
     this.selectedTipoPrecio = this.tiposPrecios[0];
     this.cantidadControl.setValue(1);
+    return esperaEnvase;
   }
 
   /**
@@ -1433,6 +1459,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
 
   crearItem(eventData: any, index?) {
     this.mostrarPrecios = false;
+    if (this.avisarSiCargaCombo()) return;
     let producto = eventData["producto"];
     let texto = eventData["texto"];
     let cantidad = eventData["cantidad"];
@@ -1465,31 +1492,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     if (precio == null) {
-      if (this.filteredPrecios == null || this.modoPrecio == "NOT") {
-        item.precioVenta = item?.presentacion?.precios?.find(
-          (p) => p.principal == true && p.activo == true &&
-            tienePrecioVendible(p) &&
-            !esReservado(p)
-        );
-      } else if (
-        this.modoPrecio?.includes("MIXTO") ||
-        this.modoPrecio?.includes("ONLY")
-      ) {
-        item.precioVenta = item?.presentacion?.precios?.find(
-          (p) =>
-            this.filteredPrecios.includes(p.tipoPrecio?.descripcion) &&
-            p.activo == true &&
-            tienePrecioVendible(p) &&
-            !esReservado(p)
-        );
-        if (item.precioVenta == null) {
-          item.precioVenta = item?.presentacion?.precios?.find(
-            (p) => p.principal == true && p.activo == true &&
-            tienePrecioVendible(p) &&
-            !esReservado(p)
-          );
-        }
-      }
+      item.precioVenta = this.elegirPrecio(item.presentacion);
     } else {
       item.precioVenta = precio;
     }
@@ -1507,6 +1510,89 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     this.buscadorFocusSub.next();
     this.cantidadControl.setValue(1);
+  }
+
+  /**
+   * El precio con que se vende una presentación escaneada: el principal, o con `modo` MIXTO/ONLY el primero de los
+   * tipos de precio de esta caja y, si no hay, el principal. Nunca un precio en cero ni uno reservado a clientes.
+   */
+  private elegirPrecio(presentacion: Presentacion): PrecioPorSucursal {
+    const vendible = (p: PrecioPorSucursal) => p.activo == true && tienePrecioVendible(p) && !esReservado(p);
+    const principal = () => presentacion?.precios?.find((p) => p.principal == true && vendible(p));
+    if (this.filteredPrecios == null || this.modoPrecio == "NOT") return principal();
+    if (this.modoPrecio?.includes("MIXTO") || this.modoPrecio?.includes("ONLY")) {
+      return presentacion?.precios?.find((p) => this.filteredPrecios.includes(p.tipoPrecio?.descripcion) && vendible(p))
+        ?? principal();
+    }
+    return undefined;
+  }
+
+  /** Desde el buscador: un producto que llega mientras se carga un combo se rechaza con aviso. */
+  agregarDesdeBuscador(item: VentaItem): void {
+    if (this.avisarSiCargaCombo()) return;
+    this.agregarConLote(item);
+  }
+
+  private avisarSiCargaCombo(): boolean {
+    if (!this.cargandoCombo) return false;
+    this.notificacionSnackbar.openWarn("Se está cargando un combo: vuelva a cargar el producto en un momento.", 3);
+    return true;
+  }
+
+  /**
+   * Un combo leído en el buscador (`3*00001` = 3 canastas). Todo o nada: si no se puede cargar entero no se carga
+   * nada y se dice por qué. Los ítems entran de a uno, cada uno con su diálogo de lote o de envase si lo tiene.
+   */
+  onCombo(evento: { combo: Combo; cantidad: number }): void {
+    const combo = evento?.combo;
+    if (combo == null || this.avisarSiCargaCombo()) return;
+    const nombre = `Combo ${combo.descripcion ?? combo.codigo}`;
+    const cantidad = +evento.cantidad;
+    let motivo: string = null;
+    if (this.isDelivery) {
+      // En delivery cada ítem se guarda en el servidor: un combo a medias quedaría guardado.
+      motivo = "no se carga en un delivery; agregue los productos uno por uno.";
+    } else if (this.verificandoPrecios) {
+      motivo = "se están verificando los precios; vuelva a intentar en un momento.";
+    } else if (this.pidiendoClienteParaFacturar) {
+      motivo = "cargue el cliente o cancele antes de agregar productos.";
+    } else if (this.isDialogOpen) {
+      motivo = "cierre el diálogo abierto y vuelva a intentar.";
+    } else if (!(cantidad > 0) || !isInt(cantidad)) {
+      motivo = "la cantidad de combos tiene que ser un número entero.";
+    }
+    if (motivo != null) {
+      this.notificacionSnackbar.openWarn(`${nombre}: ${motivo}`, 5);
+      return;
+    }
+    const { items, sinPrecio } = armarItemsDeCombo(combo, cantidad, (p) => this.elegirPrecio(p));
+    if (sinPrecio.length > 0) {
+      this.notificacionSnackbar.openWarn(
+        `${nombre} no se cargó: sin precio válido en ${sinPrecio.join(", ")}. Avise al encargado.`, 8);
+      return;
+    }
+    if (items.length === 0) {
+      this.notificacionSnackbar.openWarn(`${nombre} no tiene productos.`, 5);
+      return;
+    }
+    this.cargandoCombo = true;
+    const siguiente = (i: number) => {
+      if (i >= items.length) {
+        this.cargandoCombo = false;
+        this.notificacionSnackbar.openSucess(`${nombre}: ${items.length} ítems agregados`, 3);
+        this.buscadorFocusSub.next();
+        return;
+      }
+      try {
+        this.agregarConLote(items[i], () => siguiente(i + 1));
+      } catch (e) {
+        // Una excepción no puede dejar el PDV bloqueado: se suelta la bandera y se avisa.
+        this.cargandoCombo = false;
+        this.notificacionSnackbar.openWarn(`${nombre}: se cortó al agregar ${items[i].producto?.descripcion}. Revise el carrito.`, 8);
+        console.error(e);
+      }
+    };
+    siguiente(0);
   }
 
   private avisarSinPrecioVendible(item: VentaItem): void {

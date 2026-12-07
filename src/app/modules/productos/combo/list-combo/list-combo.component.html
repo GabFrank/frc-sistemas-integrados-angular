@@ -1,0 +1,41 @@
+<app-generic-list titulo="Combos" (filtrar)="onFilter()" (resetFiltro)="onLimpiarFiltros()"
+  [isAdicionar]="puedeEditar" (adicionar)="onNuevo()">
+  <div filtros>
+    <div fxLayout="row wrap" fxLayoutGap="12px" fxLayoutAlign="start center" style="padding: 8px 0">
+      <mat-form-field appearance="outline" fxFlex="30%">
+        <mat-label>Código o descripción</mat-label>
+        <input matInput [formControl]="textoControl" (keyup.enter)="onFilter()" autocomplete="off" />
+      </mat-form-field>
+      <mat-slide-toggle [formControl]="soloActivosControl" (change)="onFilter()">Solo activos</mat-slide-toggle>
+      <mat-form-field appearance="outline" fxFlex="12%">
+        <mat-label>Copias del ticket</mat-label>
+        <input matInput type="number" min="1" max="50" [formControl]="copiasControl" />
+      </mat-form-field>
+    </div>
+  </div>
+  <div table fxFlex fxLayout="column" class="alto-100" style="min-height: 0">
+    <ng-container *ngIf="pag.estado$ | async as e">
+      <div fxFlex class="desborde-auto" style="min-height: 0">
+        <table mat-table [dataSource]="e.items" class="mat-elevation-z8">
+          <ng-container matColumnDef="id"><th mat-header-cell *matHeaderCellDef>ID</th><td mat-cell *matCellDef="let f">{{ f.combo.id }}</td></ng-container>
+          <ng-container matColumnDef="codigo"><th mat-header-cell *matHeaderCellDef>Código</th><td mat-cell *matCellDef="let f">{{ f.combo.codigo }}</td></ng-container>
+          <ng-container matColumnDef="descripcion"><th mat-header-cell *matHeaderCellDef class="izquierda">Descripción</th><td mat-cell *matCellDef="let f" class="izquierda">{{ f.combo.descripcion }}</td></ng-container>
+          <ng-container matColumnDef="items"><th mat-header-cell *matHeaderCellDef>Productos</th><td mat-cell *matCellDef="let f">{{ f.items }}</td></ng-container>
+          <ng-container matColumnDef="sucursales"><th mat-header-cell *matHeaderCellDef>Sucursales</th><td mat-cell *matCellDef="let f">{{ f.sucursales }}</td></ng-container>
+          <ng-container matColumnDef="activo"><th mat-header-cell *matHeaderCellDef>Activo</th><td mat-cell *matCellDef="let f">{{ f.combo.activo ? 'SÍ' : 'NO' }}</td></ng-container>
+          <ng-container matColumnDef="usuario"><th mat-header-cell *matHeaderCellDef>Usuario</th><td mat-cell *matCellDef="let f">{{ f.combo.usuario?.nickname }}</td></ng-container>
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let f" (click)="$event.stopPropagation()">
+              <button mat-icon-button matTooltip="Imprimir ticket" [disabled]="imprimiendo" (click)="onImprimir(f)"><mat-icon>print</mat-icon></button>
+              <button mat-icon-button *ngIf="puedeEditar" matTooltip="Eliminar" (click)="onBorrar(f)"><mat-icon>delete</mat-icon></button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="puntero" (click)="onAbrir(row)"></tr>
+        </table>
+      </div>
+      <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
+    </ng-container>
+  </div>
+</app-generic-list>

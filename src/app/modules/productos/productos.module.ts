@@ -24,6 +24,8 @@ import { ConteoRapidoLotesDialogComponent } from './producto/conteo-rapido-lotes
 import { LotesProductoDialogComponent } from './producto/lotes-producto-dialog/lotes-producto-dialog.component';
 import { PrecioEspecialDialogComponent } from './precio-especial/precio-especial-dialog/precio-especial-dialog.component';
 import { PrecioClienteDialogComponent } from './precio-cliente/precio-cliente-dialog/precio-cliente-dialog.component';
+import { ListComboComponent } from './combo/list-combo/list-combo.component';
+import { ComboDialogComponent } from './combo/combo-dialog/combo-dialog.component';
 import { ListPrecioEspecialComponent } from './precio-especial/list-precio-especial/list-precio-especial.component';
 import { SugerenciasImagenPanelComponent } from './presentacion/sugerencias-imagen-panel/sugerencias-imagen-panel.component';
 
@@ -51,6 +53,8 @@ import { SugerenciasImagenPanelComponent } from './presentacion/sugerencias-imag
     PrecioEspecialDialogComponent,
     PrecioClienteDialogComponent,
     ListPrecioEspecialComponent,
+    ListComboComponent,
+    ComboDialogComponent,
     SugerenciasImagenPanelComponent
   ],
   imports: [

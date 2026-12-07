@@ -1,0 +1,69 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+<mat-dialog-content class="combo-dialog">
+  <div fxLayout="row wrap" fxLayoutGap="12px" fxLayoutAlign="start center">
+    <mat-form-field appearance="outline" fxFlex="25%">
+      <mat-label>Código del ticket</mat-label>
+      <input matInput [formControl]="codigoControl" autocomplete="off" placeholder="00001" />
+      <mat-hint>Lo que el cajero escribe en el PDV. Sin espacios.</mat-hint>
+    </mat-form-field>
+    <mat-form-field appearance="outline" fxFlex>
+      <mat-label>Descripción</mat-label>
+      <input matInput [formControl]="descripcionControl" autocomplete="off" placeholder="CANASTA NAVIDEÑA" />
+    </mat-form-field>
+    <mat-slide-toggle [formControl]="activoControl">Activo</mat-slide-toggle>
+  </div>
+
+  <div fxLayout="row wrap" fxLayoutGap="12px" fxLayoutAlign="start center" class="combo-dialog__sucursales">
+    <mat-slide-toggle [formControl]="todasControl">Todas las sucursales</mat-slide-toggle>
+    <mat-form-field appearance="outline" fxFlex *ngIf="todasControl.value === false">
+      <mat-label>Sucursales</mat-label>
+      <mat-select [formControl]="sucursalesControl" multiple>
+        <mat-option *ngFor="let s of sucursales" [value]="s.id">{{ s.id }} - {{ s.nombre | titlecase }}</mat-option>
+      </mat-select>
+      <mat-hint *ngIf="sucursalesFallo">
+        No se pudieron cargar.
+        <a href="#" (click)="cargarSucursales(); $event.preventDefault()">Reintentar</a>
+      </mat-hint>
+    </mat-form-field>
+  </div>
+
+  <div fxLayout="row" fxLayoutAlign="space-between center">
+    <h3>Productos</h3>
+    <button mat-stroked-button type="button" *ngIf="data.puedeEditar" (click)="onAgregarProducto()">
+      <mat-icon>add</mat-icon> Agregar producto
+    </button>
+  </div>
+  <table class="combo-dialog__tabla">
+    <thead>
+      <tr><th>Producto</th><th>Presentación</th><th>Cantidad</th><th>Precio</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let f of filas">
+        <td class="izquierda">{{ f.producto }}</td>
+        <td>{{ f.presentacionTexto }}</td>
+        <td>
+          <input class="combo-dialog__cantidad" type="number" min="0" [step]="f.balanza ? 0.001 : 1"
+            [formControl]="f.cantidad" (input)="recalcular()" />
+        </td>
+        <td>{{ f.precio | number: '1.0-2' }}</td>
+        <td>
+          <mat-icon *ngIf="data.puedeEditar" class="puntero" matTooltip="Quitar" (click)="onQuitar(f)">delete</mat-icon>
+        </td>
+      </tr>
+      <tr *ngIf="!filas.length"><td colspan="5">Sin productos todavía.</td></tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3" class="derecha">Total a precio principal</td>
+        <td><strong>{{ total | number: '1.0-2' }}</strong></td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="onCerrar()">Cerrar</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="data.puedeEditar" [disabled]="guardando" (click)="onGuardar()">
+    Guardar
+  </button>
+</mat-dialog-actions>

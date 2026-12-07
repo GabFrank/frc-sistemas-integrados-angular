@@ -27,6 +27,8 @@ import { SelectProductosResponseData } from "../../comercial/venta-touch/select-
 import { ProductoService } from "../../../productos/producto/producto.service";
 import { PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_MOSTRADOR_MS } from "../../../../generics/generic-crud.constantes";
 import { ConfiguracionService } from "../../../../shared/services/configuracion.service";
+import { ComboService } from "../../../productos/combo/combo.service";
+import { Combo } from "../../../productos/combo/combo.model";
 /** El cajero espera de pie: pasado este tiempo se le avisa y el link no repite el aviso. */
 const CONTEXTO_MOSTRADOR = { timeoutMs: TIMEOUT_CONSULTA_MOSTRADOR_MS, silenciarAvisoTimeout: true };
 
@@ -66,6 +68,10 @@ export class BuscadorComponent implements OnInit {
   @Output()
   cantidadEvent = new EventEmitter();
 
+  /** Un combo encontrado por su código, con la cantidad de combos (`3*00001`). */
+  @Output()
+  comboEvent = new EventEmitter<{ combo: Combo; cantidad: number }>();
+
   @Input()
   openSearchEvent: Observable<void>;
 
@@ -82,7 +88,8 @@ export class BuscadorComponent implements OnInit {
     private productoService: ProductoService,
     private beepService: BeepService,
     private notificacionSnackbar: NotificacionSnackbarService,
-    private configService: ConfiguracionService
+    private configService: ConfiguracionService,
+    private comboService: ComboService
   ) {
     this.filteredPrecios = this.configService.getConfig().precios.split(',');
     this.modoPrecio = this.configService.getConfig().modo;
@@ -300,7 +307,7 @@ export class BuscadorComponent implements OnInit {
                     return;
                   } else {
                     this.cantidadControl.setValue(1);
-                    this.buscarProductoDialog();
+                    this.buscarComboOAbrirDialogo();
                     this.notificacionSnackbar.notification$.next({
                       texto: "Producto no encontrado",
                       color: NotificacionColor.warn,
@@ -308,15 +315,44 @@ export class BuscadorComponent implements OnInit {
                     });
                   }
                 } else {
-                  this.buscarProductoDialog();
+                  this.buscarComboOAbrirDialogo();
                 }
               }});
           } else {
-            this.buscarProductoDialog();
+            this.buscarComboOAbrirDialogo();
           }
         }
         this.setFocusToInput();
       }});
+  }
+
+  /**
+   * No es un producto: puede ser el código de un combo (el ticket de una canasta). Si no lo es, o la consulta
+   * falla (filial sin combos, red), se abre el buscador de productos como siempre, sin avisos: el filial ya
+   * respondió por el producto, así que «no responde» sería falso. Un texto con espacios o la vista de precios
+   * van directo al diálogo.
+   */
+  private buscarComboOAbrirDialogo(): void {
+    const texto: string = this.buscadorControl.value?.toString().trim();
+    if (this.mostrarPrecios || !texto || !/^[A-Za-z0-9-]+$/.test(texto)) {
+      this.buscarProductoDialog();
+      return;
+    }
+    this.comboService
+      .onPorCodigo(texto)
+      .pipe(untilDestroyed(this))
+      .subscribe({
+        next: (combo: Combo) => {
+          if (combo == null) {
+            this.buscarProductoDialog();
+            return;
+          }
+          this.comboEvent.emit({ combo, cantidad: this.cantidadControl.value });
+          this.buscadorControl.setValue(null);
+          this.cantidadControl.setValue(1);
+        },
+        error: () => this.buscarProductoDialog(),
+      });
   }
 
   /**

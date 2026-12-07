@@ -1,0 +1,37 @@
+.combo-dialog__sucursales {
+  min-height: 72px;
+}
+
+.combo-dialog__tabla {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: center;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--frc-borde);
+  }
+
+  .izquierda {
+    text-align: left;
+  }
+
+  .derecha {
+    text-align: right;
+  }
+}
+
+.combo-dialog__cantidad {
+  width: 90px;
+  text-align: center;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--frc-borde);
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.puntero {
+  cursor: pointer;
+}
