@@ -1,20 +1,20 @@
-<h2 mat-dialog-title>Novedades — v{{ data.version }}</h2>
+<div class="encabezado">
+  <span class="antetitulo">Novedades</span>
+  <h2 class="titulo">Versión {{ data.version }}</h2>
+</div>
 
-<mat-dialog-content class="novedades">
-  <ng-container *ngIf="data.nuevo.length">
-    <h4>NUEVO</h4>
-    <ul>
-      <li *ngFor="let item of data.nuevo">{{ item }}</li>
-    </ul>
-  </ng-container>
-  <ng-container *ngIf="data.corregido.length">
-    <h4>CORREGIDO</h4>
-    <ul>
-      <li *ngFor="let item of data.corregido">{{ item }}</li>
-    </ul>
-  </ng-container>
+<mat-dialog-content class="lista">
+  <div class="fila" *ngFor="let f of nuevas">
+    <span class="etiqueta nuevo">Nuevo</span>
+    <span class="texto"><span class="modulo" *ngIf="f.modulo">{{ f.modulo }}</span>{{ f.texto }}</span>
+  </div>
+  <div class="separador" *ngIf="nuevas.length && corregidas.length"></div>
+  <div class="fila" *ngFor="let f of corregidas">
+    <span class="etiqueta corregido">Corregido</span>
+    <span class="texto"><span class="modulo" *ngIf="f.modulo">{{ f.modulo }}</span>{{ f.texto }}</span>
+  </div>
 </mat-dialog-content>
 
-<mat-dialog-actions fxLayoutAlign="end center">
+<mat-dialog-actions class="acciones">
   <app-boton nombre="ENTENDIDO" color="primary" (clickEvent)="dialogRef.close()"></app-boton>
 </mat-dialog-actions>

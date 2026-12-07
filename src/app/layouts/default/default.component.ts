@@ -100,7 +100,7 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
     localStorage.setItem(clave, this.novedades.version);
     this.dialog.open(NovedadesDialogComponent, {
       data: this.novedades,
-      width: "700px",
+      width: "760px",
       maxWidth: "95vw",
       autoFocus: false,
     });
