@@ -104,6 +104,14 @@ una PC beta con admin).
 - Auditoría del diff (paso 8): Condicional A y Fijo 1 sin hallazgos altos ni medios. Fijo 2 y Fijo 3 N/A
   (sin migraciones ni operaciones GraphQL). Aplicado: limpiar localStorage también en `afterEach` del spec.
   No aplicado: título en MAYÚSCULAS (la regla es para datos guardados, no títulos).
+- Diseño (pedido de Franco): filas estilo Zen, «Nuevo» ámbar / «Corregido» salmón con el módulo como chip.
+  Se probó un estilo «liquid glass» con halo y Franco lo descartó.
+- Menú nativo «Actualizacion → Version: X» (antes deshabilitado) abre las novedades: canal IPC
+  `open-novedades` (main.ts/js + lista blanca de preload.ts/js). El menú no conoce la sesión: decide el
+  layout (`verNovedades`): ADMIN → diálogo aunque ya lo haya visto; sin ADMIN o sin sesión → aviso «SOLO
+  LOS ADMINISTRADORES…»; sin notas (alpha/dev) → aviso «ESTA VERSIÓN NO TIENE NOVEDADES…». Karma 8/8.
+  Probado en Electron con el bundle de producción (Playwright, clic real del ítem desde el main): sin
+  sesión aparece el aviso y no abre el diálogo. Los .js editados a mano coinciden con `tsc`.
 - **Sin verificar**: el paso en un run real de release (primera beta tras el merge).
 
 ## Riesgos conocidos

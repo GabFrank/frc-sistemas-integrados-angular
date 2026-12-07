@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation, OnDestroy, ViewChild, ChangeDetectorRef, AfterViewInit } from "@angular/core";
+import { Component, OnInit, ViewEncapsulation, OnDestroy, ViewChild, ChangeDetectorRef, AfterViewInit, NgZone } from "@angular/core";
 import { MatDrawerContainer } from "@angular/material/sidenav";
 import { Router } from "@angular/router";
 import { TabService } from "../tab/tab.service";
@@ -23,6 +23,7 @@ import { avisoTrasMutacion, RECARGA_TRAS_CORTE_MS } from "../../commons/core/uti
 import { NOVEDADES } from "../../shared/novedades/novedades.data";
 import { Novedades } from "../../shared/novedades/novedades.model";
 import { NovedadesDialogComponent } from "../../shared/novedades/novedades-dialog.component";
+import { electronBridge } from "../../commons/core/electron/electron-bridge";
 
 @UntilDestroy()
 @Component({
@@ -46,6 +47,7 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
   esAdmin = false;
   /** Notas de la versión instalada (las mete release.yml en beta/stable); null en alpha y dev. */
   novedades: Novedades | null = NOVEDADES;
+  private dejarDeEscucharNovedades: (() => void) | undefined;
 
   tabs = new Array<Tab>();
 
@@ -68,7 +70,8 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
     private marcarNotificacionLeidaGQL: MarcarNotificacionLeidaGQL,
     private notificacionesTableroService: NotificacionesTableroService,
     private notificacionService: NotificacionSnackbarService,
-    private router: Router
+    private router: Router,
+    private ngZone: NgZone
   ) {
     this.today = new Date();
     this.today.setHours(23, 59, 59, 999);
@@ -98,6 +101,24 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
     const clave = `novedades-vista-${id}`;
     if (localStorage.getItem(clave) === this.novedades.version) return;
     localStorage.setItem(clave, this.novedades.version);
+    this.abrirNovedades();
+  }
+
+  /**
+   * Menú nativo «Actualizacion → Version: X». El menú lo ve cualquiera (no conoce la sesión):
+   * el rol se decide acá. A un ADMIN se las abre aunque ya las haya visto.
+   */
+  verNovedades(): void {
+    if (!this.esAdmin) {
+      this.notificacionService.openWarn("SOLO LOS ADMINISTRADORES PUEDEN VER LAS NOVEDADES.");
+    } else if (!this.novedades) {
+      this.notificacionService.openWarn("ESTA VERSIÓN NO TIENE NOVEDADES PARA MOSTRAR.");
+    } else {
+      this.abrirNovedades();
+    }
+  }
+
+  private abrirNovedades(): void {
     this.dialog.open(NovedadesDialogComponent, {
       data: this.novedades,
       width: "760px",
@@ -156,6 +177,10 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnInit(): void {
+    // El IPC de Electron llega fuera de la zona de Angular: sin run() el diálogo no se dibuja.
+    this.dejarDeEscucharNovedades = electronBridge()?.on("open-novedades", () =>
+      this.ngZone.run(() => this.verNovedades())
+    );
     this.mainService.authenticationSub
       .pipe(untilDestroyed(this))
       .subscribe((res) => {
@@ -295,5 +320,6 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy(): void {
+    this.dejarDeEscucharNovedades?.();
   }
 }

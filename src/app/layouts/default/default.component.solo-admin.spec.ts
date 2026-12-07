@@ -16,7 +16,7 @@ function mainServiceCon(usuario: { nickname?: string; roles?: string[] } | null)
 
 function layout(main: any): DefaultComponent {
   const tabService: any = { tabSub: new Subject() };
-  return new DefaultComponent(tabService, null, null, main, null, null, null, null, null);
+  return new DefaultComponent(tabService, null, null, main, null, null, null, null, null, null);
 }
 
 describe("Acciones solo para ADMIN", () => {
@@ -60,11 +60,13 @@ describe("Novedades de la versión al iniciar sesión", () => {
   const NOVEDADES = { version: "4.2.0-beta.17", nuevo: ["caja: algo nuevo"], corregido: [] };
   let main: any;
   let dialog: { open: jasmine.Spy };
+  let notificaciones: { openWarn: jasmine.Spy };
 
   function layoutConNovedades(novedades = NOVEDADES): DefaultComponent {
     const tabService: any = { tabSub: new Subject() };
     dialog = { open: jasmine.createSpy("open") };
-    const c = new DefaultComponent(tabService, dialog as any, null, main, null, null, null, null, null);
+    notificaciones = { openWarn: jasmine.createSpy("openWarn") };
+    const c = new DefaultComponent(tabService, dialog as any, null, main, null, null, null, notificaciones as any, null, null);
     c.novedades = novedades;
     c.ngOnInit();
     return c;
@@ -112,5 +114,37 @@ describe("Novedades de la versión al iniciar sesión", () => {
       expect(dialog.open).not.toHaveBeenCalled();
     }
     expect(localStorage.getItem("novedades-vista-990001")).toBeNull();
+  });
+
+  it("desde el menú «Version»: al ADMIN se las vuelve a abrir aunque ya las haya visto", () => {
+    localStorage.setItem("novedades-vista-990001", "4.2.0-beta.17");
+    main = mainServiceCon({ id: 990001, nickname: "MAURO", roles: ["ADMIN"] } as any);
+    const c = layoutConNovedades();
+    main.authenticationSub.next(true);
+    expect(dialog.open).not.toHaveBeenCalled();
+
+    c.verNovedades();
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+    expect(notificaciones.openWarn).not.toHaveBeenCalled();
+  });
+
+  it("desde el menú «Version»: sin ADMIN o sin notas avisa y no abre nada", () => {
+    main = mainServiceCon({ id: 990001, nickname: "PRUEBANR", roles: ["VER TRANSFERENCIA"] } as any);
+    let c = layoutConNovedades();
+    main.authenticationSub.next(true);
+    c.verNovedades();
+    expect(notificaciones.openWarn).toHaveBeenCalledWith("SOLO LOS ADMINISTRADORES PUEDEN VER LAS NOVEDADES.");
+
+    main = mainServiceCon(null);
+    c = layoutConNovedades();
+    c.verNovedades();
+    expect(notificaciones.openWarn).toHaveBeenCalledWith("SOLO LOS ADMINISTRADORES PUEDEN VER LAS NOVEDADES.");
+
+    main = mainServiceCon({ id: 990001, nickname: "MAURO", roles: ["ADMIN"] } as any);
+    c = layoutConNovedades(null);
+    main.authenticationSub.next(true);
+    c.verNovedades();
+    expect(notificaciones.openWarn).toHaveBeenCalledWith("ESTA VERSIÓN NO TIENE NOVEDADES PARA MOSTRAR.");
+    expect(dialog.open).not.toHaveBeenCalled();
   });
 });
