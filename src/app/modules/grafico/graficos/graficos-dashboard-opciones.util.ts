@@ -23,6 +23,7 @@ import { VentasPorHoraItem } from "../venta-sucursal/ventas-por-hora-item.model"
 import { GraficosDashboardVista } from "./interfaces/graficos-dashboard-vista.model";
 import { ConvenioSucursalIntegridad } from "../convenio-sucursal/interfaces/convenio-sucursal-integridad.model";
 import { opcionesConveniosPorSucursal } from "../convenio-sucursal/convenio-sucursal.component";
+import { opcionesComprasPorProveedor } from "../compras-proveedor/compras-proveedor.component";
 import {
   MOCK_FORMAS_PAGO,
   MOCK_GASTOS_CATEGORIA,
@@ -35,6 +36,7 @@ import {
   MOCK_VENTAS_POR_SUCURSAL,
   MOCK_DELIVERY_POR_SUCURSAL,
   MOCK_VENTAS_POR_CIUDAD,
+  MOCK_COMPRAS_PROVEEDOR,
   SUBTITULO_VISTA_PREVIA,
 } from "./graficos-dashboard-mock.data";
 
@@ -613,6 +615,10 @@ export function construirVistaDashboardMock(): GraficosDashboardVista {
     rankingInflacion: opcionesRankingInflacionMock(),
     conveniosSucursal: opcionesConveniosPorSucursal(
       MOCK_CONVENIOS_SUCURSAL,
+      SUBTITULO_VISTA_PREVIA
+    ),
+    comprasProveedor: opcionesComprasPorProveedor(
+      [...MOCK_COMPRAS_PROVEEDOR].sort((a, b) => a.total - b.total),
       SUBTITULO_VISTA_PREVIA
     ),
   };
