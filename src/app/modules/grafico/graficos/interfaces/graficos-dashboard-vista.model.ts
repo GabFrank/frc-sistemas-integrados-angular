@@ -15,6 +15,7 @@ export interface GraficosDashboardVista {
   evolucionCosto: EChartsOption | null;
   rankingInflacion: EChartsOption | null;
   conveniosSucursal: EChartsOption | null;
+  comprasProveedor: EChartsOption | null;
 }
 
 export const GRAFICOS_DASHBOARD_VISTA_INICIAL: GraficosDashboardVista = {
@@ -32,4 +33,5 @@ export const GRAFICOS_DASHBOARD_VISTA_INICIAL: GraficosDashboardVista = {
   evolucionCosto: null,
   rankingInflacion: null,
   conveniosSucursal: null,
+  comprasProveedor: null,
 };

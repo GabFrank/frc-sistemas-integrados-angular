@@ -6,6 +6,7 @@ import { VentaFuncionarioItem } from "../venta-funcionario/interfaces/venta-func
 import { VentaSucursalItem } from "../venta-sucursal/venta-sucursal-item.model";
 import { VentaCiudadItem } from "../venta-ciudad/venta-ciudad-item.model";
 import { VentasPorHoraItem } from "../venta-sucursal/ventas-por-hora-item.model";
+import { CompraPorProveedor } from "../compras-proveedor/interfaces/compra-por-proveedor.model";
 
 /** Datos de ejemplo solo para el dashboard de inicio (vista previa). */
 export const SUBTITULO_VISTA_PREVIA =
@@ -203,4 +204,16 @@ export const MOCK_PRODUCTOS_BAJA_ROTACION: ProductoVendidoEstadistica[] = [
     totalMonto: 1_100_000,
     porcentaje: 1.5,
   },
+];
+
+function compraMock(nombre: string, total: number, porcentaje: number): CompraPorProveedor {
+  return { proveedorId: "0", nombre, total, cantidadNotas: 0, porcentaje };
+}
+
+export const MOCK_COMPRAS_PROVEEDOR: CompraPorProveedor[] = [
+  compraMock("Distribuidora A", 145_000_000, 28),
+  compraMock("Distribuidora B", 88_000_000, 17),
+  compraMock("Distribuidora C", 41_000_000, 8),
+  compraMock("Distribuidora D", 38_000_000, 7),
+  compraMock("Distribuidora E", 25_000_000, 5),
 ];
