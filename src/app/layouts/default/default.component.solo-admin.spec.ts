@@ -128,23 +128,19 @@ describe("Novedades de la versión al iniciar sesión", () => {
     expect(notificaciones.openWarn).not.toHaveBeenCalled();
   });
 
-  it("desde el menú «Version»: sin ADMIN o sin notas avisa y no abre nada", () => {
-    main = mainServiceCon({ id: 990001, nickname: "PRUEBANR", roles: ["VER TRANSFERENCIA"] } as any);
-    let c = layoutConNovedades();
-    main.authenticationSub.next(true);
-    c.verNovedades();
-    expect(notificaciones.openWarn).toHaveBeenCalledWith("SOLO LOS ADMINISTRADORES PUEDEN VER LAS NOVEDADES.");
-
-    main = mainServiceCon(null);
-    c = layoutConNovedades();
-    c.verNovedades();
-    expect(notificaciones.openWarn).toHaveBeenCalledWith("SOLO LOS ADMINISTRADORES PUEDEN VER LAS NOVEDADES.");
-
-    main = mainServiceCon({ id: 990001, nickname: "MAURO", roles: ["ADMIN"] } as any);
-    c = layoutConNovedades(null);
-    main.authenticationSub.next(true);
-    c.verNovedades();
-    expect(notificaciones.openWarn).toHaveBeenCalledWith("ESTA VERSIÓN NO TIENE NOVEDADES PARA MOSTRAR.");
-    expect(dialog.open).not.toHaveBeenCalled();
+  it("desde el menú «Version»: sin ADMIN, sin sesión o sin notas no hace nada (ni avisa)", () => {
+    const casos = [
+      { usuario: { id: 990001, nickname: "PRUEBANR", roles: ["VER TRANSFERENCIA"] }, novedades: NOVEDADES },
+      { usuario: null, novedades: NOVEDADES },
+      { usuario: { id: 990001, nickname: "MAURO", roles: ["ADMIN"] }, novedades: null },
+    ];
+    for (const caso of casos) {
+      main = mainServiceCon(caso.usuario as any);
+      const c = layoutConNovedades(caso.novedades);
+      main.authenticationSub.next(!!caso.usuario);
+      c.verNovedades();
+      expect(dialog.open).not.toHaveBeenCalled();
+      expect(notificaciones.openWarn).not.toHaveBeenCalled();
+    }
   });
 });

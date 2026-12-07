@@ -108,10 +108,11 @@ una PC beta con admin).
   Se probó un estilo «liquid glass» con halo y Franco lo descartó.
 - Menú nativo «Actualizacion → Version: X» (antes deshabilitado) abre las novedades: canal IPC
   `open-novedades` (main.ts/js + lista blanca de preload.ts/js). El menú no conoce la sesión: decide el
-  layout (`verNovedades`): ADMIN → diálogo aunque ya lo haya visto; sin ADMIN o sin sesión → aviso «SOLO
-  LOS ADMINISTRADORES…»; sin notas (alpha/dev) → aviso «ESTA VERSIÓN NO TIENE NOVEDADES…». Karma 8/8.
-  Probado en Electron con el bundle de producción (Playwright, clic real del ítem desde el main): sin
-  sesión aparece el aviso y no abre el diálogo. Los .js editados a mano coinciden con `tsc`.
+  layout (`verNovedades`): ADMIN → diálogo aunque ya lo haya visto; sin ADMIN, sin sesión o sin notas
+  (alpha/dev) → no hace nada, sin aviso (Franco pidió quitar los avisos). Karma 8/8.
+  Probado en Electron con el bundle de producción (Playwright, clic real del ítem desde el main): con la
+  versión que avisaba, el aviso llegó (cadena main → preload → renderer → NgZone OK); con la final, sin
+  sesión no aparece ni aviso ni diálogo. Los .js editados a mano coinciden con `tsc`.
 - **Sin verificar**: el paso en un run real de release (primera beta tras el merge).
 
 ## Riesgos conocidos

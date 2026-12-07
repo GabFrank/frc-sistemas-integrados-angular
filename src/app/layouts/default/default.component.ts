@@ -106,16 +106,10 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /**
    * Menú nativo «Actualizacion → Version: X». El menú lo ve cualquiera (no conoce la sesión):
-   * el rol se decide acá. A un ADMIN se las abre aunque ya las haya visto.
+   * el rol se decide acá. A un ADMIN se las abre aunque ya las haya visto; si no, no hace nada.
    */
   verNovedades(): void {
-    if (!this.esAdmin) {
-      this.notificacionService.openWarn("SOLO LOS ADMINISTRADORES PUEDEN VER LAS NOVEDADES.");
-    } else if (!this.novedades) {
-      this.notificacionService.openWarn("ESTA VERSIÓN NO TIENE NOVEDADES PARA MOSTRAR.");
-    } else {
-      this.abrirNovedades();
-    }
+    if (this.esAdmin && this.novedades) this.abrirNovedades();
   }
 
   private abrirNovedades(): void {
