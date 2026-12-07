@@ -70,10 +70,12 @@ describe("Novedades de la versión al iniciar sesión", () => {
     return c;
   }
 
-  beforeEach(() => {
+  const limpiar = () => {
     localStorage.removeItem("novedades-vista-990001");
     localStorage.removeItem("novedades-vista-990002");
-  });
+  };
+  beforeEach(limpiar);
+  afterEach(limpiar);
 
   it("a un ADMIN se las abre una sola vez aunque la sesión emita varias veces", () => {
     main = mainServiceCon({ id: 990001, nickname: "MAURO", roles: ["ADMIN"] } as any);

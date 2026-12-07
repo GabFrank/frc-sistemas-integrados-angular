@@ -87,6 +87,25 @@ Decisiones de Franco (07/12):
 Verificación del workflow: la hace Franco en la primera beta después del merge (log del paso + diálogo en
 una PC beta con admin).
 
+## Registro de la implementación (07/12)
+
+- Fase 1: `verificar:novedades` OK. El caso hostil encontró dos bugs reales antes del commit: el `.` de las
+  regex no matchea U+2028 (se perdía el ítem) y `JSON.stringify` deja U+2028 crudo (el `.ts` no compilaba
+  → release sin instaladores). Mutante sin el escape: el verificador falla. CLI con el body real de v4.12.0:
+  37 nuevas / 62 corregidas; con archivo inexistente: `null`, warning y exit 0.
+- Fase 2: el bloque `run` del paso, extraído del YAML, corrido con `v4.2.0-beta.16` (6 corregidas) y con una
+  versión inexistente (warnings, `null`, exit 0).
+- Fase 3: Karma 5/5. Mutante sin marcar «vista» al abrir: «una sola vez» falla (2 aperturas).
+- Pantalla (`ng serve -c web` en 127.0.0.1:4201 contra el alpha, notas de 4.12.0 sembradas sin commitear):
+  MR (ADMIN) al restaurar sesión → 1 diálogo, NUEVO 37 / CORREGIDO 62 con scroll; ENTENDIDO cierra; recarga
+  → no reaparece (esAdmin true, ya vista); usuario sin roles → nada y sin clave; mismo usuario con ADMIN y dos
+  emisiones → 1 diálogo; Esc cierra. Claves de prueba borradas.
+- `npm run check` exit 0; `verificar:arranque` OK; `verificar:imports` OK.
+- Auditoría del diff (paso 8): Condicional A y Fijo 1 sin hallazgos altos ni medios. Fijo 2 y Fijo 3 N/A
+  (sin migraciones ni operaciones GraphQL). Aplicado: limpiar localStorage también en `afterEach` del spec.
+  No aplicado: título en MAYÚSCULAS (la regla es para datos guardados, no títulos).
+- **Sin verificar**: el paso en un run real de release (primera beta tras el merge).
+
 ## Riesgos conocidos
 
 - El texto es el título del commit: a veces técnico («ajustes de la auditoría del diff»).
