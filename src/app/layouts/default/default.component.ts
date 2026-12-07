@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation, OnDestroy, ViewChild, ChangeDetectorRef, AfterViewInit } from "@angular/core";
+import { Component, OnInit, ViewEncapsulation, OnDestroy, ViewChild, ChangeDetectorRef, AfterViewInit, NgZone } from "@angular/core";
 import { MatDrawerContainer } from "@angular/material/sidenav";
 import { Router } from "@angular/router";
 import { TabService } from "../tab/tab.service";
@@ -20,6 +20,10 @@ import { FormControl, FormGroup } from "@angular/forms";
 import { timer } from "rxjs";
 import { NotificacionSnackbarService } from "../../notificacion-snackbar.service";
 import { avisoTrasMutacion, RECARGA_TRAS_CORTE_MS } from "../../commons/core/utils/graphqlErrorUtils";
+import { NOVEDADES } from "../../shared/novedades/novedades.data";
+import { Novedades } from "../../shared/novedades/novedades.model";
+import { NovedadesDialogComponent } from "../../shared/novedades/novedades-dialog.component";
+import { electronBridge } from "../../commons/core/electron/electron-bridge";
 
 @UntilDestroy()
 @Component({
@@ -41,6 +45,9 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
   notificationsOpen = false;
   /** «Crear Notificación»: el central solo deja enviarla a un administrador. */
   esAdmin = false;
+  /** Notas de la versión instalada (las mete release.yml en beta/stable); null en alpha y dev. */
+  novedades: Novedades | null = NOVEDADES;
+  private dejarDeEscucharNovedades: (() => void) | undefined;
 
   tabs = new Array<Tab>();
 
@@ -63,7 +70,8 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
     private marcarNotificacionLeidaGQL: MarcarNotificacionLeidaGQL,
     private notificacionesTableroService: NotificacionesTableroService,
     private notificacionService: NotificacionSnackbarService,
-    private router: Router
+    private router: Router,
+    private ngZone: NgZone
   ) {
     this.today = new Date();
     this.today.setHours(23, 59, 59, 999);
@@ -83,6 +91,36 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
       fin: this.fechaFinControl
     });
   }
+  /**
+   * Una vez por versión y por usuario en esta PC. Se marca vista al abrir, no al cerrar:
+   * authenticationSub emite varias veces por sesión y si no se apilarían diálogos.
+   */
+  private mostrarNovedades(): void {
+    const id = this.mainService.usuarioActual?.id;
+    if (!this.novedades || id == null) return;
+    const clave = `novedades-vista-${id}`;
+    if (localStorage.getItem(clave) === this.novedades.version) return;
+    localStorage.setItem(clave, this.novedades.version);
+    this.abrirNovedades();
+  }
+
+  /**
+   * Menú nativo «Actualizacion → Version: X». El menú lo ve cualquiera (no conoce la sesión):
+   * el rol se decide acá. A un ADMIN se las abre aunque ya las haya visto; si no, no hace nada.
+   */
+  verNovedades(): void {
+    if (this.esAdmin && this.novedades) this.abrirNovedades();
+  }
+
+  private abrirNovedades(): void {
+    this.dialog.open(NovedadesDialogComponent, {
+      data: this.novedades,
+      width: "760px",
+      maxWidth: "95vw",
+      autoFocus: false,
+    });
+  }
+
   crearNotificacion(): void {
     const dialogRef = this.dialog.open(NotificacionPersonalizadaComponent, {
       width: '800px',
@@ -133,11 +171,16 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnInit(): void {
+    // El IPC de Electron llega fuera de la zona de Angular: sin run() el diálogo no se dibuja.
+    this.dejarDeEscucharNovedades = electronBridge()?.on("open-novedades", () =>
+      this.ngZone.run(() => this.verNovedades())
+    );
     this.mainService.authenticationSub
       .pipe(untilDestroyed(this))
       .subscribe((res) => {
         // En cada emisión: el layout vive antes del login y entre sesiones de distintos usuarios.
         this.esAdmin = !!res && this.mainService.tieneAlgunRol([ROLES.ADMIN]);
+        if (this.esAdmin) this.mostrarNovedades();
         if (res) {
           this.tabService.tabSub
             .pipe(untilDestroyed(this))
@@ -271,5 +314,6 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy(): void {
+    this.dejarDeEscucharNovedades?.();
   }
 }

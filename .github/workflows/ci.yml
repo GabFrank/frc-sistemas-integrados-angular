@@ -30,6 +30,10 @@ jobs:
       - name: Imports del genérico
         run: npm run verificar:imports
 
+      # El .ts que arma release.yml con las notas tiene que compilar siempre: si no, la release sale sin instaladores.
+      - name: Novedades de la release
+        run: npm run verificar:novedades
+
       - name: Build (production AOT check)
         run: npm run build:prod
 
