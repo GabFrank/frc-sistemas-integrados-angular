@@ -6,6 +6,7 @@ import { catchError, map } from 'rxjs/operators';
 import { Moneda } from '../../financiero/moneda/moneda.model';
 import { CONTEXTO_SONDEO, LECTURA_ESTRICTA } from '../../../generics/generic-crud.constantes';
 import { CostoCosteoDeProductoGQL } from './graphql/costoCosteoDeProducto';
+import { CotizacionAjusteCostoGQL } from './graphql/cotizacionAjusteCosto';
 import { GetCostosPorProductoIdGQL } from './graphql/getCososPorProductoId';
 import { SaveCostoPorProductoGQL } from './graphql/saveCostoPorProducto';
 import { PageInfo } from '../../../app.component';
@@ -28,6 +29,9 @@ export interface CostoPorProductoInput {
   cotizacion?: number;
   existencia?: number;
   usuarioId: number;
+  /** Ajuste en la moneda de costeo (#836): el central guarda este valor y convierte los de la empresa. */
+  costoMedioCosteo?: number;
+  monedaCosteoId?: number;
 }
 
 @Injectable({
@@ -39,7 +43,8 @@ export class CostoPorProductoService {
     private genericService: GenericCrudService,
     private costosPorProductoId: GetCostosPorProductoIdGQL,
     private saveCostoPorProductoGQL: SaveCostoPorProductoGQL,
-    private costoCosteoGQL: CostoCosteoDeProductoGQL
+    private costoCosteoGQL: CostoCosteoDeProductoGQL,
+    private cotizacionAjusteCostoGQL: CotizacionAjusteCostoGQL
   ) { }
 
   getCostosPorProductoId(id: number, page: number, size: number): Observable<PageInfo<CostoPorProducto[]>> {
@@ -66,6 +71,22 @@ export class CostoPorProductoService {
             costoMedio: costo.costoMedioCosteo ?? null,
             ultimoPrecioCompra: costo.ultimoPrecioCompraCosteo ?? null,
           } as CostoEnCosteo;
+        }),
+        catchError(() => of(null)),
+      );
+  }
+
+  /**
+   * Cotización de compras con que el central convierte hoy un ajuste cargado en la moneda de costeo. Null si
+   * el ajuste va en la moneda de la empresa, si no hay cotización, o si el central todavía no lo sabe hacer.
+   */
+  getCotizacionAjusteCosto(productoId: number): Observable<number | null> {
+    return this.genericService
+      .onCustomQuery(this.cotizacionAjusteCostoGQL, { id: productoId }, true, LECTURA_ESTRICTA, true, CONTEXTO_SONDEO)
+      .pipe(
+        map((producto: any) => {
+          const c = producto?.costo?.cotizacionCompraCosteo;
+          return c != null && c > 0 ? c : null;
         }),
         catchError(() => of(null)),
       );

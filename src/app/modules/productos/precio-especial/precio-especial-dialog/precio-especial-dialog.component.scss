@@ -1,15 +1,15 @@
 // Dialogo de precio especial por sucursal. La superficie (ancho, padding, radio) se define en
 // src/styles.scss con el panelClass .precio-especial-panel; aca solo el contenido.
 :host {
-  --pe-fondo: #2b2b2b;
-  --pe-fondo-alto: #333333;
-  --pe-borde: rgba(255, 255, 255, 0.08);
-  --pe-texto: rgba(255, 255, 255, 0.92);
-  --pe-tenue: rgba(255, 255, 255, 0.58);
+  --pe-fondo: var(--frc-superficie);
+  --pe-fondo-alto: var(--frc-superficie-alta);
+  --pe-borde: rgba(var(--frc-tinta), 0.08);
+  --pe-texto: rgba(var(--frc-tinta), 0.92);
+  --pe-tenue: rgba(var(--frc-tinta), 0.58);
   --pe-rojo: #f44336;
   --pe-verde: #43a047;
   --pe-naranja: #f57c00;
-  --pe-gris: #8a8a8a;
+  --pe-gris: var(--frc-texto-apagado);
 
   display: block;
   color: var(--pe-texto);
@@ -77,7 +77,7 @@
   grid-template-columns: 1fr 56px 1.35fr;
   align-items: stretch;
   border-radius: 10px;
-  background: #242424;
+  background: var(--frc-superficie-baja);
   border: 1px solid var(--pe-borde);
   overflow: hidden;
   transition: border-color 160ms ease;
@@ -155,14 +155,14 @@
       top: 8px;
       bottom: 8px;
       left: 50%;
-      border-left: 2px dashed rgba(255, 255, 255, 0.16);
+      border-left: 2px dashed rgba(var(--frc-tinta), 0.16);
     }
 
     mat-icon {
       position: relative;
       padding: 6px;
       border-radius: 50%;
-      background: #242424;
+      background: var(--frc-superficie-baja);
       color: var(--pe-rojo);
     }
   }
@@ -223,7 +223,7 @@
   padding: 8px 12px;
   border-radius: 8px;
   background: rgba(245, 124, 0, 0.12);
-  color: #ffcc80;
+  color: var(--frc-aviso-texto);
   font-size: 13px;
 
   mat-icon {
@@ -301,7 +301,7 @@
     overflow-y: auto;
     padding-right: 4px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    scrollbar-color: rgba(var(--frc-tinta), 0.2) transparent;
 
     &::-webkit-scrollbar {
       width: 6px;
@@ -309,7 +309,7 @@
 
     &::-webkit-scrollbar-thumb {
       border-radius: 3px;
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(var(--frc-tinta), 0.2);
     }
   }
 }
@@ -319,7 +319,7 @@
   align-items: center;
   gap: 12px;
   padding: 18px 16px;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border: 1px dashed rgba(var(--frc-tinta), 0.14);
   border-radius: 8px;
   color: var(--pe-tenue);
   font-size: 13px;
@@ -349,7 +349,7 @@
   &--programado { border-left-color: var(--pe-naranja); }
   &--vencido,
   &--cortado {
-    border-left-color: #555;
+    border-left-color: var(--frc-borde-solido-fuerte);
     opacity: 0.62;
   }
 
@@ -410,7 +410,7 @@
   &--vigente { background: rgba(67, 160, 71, 0.2); color: #81c784; }
   &--programado { background: rgba(245, 124, 0, 0.2); color: #ffb74d; }
   &--vencido,
-  &--cortado { background: rgba(255, 255, 255, 0.08); color: var(--pe-tenue); }
+  &--cortado { background: rgba(var(--frc-tinta), 0.08); color: var(--pe-tenue); }
 }
 
 .pe-cortar {
@@ -439,7 +439,7 @@
         left: 12px;
         right: 12px;
         border-left: 0;
-        border-top: 2px dashed rgba(255, 255, 255, 0.16);
+        border-top: 2px dashed rgba(var(--frc-tinta), 0.16);
       }
     }
   }

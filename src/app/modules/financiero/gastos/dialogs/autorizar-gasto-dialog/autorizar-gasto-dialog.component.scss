@@ -1,11 +1,11 @@
 .dialogo-contenedor { padding: 4px; }
 .dialogo-header { margin-bottom: 16px; }
 .dialogo-header-icono { color: #ff9800; font-size: 28px; width: 28px; height: 28px; }
-.dialogo-titulo { margin: 0; font-size: 1.15em; font-weight: 500; color: #e0e0e0; }
+.dialogo-titulo { margin: 0; font-size: 1.15em; font-weight: 500; color: var(--frc-dash-texto); }
 
 .resumen-solicitud {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(var(--frc-tinta), 0.03);
+  border: 1px solid rgba(var(--frc-tinta), 0.06);
   border-radius: 8px;
   padding: 14px;
   margin-bottom: 16px;
@@ -18,18 +18,18 @@
   padding: 6px 0;
 
   & + & {
-    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    border-top: 1px solid rgba(var(--frc-tinta), 0.04);
   }
 }
 
 .resumen-label {
   font-size: 0.8em;
-  color: #9e9e9e;
+  color: var(--frc-dash-texto-2);
 }
 
 .resumen-valor {
   font-size: 0.85em;
-  color: #e0e0e0;
+  color: var(--frc-dash-texto);
   font-weight: 500;
   text-transform: uppercase;
 }
@@ -52,7 +52,7 @@
 .monto-etiqueta {
   display: block;
   font-size: 0.7em;
-  color: #9e9e9e;
+  color: var(--frc-dash-texto-2);
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 6px;
@@ -90,7 +90,7 @@
 
 .dialogo-acciones {
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(var(--frc-tinta), 0.06);
 }
 
 .boton-autorizar:not(:disabled) {

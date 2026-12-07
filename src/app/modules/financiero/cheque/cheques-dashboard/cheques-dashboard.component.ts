@@ -1,10 +1,13 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
-import { skip } from 'rxjs/operators';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { MatDateRangePicker } from '@angular/material/datepicker';
+import { catchError, map, switchMap, take, tap } from 'rxjs/operators';
+import { Observable, of, timer } from 'rxjs';
+import { MotivoDialogComponent, MotivoDialogData } from '../../../../shared/components/motivo-dialog/motivo-dialog.component';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
+import { MatSort } from '@angular/material/sort';
 import { Tab } from '../../../../layouts/tab/tab.model';
 import { MainService } from '../../../../main.service';
 import { ROLES } from '../../../personas/roles/roles.enum';
@@ -13,25 +16,52 @@ import { NotificacionSnackbarService, NotificacionColor } from '../../../../noti
 import { EmitirChequeDialogComponent } from '../emitir-cheque-dialog/emitir-cheque-dialog.component';
 import { GestionarChequerasDialogComponent } from '../../chequera/gestionar-chequeras-dialog/gestionar-chequeras-dialog.component';
 import { dateToString, stringToLocalDate } from '../../../../commons/core/utils/dateUtils';
-import { EChartsOption } from 'echarts';
-import { GRAFICO_COLORES, formatoEjeCompacto, opcionesSegunTema } from '../../../../shared/utils/grafico-echarts.theme';
-import { TemaService } from '../../../../shared/services/tema.service';
+import { ChequeAnulacionService } from '../cheque-anulacion.service';
+import { CrearExcelService } from '../../../../shared/crear-excel/crear-excel.service';
+import { NumeracionChequeraService } from '../../chequera/numeracion-chequera.service';
+import { DetalleMovimientoDialogComponent, DetalleMovimientoDialogData } from '../../caja-virtual/detalle-movimiento-dialog/detalle-movimiento-dialog.component';
+import { DetallePagoDialogComponent, DetallePagoDialogData } from '../../caja-virtual/detalle-pago-dialog/detalle-pago-dialog.component';
 import { ChequeService } from '../cheque.service';
-import { Cheque, ChequeResumenDia, ChequeSaldoChequera, EstadoCheque } from '../cheque.model';
-import { erroresDeRechazo } from '../../../../commons/core/utils/graphqlErrorUtils';
+import { Cheque, ChequeResumenDia, ChequeSaldoChequera, EstadoCheque, MOTIVOS_ANULACION_CHEQUE } from '../cheque.model';
+import { erroresDeRechazo, RECARGA_TRAS_CORTE_MS } from '../../../../commons/core/utils/graphqlErrorUtils';
 import { esTimeoutDeLink } from '../../../../shared/services/timeout-link';
 
 // Fila de la tabla con campos de display precalculados (sin funciones en el template).
 interface ChequeRow extends Cheque {
   _cobrable?: boolean;
   _anulable?: boolean;
+  /** Cheque de un pago: se puede anular el pago completo desde acá (#809). */
+  _anularPago?: boolean;
+  /** Anulado: se puede reimprimir su comprobante (#807). */
+  _comprobanteAnulacion?: boolean;
   _monedaSimbolo?: string;
   _cuentaLabel?: string;
   _chequeraNombre?: string;
   _esFoco?: boolean;           // pertenece al día enfocado por el KPI
+  _beneficiario?: string;      // el beneficiario, o el proveedor si no hay
+  _origenLabel?: string;       // «Manual» o «Pago #N»
+  _usuario?: string;
+  _fechaEmision?: Date;        // fecha de emisión, o creación si no la tiene
+  _motivoNoAnulable?: string | null;
+  /** Fila de un número inutilizado, no de un cheque: sin acciones. */
+  _inutilizado?: boolean;
 }
 
+/** Estados del filtro (desk #708): «Pendientes» son los que todavía no se debitaron. */
+type FiltroEstado = 'TODOS' | 'PENDIENTES' | 'COBRADOS' | 'ANULADOS' | 'INUTILIZADOS';
+const ESTADOS_DE_FILTRO: Record<FiltroEstado, EstadoCheque[]> = {
+  TODOS: [],
+  PENDIENTES: [EstadoCheque.DIFERIDO, EstadoCheque.EMITIDO],
+  COBRADOS: [EstadoCheque.COBRADO],
+  ANULADOS: [EstadoCheque.ANULADO],
+  INUTILIZADOS: [],
+};
+
 interface ChequeraOpcion { id: number; label: string; }
+
+/** Un Nº de cheque se busca en todas las fechas (desk #767): quien busca un número no sabe cuándo vence. */
+const DESDE_SIN_TOPE = '2000-01-01 00:00';
+const HASTA_SIN_TOPE = '2100-12-31 23:59';
 
 @UntilDestroy({ checkProperties: true })
 @Component({
@@ -40,6 +70,8 @@ interface ChequeraOpcion { id: number; label: string; }
   styleUrls: ['./cheques-dashboard.component.scss'],
 })
 export class ChequesDashboardComponent implements OnInit {
+  @ViewChild('rangoPicker') rangoPicker: MatDateRangePicker<Date>;
+  @ViewChild(MatSort) set sort(s: MatSort) { this.dataSource.sort = s; }
 
   @Input() data: Tab;
 
@@ -50,14 +82,28 @@ export class ChequesDashboardComponent implements OnInit {
   focoDesdeControl = new FormControl();
   focoHastaControl = new FormControl();
   chequeraSel: number | null = null;
-  estadoSel: string | null = EstadoCheque.DIFERIDO;   // default: diferidos (pendientes)
+  /** Por defecto, «Emitidos hoy»: todos los estados por fecha de emisión (desk #708). */
+  estadoSel: FiltroEstado = 'TODOS';
+  tipoFechaSel: 'EMISION' | 'PAGO' | 'COBRO' = 'EMISION';
+  textoControl = new FormControl('');
+  /** El texto aplicado es un Nº: se consulta sin rango, sin estado y por emisión (desk #767). */
+  buscandoNumero = false;
+  /** El tipo de fecha de la última consulta (con un Nº, emisión): el foco y el KPI agrupan por esa. */
+  private tipoFechaConsulta: 'EMISION' | 'PAGO' | 'COBRO' = 'EMISION';
 
-  estados = [
-    { label: 'Diferidos (pendientes)', value: EstadoCheque.DIFERIDO },
-    { label: 'Emitidos', value: EstadoCheque.EMITIDO },
-    { label: 'Cobrados', value: EstadoCheque.COBRADO },
-    { label: 'Anulados', value: EstadoCheque.ANULADO },
-    { label: 'Todos', value: null },
+  estados: { label: string; value: FiltroEstado }[] = [
+    { label: 'Todos', value: 'TODOS' },
+    { label: 'Pendientes (diferidos y al día sin cobrar)', value: 'PENDIENTES' },
+    { label: 'Cobrados', value: 'COBRADOS' },
+    { label: 'Anulados', value: 'ANULADOS' },
+    // Los números inutilizados vigentes de todas las chequeras (central #603): para que el control de la chequera
+    // no tenga huecos sin explicar.
+    { label: 'Números inutilizados', value: 'INUTILIZADOS' },
+  ];
+  tiposFecha = [
+    { label: 'Emisión', value: 'EMISION' },
+    { label: 'Pago (vencimiento)', value: 'PAGO' },
+    { label: 'Cobro', value: 'COBRO' },
   ];
 
   chequeraOpciones: ChequeraOpcion[] = [];
@@ -67,7 +113,8 @@ export class ChequesDashboardComponent implements OnInit {
   resumen: ChequeResumenDia[] = [];
   chequesFull: ChequeRow[] = [];   // lista completa del rango (la tabla puede filtrarse por día enfocado)
   dataSource = new MatTableDataSource<ChequeRow>([]);
-  displayedColumns = ['numero', 'chequera', 'beneficiario', 'fechaEmision', 'fechaPago', 'estado', 'monto', 'acciones'];
+  displayedColumns = ['numero', 'chequera', 'beneficiario', 'concepto', 'origen', 'fechaEmision', 'fechaPago', 'estado',
+    'usuario', 'monto', 'acciones'];
   isLoading = false;
   /**
    * Alguna de las tres lecturas (lista, resumen, saldos) falló: lo que se ve puede ser de antes. Antes quedaba
@@ -80,10 +127,6 @@ export class ChequesDashboardComponent implements OnInit {
   /** Cheques con un cobro o una anulación en curso: sin acciones hasta que termine (las filas se rearman al releer). */
   private chequesEnCurso = new Set<number>();
 
-  // ── Gráfico (monto por día de pago) ──
-  chartOptions: EChartsOption | null = null;
-  hayDatosGrafico = false;
-
   // ── Consolidado (card "Posición general") ──
   consolidadoPendiente = 0;
   consolidadoSaldo = 0;
@@ -91,47 +134,100 @@ export class ChequesDashboardComponent implements OnInit {
   consolidadoDisponible = 0;
 
   // ── KPI "a pagar en la fecha/rango" ──
-  kpiLabel = 'Total del rango (por pagar)';
+  kpiLabel = 'Total del filtro';
   kpiTotal = 0;
   kpiCantidad = 0;
 
   puedeGestionar = false;
+  /** Anular pagos: el mismo permiso que en la caja y el banco (#809). */
+  puedeAnularPago = false;
+  /** Pagos con una anulación en curso: ninguna fila del pago ofrece acciones hasta que termine. */
+  private pagosEnCurso = new Set<number>();
 
   estadoLabels: Record<string, string> = {
-    DIFERIDO: 'Diferido', EMITIDO: 'Emitido', COBRADO: 'Cobrado', ANULADO: 'Anulado',
+    DIFERIDO: 'Diferido', EMITIDO: 'Al día, sin cobrar', COBRADO: 'Cobrado', ANULADO: 'Anulado', INUTILIZADO: 'Inutilizado',
   };
 
   constructor(
     private chequeService: ChequeService,
+    private chequeAnulacion: ChequeAnulacionService,
     private dialogosService: DialogosService,
     private notificacion: NotificacionSnackbarService,
     private dialog: MatDialog,
     public mainService: MainService,
-    private temaService: TemaService,
-  ) {}
+    private crearExcel: CrearExcelService,
+    private numeracion: NumeracionChequeraService,
+  ) {
+    this.dataSource.sortingDataAccessor = (r, col) => this.valorParaOrden(r, col);
+  }
+
+  /** Orden por el valor real: número, fecha en ms y monto como números (desk #767). */
+  private valorParaOrden(r: ChequeRow, col: string): string | number {
+    const ms = (d: any) => (d ? new Date(d).getTime() : null);
+    switch (col) {
+      case 'numero': return r.numero ?? null;
+      case 'chequera': return (r._chequeraNombre || '').toLowerCase();
+      case 'beneficiario': return (r._beneficiario || '').toLowerCase();
+      case 'fechaEmision': return ms(r._fechaEmision);
+      case 'fechaPago': return ms(r.fechaPago);
+      case 'estado': return this.estadoLabels[r.estado] || r.estado || '';
+      case 'monto': return r.total ?? null;
+      default: return (r as any)[col];
+    }
+  }
 
   ngOnInit(): void {
-    // El gráfico se dibuja en canvas: al cambiar de tema se rearma con los grises del tema nuevo.
-    this.temaService.tema$.pipe(skip(1), untilDestroyed(this)).subscribe(() => this.construirGrafico());
     this.puedeGestionar = this.mainService.tieneAlgunRol([ROLES.TESORERIA_GESTIONAR]);
-    // Default: mes actual.
+    this.puedeAnularPago = this.mainService.tieneAlgunRol([ROLES.TESORERIA_GESTIONAR, ROLES.TESORERIA_CPP_PAGAR]);
+    // Default: hoy por fecha de emisión, todos los estados («Emitidos hoy», desk #708).
     const hoy = new Date();
-    this.desdeControl.setValue(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
-    this.hastaControl.setValue(new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0));
+    this.desdeControl.setValue(hoy);
+    this.hastaControl.setValue(hoy);
     this.recargar();
   }
 
   // ── Rango: strings para el backend (hasta = fin de día inclusivo) ──
+  // Una punta vacía toma la otra; las dos vacías, hoy (#811): el central exige las dos fechas, y sin ellas rechazaba las
+  // tres consultas sin que el usuario viera nada.
+  private get desdeRango(): Date {
+    return this.desdeControl.value || this.hastaControl.value || new Date();
+  }
+  private get hastaRango(): Date {
+    return this.hastaControl.value || this.desdeControl.value || new Date();
+  }
   private get desdeStr(): string {
-    const d = this.desdeControl.value;
-    return d ? dateToString(d, 'yyyy-MM-dd') + ' 00:00' : null;
+    return dateToString(this.desdeRango, 'yyyy-MM-dd') + ' 00:00';
   }
   private get hastaStr(): string {
-    const d = this.hastaControl.value;
-    return d ? dateToString(d, 'yyyy-MM-dd') + ' 23:59' : null;
+    return dateToString(this.hastaRango, 'yyyy-MM-dd') + ' 23:59';
+  }
+
+  /**
+   * Deja en los campos el rango que se consulta, para que la pantalla muestre lo mismo que trae. Con el calendario
+   * abierto no se toca: sobreescribir el modelo a mitad de la selección cambiaría el clic siguiente del usuario.
+   */
+  private completarRango() {
+    if (this.rangoPicker?.opened) return;
+    const desde = this.desdeRango;
+    const hasta = this.hastaRango;
+    if (!this.desdeControl.value) this.desdeControl.setValue(desde, { emitEvent: false });
+    if (!this.hastaControl.value) this.hastaControl.setValue(hasta, { emitEvent: false });
+  }
+
+  /**
+   * Cambio del «hasta». Material lo vacía (y emite) al empezar a elegir un rango nuevo con el calendario abierto: ahí no
+   * se consulta; al elegir el fin, llega otro cambio con fecha.
+   */
+  onHastaChange() {
+    if (!this.hastaControl.value) return;
+    this.aplicarFiltros();
   }
 
   recargar() {
+    this.buscandoNumero = /^\d+$/.test((this.textoControl.value || '').trim());
+    // Un foco de día escondería el cheque buscado, que puede ser de cualquier fecha.
+    if (this.buscandoNumero && this.focoDesdeControl.value) this.limpiarFoco();
+    this.completarRango();
     this.cargarSaldos();
     this.cargarLista();
     this.cargarResumen();
@@ -164,26 +260,53 @@ export class ChequesDashboardComponent implements OnInit {
     this.recargar();
   }
 
-  /** Restablece todos los filtros a su estado por defecto (mes actual, todas las chequeras,
-   *  diferidos) y quita el foco del día. */
+  /** Restablece los filtros al de por defecto («Emitidos hoy») y quita el foco del día. */
   limpiarFiltros() {
     const hoy = new Date();
-    this.desdeControl.setValue(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
-    this.hastaControl.setValue(new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0));
+    this.desdeControl.setValue(hoy);
+    this.hastaControl.setValue(hoy);
     this.chequeraSel = null;
-    this.estadoSel = EstadoCheque.DIFERIDO;
+    this.estadoSel = 'TODOS';
+    this.tipoFechaSel = 'EMISION';
+    this.textoControl.setValue('');
     this.focoDesdeControl.setValue(null);
     this.focoHastaControl.setValue(null);
     this.recargar();
   }
 
-  onEstadoChange(v: string | null) {
+  onEstadoChange(v: FiltroEstado) {
     this.estadoSel = v;
     this.recargar();
   }
 
+  onTipoFechaChange(v: 'EMISION' | 'PAGO' | 'COBRO') {
+    this.tipoFechaSel = v;
+    this.limpiarFoco();
+    this.recargar();
+  }
+
+  /** Lo que la lista y el resumen mandan al central. */
+  private filtroActual() {
+    // Con un Nº, por emisión: nunca es nula (por pago o cobro, un cheque sin esa fecha quedaría afuera).
+    this.tipoFechaConsulta = this.buscandoNumero ? 'EMISION' : this.tipoFechaSel;
+    return {
+      desde: this.buscandoNumero ? DESDE_SIN_TOPE : this.desdeStr,
+      hasta: this.buscandoNumero ? HASTA_SIN_TOPE : this.hastaStr,
+      chequeraId: this.chequeraSel || undefined,
+      tipoFecha: this.tipoFechaConsulta,
+      estados: ESTADOS_DE_FILTRO[this.estadoConsulta],
+      texto: this.textoControl.value || null,
+    };
+  }
+
+  /** El estado que se consulta: con un Nº, todos (incluso si la vista es la de inutilizados). */
+  private get estadoConsulta(): FiltroEstado {
+    return this.buscandoNumero ? 'TODOS' : this.estadoSel;
+  }
+
   onChequeraChange(v: number | null) {
     this.chequeraSel = v;
+    this.completarRango();
     this.cargarLista();
     this.cargarResumen();
   }
@@ -191,10 +314,10 @@ export class ChequesDashboardComponent implements OnInit {
   // ── Cargas ──
 
   cargarSaldos() {
-    // Los cards del sidebar muestran siempre los DIFERIDO pendientes (compromiso futuro),
-    // independiente del estado filtrado en la tabla.
+    // Los cards del sidebar muestran siempre lo pendiente (diferidos y al día sin cobrar: el central lo suma sin
+    // estado), independiente del estado filtrado en la tabla.
     const n = ++this.seq.saldos;
-    this.chequeService.onGetSaldosPorChequera(this.hastaStr, EstadoCheque.DIFERIDO)
+    this.chequeService.onGetSaldosPorChequera(this.hastaStr, null)
       .pipe(untilDestroyed(this)).subscribe({
         next: res => {
           if (n !== this.seq.saldos) return;
@@ -217,11 +340,8 @@ export class ChequesDashboardComponent implements OnInit {
   cargarLista() {
     this.isLoading = true;
     const n = ++this.seq.lista;
-    this.chequeService.onGetChequesDashboard({
-      desde: this.desdeStr, hasta: this.hastaStr,
-      chequeraId: this.chequeraSel || undefined,
-      estado: (this.estadoSel as EstadoCheque) || null,
-    }).pipe(untilDestroyed(this)).subscribe({
+    if (this.estadoConsulta === 'INUTILIZADOS') { this.cargarInutilizados(n); return; }
+    this.chequeService.onGetChequesDashboard(this.filtroActual()).pipe(untilDestroyed(this)).subscribe({
       next: res => {
         if (n !== this.seq.lista) return;
         this.isLoading = false;
@@ -239,19 +359,39 @@ export class ChequesDashboardComponent implements OnInit {
 
   cargarResumen() {
     const n = ++this.seq.resumen;
-    this.chequeService.onGetResumenPorDia({
-      desde: this.desdeStr, hasta: this.hastaStr,
-      chequeraId: this.chequeraSel || undefined,
-      estado: (this.estadoSel as EstadoCheque) || null,
-    }).pipe(untilDestroyed(this)).subscribe({
+    // Un número inutilizado no tiene monto: el KPI no suma nada.
+    if (this.estadoConsulta === 'INUTILIZADOS') { this.resumen = []; this.recalcularKpi(); return; }
+    // El KPI suma plata comprometida: con «Todos» no cuenta los anulados (sí se ven en la lista, atenuados).
+    const filtro = this.filtroActual();
+    if (filtro.estados.length === 0) {
+      filtro.estados = [EstadoCheque.DIFERIDO, EstadoCheque.EMITIDO, EstadoCheque.COBRADO];
+    }
+    this.chequeService.onGetResumenPorDia(filtro).pipe(untilDestroyed(this)).subscribe({
       next: res => {
         if (n !== this.seq.resumen) return;
         this.marcarLectura('resumen', false);
         this.resumen = res || [];
         this.recalcularKpi();
-        this.construirGrafico();
       },
       error: () => { if (n === this.seq.resumen) this.marcarLectura('resumen', true); },
+    });
+  }
+
+  /** Los inutilizados vigentes, como filas del tablero (estado «Inutilizado»), filtrados por chequera. */
+  private cargarInutilizados(n: number) {
+    this.numeracion.onGetInutilizados(null).pipe(untilDestroyed(this)).subscribe(lista => {
+      if (n !== this.seq.lista) return;
+      this.isLoading = false;
+      this.marcarLectura('lista', false);
+      this.chequesFull = lista
+        .filter(i => !this.chequeraSel || i.chequera?.id === this.chequeraSel)
+        .map(i => ({
+          id: -i.id, numero: i.numero, estado: 'INUTILIZADO', concepto: i.motivo, total: null,
+          _chequeraNombre: i.chequera?.nombre || ('Chequera #' + i.chequera?.id), _cuentaLabel: '',
+          _beneficiario: '', _origenLabel: 'Inutilizado', _usuario: i.usuario?.persona?.nombre || '',
+          _fechaEmision: i.creadoEn, _inutilizado: true, _cobrable: false, _anulable: false, _monedaSimbolo: '',
+        } as any as ChequeRow));
+      this.aplicarFocoALista();
     });
   }
 
@@ -259,9 +399,20 @@ export class ChequesDashboardComponent implements OnInit {
     // Apollo congela los resultados (dev): clonar antes de agregar props de display,
     // si no, asignar sobre el objeto congelado lanza TypeError en modo estricto.
     const row = { ...c } as ChequeRow;
-    const libre = !this.chequesEnCurso.has(c.id);
-    row._cobrable = libre && this.puedeGestionar && c.estado === EstadoCheque.DIFERIDO;
-    row._anulable = libre && this.puedeGestionar && (c.estado === EstadoCheque.DIFERIDO || c.estado === EstadoCheque.EMITIDO);
+    const libre = !this.chequesEnCurso.has(c.id) && !(c.pagoId && this.pagosEnCurso.has(c.pagoId));
+    const pendiente = c.estado === EstadoCheque.DIFERIDO || c.estado === EstadoCheque.EMITIDO;
+    row._cobrable = libre && this.puedeGestionar && pendiente;
+    // Un cheque de un pago se anula anulando el pago (el central también lo rechaza).
+    row._anulable = libre && this.puedeGestionar && pendiente && !c.pagoId;
+    // Un cheque de un pago se anula anulando el pago (#601), ahora también desde acá (#809).
+    row._anularPago = libre && this.puedeAnularPago && !!c.pagoId && c.estado !== EstadoCheque.ANULADO;
+    row._motivoNoAnulable = c.pagoId && !row._anularPago && libre && c.estado !== EstadoCheque.ANULADO
+      ? `Es del pago #${c.pagoId}: lo anula tesorería.` : null;
+    row._comprobanteAnulacion = c.estado === EstadoCheque.ANULADO && !!c.id;
+    row._beneficiario = c.beneficiario || c.proveedor?.persona?.nombre || '';
+    row._origenLabel = c.pagoId ? `Pago #${c.pagoId}` : 'Manual';
+    row._usuario = c.usuario?.persona?.nombre || '';
+    row._fechaEmision = c.fechaEntrega || c.creadoEn;
     row._monedaSimbolo = c.moneda?.simbolo || '';
     const banco = c.cuentaBancaria?.banco?.nombre || '';
     row._cuentaLabel = banco ? (banco + ' · ' + (c.cuentaBancaria?.numero || '')) : '';
@@ -271,8 +422,15 @@ export class ChequesDashboardComponent implements OnInit {
 
   private consolidar() {
     this.consolidadoPendiente = this.saldos.reduce((a, s) => a + (s.pendienteHastaFecha || 0), 0);
-    this.consolidadoSaldo = this.saldos.reduce((a, s) => a + (s.saldoCuenta || 0), 0);
-    this.consolidadoReservado = this.saldos.reduce((a, s) => a + (s.saldoReservado || 0), 0);
+    // El saldo y lo reservado son de la cuenta: dos chequeras de la misma cuenta la contaban dos veces.
+    const porCuenta = new Map<string, ChequeSaldoChequera>();
+    this.saldos.forEach(s => {
+      const clave = s.cuentaBancaria?.id != null ? 'c' + s.cuentaBancaria.id : 'q' + s.chequera?.id;
+      if (!porCuenta.has(clave)) porCuenta.set(clave, s);
+    });
+    const cuentas = [...porCuenta.values()];
+    this.consolidadoSaldo = cuentas.reduce((a, s) => a + (s.saldoCuenta || 0), 0);
+    this.consolidadoReservado = cuentas.reduce((a, s) => a + (s.saldoReservado || 0), 0);
     this.consolidadoDisponible = this.consolidadoSaldo - this.consolidadoPendiente;
   }
 
@@ -295,10 +453,9 @@ export class ChequesDashboardComponent implements OnInit {
     return fecha >= d && fecha <= this.focoHastaStr;
   }
 
-  /** Aplica el foco (día o rango) a KPI, gráfico y lista (foco null = rango completo). */
+  /** Aplica el foco (día o rango) a KPI y lista (foco null = rango completo). */
   private aplicarFoco() {
     this.recalcularKpi();
-    this.construirGrafico();
     this.aplicarFocoALista();
   }
 
@@ -308,34 +465,19 @@ export class ChequesDashboardComponent implements OnInit {
     this.aplicarFoco();
   }
 
-  /** Clic en una barra del gráfico: enfoca ese día puntual (toggle si ya era el único enfocado). */
-  onBarClick(e: any) {
-    const dia = this.resumen[e?.dataIndex];
-    if (!dia) return;
-    const yaSolo = this.focoDesdeStr === dia.fecha && this.focoHastaStr === dia.fecha;
-    if (yaSolo) {
-      this.focoDesdeControl.setValue(null);
-      this.focoHastaControl.setValue(null);
-    } else {
-      const d = stringToLocalDate(dia.fecha);
-      this.focoDesdeControl.setValue(d);
-      this.focoHastaControl.setValue(d);
-    }
-    this.aplicarFoco();
-  }
-
   private recalcularKpi() {
+    const verbo = this.tipoFechaConsulta === 'EMISION' ? 'Emitido' : (this.tipoFechaConsulta === 'COBRO' ? 'Cobrado' : 'A pagar');
     const d = this.focoDesdeStr;
     if (d) {
       const h = this.focoHastaStr;
       this.kpiLabel = d === h
-        ? `A pagar el ${this.labelDia(d)}`
-        : `A pagar del ${this.labelDia(d)} al ${this.labelDia(h)}`;
+        ? `${verbo} el ${this.labelDia(d)}`
+        : `${verbo} del ${this.labelDia(d)} al ${this.labelDia(h)}`;
       const items = this.resumen.filter(r => r.fecha >= d && r.fecha <= h);
       this.kpiTotal = items.reduce((a, r) => a + (r.total || 0), 0);
       this.kpiCantidad = items.reduce((a, r) => a + (r.cantidad || 0), 0);
     } else {
-      this.kpiLabel = 'Total del rango (por pagar)';
+      this.kpiLabel = 'Total del filtro';
       this.kpiTotal = this.resumen.reduce((a, r) => a + (r.total || 0), 0);
       this.kpiCantidad = this.resumen.reduce((a, r) => a + (r.cantidad || 0), 0);
     }
@@ -345,10 +487,15 @@ export class ChequesDashboardComponent implements OnInit {
   private aplicarFocoALista() {
     const activo = !!this.focoDesdeStr;
     const filas = activo
-      ? this.chequesFull.filter(r => { const f = this.diaDe(r.fechaPago); return f && this.enFoco(f); })
+      ? this.chequesFull.filter(r => { const f = this.diaDe(this.fechaDelFiltro(r)); return f && this.enFoco(f); })
       : this.chequesFull;
     for (const row of filas) row._esFoco = activo;
     this.dataSource.data = filas;
+  }
+
+  /** La fecha de la fila que corresponde al tipo de fecha filtrado. */
+  private fechaDelFiltro(r: ChequeRow): any {
+    return this.tipoFechaConsulta === 'EMISION' ? r._fechaEmision : (this.tipoFechaConsulta === 'COBRO' ? r.fechaCobro : r.fechaPago);
   }
 
   private diaDe(fecha: any): string | null {
@@ -360,54 +507,10 @@ export class ChequesDashboardComponent implements OnInit {
     return p.length === 3 ? `${p[2]}/${p[1]}` : fecha;
   }
 
-  private construirGrafico() {
-    const dias = this.resumen;
-    this.hayDatosGrafico = dias.length > 0;
-    if (!this.hayDatosGrafico) { this.chartOptions = null; return; }
-    const opciones: EChartsOption = {
-      grid: { left: 58, right: 16, top: 20, bottom: dias.length > 12 ? 60 : 40 },
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: GRAFICO_COLORES.backgroundDark,
-        borderColor: GRAFICO_COLORES.axisLine,
-        textStyle: { color: GRAFICO_COLORES.text },
-        formatter: (params: any) => {
-          const i = Array.isArray(params) ? params[0]?.dataIndex : params?.dataIndex;
-          const d = dias[i];
-          if (!d) return '';
-          return `${this.labelDia(d.fecha)}<br/>` +
-                 `<b>${Number(d.total).toLocaleString('es-PY')}</b><br/>` +
-                 `${d.cantidad} cheque(s)`;
-        },
-      },
-      xAxis: {
-        type: 'category',
-        data: dias.map(d => this.labelDia(d.fecha)),
-        axisLabel: { color: GRAFICO_COLORES.textSecondary, rotate: dias.length > 12 ? 45 : 0 },
-        axisLine: { lineStyle: { color: GRAFICO_COLORES.axisLine } },
-      },
-      yAxis: {
-        type: 'value',
-        axisLabel: { color: GRAFICO_COLORES.textSecondary, formatter: (v: number) => formatoEjeCompacto(v) },
-        splitLine: { lineStyle: { color: GRAFICO_COLORES.splitLine } },
-      },
-      series: [{
-        type: 'bar',
-        barMaxWidth: 44,
-        cursor: 'pointer',
-        data: dias.map(d => ({
-          value: d.total,
-          itemStyle: { color: this.enFoco(d.fecha) ? GRAFICO_COLORES.warning : GRAFICO_COLORES.info },
-        })),
-      }],
-    };
-    this.chartOptions = opcionesSegunTema(opciones, this.temaService.tema);
-  }
-
   // ── Acciones ──
 
   onEmitirCheque() {
-    this.dialog.open(EmitirChequeDialogComponent, { width: '520px', maxWidth: '95vw', maxHeight: '92vh' })
+    this.dialog.open(EmitirChequeDialogComponent, { width: '640px', maxWidth: '95vw', maxHeight: '92vh' })
       .afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res) this.recargar(); });
   }
 
@@ -430,17 +533,150 @@ export class ChequesDashboardComponent implements OnInit {
     });
   }
 
+  /** Anula con el motivo de la lista y la observación (#807; antes texto libre, desk #708). */
   onAnular(cheque: ChequeRow) {
     if (!cheque?.id) return;
-    this.dialogosService.confirm(
-      'Anular cheque',
-      '¿Anular este cheque? Si es diferido se libera la reserva; si ya debitó, se revierte el movimiento bancario.',
-      'Nº ' + (cheque.numero || '') + ' · ' + (cheque._monedaSimbolo || '') + ' ' + (cheque.total || 0),
-      null, true, 'Sí, anular', 'No',
-    ).pipe(untilDestroyed(this)).subscribe(res => {
-      if (res !== true) return;
-      this.ejecutar(cheque.id, this.chequeService.onAnular(cheque.id, 'Anulado desde dashboard'), 'Cheque anulado');
+    const fila = { ...cheque, beneficiario: cheque._beneficiario || cheque.beneficiario } as Cheque;
+    this.chequeAnulacion.pedirMotivo([fila], 'Se libera lo reservado en la cuenta: el cheque deja de estar pendiente.')
+      .pipe(untilDestroyed(this)).subscribe(anulacion => {
+        if (!anulacion) return;
+        this.ejecutar(cheque.id, this.chequeService.onAnular(cheque.id, null, anulacion).pipe(
+          tap(r => { if (r) this.chequeAnulacion.imprimirComprobantes([r]); })), 'Cheque anulado');
+      });
+  }
+
+  /** Reimprime el comprobante térmico de un cheque anulado (#807). */
+  onImprimirComprobante(cheque: ChequeRow) {
+    if (cheque?.id) this.chequeAnulacion.imprimirComprobantes([cheque]);
+  }
+
+  /** Detalle del cheque; si salió de un pago, el desglose del pago. */
+  onVerDetalle(cheque: ChequeRow) {
+    if (cheque.pagoId) {
+      const data: DetallePagoDialogData = { pagoId: cheque.pagoId, descripcion: 'Cheque Nº ' + (cheque.numero || '') };
+      this.dialog.open(DetallePagoDialogComponent, { width: '65vw', maxWidth: '95vw', height: '70vh', data });
+      return;
+    }
+    const f = (d: any) => d ? dateToString(new Date(d), 'dd/MM/yyyy') : '—';
+    const data: DetalleMovimientoDialogData = {
+      titulo: 'Cheque Nº ' + (cheque.numero || ''),
+      subtitulo: cheque._chequeraNombre + (cheque._cuentaLabel ? ' · ' + cheque._cuentaLabel : ''),
+      datos: [
+        { etiqueta: 'Beneficiario', valor: cheque._beneficiario || '—' },
+        { etiqueta: 'Monto', valor: (cheque._monedaSimbolo || '') + ' ' + (cheque.total || 0).toLocaleString('es-PY') },
+        { etiqueta: 'Nominal', valor: cheque.nominal === false ? 'Al portador' : 'Nominal' },
+        { etiqueta: 'Emisión', valor: f(cheque._fechaEmision) },
+        { etiqueta: 'Pago', valor: f(cheque.fechaPago) },
+        { etiqueta: 'Cobro', valor: f(cheque.fechaCobro) },
+        { etiqueta: 'Estado', valor: this.estadoLabels[cheque.estado] || String(cheque.estado || '') },
+        { etiqueta: 'Concepto', valor: cheque.concepto || '—' },
+        { etiqueta: 'Usuario', valor: cheque._usuario || '—' },
+        // Con el motivo de la lista (#807) se muestra su etiqueta; los anulados antes, el texto que se guardaba.
+        ...(cheque.motivoAnulacionTipo || cheque.motivoAnulacion ? [{ etiqueta: 'Motivo de anulación',
+          valor: MOTIVOS_ANULACION_CHEQUE.find(m => m.value === cheque.motivoAnulacionTipo)?.label || cheque.motivoAnulacion }] : []),
+        ...(cheque.observacionAnulacion ? [{ etiqueta: 'Observación de la anulación', valor: cheque.observacionAnulacion }] : []),
+        ...(cheque.fechaAnulacion ? [{ etiqueta: 'Anulado el', valor: dateToString(new Date(cheque.fechaAnulacion), 'dd/MM/yyyy HH:mm') }] : []),
+      ],
+    };
+    this.dialog.open(DetalleMovimientoDialogComponent, { width: '520px', maxWidth: '95vw', maxHeight: '80vh', data });
+  }
+
+  /** Exporta la lista filtrada (la que se ve) a Excel. */
+  onExportar() {
+    const f = (d: any) => d ? dateToString(new Date(d), 'dd/MM/yyyy') : '';
+    // En el orden que se ve en la tabla.
+    const visibles = this.dataSource.sort ? this.dataSource.sortData(this.dataSource.data.slice(), this.dataSource.sort)
+      : this.dataSource.data;
+    const filas = visibles.map(c => [
+      c.numero, c._chequeraNombre, c._cuentaLabel, c._beneficiario, c.concepto || '', c._origenLabel,
+      f(c._fechaEmision), f(c.fechaPago), f(c.fechaCobro), this.estadoLabels[c.estado] || c.estado, c._usuario,
+      c._monedaSimbolo, c.total,
+    ]);
+    const encabezado = ['Nº', 'Chequera', 'Cuenta', 'Beneficiario', 'Concepto', 'Origen', 'Emisión', 'Pago', 'Cobro',
+      'Estado', 'Usuario', 'Moneda', 'Monto'];
+    this.crearExcel.onCreateAndExport(encabezado, filas, 'Cheques ' + dateToString(new Date(), 'dd-MM-yyyy'));
+  }
+
+  /**
+   * Anula el pago completo del cheque (#809): para un pago hecho solo con cheques diferidos es la única puerta, porque no
+   * tiene fila de caja ni de banco. Mismo flujo que la fila de banco: motivo del pago, motivo de la lista de sus cheques,
+   * anulación y comprobantes. Todo el pago queda bloqueado desde el primer clic: sus otras filas no abren otra anulación.
+   */
+  onAnularPago(cheque: ChequeRow) {
+    const pagoId = cheque?.pagoId;
+    if (!pagoId || this.pagosEnCurso.has(pagoId)) return;
+    this.pagosEnCurso.add(pagoId);
+    this.refrescarFilas();
+    const soltarSinAnular = () => { this.pagosEnCurso.delete(pagoId); this.refrescarFilas(); };
+    this.chequeAnulacion.detallePago(pagoId).pipe(
+      take(1),
+      catchError(() => of(null)),
+      switchMap(detalle => {
+        const data: MotivoDialogData = {
+          titulo: 'Anular el pago #' + pagoId,
+          mensaje: '¿Por qué se anula este pago?',
+          detalle: this.avisoAnularPago(detalle),
+          botonConfirmar: 'Sí, anular',
+        };
+        return this.dialog.open(MotivoDialogComponent, { data, width: '560px', maxWidth: '95vw' }).afterClosed();
+      }),
+      switchMap((motivo: string | null) => !motivo ? of(null)
+        : this.chequeAnulacion.motivoParaChequesDe({ pagoId }, 'Se anulan con el pago #' + pagoId + '.')
+          .pipe(map(cheques => cheques ? { motivo, cheques } : null))),
+      take(1),
+      untilDestroyed(this),
+    ).subscribe({
+      next: r => r ? this.ejecutarAnulacionPago(pagoId, r.motivo, r.cheques) : soltarSinAnular(),
+      error: () => soltarSinAnular(),
     });
+  }
+
+  /** Qué se reabre al anular el pago, según `detalleDePago`. Sin el detalle, el aviso genérico. */
+  private avisoAnularPago(detalle: any[] | null): string {
+    const base = 'Se anula el pago completo: todos sus movimientos de caja y de banco, y sus cheques.';
+    if (!detalle?.length) return base + ' Los documentos que pagó vuelven a quedar pendientes de pago.';
+    const docs = detalle.map(d => d.descripcion || ('Solicitud #' + d.solicitudPagoId));
+    let aviso = base + ' Vuelven a quedar pendientes de pago: ' + docs.join('; ') + '.';
+    if (detalle.some(d => d.tipo === 'RRHH')) {
+      aviso += ' Una liquidación o un finiquito vuelve a quedar aprobado, sin pagar (el funcionario sigue de baja):'
+        + ' para anularlo, hacerlo desde RRHH.';
+    }
+    return aviso;
+  }
+
+  private ejecutarAnulacionPago(pagoId: number, motivo: string, motivoCheques: { anulacion: any; cheques: Cheque[] }) {
+    const terminar = () => { this.pagosEnCurso.delete(pagoId); this.recargar(); };
+    this.chequeAnulacion.anularPago(pagoId, motivo, motivoCheques.anulacion).pipe(untilDestroyed(this)).subscribe({
+      next: r => {
+        if (r != null) {
+          this.notificacion.notification$.next({ texto: 'Pago #' + pagoId + ' anulado', color: NotificacionColor.success, duracion: 3 });
+          // Los cheques que se anularon son los que se leyeron antes: el resultado es el Pago, no los cheques.
+          this.chequeAnulacion.imprimirComprobantes(motivoCheques.cheques);
+        } else {
+          this.avisarSinConfirmar();
+        }
+        terminar();
+      },
+      error: err => {
+        const rechazo = erroresDeRechazo(err);
+        if (rechazo) {
+          this.notificacion.notification$.next({
+            texto: rechazo[0]?.message || err?.message || 'No se pudo anular el pago', color: NotificacionColor.warn, duracion: 5 });
+          terminar();
+          return;
+        }
+        // Sin respuesta: el central puede seguir aplicándola. Releer al instante mostraría el pago vivo y se podría
+        // reintentar a mitad de la transacción; se espera como el resto de la app, con el pago bloqueado.
+        if (!esTimeoutDeLink(err)) this.avisarSinConfirmar();
+        timer(RECARGA_TRAS_CORTE_MS).pipe(untilDestroyed(this)).subscribe(terminar);
+      },
+    });
+  }
+
+  /** Recalcula las acciones de las filas (bloqueo de un pago en curso) sin volver a leer; la tabla sale de chequesFull. */
+  private refrescarFilas() {
+    this.chequesFull = (this.chequesFull || []).map(r => r._inutilizado ? r : this.toRow(r));
+    this.aplicarFocoALista();
   }
 
   /**

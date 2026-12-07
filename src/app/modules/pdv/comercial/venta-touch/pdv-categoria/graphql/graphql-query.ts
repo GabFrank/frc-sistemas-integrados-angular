@@ -113,6 +113,8 @@ export const pdvCategoriaQuery = gql`
                 activo
               }
               precios {
+                reservado
+                clientesReservadosIds
                 id
                 precio
                 principal
@@ -180,6 +182,8 @@ export const pdvGruposProductosPorGrupoIdQuery = gql`
             activo
           }
           precios {
+            reservado
+            clientesReservadosIds
             id
             precio
             principal

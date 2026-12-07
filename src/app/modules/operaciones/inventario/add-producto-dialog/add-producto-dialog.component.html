@@ -22,7 +22,7 @@
         <mat-form-field appearance="outline" class="producto-search-field" (click)="onBuscarProducto()">
           <mat-label>Producto*</mat-label>
           <input matInput [value]="productoDisplayText" readonly formControlName="presentacion"
-            placeholder="Click para buscar producto" style="cursor: pointer;" />
+            placeholder="Click para buscar producto" class="puntero" />
           <mat-icon matSuffix color="primary">search</mat-icon>
           <mat-error *ngIf="formGroup.get('presentacion').hasError('required')">
             Debe seleccionar un producto

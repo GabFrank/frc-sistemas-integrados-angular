@@ -1,6 +1,7 @@
 <div
   fxLayout="row"
-  style="height: 100%; width: 100%; overflow-y: hidden"
+  class="alto-100 ancho-100"
+  style="overflow-y: hidden"
   fxLayoutGap="10px"
 >
 <div fxFlex="20">
@@ -8,44 +9,44 @@
     appearance="outlined"
     fxLayout="column"
     fxLayoutGap="10px"
-    style="width: 100%; height: 100%; padding: 20px"
+    class="ancho-100 alto-100 relleno-20"
   >
-    <div fxFlex="5" style="text-align: center; color: #f57c00">
+    <div fxFlex="5" class="texto-centro" style="color: #f57c00">
       <h3>Resumen de la observación</h3>
     </div>
     <div
       fxLayout="column"
       fxLayoutAlign="space-around start"
-      style="width: 100%"
+      class="ancho-100"
     >
-      <div fxFlex style="text-align: start; color: #f57c00">
+      <div fxFlex class="texto-inicio" style="color: #f57c00">
         Caja Categoría:
       </div>
-      <div fxFlex style="text-align: left">
+      <div fxFlex class="texto-izquierda">
         {{ selectedCajaCategoriaObs?.descripcion | uppercase }}
       </div>
     </div>
     <div
       fxLayout="column"
       fxLayoutAlign="space-around start"
-      style="width: 100%"
+      class="ancho-100"
     >
-      <div fxFlex style="text-align: start; color: #f57c00">
+      <div fxFlex class="texto-inicio" style="color: #f57c00">
         Caja Subcategoría:
       </div>
-        <div fxFlex style="text-align: right">
+        <div fxFlex class="texto-derecha">
           {{ selectedCajaSubCategoriaObs?.descripcion | uppercase }}
         </div>
       </div>
     <div
       fxLayout="column"
       fxLayoutAlign="space-around start"
-      style="width: 100%"
+      class="ancho-100"
     >
-      <div fxFlex style="text-align: start; color: #f57c00">
+      <div fxFlex class="texto-inicio" style="color: #f57c00">
         Caja Motivo:
       </div>
-        <div fxFlex style="text-align: start">
+        <div fxFlex class="texto-inicio">
           {{ selectedCajaMotivoObs?.descripcion | uppercase }}
         </div>
     </div>
@@ -56,7 +57,7 @@
   fxFlexFill 
   #stepper 
   linear 
-  style="width: 100%; height: 100%;"
+  class="ancho-100 alto-100"
 >
   <mat-step 
     [stepControl]="cajaCategoriaObsControl"
@@ -64,18 +65,14 @@
     <ng-template matStepLabel>Caja Categoría</ng-template>
     <div
       table
-      style="height: 100%; background-color: rgb(70, 70, 70)"
+      class="alto-100"
+      style="background-color: var(--frc-superficie-elevada)"
       fxLayout="column"
       fxLayoutAlign="space-between start"
     >
       <div
-        style="
-          width: 100%;
-          height: 100%;
-          overflow-y: auto;
-          background-color: rgb(52, 52, 52);
-          padding: 10px;
-        "
+        class="ancho-100 alto-100 relleno-10"
+        style="overflow-y: auto; background-color: var(--frc-superficie-tabla)"
       >
         <table 
           mat-table 
@@ -94,16 +91,15 @@
               </td>
           </ng-container>
           <ng-container matColumnDef="descripcion">
-              <th mat-header-cell *matHeaderCellDef style="width: 70%">
+              <th mat-header-cell *matHeaderCellDef class="ancho-70">
                 <div fxLayout="row" fxLayoutAlign="start space-between">
                   <div fxFlex="70" fxLayout="column" fxLayoutAlign="center start">
                     <span *ngIf="!filtroCajaCategoriaOpen">Descripción</span>
-                    <span *ngIf="filtroCajaCategoriaOpen" style="width: 100%">
+                    <span *ngIf="filtroCajaCategoriaOpen" class="ancho-100">
                       <div>
                         <mat-form-field 
-                          style="width: 100%" 
                           appearance="outline" 
-                          class="shrinking-mat-form-field"
+                          class="shrinking-mat-form-field ancho-100"
                         >
                           <input
                             #filtroCajaCategoriaObsInput
@@ -160,7 +156,7 @@
               <td
                 mat-cell 
                 *matCellDef="let cat" 
-                style="width: 70%;"
+                class="ancho-70"
                 [class.selected]="selectedCajaCategoriaObs?.id === cat.id"
               >
                 <span> {{cat.descripcion}} </span>
@@ -181,12 +177,12 @@
             <th 
               mat-header-cell 
               *matHeaderCellDef 
-              style="width: 5%; text-align: center"
+              class="ancho-5 texto-centro"
             ></th>
               <td 
                 mat-cell 
                 *matCellDef="let cat; let itemIndex = dataIndex" 
-                style="width: 5%; text-align: center"
+                class="ancho-5 texto-centro"
                 (click)="onSelectCajaCategoria(cat)" 
                 [class.selected]="selectedCajaCategoriaObs?.id === cat.id"
               >
@@ -210,7 +206,7 @@
                     style="color:red" 
                     (click)="onDeleteCajaCategoriaObs(cat, itemIndex)"
                   >
-                    <mat-icon style="color: red">delete</mat-icon>
+                    <mat-icon>delete</mat-icon>
                     <span>Eliminar</span>
                   </button>
                 </mat-menu>
@@ -228,13 +224,14 @@
       </div>
       <div
         fxLayout="row"
-        style="width: 100%"
+        class="ancho-100"
         fxLayoutAlign="end center"
       >
-        <div fxFlex="30" style="text-align: center">
+        <div fxFlex="30" class="texto-centro">
           <button
             type="button"
-            style="width: 300px; padding-right: 10px"
+            class="relleno-der-10"
+            style="width: 300px"
             mat-raised-button
             matStepperNext
             [disabled]="selectedCajaCategoriaObs == null"
@@ -250,18 +247,14 @@
     <ng-template matStepLabel>Caja Subcategoría</ng-template>
     <div
       table
-      style="height: 100%; background-color: rgb(70, 70, 70)"
+      class="alto-100"
+      style="background-color: var(--frc-superficie-elevada)"
       fxLayout="column"
       fxLayoutAlign="space-between start"
     >
       <div
-        style="
-          width: 100%;
-          height: 100%;
-          overflow-y: auto;
-          background-color: rgb(52, 52, 52);
-          padding: 10px;
-        "
+        class="ancho-100 alto-100 relleno-10"
+        style="overflow-y: auto; background-color: var(--frc-superficie-tabla)"
       >
         <table 
           mat-table 
@@ -280,16 +273,15 @@
             </td>
         </ng-container>
         <ng-container matColumnDef="descripcion">
-          <th mat-header-cell *matHeaderCellDef style="width: 70%">
+          <th mat-header-cell *matHeaderCellDef class="ancho-70">
             <div fxLayout="row" fxLayoutAlign="start space-between">
               <div fxFlex="70" fxLayout="column" fxLayoutAlign="center start">
                 <span *ngIf="!filtroCajaSubCategoriaOpen">Descripción</span>
-                <span *ngIf="filtroCajaSubCategoriaOpen" style="width: 100%">
+                <span *ngIf="filtroCajaSubCategoriaOpen" class="ancho-100">
                   <div>
                     <mat-form-field 
-                      style="width: 100%" 
                       appearance="outline" 
-                      class="shrinking-mat-form-field"
+                      class="shrinking-mat-form-field ancho-100"
                     >
                       <input
                         #filtroCajaSubCategoriaObsInput
@@ -346,7 +338,7 @@
           <td
             mat-cell 
             *matCellDef="let sub" 
-            style="width: 70%;"
+            class="ancho-70"
             [class.selected]="selectedCajaSubCategoriaObs?.id === sub.id"
           >
             <span> {{sub.descripcion}} </span>
@@ -367,12 +359,12 @@
           <th 
             mat-header-cell 
             *matHeaderCellDef 
-            style="width: 5%; text-align: center"
+            class="ancho-5 texto-centro"
           ></th>
             <td 
               mat-cell 
               *matCellDef="let sub; let itemIndex = dataIndex" 
-              style="width: 5%; text-align: center"
+              class="ancho-5 texto-centro"
               (click)="onSelectCajaSubCategoria(sub)" 
               [class.selected]="selectedCajaSubCategoriaObs?.id === sub.id"
             >
@@ -395,7 +387,7 @@
                   mat-menu-item style="color:red" 
                   (click)="onDeleteCajaSubCategoriaObs(sub, itemIndex)"
                 >
-                  <mat-icon style="color: red">delete</mat-icon>
+                  <mat-icon>delete</mat-icon>
                   <span>Eliminar</span>
                 </button>
               </mat-menu>
@@ -413,25 +405,26 @@
       </table>
     </div>
     <div
-      style="width: 100%"
+      class="ancho-100"
       fxLayout="row"
       fxLayoutAlign="space-between center"
     >
-      <div fxFlex="30" style="text-align: center">
+      <div fxFlex="30" class="texto-centro">
         <button
           type="button"
-          style="width: 300px; padding-right: 10px"
+          style="width: 300px"
           mat-raised-button
           matStepperPrevious
-          class="goBack"
+          class="goBack relleno-der-10"
         >
           Atras
         </button>
       </div>
-    <div fxFlex="30" style="text-align: center">
+    <div fxFlex="30" class="texto-centro">
       <button
         type="button"
-        style="width: 300px; padding-right: 10px"
+        class="relleno-der-10"
+        style="width: 300px"
         mat-raised-button
         matStepperNext
         [disabled]="selectedCajaCategoriaObs === null || selectedCajaSubCategoriaObs === null"
@@ -447,18 +440,14 @@
     <ng-template matStepLabel>Caja Motivo</ng-template>
     <div
     table
-    style="height: 100%; background-color: rgb(70, 70, 70)"
+    class="alto-100"
+    style="background-color: var(--frc-superficie-elevada)"
     fxLayout="column"
     fxLayoutAlign="space-between start"
   >
     <div
-      style="
-        width: 100%;
-        height: 100%;
-        overflow-y: auto;
-        background-color: rgb(52, 52, 52);
-        padding: 10px;
-      "
+      class="ancho-100 alto-100 relleno-10"
+      style="overflow-y: auto; background-color: var(--frc-superficie-tabla)"
     >
       <table 
         mat-table 
@@ -477,16 +466,15 @@
             </td>
         </ng-container>
         <ng-container matColumnDef="descripcion">
-          <th mat-header-cell *matHeaderCellDef style="width: 70%">
+          <th mat-header-cell *matHeaderCellDef class="ancho-70">
             <div fxLayout="row" fxLayoutAlign="start space-between">
               <div fxFlex="70" fxLayout="column" fxLayoutAlign="center start">
                 <span *ngIf="!filtroCajaMotivoOpen">Descripción</span>
-                <span *ngIf="filtroCajaMotivoOpen" style="width: 100%">
+                <span *ngIf="filtroCajaMotivoOpen" class="ancho-100">
                   <div>
                     <mat-form-field 
-                      style="width: 100%" 
                       appearance="outline" 
-                      class="shrinking-mat-form-field"
+                      class="shrinking-mat-form-field ancho-100"
                     >
                       <input
                         #filtroCajaMotivoObsInput
@@ -543,7 +531,7 @@
           <td
             mat-cell 
             *matCellDef="let cajaMotivo" 
-            style="width: 70%;"
+            class="ancho-70"
             [class.selected]="selectedCajaMotivoObs?.id === cajaMotivo.id"
           >
             <span> {{cajaMotivo.descripcion}} </span>
@@ -587,7 +575,7 @@
                 mat-menu-item style="color:red" 
                 (click)="onDeleteCajaMotivoObs(cajaMotivo, itemIndex)"
               >
-                <mat-icon style="color: red">delete</mat-icon>
+                <mat-icon>delete</mat-icon>
                 <span>Eliminar</span>
               </button>
             </mat-menu>
@@ -605,25 +593,26 @@
       </table>
     </div>
     <div
-      style="width: 100%"
+      class="ancho-100"
       fxLayout="row"
       fxLayoutAlign="space-between center"
     >
-      <div fxFlex="30" style="text-align: center">
+      <div fxFlex="30" class="texto-centro">
         <button
           type="button"
-          style="width: 300px; padding-right: 10px"
+          style="width: 300px"
           mat-raised-button
           matStepperPrevious
-          class="goBack"
+          class="goBack relleno-der-10"
         >
           Atras
         </button>
       </div>
-      <div fxFlex="30" style="text-align: center">
+      <div fxFlex="30" class="texto-centro">
         <button
           type="button"
-          style="width: 300px; padding-right: 10px"
+          class="relleno-der-10"
+          style="width: 300px"
           mat-raised-button
           matStepperNext
           [disabled]="selectedCajaSubCategoriaObs === null || selectedCajaMotivoObs === null"

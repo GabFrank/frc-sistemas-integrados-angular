@@ -8,6 +8,7 @@ import { MainService } from "../../main.service";
 import { Usuario } from "../personas/usuarios/usuario.model";
 import { UsuarioService } from "../personas/usuarios/usuario.service";
 import { ConfiguracionService } from "../../shared/services/configuracion.service";
+import { GraphqlConnectionService } from "../../shared/services/graphql-connection.service";
 
 export interface LoginResponse {
   usuario?: Usuario;
@@ -49,7 +50,8 @@ export class LoginService {
     private deviceDetector: DeviceDetectorService,
     private electronService: ElectronService,
     private configService: ConfiguracionService,
-    private notificarInicioSesionGQL: NotificarInicioSesionGQL
+    private notificarInicioSesionGQL: NotificarInicioSesionGQL,
+    private graphqlConnection: GraphqlConnectionService
   ) { }
 
   private resolveTipoDispositivo(): TipoDispositivo {
@@ -152,6 +154,8 @@ export class LoginService {
           (res) => {
             if (res["token"] != null) {
               localStorage.setItem("token", res["token"]);
+              // El websocket se conectó antes del login: que se reconecte con el token (#177).
+              this.graphqlConnection.renovarTokenWebSockets();
               localStorage.setItem("keepLogged", keepLogged.toString());
 
               if (res["usuarioId"] != null) {
@@ -281,6 +285,7 @@ export class LoginService {
       tap((res: any) => {
         if (res && res.token) {
           localStorage.setItem("token_central", res.token);
+          this.graphqlConnection.renovarTokenWebSockets();
         }
       }),
       catchError(err => {

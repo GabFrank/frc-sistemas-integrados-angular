@@ -13,18 +13,19 @@
           fxLayout="row"
           fxLayoutAlign="space-around center"
           fxLayoutGap="5px"
-          style="width: 100%"
+          class="ancho-100"
           *ngIf="data?.mostrarOpciones == true"
         >
           <div fxFlex="10%">
-            <mat-form-field style="width: 80%">
+            <mat-form-field class="ancho-80">
               <!-- <mat-label>Cantidad</mat-label> -->
               <input
                 #cantidad
                 formControlName="cantidad"
                 type="number"
                 matInput
-                style="font-size: 1.5em; text-align: center"
+                class="texto-centro"
+                style="font-size: 1.5em"
                 min="1"
                 (click)="formGroup.controls.cantidad.setValue(1)"
                 autocomplete="off"
@@ -126,8 +127,8 @@
               class="mat-elevation-z8"
             >
               <ng-container matColumnDef="seleccion" *ngIf="modoSeleccionMultiple">
-                <th mat-header-cell *matHeaderCellDef style="width: 48px; text-align: center"></th>
-                <td mat-cell *matCellDef="let producto" style="text-align: center">
+                <th mat-header-cell *matHeaderCellDef class="texto-centro" style="width: 48px"></th>
+                <td mat-cell *matCellDef="let producto" class="texto-centro">
                   <mat-checkbox
                     [checked]="isSeleccionado(producto)"
                     (click)="$event.stopPropagation()"
@@ -145,14 +146,14 @@
               <!-- Name Column -->
               <ng-container matColumnDef="descripcion">
                 <th mat-header-cell *matHeaderCellDef>Descripción</th>
-                <td mat-cell *matCellDef="let producto" style="text-align: start">
+                <td mat-cell *matCellDef="let producto" class="texto-inicio">
                   {{ producto.descripcion }}
                 </td>
               </ng-container>
 
               <ng-container matColumnDef="codigo">
                 <th mat-header-cell *matHeaderCellDef>Código Principal</th>
-                <td mat-cell *matCellDef="let producto" style="text-align: start">
+                <td mat-cell *matCellDef="let producto" class="texto-inicio">
                   {{ producto?.codigoPrincipal | uppercase }}
                 </td>
               </ng-container>
@@ -161,7 +162,7 @@
                 *ngIf="data?.mostrarStock == true"
                 matColumnDef="existencia"
               >
-                <th mat-header-cell *matHeaderCellDef style="text-align: center">
+                <th mat-header-cell *matHeaderCellDef class="texto-centro">
                   {{
                     isTransferencia ? "Existencia origen / destino" : "Existencia"
                   }}
@@ -169,7 +170,8 @@
                 <td
                   mat-cell
                   *matCellDef="let producto; let id = index"
-                  style="text-align: center; height: inherit"
+                  class="texto-centro"
+                  style="height: inherit"
                   [fxLayout]="isTransferencia ? 'row' : 'column'"
                   fxLayoutAlign="center center"
                 >
@@ -180,7 +182,7 @@
                     *ngIf="producto?.stockPorProducto == null && !(ocultarStockOrigen && producto?.stockPorProductoDestino != null)"
                     mat-flat-button
                     (click)="mostrarStock(producto); $event.stopPropagation()"
-                    style="text-align: center; width: 100%"
+                    class="texto-centro ancho-100"
                     [fxFlex]="100"
                   >
                     Ver
@@ -188,14 +190,14 @@
                   <span
                     [attr.fxFlex]="isTransferencia ? '49' : null"
                     *ngIf="producto?.stockPorProducto != null"
-                    style="text-align: center; width: 100%"
+                    class="texto-centro ancho-100"
                   >
                     {{ producto?.stockPorProducto | number : "1.0-2" }}
                   </span>
                   <span
                     fxFlex="49"
                     *ngIf="ocultarStockOrigen && producto?.stockPorProductoDestino != null"
-                    style="text-align: center"
+                    class="texto-centro"
                     matTooltip="Sin permiso para ver el stock de COMPRAS"
                     >—</span
                   >
@@ -207,14 +209,14 @@
                   <span
                     fxFlex="49"
                     *ngIf="producto?.stockPorProductoDestino != null"
-                    style="text-align: center"
+                    class="texto-centro"
                   >
                     {{ producto?.stockPorProductoDestino | number : "1.0-2" }}
                   </span>
                   <span
                     fxFlex="49"
                     *ngIf="ocultarStockDestino && producto?.stockPorProducto != null"
-                    style="text-align: center"
+                    class="texto-centro"
                     matTooltip="Sin permiso para ver el stock de COMPRAS"
                     >—</span
                   >
@@ -225,13 +227,13 @@
                 *ngIf="data?.mostrarStock == true"
                 matColumnDef="acciones"
               >
-                <th mat-header-cell *matHeaderCellDef style="text-align: center">
+                <th mat-header-cell *matHeaderCellDef class="texto-centro">
                   ...
                 </th>
                 <td
                   mat-cell
                   *matCellDef="let producto; let id = index"
-                  style="text-align: center"
+                  class="texto-centro"
                 >
                   <button
                     type="button"
@@ -265,11 +267,10 @@
                   class="expanded"
                 >
                   <div
-                    class="example-producto-detail"
+                    class="example-producto-detail texto-centro"
                     [@detailExpand]="
                       producto == expandedProducto ? 'expanded' : 'collapsed'
                     "
-                    style="text-align: center"
                     fxLayout="column"
                     fxLayoutAlign="start start"
                   >
@@ -293,7 +294,7 @@
                           fxLayout="row wrap"
                           fxLayoutGap="20px"
                           fxLayoutAlign="start center"
-                          style="width: 100%"
+                          class="ancho-100"
                         >
                           <div>
                             <mat-card
@@ -304,14 +305,8 @@
                               [class.highlight]="
                                 selectedPresentacionRowIndex == i
                               "
-                              style="
-                                padding: 0;
-                                margin: 0;
-                                margin-top: 5px;
-                                background-color: #f44336;
-                                width: 125px;
-                                height: 125px;
-                              "
+                              class="relleno-0 margen-0 margen-arr-5"
+                              style="background-color: #f44336; width: 125px; height: 125px"
                               (click)="
                                 mostrarTipoPrecios
                                   ? onMostrarTipoPrecios(presentacion)
@@ -334,16 +329,13 @@
                                         ? presentacion.imagenPrincipal
                                         : 'assets/no-image.png'
                                     "
-                                    style="
-                                      width: 100%;
-                                      height: 100%;
-                                      object-fit: contain;
-                                    "
+                                    class="ancho-100 alto-100"
+                                    style="object-fit: contain"
                                   />
                                 </div>
                               </div>
                             </mat-card>
-                            <div style="text-align: center; font-weight: bold">
+                            <div class="texto-centro negrita">
                               <div>
                                 Cantidad:
                                 {{ presentacion.cantidad | number : "1.0-2" }}
@@ -388,23 +380,25 @@
                                 >
                                   <div
                                     fxFlex
-                                    style="text-align: center; font-size: 1em"
+                                    class="texto-centro"
+                                    style="font-size: 1em"
                                   >
                                     {{
                                       precio?.tipoPrecio?.descripcion | uppercase
                                     }}
                                     ({{ precio?.tipoPrecio?.id }})
+                                    <span class="chip-convenio" *ngIf="precio?.reservado" matTooltip="Precio reservado: solo por convenio o con factura a clientes habilitados">CONVENIO</span>
                                   </div>
-                                  <div style="text-align: center; font-size: 1em">
+                                  <div class="texto-centro" style="font-size: 1em">
                                     <ng-container *ngIf="monedaDe(precio) as m; else sinMoneda">{{ m.simbolo }} {{ precio?.precio | number : digitosDe(m) }}</ng-container><ng-template #sinMoneda>{{ precio?.precio | number : "1.0-0" }}</ng-template>
                                   </div>
                                 </div>
                               </mat-card>
                             </div>
                           </ng-container>
-                          <div style="width: 100%; text-align: center">
+                          <div class="ancho-100 texto-centro">
                             <mat-divider
-                              style="width: 90%; height: 100%"
+                              class="ancho-90 alto-100"
                             ></mat-divider>
                           </div>
                         </div>
@@ -414,7 +408,7 @@
                       fxFlex
                       fxLayout="row"
                       fxLayoutAlign="center center"
-                      style="width: 100%"
+                      class="ancho-100"
                     >
                       <mat-spinner
                         *ngIf="producto.presentaciones == null && detalleFallidoId != producto.id"
@@ -456,7 +450,7 @@
               ></tr>
             </table>
             <br />
-            <div style="text-align: center">
+            <div class="texto-centro">
               <button
                 type="button"
                 type="button"

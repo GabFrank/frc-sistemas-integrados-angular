@@ -16,7 +16,7 @@
     >
       <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px">
         <div fxFlex="80%">
-          <mat-form-field style="width: 100%" appearance="outline">
+          <mat-form-field class="ancho-100" appearance="outline">
             <mat-label>Descripción</mat-label>
             <input 
               type="text" 
@@ -27,7 +27,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="80%">
-          <mat-form-field style="width: 100%" appearance="outline">
+          <mat-form-field class="ancho-100" appearance="outline">
             <mat-label>Código</mat-label>
             <input 
               type="text" 
@@ -38,7 +38,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="80%">
-          <mat-form-field style="width: 100%" appearance="outline">
+          <mat-form-field class="ancho-100" appearance="outline">
             <mat-label>Serie</mat-label>
             <input
               type="text"
@@ -51,7 +51,7 @@
         <!-- Responde el caso de uso que motivo la columna: un gerente quiere saber cuantas
              maquinas deberia tener en su local. -->
         <div fxFlex="80%">
-          <mat-form-field style="width: 100%" appearance="outline">
+          <mat-form-field class="ancho-100" appearance="outline">
             <mat-label>Sucursal</mat-label>
             <mat-select [formControl]="sucursalControl" (selectionChange)="onFilter()">
               <mat-option [value]="null">Todas</mat-option>
@@ -83,46 +83,46 @@
       </div>
     </div>
   </div>
-  <div table fxFlex fxLayout="column" style="min-height: 0; height: 100%;">
-    <div fxFlex style="overflow: auto; min-height: 0;">
+  <div table fxFlex fxLayout="column" class="alto-100" style="min-height: 0">
+    <div fxFlex class="desborde-auto" style="min-height: 0">
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
-      <ng-container matColumnDef="id" style="width: 10%">
-        <th mat-header-cell *matHeaderCellDef style="width: 10%;">Id</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 10%;"> 
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef class="ancho-10">Id</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-10"> 
           {{terminalPos.id}} 
         </td>
       </ng-container>
-      <ng-container matColumnDef="descripcion" style="width: 20%">
-        <th mat-header-cell *matHeaderCellDef style="width: 20%;">Descripción</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 20%;"> 
+      <ng-container matColumnDef="descripcion">
+        <th mat-header-cell *matHeaderCellDef class="ancho-20">Descripción</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-20"> 
           {{terminalPos.descripcion}} 
         </td>
       </ng-container>
-      <ng-container matColumnDef="codigo" style="width: 15%">
-        <th mat-header-cell *matHeaderCellDef style="width: 15%">Código</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 15%">
+      <ng-container matColumnDef="codigo">
+        <th mat-header-cell *matHeaderCellDef class="ancho-15">Código</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-15">
           {{terminalPos.codigo}}
         </td>
       </ng-container>
-      <ng-container matColumnDef="serie" style="width: 15%">
-        <th mat-header-cell *matHeaderCellDef style="width: 15%">Serie</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 15%">
+      <ng-container matColumnDef="serie">
+        <th mat-header-cell *matHeaderCellDef class="ancho-15">Serie</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-15">
           <span *ngIf="terminalPos.serie">{{ terminalPos.serie }}</span>
           <span *ngIf="!terminalPos.serie" style="color: gray">-</span>
         </td>
       </ng-container>
-      <ng-container matColumnDef="sucursal" style="width: 15%">
-        <th mat-header-cell *matHeaderCellDef style="width: 15%">Sucursal</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 15%">
+      <ng-container matColumnDef="sucursal">
+        <th mat-header-cell *matHeaderCellDef class="ancho-15">Sucursal</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-15">
           <span *ngIf="terminalPos.sucursal">{{ terminalPos.sucursal.nombre }}</span>
           <!-- "Sin asignar" y no un guion: es una tarea pendiente, no un dato que falta por
                naturaleza. El dia del corte lo estan todas. -->
           <span *ngIf="!terminalPos.sucursal" style="color: #ffb300">Sin asignar</span>
         </td>
       </ng-container>
-      <ng-container matColumnDef="formato" style="width: 15%">
-        <th mat-header-cell *matHeaderCellDef style="width: 15%">Formato</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 15%">
+      <ng-container matColumnDef="formato">
+        <th mat-header-cell *matHeaderCellDef class="ancho-15">Formato</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-15">
           <span *ngIf="terminalPos.formatoTerminalPos">
             {{ terminalPos.formatoTerminalPos.nombre }}
           </span>
@@ -131,33 +131,33 @@
           <span *ngIf="!terminalPos.formatoTerminalPos" style="color: #ff6b6b">No vende</span>
         </td>
       </ng-container>
-      <ng-container matColumnDef="moneda" style="width: 15%">
-        <th mat-header-cell *matHeaderCellDef style="width: 15%">Moneda</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 15%">
+      <ng-container matColumnDef="moneda">
+        <th mat-header-cell *matHeaderCellDef class="ancho-15">Moneda</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-15">
           <span *ngIf="terminalPos.moneda"> 
             {{ terminalPos.moneda.denominacion }}
           </span>
           <span *ngIf="!terminalPos.moneda" style="color: gray">-</span>
         </td>
       </ng-container>
-      <ng-container matColumnDef="proveedorServicio" style="width: 15%">
-        <th mat-header-cell *matHeaderCellDef style="width: 15%">Proveedor de servicio</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 15%">
+      <ng-container matColumnDef="proveedorServicio">
+        <th mat-header-cell *matHeaderCellDef class="ancho-15">Proveedor de servicio</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-15">
           <span *ngIf="terminalPos.proveedorServicio">
             {{ terminalPos.proveedorServicio.persona?.nombre }}
           </span>
           <span *ngIf="!terminalPos.proveedorServicio" style="color: gray">-</span>
         </td>
       </ng-container>
-      <ng-container matColumnDef="creadoEn" style="width: 10%">
-        <th mat-header-cell *matHeaderCellDef style="width: 10%;">Creado En</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 10%;"> 
+      <ng-container matColumnDef="creadoEn">
+        <th mat-header-cell *matHeaderCellDef class="ancho-10">Creado En</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-10"> 
           {{terminalPos.creadoEn | date:'dd/MM/yyyy HH:mm'}} 
         </td>
       </ng-container>
-      <ng-container matColumnDef="creadoPor" style="width: 10%">
-        <th mat-header-cell *matHeaderCellDef style="width: 10%;">Creado Por</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 10%;">
+      <ng-container matColumnDef="creadoPor">
+        <th mat-header-cell *matHeaderCellDef class="ancho-10">Creado Por</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-10">
           <!-- Con guarda, como moneda y proveedorServicio. Sin ella, una terminal sin usuario
                --las creadas por SQL, o las que llegaron por replicacion-- tira
                "Cannot read properties of null" DENTRO del ciclo de change detection, y eso no
@@ -170,15 +170,15 @@
           <span *ngIf="!terminalPos.usuario" style="color: gray">-</span>
         </td>
       </ng-container>
-      <ng-container matColumnDef="activo" style="width: 10%">
-        <th mat-header-cell *matHeaderCellDef style="width: 10%;">Activo</th>
-        <td mat-cell *matCellDef="let terminalPos" style="width: 10%;"> 
+      <ng-container matColumnDef="activo">
+        <th mat-header-cell *matHeaderCellDef class="ancho-10">Activo</th>
+        <td mat-cell *matCellDef="let terminalPos" class="ancho-10"> 
           {{terminalPos.activo ? 'Si' : 'No'}} 
         </td>
       </ng-container>
-      <ng-container matColumnDef="acciones" style="width: 10%">
-        <th mat-header-cell *matHeaderCellDef style="width: 10%;">...</th>
-        <td mat-cell *matCellDef="let terminalPos; let i = index" style="width: 10%;">
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="ancho-10">...</th>
+        <td mat-cell *matCellDef="let terminalPos; let i = index" class="ancho-10">
           <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
             <mat-icon>more_vert</mat-icon>
           </button>
@@ -214,14 +214,6 @@
       <tr mat-row *matRowDef="let element; columns: displayedColumns"></tr>
     </table>
     </div>
-    <mat-paginator
-      itemsPerPageLabel="Items por pagina"
-      [pageSizeOptions]="[15, 25, 50, 100]"
-      [pageIndex]="pageIndex"
-      (page)="handlePageEvent($event)"
-      [length]="selectedPageInfo?.getTotalElements"
-      style="width: 100%"
-      showFirstLastButtons
-    ></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

@@ -1,5 +1,5 @@
 // Mismos colores que el ajuste de stock común, para que los dos diálogos se lean igual.
-$dato-fondo: #616161;
+$dato-fondo: var(--frc-relleno-fuerte);
 $acento: #ffb74d;
 
 // El host es el hijo directo del surface de MDC. En columna, con el contenido como única parte que
@@ -84,7 +84,7 @@ mat-dialog-content.cuerpo {
 // el editable queda como el único que invita a escribir.
 .dato-fijo {
   background-color: $dato-fondo;
-  color: #ffffff;
+  color: var(--frc-texto-fuerte);
   text-align: center;
   font-weight: 500;
 }
@@ -101,7 +101,7 @@ mat-dialog-content.cuerpo {
   margin-bottom: 10px;
   font-size: 13px;
   line-height: 1.4;
-  color: #e0e0e0;
+  color: var(--frc-dash-texto);
 }
 
 .nota-alerta {
@@ -109,7 +109,7 @@ mat-dialog-content.cuerpo {
   border-left: 3px solid $acento;
   border-radius: 4px;
   background: rgba(255, 152, 0, 0.1);
-  color: $acento;
+  color: var(--frc-aviso-texto);
   font-size: 12.5px;
 }
 

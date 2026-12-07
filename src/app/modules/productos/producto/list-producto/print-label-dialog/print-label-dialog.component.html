@@ -81,7 +81,7 @@
           <div style="display: flex; align-items: center;">
             <h3>Vista Previa (Térmica)</h3>
             <mat-icon
-              style="cursor: pointer; margin-left: 5px;"
+              class="puntero margen-izq-5"
               (click)="togglePreview()"
             >
               {{ previewVisible ? 'visibility' : 'visibility_off' }}
@@ -134,13 +134,15 @@
         </div>
         <!-- Hay precios en otra moneda y no se pudo confirmar la del principal: no se imprime -->
         <div *ngIf="monedaPrecioEstado === 'sinConfirmar'"
-             style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: #ffb74d;">
+             class="margen-aba-10"
+             style="display: flex; align-items: center; gap: 10px; color: #ffb74d">
           <span>No se pudo confirmar la moneda del precio; reintentá.</span>
           <button mat-stroked-button type="button" (click)="loadMonedaPrecio()">Reintentar</button>
         </div>
         <!-- Sin cotización leída no se imprime en esa moneda (#390) -->
         <div *ngIf="textoCotizaciones"
-             style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: #ffb74d;">
+             class="margen-aba-10"
+             style="display: flex; align-items: center; gap: 10px; color: #ffb74d">
           <span>{{ textoCotizaciones }}</span>
           <button mat-stroked-button type="button" *ngIf="cotizacionesEstado === 'error'" (click)="loadCotizaciones()">
             Reintentar
@@ -155,7 +157,7 @@
               {{data.producto?.descripcion?.toUpperCase()}}
             </div>
             <div class="afiche-barcode-placeholder" *ngIf="data.producto?.codigoPrincipal">
-              <mat-icon style="font-size:14px; height:14px; width:14px; color: rgba(255,255,255,0.5)">barcode_reader</mat-icon>
+              <mat-icon style="font-size:14px; height:14px; width:14px; color: rgba(var(--frc-tinta), 0.5)">barcode_reader</mat-icon>
               <span class="afiche-barcode-text">{{data.producto?.codigoPrincipal}}</span>
             </div>
             <div class="afiche-separator"></div>
@@ -213,7 +215,7 @@
       </div>
 
       <div class="quantity-selection">
-        <mat-form-field appearance="outline" class="full-width" style="margin-top: 15px">
+        <mat-form-field appearance="outline" class="full-width margen-arr-15">
           <mat-label>Cantidad</mat-label>
           <input matInput type="number" min="1" formControlName="quantity">
           <mat-error *ngIf="printForm.get('quantity').hasError('required')">
@@ -246,17 +248,14 @@
        <div style="display: flex;">
         <h3>Vista Previa</h3>
         <mat-icon
-          style="
-            cursor: pointer;
-            margin-left: 5px;
-          "
+          class="puntero margen-izq-5"
           (click)="togglePreview()"
         >
           {{ previewVisible ? 'visibility' : 'visibility_off' }}
         </mat-icon>
        </div>
         <div class="label-shape box" *ngIf="previewVisible">
-          <div style="text-align:center;">
+          <div class="texto-centro">
             <img 
               *ngIf="previewBarcodeDataUrl" 
               [src]="previewBarcodeDataUrl" 
@@ -316,17 +315,14 @@
         <div style="display: flex;">
           <h3>Vista Previa</h3>
           <mat-icon
-            style="
-              cursor: pointer;
-              margin-left: 5px;
-            "
+            class="puntero margen-izq-5"
             (click)="togglePreview()"
           >
             {{ previewVisible ? 'visibility' : 'visibility_off' }}
           </mat-icon>
         </div>
         <div class="label-shape box" *ngIf="previewVisible">
-          <div style="text-align:center;">
+          <div class="texto-centro">
             <img 
               class="img-size" 
               *ngIf="previewQrDataUrl" 
@@ -373,35 +369,36 @@
 
 <!-- Plantilla Oculta para Impresión Vertical (10cm x 4cm) -->
 <div id="thermal-vertical-template" 
-     style="position: fixed; left: -3000px; top: -3000px; width: 800px; height: 320px; background: white; color: black; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; font-family: 'Arial', sans-serif; box-sizing: border-box; border: 3px dashed black;">
+     class="relleno-20" 
+     style="position: fixed; left: -3000px; top: -3000px; width: 800px; height: 320px; background: white; color: black; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Arial', sans-serif; box-sizing: border-box; border: 3px dashed black">
   
   <!-- Nombre del Producto -->
-  <div style="font-size: 36px; font-weight: 900; text-align: center; width: 100%; margin-bottom: 20px; line-height: 1.1; text-transform: uppercase;">
+  <div class="texto-centro ancho-100 margen-aba-20" style="font-size: 36px; font-weight: 900; line-height: 1.1; text-transform: uppercase">
     {{data.producto?.descripcion}}
   </div>
   
   <!-- Código de Barras -->
-  <div style="width: 100%; display: flex; justify-content: center; margin-bottom: 20px;">
-    <img id="vertical-barcode-img" style="width: 80%; height: 100px; object-fit: contain;">
+  <div class="ancho-100 margen-aba-20" style="display: flex; justify-content: center">
+    <img id="vertical-barcode-img" class="ancho-80" style="height: 100px; object-fit: contain">
   </div>
   
   <!-- Precios -->
-  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; width: 100%; font-size: 42px; font-weight: 900; letter-spacing: -1px; gap: 15px;">
+  <div class="ancho-100" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; font-size: 42px; font-weight: 900; letter-spacing: -1px; gap: 15px">
     <div>{{priceGs}}</div>
     
     <ng-container *ngIf="printForm.get('currencyMode').value !== 'guarani'">
-      <div style="font-weight: bold; opacity: 0.6;">|</div>
+      <div class="negrita" style="opacity: 0.6">|</div>
       <div>{{priceReal}}</div>
     </ng-container>
 
     <ng-container *ngIf="printForm.get('currencyMode').value === 'todas'">
-      <div style="font-weight: bold; opacity: 0.6;">|</div>
+      <div class="negrita" style="opacity: 0.6">|</div>
       <div>{{priceDolar}}</div>
     </ng-container>
   </div>
 
   <!-- Fecha (Opcional) -->
-  <div *ngIf="includeCreationDate" style="margin-top: 15px; font-size: 18px; font-weight: bold; opacity: 0.8;">
+  <div *ngIf="includeCreationDate" class="margen-arr-15 negrita" style="font-size: 18px; opacity: 0.8">
     ELAB: {{formatShortDate(printForm.get('creationDate').value)}}
   </div>
 </div>

@@ -9,7 +9,10 @@ import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.s
 import { SearchListDialogComponent, SearchListtDialogData, TableData } from '../../../../shared/components/search-list-dialog/search-list-dialog.component';
 import { PersonaSearchGQL } from '../../persona/graphql/personaSearch';
 import { Persona } from '../../persona/persona.model';
+import { Pais } from '../../../general/pais/pais.model';
+import { BuscadorService } from '../../../../shared/services/buscador.service';
 import { PersonaService } from '../../persona/persona.service';
+import { MainService } from '../../../../main.service';
 import { ROLES } from '../../roles/roles.enum';
 import { Cliente, TipoCliente } from '../cliente.model';
 import { ClienteService } from '../cliente.service';
@@ -36,6 +39,8 @@ export class AddClienteDialogComponent implements OnInit {
   /** Leyendo el cliente de la persona elegida: hasta que llegue tampoco se puede guardar. */
   leyendoCliente = false;
   selectedPersona: Persona;
+  selectedPais: Pais;
+  paisElegido = false;
 
   //cliente
   tipoControl = new FormControl(TipoCliente.NORMAL, Validators.required)
@@ -43,6 +48,10 @@ export class AddClienteDialogComponent implements OnInit {
   buscarControl = new FormControl()
   creditoControl = new FormControl(0, Validators.min(0));
   tributaControl = new FormControl(false)
+  /** Tope de descuento propio del cliente, en %. Vacío = usa el tope general. */
+  descuentoTopeControl = new FormControl<number | null>(null, [Validators.min(0.01), Validators.max(100)])
+  /** El tope con el que se cargó el cliente: solo se guarda si cambió. */
+  private descuentoTopeCargado: number | null = null;
 
   //persona
   nombreControl = new FormControl(null, Validators.required)
@@ -67,7 +76,9 @@ export class AddClienteDialogComponent implements OnInit {
     private dialog: MatDialog,
     private personaSearch: PersonaSearchGQL,
     private notificacionService: NotificacionSnackbarService,
-    private dialogRef: MatDialogRef<AddClienteDialogComponent>
+    private dialogRef: MatDialogRef<AddClienteDialogComponent>,
+    private buscador: BuscadorService,
+    private mainService: MainService
   ) { }
 
   ngOnInit(): void {
@@ -76,6 +87,7 @@ export class AddClienteDialogComponent implements OnInit {
       'tipoControl': this.tipoControl,
       'creditoControl': this.creditoControl,
       'tributaControl': this.tributaControl,
+      'descuentoTopeControl': this.descuentoTopeControl,
       'nombreControl': this.nombreControl,
       'apodoControl': this.apodoControl,
       'documentoControl': this.documentoControl,
@@ -86,6 +98,9 @@ export class AddClienteDialogComponent implements OnInit {
     })
 
     this.creditoControl.disable()
+
+    // Solo quien gestiona tesorería puede cambiar el tope: el central lo exige igual.
+    if (!this.puedeEditarDescuentoTope()) this.descuentoTopeControl.disable()
 
     this.tipoControl.valueChanges.pipe(untilDestroyed(this)).subscribe((res: TipoCliente) => {
       if (res === TipoCliente.NORMAL) {
@@ -101,6 +116,7 @@ export class AddClienteDialogComponent implements OnInit {
       this.tipoControl.setValue(this.selectedCliente?.tipo)
       this.creditoControl.setValue(this.selectedCliente?.credito)
       this.tributaControl.setValue(this.selectedCliente?.tributa ?? false)
+      this.cargarDescuentoTope(this.selectedCliente)
       this.nombreControl.setValue(this.selectedPersona.nombre)
       this.apodoControl.setValue(this.selectedPersona?.apodo)
       this.documentoControl.setValue(this.selectedPersona?.documento)
@@ -108,6 +124,7 @@ export class AddClienteDialogComponent implements OnInit {
       this.emailControl.setValue(this.selectedPersona?.email)
       this.nacimientoControl.setValue(new Date(this.selectedPersona?.nacimiento))
       this.direccionControl.setValue(this.selectedPersona?.direccion)
+      this.cargarPais(this.selectedPersona?.id)
     } else if (this.data?.persona != null) {
       // Alta desde Personas («Crear cliente»): la persona ya está elegida.
       this.selectedPersona = new Persona;
@@ -119,8 +136,25 @@ export class AddClienteDialogComponent implements OnInit {
       this.emailControl.setValue(this.selectedPersona?.email)
       this.nacimientoControl.setValue(this.selectedPersona?.nacimiento != null ? new Date(this.selectedPersona.nacimiento) : null)
       this.direccionControl.setValue(this.selectedPersona?.direccion)
+      this.cargarPais(this.selectedPersona?.id)
     }
 
+  }
+
+  private puedeEditarDescuentoTope(): boolean {
+    const roles = this.mainService.usuarioActual?.roles ?? [];
+    return roles.includes(ROLES.TESORERIA_GESTIONAR) || roles.includes(ROLES.ADMIN);
+  }
+
+  private cargarDescuentoTope(cliente: Cliente) {
+    this.descuentoTopeCargado = cliente?.descuentoTopePorcentaje ?? null;
+    this.descuentoTopeControl.setValue(this.descuentoTopeCargado);
+  }
+
+  /** Vacío es `null` (quitar el tope propio); nunca un string vacío. */
+  private descuentoTopeActual(): number | null {
+    const v: any = this.descuentoTopeControl.value;
+    return v === null || v === undefined || v === '' ? null : Number(v);
   }
 
   onBuscarPersona() {
@@ -174,6 +208,7 @@ export class AddClienteDialogComponent implements OnInit {
               this.tipoControl.setValue(this.selectedCliente?.tipo)
               this.creditoControl.setValue(this.selectedCliente?.credito)
               this.tributaControl.setValue(this.selectedCliente?.tributa ?? false)
+              this.cargarDescuentoTope(this.selectedCliente)
             },
             // El aviso del error lo da el genérico.
             error: () => {
@@ -184,6 +219,8 @@ export class AddClienteDialogComponent implements OnInit {
         } else if (this.data?.cliente == null) {
           // En un alta, el cliente cargado de una persona elegida antes tampoco es el de esta.
           this.selectedCliente = null;
+          // ni su tope: el que se ve sería el de la persona anterior
+          this.cargarDescuentoTope(null);
         }
         this.nombreControl.setValue(this.selectedPersona.nombre)
         this.apodoControl.setValue(this.selectedPersona?.apodo)
@@ -192,8 +229,29 @@ export class AddClienteDialogComponent implements OnInit {
         this.emailControl.setValue(this.selectedPersona?.email)
         this.nacimientoControl.setValue(new Date(this.selectedPersona?.nacimiento))
         this.direccionControl.setValue(this.selectedPersona?.direccion)
+        this.cargarPais(this.selectedPersona?.id)
       }
     })
+  }
+
+  /** Pais del receptor (#666): se muestra el guardado y solo se manda si se elige otro. */
+  private cargarPais(personaId: number) {
+    this.selectedPais = null;
+    this.paisElegido = false;
+    if (personaId == null) return;
+    this.personaService.onGetPaisDePersona(personaId).pipe(untilDestroyed(this)).subscribe(res => {
+      // otra persona elegida mientras tanto: esta respuesta ya no es de la que se muestra
+      if (res?.id == personaId && this.selectedPersona?.id == personaId && !this.paisElegido) this.selectedPais = res?.pais ?? null;
+    });
+  }
+
+  onBuscarPais() {
+    this.buscador.abrir('pais').pipe(untilDestroyed(this)).subscribe((pais: Pais) => {
+      if (pais != null) {
+        this.selectedPais = pais;
+        this.paisElegido = true;
+      }
+    });
   }
 
   onCrearPersona() {
@@ -219,6 +277,7 @@ export class AddClienteDialogComponent implements OnInit {
     newPersona.nacimiento = this.nacimientoControl.value;
     newPersona.email = this.emailControl.value;
     newPersona.telefono = this.telefonoControl.value;
+    newPersona.pais = this.paisElegido ? this.selectedPais : undefined;
     
     // Paso intermedio: el verde es el del final (#501)
     this.personaService.onSavePersona(newPersona.toInput(), true, { avisarExito: false }).pipe(terminarSiFalla(), untilDestroyed(this)).subscribe((personaRes: Persona) => {
@@ -254,11 +313,30 @@ export class AddClienteDialogComponent implements OnInit {
         ).subscribe((clienteRes: Cliente) => {
           if (clienteRes != null) {
             this.selectedCliente = clienteRes;
-            this.notificacionService.openGuardadoConExito();
-            this.dialogRef.close(this.selectedCliente);
+            this.guardarDescuentoTopeYCerrar(clienteRes);
           }
         })
       }
+    })
+  }
+
+  /** El tope va después del cliente: necesita su id. Si no cambió, no se llama al central. */
+  private guardarDescuentoTopeYCerrar(clienteRes: Cliente) {
+    const tope = this.descuentoTopeActual();
+    if (!this.descuentoTopeControl.enabled || tope === this.descuentoTopeCargado) {
+      this.notificacionService.openGuardadoConExito();
+      this.dialogRef.close(this.selectedCliente);
+      return;
+    }
+    this.clienteService.onSaveClienteDescuentoTope(clienteRes.id, tope, true, { avisarExito: false }).pipe(
+      // El motivo ya lo mostró el servicio; el diálogo sigue abierto para reintentar solo el tope.
+      terminarSiFalla(() => this.notificacionService.openWarn('El cliente se guardó, pero no se pudo guardar el tope de descuento.', 8)),
+      untilDestroyed(this)
+    ).subscribe((topeRes: Cliente) => {
+      this.descuentoTopeCargado = tope;
+      this.selectedCliente.descuentoTopePorcentaje = topeRes?.descuentoTopePorcentaje ?? tope ?? undefined;
+      this.notificacionService.openGuardadoConExito();
+      this.dialogRef.close(this.selectedCliente);
     })
   }
 

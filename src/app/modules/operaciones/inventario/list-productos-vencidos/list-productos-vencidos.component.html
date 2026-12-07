@@ -2,11 +2,11 @@
   (customFunction)="onGenerarPdf()" [isCustom2]="true" customName2="Retiro"
   (customFunction2)="onRetirarProductos()" [disableCustom2]="disableRetiroButton" (resetFiltro)="onResetFiltro()">
   <div filtros>
-    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" style="width: 100%">
+    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="ancho-100">
       <div fxFlex="15%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Rango de fecha</mat-label>
-          <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" style="width: 100%">
+          <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" class="ancho-100">
             <input matStartDate formControlName="inicio" placeholder="Inicio" [max]="today" />
             <input matEndDate formControlName="fin" placeholder="Fin" [min]="inicioMinDate" [max]="today" />
           </mat-date-range-input>
@@ -22,7 +22,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="20%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Sucursales</mat-label>
           <mat-select #sucursalSelect [formControl]="sucursalControl" multiple>
             <mat-select-trigger>
@@ -46,7 +46,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="15%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Fuente</mat-label>
           <mat-select [formControl]="fuenteVerdadControl" multiple>
             <mat-option
@@ -59,7 +59,7 @@
         </mat-form-field>
       </div>
       <div fxFlex="35%">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Buscar producto</mat-label>
           <input #buscadorInput matInput [formControl]="buscarProductoControl" (keyup.enter)="onBuscarProducto()"
             (focusin)="buscadorInput.select()" placeholder="Buscar producto..." [readonly]="!!selectedProducto" />
@@ -98,7 +98,7 @@
   </div>
   <div table class="table-container" fxLayout="column" fxLayoutAlign="space-between start">
     <div class="table-wrapper">
-      <table mat-table [dataSource]="dataSource" [trackBy]="trackByItemId" multiTemplateDataRows
+      <table mat-table [dataSource]="pag.items$" [trackBy]="trackByItemId" multiTemplateDataRows
         class="mat-elevation-z8 data-table">
         <ng-container matColumnDef="descripcion">
           <th mat-header-cell *matHeaderCellDef class="header-cell text-center">
@@ -187,17 +187,15 @@
         <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="header-row"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"
           [class.selected-row]="expandedProductoVencido === row" (click)="onRowClick(row)" class="data-row"></tr>
-        <tr class="empty-row" *ngIf="dataSource.data.length === 0">
+        <tr class="empty-row" *ngIf="(pag.items$ | async)?.length === 0">
           <td class="empty-cell" [attr.colspan]="displayedColumns.length">
             <div class="empty-message">
-              {{ length === 0 ? 'No se encontraron productos vencidos' : 'Cargando...' }}
+              {{ (pag.cargando$ | async) ? 'Cargando...' : 'No se encontraron productos vencidos' }}
             </div>
           </td>
         </tr>
       </table>
     </div>
-    <mat-paginator [pageIndex]="pageIndex" [length]="length" [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions"
-      (page)="handlePageEvent($event)" showFirstLastButtons class="paginator full-width-paginator">
-    </mat-paginator>
+    <mat-paginator [paginacion]="pag" class="paginator full-width-paginator"></mat-paginator>
   </div>
 </app-generic-list>

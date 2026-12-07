@@ -1,7 +1,5 @@
 <app-generic-list
   [data]="dataSource.data"
-  (cargarMasDatos)="cargarMasDatos()"
-  [isLastPage]="isLastPage || isSearching"
   (filtrar)="onBuscar()"
   (resetFiltro)="resetFiltro()"
 >
@@ -10,10 +8,10 @@
       fxLayout="row "
       fxLayoutAlign="start start"
       fxLayoutGap="10px"
-      style="width: 100%"
+      class="ancho-100"
     >
-      <div fxFlex="20%" style="text-align: center">
-        <mat-form-field style="width: 100%">
+      <div fxFlex="20%" class="texto-centro">
+        <mat-form-field class="ancho-100">
           <mat-label>Estado</mat-label>
           <mat-select [formControl]="estadoControl" name="estado">
             <mat-option [value]="null"> Todas </mat-option>
@@ -23,8 +21,8 @@
           </mat-select>
         </mat-form-field>
       </div>
-      <div fxFlex="20%" style="text-align: center">
-        <mat-form-field style="width: 100%">
+      <div fxFlex="20%" class="texto-centro">
+        <mat-form-field class="ancho-100">
           <mat-label>Filtrar por fecha</mat-label>
           <mat-select [formControl]="filtrarPorControl" name="filtrarPorFecha">
             <mat-option *ngFor="let fecha of filtrarPorFechaList" [value]="fecha">
@@ -41,13 +39,13 @@
           </mat-slide-toggle>
         </div> -->
       </div>
-      <div fxFlex="20%" style="text-align: center">
-        <mat-form-field style="width: 100%">
+      <div fxFlex="20%" class="texto-centro">
+        <mat-form-field class="ancho-100">
           <mat-label>Rango de fecha</mat-label>
           <mat-date-range-input
             [formGroup]="fechaFormGroup"
             [rangePicker]="picker"
-            style="width: 100%"
+            class="ancho-100"
           >
             <input matStartDate formControlName="inicio" placeholder="Inicio" />
             <input
@@ -75,9 +73,9 @@
           >
         </mat-form-field>
       </div>
-      <div fxFlex="20%" style="text-align: center" fxLayout="row">
+      <div fxFlex="20%" class="texto-centro" fxLayout="row">
         <div fxFlex="50%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Inicio Hora</mat-label>
             <input
               matInput
@@ -88,7 +86,7 @@
           </mat-form-field>
         </div>
         <div fxFlex="50%">
-          <mat-form-field style="width: 100%">
+          <mat-form-field class="ancho-100">
             <mat-label>Fin Hora</mat-label>
             <input
               matInput
@@ -105,7 +103,7 @@
       fxLayout="row"
       fxLayoutAlign="start end"
       fxLayoutGap="10px"
-      style="width: 100%; margin-top: 10px"
+      class="ancho-100 margen-arr-10"
     >
       <ng-container>
         <div fxFlex="15%">
@@ -144,7 +142,7 @@
 
       <div
         fxFlex="15%"
-        style="text-align: center"
+        class="texto-centro"
         fxLayout="column"
         fxLayoutAlign="end center"
       >
@@ -157,7 +155,7 @@
       </div>
       <div
         fxFlex="25%"
-        style="text-align: center"
+        class="texto-centro"
         fxLayout="column"
         fxLayoutAlign="end center"
       >
@@ -170,7 +168,7 @@
   </div>
   <div
     table
-    style="height: 100%;"
+    class="alto-100"
     fxLayout="column"
     fxLayoutAlign="space-between start"
   >
@@ -178,14 +176,13 @@
       mat-table
       [dataSource]="dataSource"
       multiTemplateDataRows
-      class="mat-elevation-z8"
-      style="width: 100%"
+      class="mat-elevation-z8 ancho-100"
     >
-      <ng-container matColumnDef="select" style="width: 5%">
+      <ng-container matColumnDef="select">
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           <mat-checkbox
             #ref
@@ -198,7 +195,7 @@
         <td
           mat-cell
           *matCellDef="let ventaCredito"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           <mat-checkbox
             (click)="$event.stopPropagation()"
@@ -211,73 +208,73 @@
         </td>
       </ng-container>
 
-      <ng-container matColumnDef="id" style="width: 5%">
+      <ng-container matColumnDef="id">
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           Id
         </th>
         <td
           mat-cell
           *matCellDef="let ventaCredito"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           {{ ventaCredito?.id }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="sucursal">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Sucursal
         </th>
-        <td mat-cell *matCellDef="let ventaCredito" style="text-align: center">
+        <td mat-cell *matCellDef="let ventaCredito" class="texto-centro">
           {{ ventaCredito?.sucursal?.nombre | titlecase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="valorTotal">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Total en Gs.
         </th>
-        <td mat-cell *matCellDef="let ventaCredito" style="text-align: center">
+        <td mat-cell *matCellDef="let ventaCredito" class="texto-centro">
           {{ ventaCredito?.valorTotal | number : "1.0-0" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="fecha">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Fecha
         </th>
-        <td mat-cell *matCellDef="let ventaCredito" style="text-align: center">
+        <td mat-cell *matCellDef="let ventaCredito" class="texto-centro">
           {{ ventaCredito?.creadoEn | date : "short" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="fechaCobro">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Fecha Cobro
         </th>
-        <td mat-cell *matCellDef="let ventaCredito" style="text-align: center">
+        <td mat-cell *matCellDef="let ventaCredito" class="texto-centro">
           {{ ventaCredito?.fechaCobro | date : "short" }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Estado
         </th>
-        <td mat-cell *matCellDef="let ventaCredito" style="text-align: center">
+        <td mat-cell *matCellDef="let ventaCredito" class="texto-centro">
           {{ ventaCredito?.estado | enumToString }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="venta">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Venta
         </th>
-        <td mat-cell *matCellDef="let ventaCredito" style="text-align: center">
+        <td mat-cell *matCellDef="let ventaCredito" class="texto-centro">
           <!-- <div fxLayout="row" fxLayoutAlign="start center"> -->
           <span>{{ ventaCredito?.venta?.id }}</span>
           <button mat-icon-button matTooltip="Ir a venta"
@@ -292,19 +289,19 @@
       </ng-container>
 
       <ng-container matColumnDef="tipoConfirmacion">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Confirmación
         </th>
-        <td mat-cell *matCellDef="let ventaCredito" style="text-align: center">
+        <td mat-cell *matCellDef="let ventaCredito" class="texto-centro">
           {{ ventaCredito?.tipoConfirmacion | enumToString }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="creadoPor">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro">
           Cajero
         </th>
-        <td mat-cell *matCellDef="let ventaCredito" style="text-align: center">
+        <td mat-cell *matCellDef="let ventaCredito" class="texto-centro">
           {{ ventaCredito?.venta?.usuario?.nickname | titlecase }}
         </td>
       </ng-container>
@@ -313,14 +310,14 @@
         <th
           mat-header-cell
           *matHeaderCellDef
-          style="width: 5%; text-align: center"
+          class="ancho-5 texto-centro"
         >
           ...
         </th>
         <td
           mat-cell
           *matCellDef="let ventaCredito; let i = index"
-          style="text-align: center; width: 5%"
+          class="texto-centro ancho-5"
         >
           <button
             mat-icon-button
@@ -374,31 +371,29 @@
           class="expanded"
         >
           <div
-            class="example-element-detail"
+            class="example-element-detail texto-centro"
             [@detailExpand]="
               ventaCredito == expandedVentaCredito ? 'expanded' : 'collapsed'
             "
-            style="text-align: center; background-color: var(--frc-superficie-tabla)"
+            style="background-color: var(--frc-superficie-tabla)"
             fxLayout="column"
             fxLayoutAlign="start start"
           >
-            <div *ngIf="loading" style="text-align: center; width: 100%">
+            <div *ngIf="loading" class="texto-centro ancho-100">
               <mat-spinner></mat-spinner>
             </div>
             <div
               fxFlex="5%"
-              style="
-                width: 100%;
-                text-align: center;
-                background-color: var(--frc-superficie-tabla);
-              "
+              class="ancho-100 texto-centro"
+              style="background-color: var(--frc-superficie-tabla)"
             >
               Productos
             </div>
             <div
               fxFlex="5"
               fxLayout="row"
-              style="width: 100%; background-color: var(--frc-superficie-baja)"
+              class="ancho-100"
+              style="background-color: var(--frc-superficie-baja)"
             >
               <div fxFlex="5%">#</div>
               <div fxFlex="35%">Descripción</div>
@@ -417,7 +412,7 @@
               "
               fxLayout="column"
               fxFlex
-              style="width: 100%; padding-bottom: 5px; padding-top: 5px"
+              class="ancho-100 relleno-aba-5 relleno-arr-5"
             >
               <div fxFlex fxLayout="row">
                 <div fxFlex="5%"></div>
@@ -449,7 +444,7 @@
               *ngIf="ventaCredito?.venta?.delivery != null"
               fxLayout="column"
               fxFlex
-              style="width: 100%; padding-bottom: 5px; padding-top: 5px"
+              class="ancho-100 relleno-aba-5 relleno-arr-5"
             >
               <div fxFlex fxLayout="row">
                 <div fxFlex="5%"></div>
@@ -468,7 +463,7 @@
                 <mat-divider></mat-divider>
               </div>
             </div>
-            <div fxFlex fxLayout="row" style="width: 100%">
+            <div fxFlex fxLayout="row" class="ancho-100">
               <div fxFlex="70%"></div>
               <div fxFlex="10%">Total:</div>
               <div fxFlex="20%">
@@ -501,13 +496,5 @@
         class="example-detail-row"
       ></tr>
     </table>
-    <!-- <mat-paginator
-      itemsPerPageLabel="Itens por pagina"
-      [pageSizeOptions]="[5, 15, 25, 50, 100]"
-      (page)="handlePageEvent($event)"
-      [length]="selectedPageInfo?.getTotalElements"
-      style="width: 100%"
-      showFirstLastButtons
-    ></mat-paginator> -->
   </div>
 </app-generic-list>

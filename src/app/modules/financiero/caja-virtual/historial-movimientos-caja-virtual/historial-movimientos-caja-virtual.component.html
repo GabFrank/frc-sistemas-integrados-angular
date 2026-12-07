@@ -1,4 +1,4 @@
-<div fxLayout="column" style="height: 100%; padding: 16px;">
+<div fxLayout="column" class="alto-100" style="padding: 16px">
 
   <!-- Título -->
   <div class="titulo-center" style="font-weight: 500; margin-bottom: 8px;">
@@ -22,7 +22,7 @@
   </div>
 
   <!-- Filtros por fecha -->
-  <mat-card style="padding: 10px; margin-bottom: 12px;" [formGroup]="formGroup">
+  <mat-card class="relleno-10" style="margin-bottom: 12px" [formGroup]="formGroup">
     <div fxLayout="row" fxLayoutGap="12px" fxLayoutAlign="start center">
       <mat-form-field appearance="outline" fxFlex>
         <mat-label>Desde</mat-label>
@@ -46,25 +46,25 @@
   </mat-card>
 
   <!-- Tabla -->
-  <div style="overflow: auto; flex: 1;">
+  <div class="desborde-auto" style="flex: 1">
     <table 
       mat-table 
       [dataSource]="dataSource" 
-      style="width: 100%;"
+      class="ancho-100"
     >
 
       <ng-container matColumnDef="id">
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           ID
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           {{ row.id }}
         </td>
@@ -74,14 +74,14 @@
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           Fecha
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           {{ row.creadoEn | date:'dd/MM/yy HH:mm' }}
         </td>
@@ -91,14 +91,14 @@
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           Tipo
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           <span 
             [style.color]="tipoColores[row.tipoMovimiento] || '#ffffff'"
@@ -113,14 +113,14 @@
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           Moneda
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           {{ row.moneda?.simbolo || '-' }}
         </td>
@@ -130,14 +130,14 @@
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           Monto
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           {{ row.cantidad | number:'1.0-2' }}
         </td>
@@ -147,14 +147,14 @@
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           Origen
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           {{ row.cajaOrigen?.nombre || '-' }}
         </td>
@@ -164,14 +164,14 @@
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           Destino
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           {{ row.cajaDestino?.nombre || '-' }}
         </td>
@@ -181,14 +181,14 @@
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           Descripción
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           {{ row.descripcion || '-' }}
         </td>
@@ -198,14 +198,14 @@
         <th 
           mat-header-cell 
           *matHeaderCellDef 
-          style="text-align: center;"
+          class="texto-centro"
         >
           Usuario
         </th>
         <td 
           mat-cell 
           *matCellDef="let row" 
-          style="text-align: center;"
+          class="texto-centro"
         >
           {{ row.usuario?.persona?.nombre || '-' }}
         </td>
@@ -223,12 +223,6 @@
   </div>
 
   <!-- Paginador -->
-  <mat-paginator
-    [length]="selectedPageInfo?.getTotalElements"
-    [pageSize]="pageSize"
-    [pageSizeOptions]="[10, 20, 50]"
-    (page)="handlePageEvent($event)"
-    showFirstLastButtons>
-  </mat-paginator>
+  <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
 
 </div>

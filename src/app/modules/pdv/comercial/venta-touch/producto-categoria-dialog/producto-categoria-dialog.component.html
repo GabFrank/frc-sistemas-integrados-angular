@@ -77,6 +77,7 @@
         >
           <div fxFlex>
             {{ precio?.tipoPrecio?.descripcion | uppercase }}
+            <span class="chip-convenio" *ngIf="precio?.reservado" matTooltip="Precio reservado: solo por convenio o con factura a clientes habilitados">CONVENIO</span>
           </div>
           <div fxFlex>
             <ng-container *ngIf="monedaDe(precio) as m; else sm2">{{ m.simbolo }} {{ precio?.precio | number : digitosDe(m) }}</ng-container><ng-template #sm2>{{ precio?.precio | number : "1.0-2" }}</ng-template>
@@ -182,6 +183,7 @@
         <div fxLayout="column" fxLayoutGap="10px">
           <div style="text-align: center; font-size: 1.5em">
             {{ precio?.tipoPrecio?.descripcion | uppercase }}
+            <span class="chip-convenio" *ngIf="precio?.reservado" matTooltip="Precio reservado: solo por convenio o con factura a clientes habilitados">CONVENIO</span>
           </div>
           <div style="text-align: center">
             <ng-container *ngIf="monedaDe(precio) as m; else sm3">{{ m.simbolo }} {{ precio?.precio | number : digitosDe(m) }}</ng-container><ng-template #sm3>{{ precio?.precio | number : "1.0-0" }}</ng-template>

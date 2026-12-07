@@ -6,7 +6,6 @@ import { NotificacionColor, NotificacionSnackbarService } from "../../../../noti
 import { CargandoDialogService } from "../../../../shared/components/cargando-dialog/cargando-dialog.service";
 import { ProductoComponent } from "../../producto/edit-producto/producto.component";
 import { Producto } from "../../producto/producto.model";
-import { DialogData } from "../../producto/search-producto-dialog/search-producto-dialog.component";
 import { TipoPresentacion } from "../../tipo-presentacion/tipo-presentacion.model";
 import { TipoPresentacionService } from "../../tipo-presentacion/tipo-presentacion.service";
 import { Presentacion } from "../presentacion.model";

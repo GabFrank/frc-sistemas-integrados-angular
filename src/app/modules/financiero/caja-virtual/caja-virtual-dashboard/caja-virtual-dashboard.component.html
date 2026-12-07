@@ -157,33 +157,34 @@
       <mat-card-content>
         <div class="movimientos-no-cargados" *ngIf="movimientosNoCargados">
           <mat-icon>warning</mat-icon>
-          <span>No se pudieron leer los movimientos: la tabla muestra lo que había antes y puede estar desactualizada.</span>
+          <span *ngIf="(pag.items$ | async)?.length; else sinFilas">No se pudieron leer los movimientos: la tabla muestra lo que había antes y puede estar desactualizada.</span>
+          <ng-template #sinFilas><span>No se pudieron leer los movimientos.</span></ng-template>
           <button mat-stroked-button type="button" (click)="cargarMovimientos()">Reintentar</button>
         </div>
         <!-- Tabla CAJA MAYOR -->
         <div class="movimientos-scroll" *ngIf="!fuenteEsBanco">
-          <table mat-table [dataSource]="dataSource" style="width: 100%;">
+          <table mat-table [dataSource]="dataSource" class="ancho-100">
 
             <ng-container matColumnDef="creadoEn">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Fecha</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.creadoEn | date:'dd/MM/yy HH:mm' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Fecha</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.creadoEn | date:'dd/MM/yy HH:mm' }}</td>
             </ng-container>
 
             <!-- Quien operó la caja (el usuario logueado que registró el movimiento). -->
             <ng-container matColumnDef="usuario">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Usuario</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.usuario?.persona?.nombre || '-' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Usuario</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.usuario?.persona?.nombre || '-' }}</td>
             </ng-container>
 
             <!-- Funcionario al que se le entregó la plata, elegido al registrar el egreso. -->
             <ng-container matColumnDef="entregadoA">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Entregado a</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.responsable?.persona?.nombre || '—' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Entregado a</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.responsable?.persona?.nombre || '—' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="tipoMovimiento">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Tipo</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Tipo</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">
                 <span class="tipo-chip" [style.background-color]="row._color">
                   {{ row._label }}
                 </span>
@@ -191,7 +192,7 @@
             </ng-container>
 
             <ng-container matColumnDef="descripcion">
-              <th mat-header-cell *matHeaderCellDef style="text-align: left;">Descripción</th>
+              <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Descripción</th>
               <td mat-cell *matCellDef="let row" style="text-align: left;"
                   [style.text-decoration]="row.activo === false ? 'line-through' : null">
                 <span *ngIf="row._grupoInicio && row._esGrupoMulti" class="op-vinculo-badge" [style.color]="row._opColor">
@@ -202,20 +203,20 @@
             </ng-container>
 
             <ng-container matColumnDef="cantidad">
-              <th mat-header-cell *matHeaderCellDef style="text-align: right;">Monto</th>
+              <th mat-header-cell *matHeaderCellDef class="texto-derecha">Monto</th>
               <td mat-cell *matCellDef="let row" style="text-align: right;" [style.color]="row._colorTexto">
                 {{ row.cantidad | number:'1.0-2' }} {{ row.moneda?.simbolo }}
               </td>
             </ng-container>
 
             <ng-container matColumnDef="saldoPosterior">
-              <th mat-header-cell *matHeaderCellDef style="text-align: right;">Saldo</th>
-              <td mat-cell *matCellDef="let row" style="text-align: right;">{{ row.saldoPosterior | number:'1.0-2' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-derecha">Saldo</th>
+              <td mat-cell *matCellDef="let row" class="texto-derecha">{{ row.saldoPosterior | number:'1.0-2' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="acciones">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;"></th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">
+              <th mat-header-cell *matHeaderCellDef class="texto-centro"></th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">
                 <button mat-icon-button [matMenuTriggerFor]="menu">
                   <mat-icon>more_vert</mat-icon>
                 </button>
@@ -234,7 +235,7 @@
             </ng-container>
 
             <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" (dblclick)="onDobleClicCaja(row)"
                 class="mov-row"
                 [class.op-grupo]="row._esGrupoMulti"
                 [class.op-grupo-fin]="row._grupoFin"
@@ -245,21 +246,21 @@
 
         <!-- Tabla BANCO -->
         <div class="movimientos-scroll" *ngIf="fuenteEsBanco">
-          <table mat-table [dataSource]="dataSourceBanco" style="width: 100%;">
+          <table mat-table [dataSource]="dataSourceBanco" class="ancho-100">
 
             <ng-container matColumnDef="creadoEn">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Fecha</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.creadoEn | date:'dd/MM/yy HH:mm' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Fecha</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.creadoEn | date:'dd/MM/yy HH:mm' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="usuarioBanco">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Usuario</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">{{ row.usuario?.persona?.nombre || '-' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Usuario</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">{{ row.usuario?.persona?.nombre || '-' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="tipoBanco">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;">Tipo</th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">
+              <th mat-header-cell *matHeaderCellDef class="texto-centro">Tipo</th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">
                 <span class="tipo-chip" [style.background-color]="bancoTipoColores[row.tipoMovimiento] || '#607d8b'">
                   {{ bancoTipoLabels[row.tipoMovimiento] || row.tipoMovimiento }}
                 </span>
@@ -267,7 +268,7 @@
             </ng-container>
 
             <ng-container matColumnDef="descripcion">
-              <th mat-header-cell *matHeaderCellDef style="text-align: left;">Descripción</th>
+              <th mat-header-cell *matHeaderCellDef class="texto-izquierda">Descripción</th>
               <td mat-cell *matCellDef="let row" style="text-align: left;"
                   [style.text-decoration]="row.anulado ? 'line-through' : null">
                 {{ row.descripcion }}
@@ -275,7 +276,7 @@
             </ng-container>
 
             <ng-container matColumnDef="montoBanco">
-              <th mat-header-cell *matHeaderCellDef style="text-align: right;">Monto</th>
+              <th mat-header-cell *matHeaderCellDef class="texto-derecha">Monto</th>
               <td mat-cell *matCellDef="let row" style="text-align: right;"
                   [style.color]="bancoTipoColoresTexto[row.tipoMovimiento] || null">
                 {{ row.monto | number:'1.0-2' }} {{ row.cuentaBancaria?.moneda?.simbolo }}
@@ -283,20 +284,23 @@
             </ng-container>
 
             <ng-container matColumnDef="saldoBanco">
-              <th mat-header-cell *matHeaderCellDef style="text-align: right;">Saldo</th>
-              <td mat-cell *matCellDef="let row" style="text-align: right;">{{ row.saldoPosterior | number:'1.0-2' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="texto-derecha">Saldo</th>
+              <td mat-cell *matCellDef="let row" class="texto-derecha">{{ row.saldoPosterior | number:'1.0-2' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="accionesBanco">
-              <th mat-header-cell *matHeaderCellDef style="text-align: center;"></th>
-              <td mat-cell *matCellDef="let row" style="text-align: center;">
-                <ng-container *ngIf="row._accion.visible">
+              <th mat-header-cell *matHeaderCellDef class="texto-centro"></th>
+              <td mat-cell *matCellDef="let row" class="texto-centro">
+                <ng-container *ngIf="row._conMenu">
                   <button mat-icon-button [matMenuTriggerFor]="menuBanco">
                     <mat-icon>more_vert</mat-icon>
                   </button>
                   <mat-menu #menuBanco="matMenu">
+                    <button mat-menu-item *ngIf="row._detalle" (click)="onVerDetalleBanco(row)">
+                      <mat-icon>info</mat-icon><span>Ver detalle</span>
+                    </button>
                     <!-- El tooltip va en el contenedor: un mat-menu-item deshabilitado no recibe el hover. -->
-                    <div [matTooltip]="row._accion.tooltip" [matTooltipDisabled]="row._accion.habilitada" matTooltipPosition="left">
+                    <div *ngIf="row._accion.visible" [matTooltip]="row._accion.tooltip" [matTooltipDisabled]="row._accion.habilitada" matTooltipPosition="left">
                       <button mat-menu-item (click)="onAnularBanco(row)" [disabled]="!row._accion.habilitada">
                         <mat-icon>block</mat-icon><span>Anular</span>
                       </button>
@@ -307,19 +311,12 @@
             </ng-container>
 
             <tr mat-header-row *matHeaderRowDef="displayedColumnsBanco; sticky: true"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumnsBanco;"
+            <tr mat-row *matRowDef="let row; columns: displayedColumnsBanco;" (dblclick)="onVerDetalleBanco(row)"
                 [style.opacity]="row.anulado ? 0.6 : 1"></tr>
           </table>
         </div>
 
-        <mat-paginator
-          [length]="selectedPageInfo?.getTotalElements"
-          [pageSize]="pageSize"
-          [pageSizeOptions]="[15, 30, 50]"
-          [pageIndex]="pageIndex"
-          (page)="handlePageEvent($event)"
-          showFirstLastButtons>
-        </mat-paginator>
+        <mat-paginator [paginacion]="pag"></mat-paginator>
       </mat-card-content>
     </mat-card>
     </div>

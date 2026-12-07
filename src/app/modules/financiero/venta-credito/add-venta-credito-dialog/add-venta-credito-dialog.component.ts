@@ -14,6 +14,7 @@ import { BuscadorFieldComponent } from '../../../../shared/components/buscador-f
 import { DigitarContrasenaDialogComponent } from '../../../../shared/digitar-contrasena-dialog/digitar-contrasena-dialog.component';
 import { QrCodeComponent, QrData } from '../../../../shared/qr-code/qr-code.component';
 import { Cliente, TipoCliente } from '../../../personas/clientes/cliente.model';
+import { ClienteService } from '../../../personas/clientes/cliente.service';
 import { Persona } from '../../../personas/persona/persona.model';
 import { EstadoVentaCredito, TipoConfirmacion, VentaCredito, VentaCreditoCuotaInput } from '../venta-credito.model';
 import { VentaCreditoService } from '../venta-credito.service';
@@ -22,6 +23,13 @@ import { generateRandomString } from '../../../../commons/core/utils/string-util
 
 export class AddVentaCreditoData {
   valor: number;
+  /**
+   * Solo desde el CONVENIO del cobro: «Descuento (F9)» cierra sin confirmar con `{ pedirDescuento: true, cliente }`
+   * para que el cobro aplique el descuento con el tope del cliente elegido.
+   */
+  permitirDescuento?: boolean;
+  /** Cliente ya elegido en el cobro: el diálogo arranca con él cargado, como si se lo hubiera buscado. */
+  clientePrecargado?: Cliente;
 }
 
 @UntilDestroy({ checkProperties: true })
@@ -45,6 +53,7 @@ export class AddVentaCreditoDialogComponent implements OnInit, OnDestroy, AfterV
   tipoConfirmacion: TipoConfirmacion;
   creditoDisponible = 0;
   isDialogOpen = false;
+  permitirDescuento = false;
 
   selectedPersona: Persona
   selectedCliente: Cliente
@@ -68,6 +77,7 @@ export class AddVentaCreditoDialogComponent implements OnInit, OnDestroy, AfterV
     private matDialog: MatDialog,
     private mainService: MainService,
     private ventaCreditoService: VentaCreditoService,
+    private clienteService: ClienteService,
   ) { }
 
 
@@ -77,6 +87,42 @@ export class AddVentaCreditoDialogComponent implements OnInit, OnDestroy, AfterV
     }
     this.cuotasControl.disable()
     this.interesControl.disable()
+    this.permitirDescuento = this.data?.permitirDescuento === true;
+    this.precargarCliente(this.data?.clientePrecargado);
+  }
+
+  /**
+   * Arranca con el cliente del cobro, como si se lo hubiera buscado: siempre se lo vuelve a buscar en el servidor,
+   * igual que el buscador, por la persona. El saldo que trae no sirve: el filial lo devuelve siempre en 0 (el de la
+   * factura) y el de un convenio anterior puede estar viejo.
+   */
+  private precargarCliente(cliente: Cliente): void {
+    if (cliente?.id == null) return;
+    const personaId = cliente.persona?.id;
+    if (personaId == null) return;
+    this.clienteService
+      .onGetByPersonaIdFromServer(+personaId)
+      .pipe(untilDestroyed(this))
+      .subscribe({
+        next: (encontrado) => {
+          // El cajero pudo elegir otro mientras tanto.
+          if (encontrado?.id == null || this.selectedCliente != null) return;
+          this.clienteControl.setValue(encontrado);
+          this.onClienteSelect(encontrado);
+        },
+        // El aviso ya lo dio la consulta: queda el campo vacío para buscarlo a mano.
+        error: () => { },
+      });
+  }
+
+  /** «Descuento (F9)»: cierra sin confirmar para que el cobro aplique el descuento con el tope de este cliente. */
+  onPedirDescuento() {
+    if (!this.permitirDescuento || this.isDialogOpen) return;
+    if (this.selectedCliente?.id == null) {
+      this.notificacionService.openWarn('Elegí el cliente antes de pedir su descuento.');
+      return;
+    }
+    this.dialogRef.close({ pedirDescuento: true, cliente: this.selectedCliente });
   }
 
   ngAfterViewInit(): void {
@@ -86,6 +132,14 @@ export class AddVentaCreditoDialogComponent implements OnInit, OnDestroy, AfterV
     }, 500);
 
     this.container.nativeElement.addEventListener('keydown', (e) => {
+      // F9 no depende del saldo: el descuento baja el total que tiene que cubrir.
+      if (e.key === 'F9') {
+        if (this.permitirDescuento) {
+          e.preventDefault();
+          this.onPedirDescuento();
+        }
+        return;
+      }
       if (!this.isDialogOpen && this.total <= this.selectedCliente?.saldo) {
         switch (e.key) {
           case "F1":
@@ -139,7 +193,8 @@ export class AddVentaCreditoDialogComponent implements OnInit, OnDestroy, AfterV
         this.setTipoConfirmacion(2)
       }, 500);
     } else {
-      this.clienteField.select()
+      // Precargado desde ngOnInit el campo todavía no existe.
+      this.clienteField?.select()
       this.notificacionService.openWarn('No posee saldo suficiente. Verifique en el aplicativo.')
     }
   }

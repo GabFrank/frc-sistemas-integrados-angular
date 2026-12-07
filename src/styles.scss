@@ -99,6 +99,20 @@ $angular-dark-theme: mat.define-dark-theme((color: (primary: $angular-primary,
   // Tarjeta semitransparente sobre fondo con degradé y zona hundida (marcación de horario)
   --frc-tarjeta-translucida: rgba(40, 40, 40, 0.9);
   --frc-hundido: rgba(0, 0, 0, 0.2);
+  // Texto de la franja naranja de aviso («no se pudo cargar…», «puede estar desactualizado»).
+  --frc-aviso-texto: #fdba74;
+  // Tarjeta de sección hundida dentro de un diálogo (factura legal, nota de remisión).
+  --frc-tarjeta-hundida: rgba(0, 0, 0, 0.45);
+  // Íconos de acciones (AccionColorDirective): rojo destructivo, verde confirma, azul edita, amarillo revierte,
+  // celeste consulta, violeta documento, naranja envía/transfiere, turquesa dinero.
+  --frc-accion-peligro: #ef5350;
+  --frc-accion-positivo: #66bb6a;
+  --frc-accion-editar: #42a5f5;
+  --frc-accion-advertencia: #ffee58;
+  --frc-accion-ver: #4fc3f7;
+  --frc-accion-documento: #ba68c8;
+  --frc-accion-mover: #ffa726;
+  --frc-accion-dinero: #26c6da;
 }
 
 // Etiquetas de checkbox, radio y switch: Material las dejaba negras también en modo oscuro (el color le
@@ -159,7 +173,30 @@ $angular-dark-theme: mat.define-dark-theme((color: (primary: $angular-primary,
   --frc-dash-texto-2: rgba(0, 0, 0, 0.55);
   --frc-tarjeta-translucida: rgba(255, 255, 255, 0.92);
   --frc-hundido: rgba(0, 0, 0, 0.03);
+  --frc-aviso-texto: #c2410c; // el naranja pálido no se lee sobre fondo claro
+  --frc-tarjeta-hundida: var(--frc-superficie-alta);
+  // Mismos colores de acción, un tono más oscuro para que se lean sobre blanco.
+  --frc-accion-peligro: #d32f2f;
+  --frc-accion-positivo: #2e7d32;
+  --frc-accion-editar: #1565c0;
+  --frc-accion-advertencia: #f9a825;
+  --frc-accion-ver: #0288d1;
+  --frc-accion-documento: #7b1fa2;
+  --frc-accion-mover: #e65100;
+  --frc-accion-dinero: #00838f;
 }
+
+// Color de los íconos de acción según su naturaleza. Los pone AccionColorDirective (automática en todo
+// mat-menu-item, o [frcAccion] en un ícono suelto). !important: le gana a los style="color: red" y a los
+// color="warn" (que en este tema es naranja) que quedaron escritos a mano en las pantallas.
+.mat-icon.frc-accion-peligro { color: var(--frc-accion-peligro) !important; }
+.mat-icon.frc-accion-positivo { color: var(--frc-accion-positivo) !important; }
+.mat-icon.frc-accion-editar { color: var(--frc-accion-editar) !important; }
+.mat-icon.frc-accion-advertencia { color: var(--frc-accion-advertencia) !important; }
+.mat-icon.frc-accion-ver { color: var(--frc-accion-ver) !important; }
+.mat-icon.frc-accion-documento { color: var(--frc-accion-documento) !important; }
+.mat-icon.frc-accion-mover { color: var(--frc-accion-mover) !important; }
+.mat-icon.frc-accion-dinero { color: var(--frc-accion-dinero) !important; }
 
 html {
   height: 100%;
@@ -300,12 +337,13 @@ input::selection {
   color: #f57c00 !important;
 }
 
-/* Convención de diálogos: el título va en BLANCO (el subtítulo menor puede ir naranja
-   con su propia clase, ej. .subtitulo-dialog). Solo aplica dentro de un diálogo, para
-   no afectar los headings naranjas de las páginas/listas que también usan .titulo-center. */
+/* Convención de diálogos: el título va en el color de texto fuerte (blanco en modo oscuro;
+   en claro, con #fff fijo, quedaba invisible sobre el fondo blanco). El subtítulo menor puede
+   ir naranja con su propia clase, ej. .subtitulo-dialog. Solo aplica dentro de un diálogo,
+   para no afectar los headings naranjas de las páginas/listas que también usan .titulo-center. */
 .mat-mdc-dialog-container .titulo-center,
 .mat-dialog-container .titulo-center {
-  color: #fff !important;
+  color: var(--frc-texto-fuerte) !important;
 }
 
 .center {
@@ -474,6 +512,39 @@ input {
   margin-top: -5px;
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Clases utilitarias (#772). Reemplazan los `style="…"` repetidos en los templates: una declaración, una clase,
+// con el mismo valor exacto (`ancho-8` es 8 %, nunca se redondea). Llevan `!important` para tener la misma
+// prioridad que el estilo inline al que reemplazan: sin él, una regla del .scss del componente que antes perdía
+// contra el inline pasaría a ganar y la pantalla cambiaría. Por lo mismo no van en un elemento con
+// `[style.x]`/`[ngStyle]` (le ganarían al binding). Los espacios son en px: `relleno-arr-5` = `padding-top: 5px`.
+// Nombres en español a propósito: `p-5`, `mt-2`, `w-100` ya aparecen en templates sin definir o con otro valor.
+// ---------------------------------------------------------------------------------------------------------------
+@each $p in (4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 18, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100) {
+  .ancho-#{$p} { width: $p * 1% !important; }
+}
+
+.alto-100 { height: 100% !important; }
+
+.texto-centro { text-align: center !important; }
+.texto-inicio { text-align: start !important; }
+.texto-fin { text-align: end !important; }
+.texto-izquierda { text-align: left !important; }
+.texto-derecha { text-align: right !important; }
+
+.puntero { cursor: pointer !important; }
+.negrita { font-weight: bold !important; }
+.desborde-auto { overflow: auto !important; }
+.desborde-oculto { overflow: hidden !important; }
+
+@each $prefijo, $propiedad in (relleno: padding, margen: margin) {
+  @each $lado, $sufijo in ('': '', '-arr': '-top', '-aba': '-bottom', '-izq': '-left', '-der': '-right') {
+    @each $n in (0, 5, 10, 15, 20, 25, 30) {
+      .#{$prefijo}#{$lado}-#{$n} { #{$propiedad}#{$sufijo}: #{$n}px !important; }
+    }
+  }
+}
+
 @media print {
   body[data-pdfjsprinting] #printContainer .printedPage {
     display: block !important;
@@ -481,6 +552,11 @@ input {
 
   #printContainer {
     position: static;
+  }
+
+  // El body fijo de la app no se reparte entre hojas: sin esto el visor imprime solo la primera.
+  body[data-pdfjsprinting] {
+    position: static !important;
   }
 }
 
@@ -666,6 +742,26 @@ body .mat-mdc-outlined-button > .mat-icon {
 
     .mdc-dialog__surface {
       width: 880px;
+      max-width: 94vw;
+      max-height: 90vh;
+    }
+  }
+}
+
+// Dialogo de clientes de un precio reservado (SPEC-PRECIO-RESERVADO-CLIENTE).
+.precio-cliente-panel {
+  .mat-mdc-dialog-container {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+
+    .mat-mdc-dialog-surface {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .mdc-dialog__surface {
+      width: 560px;
       max-width: 94vw;
       max-height: 90vh;
     }

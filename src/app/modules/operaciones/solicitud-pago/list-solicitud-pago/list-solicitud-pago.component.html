@@ -9,7 +9,7 @@
   (customFunction)="onGenerarReporte()"
   [disableCustom]="sinFilasParaReporte"
 >
-  <div filtros fxLayout="column" style="width: 100%; height: 100%">
+  <div filtros fxLayout="column" class="ancho-100 alto-100">
     <div fxLayout="row wrap" fxLayoutGap="10px">
       <mat-form-field fxFlex="10">
         <mat-label>Número</mat-label>
@@ -30,7 +30,7 @@
           *ngIf="!selectedProveedor"
           matSuffix
           (click)="onSearchProveedor()"
-          style="cursor: pointer"
+          class="puntero"
         >
           search
         </mat-icon>
@@ -42,7 +42,7 @@
           aria-label="Clear"
           (click)="onClearProveedor(); $event.stopPropagation()"
         >
-          <mat-icon style="cursor: pointer">clear</mat-icon>
+          <mat-icon class="puntero">clear</mat-icon>
         </button>
       </mat-form-field>
 
@@ -66,7 +66,7 @@
 
       <mat-form-field fxFlex="25">
         <mat-label>Rango de fecha</mat-label>
-        <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" style="width: 100%">
+        <mat-date-range-input [formGroup]="fechaFormGroup" [rangePicker]="picker" class="ancho-100">
           <input matStartDate formControlName="inicio" placeholder="Desde" [max]="today" />
           <input matEndDate formControlName="fin" placeholder="Hasta" [max]="today" />
         </mat-date-range-input>
@@ -78,58 +78,57 @@
 
   <div
     table
-    style="height: 100%;"
+    class="alto-100"
     fxLayout="column"
     fxLayoutAlign="space-between start"
   >
     <table
       mat-table
-      [dataSource]="dataSource"
+      [dataSource]="pag.items$"
       multiTemplateDataRows
-      class="mat-elevation-z8"
-      style="width: 100%"
+      class="mat-elevation-z8 ancho-100"
     >
       <ng-container matColumnDef="numeroSolicitud">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 15%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-15">
           Número
         </th>
-        <td mat-cell *matCellDef="let row" style="text-align: center; width: 15%">
+        <td mat-cell *matCellDef="let row" class="texto-centro ancho-15">
           {{ row.numeroSolicitud }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="proveedor">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 25%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-25">
           Proveedor
         </th>
-        <td mat-cell *matCellDef="let row" style="text-align: center; width: 25%">
+        <td mat-cell *matCellDef="let row" class="texto-centro ancho-25">
           {{ row.proveedor?.persona?.nombre | uppercase }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="fechaSolicitud">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 15%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-15">
           Fecha
         </th>
-        <td mat-cell *matCellDef="let row" style="text-align: center; width: 15%">
+        <td mat-cell *matCellDef="let row" class="texto-centro ancho-15">
           {{ row.fechaSolicitudFormattedComputed }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="montoTotal">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 15%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-15">
           Monto
         </th>
-        <td mat-cell *matCellDef="let row" style="text-align: center; width: 15%">
+        <td mat-cell *matCellDef="let row" class="texto-centro ancho-15">
           {{ row.moneda?.simbolo }} {{ row.montoTotal | number:'1.0-0' }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef style="text-align: center; width: 15%">
+        <th mat-header-cell *matHeaderCellDef class="texto-centro ancho-15">
           Estado
         </th>
-        <td mat-cell *matCellDef="let row" style="text-align: center; width: 15%">
+        <td mat-cell *matCellDef="let row" class="texto-centro ancho-15">
           <!-- En una devuelta, el motivo de tesorería está en las observaciones. -->
           <span class="estado-chip" [ngClass]="'estado-' + row.estado"
             [matTooltip]="row.estado === 'DEVUELTO' ? row.observaciones : ''">{{ row.estadoDisplayNameComputed }}</span>
@@ -137,10 +136,10 @@
       </ng-container>
 
       <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef style="width: 10%; text-align: center">
+        <th mat-header-cell *matHeaderCellDef class="ancho-10 texto-centro">
           ...
         </th>
-        <td mat-cell *matCellDef="let row" style="text-align: center; width: 10%">
+        <td mat-cell *matCellDef="let row" class="texto-centro ancho-10">
           <button
             mat-icon-button
             [matMenuTriggerFor]="menu"
@@ -242,13 +241,6 @@
       ></tr>
       <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
     </table>
-    <mat-paginator
-      itemsPerPageLabel="Items por página"
-      [pageSizeOptions]="[15, 25, 50, 100]"
-      (page)="handlePageEvent($event)"
-      [length]="length"
-      style="width: 100%"
-      showFirstLastButtons
-    ></mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

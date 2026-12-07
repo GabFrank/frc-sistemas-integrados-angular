@@ -8,7 +8,7 @@
       fxLayout="row"
       fxLayoutAlign="start center"
       fxLayoutGap="16px"
-      style="width: 100%"
+      class="ancho-100"
     >
       <mat-form-field fxFlex="30">
         <mat-label>Rango de fechas</mat-label>
@@ -44,22 +44,21 @@
 
   <div
     table
-    style="height: 100%;"
+    class="alto-100"
     fxLayout="column"
     fxLayoutAlign="space-between start"
   >
-    <div *ngIf="isLoading" class="cargando-lista">
+    <div *ngIf="pag.cargando$ | async" class="cargando-lista">
       <mat-spinner diameter="40"></mat-spinner>
       <p>Cargando entregadores...</p>
     </div>
 
     <table
       mat-table
-      [dataSource]="dataSource"
+      [dataSource]="pag.items$"
       multiTemplateDataRows
-      [hidden]="isLoading"
-      class="mat-elevation-z8"
-      style="width: 100%"
+      [hidden]="pag.cargando$ | async"
+      class="mat-elevation-z8 ancho-100"
     >
       <ng-container matColumnDef="id">
         <th mat-header-cell *matHeaderCellDef>ID</th>
@@ -159,10 +158,9 @@
       <tr
         mat-row
         *matRowDef="let element; columns: displayedColumns;"
-        class="element-row"
+        class="element-row puntero"
         [class.expanded-row]="expandedElement === element"
         (click)="onExpandRow(element)"
-        style="cursor: pointer"
       ></tr>
       <tr
         mat-row
@@ -172,9 +170,8 @@
 
       <tr class="mat-row" *matNoDataRow>
         <td
-          class="mat-cell no-data"
+          class="mat-cell no-data texto-centro relleno-20"
           [attr.colspan]="displayedColumns.length"
-          style="text-align: center; padding: 20px;"
         >
           <mat-icon>local_shipping</mat-icon>
           <span>No se encontraron entregas</span>
@@ -182,15 +179,6 @@
       </tr>
     </table>
 
-    <mat-paginator
-      [length]="totalElementos"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="pageSizeOptions"
-      (page)="onCambiarPagina($event)"
-      showFirstLastButtons
-      style="width: 100%"
-    >
-    </mat-paginator>
+    <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
   </div>
 </app-generic-list>

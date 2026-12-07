@@ -233,6 +233,15 @@
           [color]="selectedTipoConfirmacion == 4 ? 'accent' : 'primary'"
         ></app-boton>
       </div>
+      <div fxFlex *ngIf="permitirDescuento">
+        <app-boton
+          style="height: 50px"
+          nombre="Descuento (F9)"
+          [disableExpression]="selectedCliente == null"
+          (clickEvent)="onPedirDescuento()"
+          color="primary"
+        ></app-boton>
+      </div>
     </div>
   </div>
   <div

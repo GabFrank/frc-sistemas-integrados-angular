@@ -102,3 +102,13 @@ th {
 textarea {
   text-transform: capitalize;
 }
+/* Precio reservado para clientes (SPEC-PRECIO-RESERVADO-CLIENTE). Naranja = color de estado, igual en los dos modos. */
+.precio-reservado {
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #f57c00;
+  border: 1px solid #f57c00;
+  white-space: nowrap;
+}

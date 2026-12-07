@@ -16,7 +16,6 @@ import { ListGastosComponent } from "../../../modules/financiero/gastos/pages/li
 import { ListMaletinComponent } from '../../../modules/financiero/maletin/list-maletin/list-maletin.component';
 import { ListCajaComponent } from "../../../modules/financiero/pdv/caja/list-caja/list-caja.component";
 import { DeliveryDashboardComponent } from '../../../modules/operaciones/delivery/delivery-dashboard/delivery-dashboard.component';
-import { EntradaSalidaComponent } from "../../../modules/operaciones/entrada-salida/entrada-salida.component";
 import { ListMovimientoStockComponent } from "../../../modules/operaciones/movimiento-stock/list-movimiento-stock/list-movimiento-stock.component";
 import { LucroPorProductoComponent } from '../../../modules/operaciones/venta/reportes/lucro-por-producto/lucro-por-producto.component';
 import { LucroPorFuncionarioComponent } from '../../../modules/operaciones/venta/reportes/lucro-por-funcionario/lucro-por-funcionario.component';
@@ -276,19 +275,6 @@ export class SideComponent implements OnInit {
         if (this.mainService.usuarioActual?.roles.includes(ROLES.VER_INVENTARIO)) {
           this.tabService.addTab(
             new Tab(InventarioDashboardComponent, "Inventario", null, null)
-          );
-        } else {
-          this.notificacionService.openWarn('No tenés acceso a esta opción. ')
-        }
-        break;
-      case "list-entrada-salida":
-        if (
-          this.mainService.usuarioActual?.roles.includes(
-            "ANALISIS-PRODUCTOS"
-          )
-        ) {
-          this.tabService.addTab(
-            new Tab(EntradaSalidaComponent, "Entrada/Salida", null, null)
           );
         } else {
           this.notificacionService.openWarn('No tenés acceso a esta opción. ')

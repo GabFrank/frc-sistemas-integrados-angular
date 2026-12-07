@@ -246,7 +246,7 @@
   align-items: center;
 }
 
-::ng-deep .section-card .mat-mdc-card-content {
+:host ::ng-deep .section-card .mat-mdc-card-content {
   flex: 1;
   display: flex;
   flex-direction: column;

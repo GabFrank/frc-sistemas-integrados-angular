@@ -29,7 +29,7 @@ import { DescuentoDialogData, DescuentoDialogComponent } from '../../pago-touch/
 import { VentaService } from '../../../../../operaciones/venta/venta.service';
 import { Venta } from '../../../../../operaciones/venta/venta.model';
 import { esRechazoDelServidor } from '../../../../../../commons/core/utils/graphqlErrorUtils';
-import { cotizacionEmpresa, factorABase, redondearEnMoneda, saldoCerrado } from '../../moneda-pdv.util';
+import { cotizacionEmpresa, factorABase, redondearEnMoneda, saldoCerrado, saldoTrasLinea } from '../../moneda-pdv.util';
 import { aplicarMonedaALaVenta } from '../../moneda-pdv-guardado';
 
 export interface EditDeliveryDialogData {
@@ -439,9 +439,15 @@ export class EditDeliveryDialogComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Lo que falta cobrar. Con otra moneda del PDV, redondeado a sus decimales (si no, el ruido del flotante nunca cierra en 0). */
-  private saldoActual(): number {
-    const saldo = (this.selectedDelivery.venta.valorTotal + this.envio()) - this.valorParcialPagado;
+  /**
+   * Lo que falta cobrar. Con otra moneda del PDV, redondeado a sus decimales (si no, el ruido del flotante nunca cierra
+   * en 0). El resto por debajo del redondeo de la moneda de alguna línea del cobro (más `linea`, la que se está
+   * agregando) se da por cobrado: R$ 78,26 por 90.000 Gs. dejaba 1 Gs. (#843).
+   */
+  private saldoActual(linea?: CobroDetalle): number {
+    let saldo = (this.selectedDelivery.venta.valorTotal + this.envio()) - this.valorParcialPagado;
+    const lineas = linea != null ? [...(this.cobroItemList ?? []), linea] : (this.cobroItemList ?? []);
+    if (lineas.some((l) => saldoTrasLinea(saldo, l.moneda, this.esOtraMoneda ? this.factorDeLinea(l) : l.cambio) === 0)) saldo = 0;
     return this.esOtraMoneda ? redondearEnMoneda(saldo, this.monedaPdv) : saldo;
   }
 
@@ -739,6 +745,12 @@ export class EditDeliveryDialogComponent implements OnInit, OnDestroy {
     if (this.esCero(saldo)) {
       return this.telefonoInput.nativeElement.select()
     }
+    // Vacío (la X) o 0 (Backspace): la línea sin monto se grababa con valor NULL y trababa el balance de la caja (#815)
+    if (esLineaNueva && !this.isDescuento && this.vueltoControl.enabled && !valor) {
+      this.notificacionSnackbar.openWarn('Ingresá el valor del cobro.', 3);
+      this.vueltoInput?.nativeElement.select();
+      return;
+    }
     if (this.isDescuento) {
       valor = this.saldoActual();
       this.selectedMoneda = this.monedaDelDescuento();
@@ -784,9 +796,9 @@ export class EditDeliveryDialogComponent implements OnInit, OnDestroy {
       }
       this.valorParcialPagado += item.valor * (factor ?? cambio);
       this.vueltoControl
-        .setValue(this.saldoActual() / (factor ?? cambio));
+        .setValue(this.saldoActual(item) / (factor ?? cambio));
       this.saldoControl.setValue(
-        this.saldoActual()
+        this.saldoActual(item)
       );
       if (this.selectedDelivery?.id != null && item?.id == null) {
         item.cobro = this.selectedDelivery?.venta?.cobro
@@ -907,6 +919,7 @@ export class EditDeliveryDialogComponent implements OnInit, OnDestroy {
       this.ventaService.onDeleteCobroDetalle(item.id, item.sucursalId, false).subscribe(res => {
         if (res) {
           this.valorParcialPagado -= item.valor * (this.esOtraMoneda ? this.factorDeLinea(item) : item.cambio);
+          this.cobroItemList.splice(i, 1);
 
           this.saldoControl.setValue(
             this.saldoActual()
@@ -914,7 +927,6 @@ export class EditDeliveryDialogComponent implements OnInit, OnDestroy {
           this.vueltoControl.setValue(
             this.saldoActual() / cambioVuelto
           );
-          this.cobroItemList.splice(i, 1);
           this.formaPagoInput.nativeElement.select()
           if (this.esCero(this.vueltoControl.value)) {
             this.telefonoInput.nativeElement.focus()
@@ -931,6 +943,7 @@ export class EditDeliveryDialogComponent implements OnInit, OnDestroy {
       })
     } else {
       this.valorParcialPagado -= item.valor * (this.esOtraMoneda ? this.factorDeLinea(item) : item.cambio);
+      this.cobroItemList.splice(i, 1);
 
       this.saldoControl.setValue(
         this.saldoActual()
@@ -938,7 +951,6 @@ export class EditDeliveryDialogComponent implements OnInit, OnDestroy {
       this.vueltoControl.setValue(
         this.saldoActual() / cambioVuelto
       );
-      this.cobroItemList.splice(i, 1);
       this.formaPagoInput.nativeElement.select()
       if (this.esCero(this.vueltoControl.value)) {
         this.telefonoInput.nativeElement.focus()

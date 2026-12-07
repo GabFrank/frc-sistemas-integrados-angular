@@ -24,7 +24,7 @@
         <mat-form-field appearance="outline">
           <mat-label>Inmueble</mat-label>
           <input matInput readonly [value]="inmuebleDisplay" (click)="onBuscarInmueble()" placeholder="Buscar inmueble">
-          <mat-icon matSuffix (click)="onBuscarInmueble()" style="cursor:pointer">search</mat-icon>
+          <mat-icon matSuffix (click)="onBuscarInmueble()" class="puntero">search</mat-icon>
         </mat-form-field>
       </ng-container>
 
@@ -32,7 +32,7 @@
         <mat-form-field appearance="outline">
           <mat-label>Arrendador (persona/empresa)</mat-label>
           <input matInput readonly [value]="arrendadorDisplay" (click)="onBuscarArrendador()">
-          <mat-icon matSuffix (click)="onBuscarArrendador()" style="cursor:pointer">search</mat-icon>
+          <mat-icon matSuffix (click)="onBuscarArrendador()" class="puntero">search</mat-icon>
         </mat-form-field>
         <div fxLayout="row" fxLayoutGap="15px">
           <mat-form-field appearance="outline" fxFlex>
@@ -65,7 +65,7 @@
         <mat-form-field appearance="outline" fxFlex="70">
           <mat-label>Bien</mat-label>
           <input matInput readonly [value]="bienDisplay" (click)="onBuscarBien()">
-          <mat-icon matSuffix (click)="onBuscarBien()" style="cursor:pointer">search</mat-icon>
+          <mat-icon matSuffix (click)="onBuscarBien()" class="puntero">search</mat-icon>
         </mat-form-field>
       </div>
       <mat-form-field appearance="outline">

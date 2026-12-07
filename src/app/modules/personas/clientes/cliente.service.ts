@@ -12,6 +12,7 @@ import { ClientesSearchByPersonaGQL } from './graphql/clienteSearchByPersona';
 import { ClientesSearchByPersonaIdGQL } from './graphql/clienteSearchByPersonaId';
 import { ClientesSearchConFiltrosGQL } from './graphql/clienteWithFilters';
 import { SaveClienteGQL } from './graphql/saveCliente';
+import { SaveClienteDescuentoTopeGQL } from './graphql/saveClienteDescuentoTope';
 import { PageInfo } from '../../../app.component';
 import { ConsultaRucGQL } from './graphql/consultaRuc';
 import { RucResponse } from '../../../shared/services/ruc.service';
@@ -35,6 +36,7 @@ export class ClienteService {
     private getClientePorPersonaIdFromServer: ClientePersonaIdFromServerGQL,
     private searchWithFilters: ClientesSearchConFiltrosGQL,
     private saveCliente: SaveClienteGQL,
+    private saveClienteDescuentoTope: SaveClienteDescuentoTopeGQL,
     private consultaRuc: ConsultaRucGQL
   ) {
   }
@@ -49,6 +51,11 @@ export class ClienteService {
       }
     }
     return this.genericService.onSave(this.saveCliente, input, null, null, servidor, errorConf, undefined, opciones);
+  }
+
+  /** Tope de descuento propio del cliente (en %); `null` lo quita y el cliente vuelve al tope general. Pide TESORERIA GESTIONAR. */
+  onSaveClienteDescuentoTope(clienteId: number, porcentaje: number | null, servidor: boolean = true, opciones?: { avisarExito?: boolean }): Observable<Cliente> {
+    return this.genericService.onSaveCustom(this.saveClienteDescuentoTope, { clienteId, porcentaje }, servidor, opciones);
   }
 
   onGetClientePorPersonaDocumento(texto: string, servidor: boolean = true): Observable<Cliente> {

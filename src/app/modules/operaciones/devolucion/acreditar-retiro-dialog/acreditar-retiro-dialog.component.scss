@@ -47,7 +47,7 @@
   th,
   td {
     padding: 6px 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.08);
     text-align: center;
     font-size: 13px;
   }
@@ -74,7 +74,7 @@
 .acred-input {
   width: 100%;
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(var(--frc-tinta), 0.18);
   border-radius: 4px;
   color: inherit;
   padding: 4px 6px;
@@ -83,7 +83,7 @@
 
   &:focus {
     outline: none;
-    border-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(var(--frc-tinta), 0.45);
   }
 }
 

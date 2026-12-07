@@ -6,7 +6,7 @@
 
 <mat-divider style="opacity: 0.1;"></mat-divider>
 
-<mat-dialog-content style="min-width: 500px; padding-top: 20px;">
+<mat-dialog-content class="relleno-arr-20" style="min-width: 500px">
     <div fxLayout="column" fxLayoutGap="20px">
         <form [formGroup]="form" fxLayout="column" fxLayoutGap="15px">
             <mat-form-field appearance="outline" fxFlex>
@@ -19,7 +19,7 @@
 </mat-dialog-content>
 
 <mat-dialog-actions fxLayout="row" fxLayoutAlign="end center" style="padding: 15px 24px;">
-    <button mat-button (click)="onCancelar()" style="margin-right: 10px;">CANCELAR</button>
+    <button mat-button (click)="onCancelar()" class="margen-der-10">CANCELAR</button>
     <button mat-raised-button color="accent" [disabled]="form.invalid" (click)="onGuardar()">
         <mat-icon>save</mat-icon> GUARDAR Y SELECCIONAR
     </button>

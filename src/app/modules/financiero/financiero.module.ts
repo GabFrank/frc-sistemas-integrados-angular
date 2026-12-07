@@ -9,7 +9,6 @@ import { CambioComponent } from "./cambio/cambio.component";
 import { CuentaBancariaComponent } from "./cuenta-bancaria/cuenta-bancaria.component";
 import { FinancieroDashboardComponent } from "./financiero-dashboard/financiero-dashboard.component";
 import { FormaPagoComponent } from "./forma-pago/forma-pago.component";
-import { MaletinComponent } from "./maletin/maletin.component";
 import { MonedaComponent } from "./moneda/moneda.component";
 import { AddMonedaDialogComponent } from "./moneda/add-moneda-dialog/add-moneda-dialog.component";
 import { ConfiguracionMonedaModuloComponent } from "./moneda/configuracion-moneda-modulo/configuracion-moneda-modulo.component";
@@ -24,7 +23,6 @@ import { NgxQRCodeModule } from "@techiediaries/ngx-qrcode";
 import { ListMaletinComponent } from './maletin/list-maletin/list-maletin.component';
 import { AdicionarMaletinDialogComponent } from './maletin/adicionar-maletin-dialog/adicionar-maletin-dialog.component';
 import { AdicionarCajaDialogComponent } from './pdv/caja/adicionar-caja-dialog/adicionar-caja-dialog.component';
-import { SinMaletinDialogComponent } from './pdv/sin-maletin-dialog/sin-maletin-dialog.component';
 import { AdicionarConteoDialogComponent } from './conteo/adicionar-conteo-dialog/adicionar-conteo-dialog.component';
 import { HistorialConteoDialogComponent } from './conteo/historial-conteo-dialog/historial-conteo-dialog.component';
 import { AdicionarRetiroDialogComponent } from './retiro/adicionar-retiro-dialog/adicionar-retiro-dialog.component';
@@ -40,7 +38,6 @@ import { ImprimirEnSucursalDialogComponent } from './factura-legal/imprimir-en-s
 import { EnviarFacturaCorreoDialogComponent } from './factura-legal/enviar-factura-correo-dialog/enviar-factura-correo-dialog.component';
 import { AddVentaCreditoDialogComponent } from './venta-credito/add-venta-credito-dialog/add-venta-credito-dialog.component';
 import { ListVentaCreditoComponent } from './venta-credito/list-venta-credito/list-venta-credito.component';
-import { FinancieroConfiguracionDialogComponent } from './financiero-configuracion-dialog/financiero-configuracion-dialog.component';
 import { AddCajaCategoriaObsDialogComponent } from "./pdv/caja-categoria-observacion/add-caja-categoria-obs-dialog/add-caja-categoria-obs-dialog.component";
 import { AddCajaSubCategoriaObsDialogComponent } from "./pdv/caja-subcategoria-observacion/add-caja-subcategoria-obs-dialog/add-caja-subcategoria-obs-dialog.component";
 import { AddCajaMotivoObsDialogComponent } from './pdv/caja-motivo-observacion/add-caja-motivo-obs-dialog/add-caja-motivo-obs-dialog.component';
@@ -70,8 +67,6 @@ import { ScanTerminalPosDialogComponent } from "./terminal-pos/scan-terminal-pos
 import { ListVentaTarjetaComponent } from "./venta-tarjeta/list-venta-tarjeta/list-venta-tarjeta.component";
 import { VentasTarjetaCajaDialogComponent } from "./venta-tarjeta/ventas-tarjeta-caja-dialog/ventas-tarjeta-caja-dialog.component";
 import { RegistrarVentaTarjetaDialogComponent } from "./venta-tarjeta/qr-pos/registrar-venta-tarjeta-dialog/registrar-venta-tarjeta-dialog.component";
-import { FormatoQrPosComponent } from "./venta-tarjeta/qr-pos/formato-qr-pos/formato-qr-pos.component";
-import { EditFormatoQrPosComponent } from "./venta-tarjeta/qr-pos/formato-qr-pos/edit-formato-qr-pos/edit-formato-qr-pos.component";
 import { FormatoTerminalPosComponent } from "./venta-tarjeta/qr-pos/formato-terminal-pos/formato-terminal-pos.component";
 import { EditFormatoTerminalPosComponent } from "./venta-tarjeta/qr-pos/formato-terminal-pos/edit-formato-terminal-pos/edit-formato-terminal-pos.component";
 import { CargaManualCuponDialogComponent } from "./venta-tarjeta/qr-pos/carga-manual-cupon-dialog/carga-manual-cupon-dialog.component";
@@ -94,6 +89,7 @@ import { DetalleCasoDialogComponent } from './retiro/verificacion/detalle-caso-d
 import { ConfigurarCajaVirtualDialogComponent } from './caja-virtual/configurar-caja-virtual-dialog/configurar-caja-virtual-dialog.component';
 import { RegistrarIngresoDialogComponent } from './caja-virtual/registrar-ingreso-dialog/registrar-ingreso-dialog.component';
 import { IngresarRetiroCajaMayorDialogComponent } from './caja-virtual/ingresar-retiro-caja-mayor-dialog/ingresar-retiro-caja-mayor-dialog.component';
+import { IngresarCajaSinRetiroDialogComponent } from './caja-virtual/ingresar-caja-sin-retiro-dialog/ingresar-caja-sin-retiro-dialog.component';
 import { VueltoEgresoDialogComponent } from './caja-virtual/vuelto-egreso-dialog/vuelto-egreso-dialog.component';
 import { MaletinTesoreriaDialogComponent } from './maletin/maletin-tesoreria-dialog/maletin-tesoreria-dialog.component';
 import { PagarComprasDialogComponent } from './caja-virtual/pagar-compras-dialog/pagar-compras-dialog.component';
@@ -105,13 +101,17 @@ import { ListEntradasVariasDialogComponent } from './entrada-varia/list-entradas
 import { AddOperacionFinancieraDialogComponent } from './operacion-financiera/add-operacion-financiera-dialog/add-operacion-financiera-dialog.component';
 import { OperacionFinancieraDetalleDialogComponent } from './operacion-financiera/operacion-financiera-detalle-dialog/operacion-financiera-detalle-dialog.component';
 import { DetallePagoDialogComponent } from './caja-virtual/detalle-pago-dialog/detalle-pago-dialog.component';
+import { DetalleRetiroDialogComponent } from './caja-virtual/detalle-retiro-dialog/detalle-retiro-dialog.component';
+import { DetalleMovimientoDialogComponent } from './caja-virtual/detalle-movimiento-dialog/detalle-movimiento-dialog.component';
 import { GestionarAccesosCajaDialogComponent } from './caja-virtual/gestionar-accesos-caja-dialog/gestionar-accesos-caja-dialog.component';
 import { SucursalesDeCajaDialogComponent } from './caja-virtual/sucursales-de-caja-dialog/sucursales-de-caja-dialog.component';
 import { AjustarSaldoCuentaDialogComponent } from './cuenta-bancaria/ajustar-saldo-cuenta-dialog/ajustar-saldo-cuenta-dialog.component';
 import { ChequesDashboardComponent } from './cheque/cheques-dashboard/cheques-dashboard.component';
+import { AnularChequeDialogComponent } from './cheque/anular-cheque-dialog/anular-cheque-dialog.component';
 import { EmitirChequeDialogComponent } from './cheque/emitir-cheque-dialog/emitir-cheque-dialog.component';
 import { EditChequeraDialogComponent } from './chequera/edit-chequera-dialog/edit-chequera-dialog.component';
 import { GestionarChequerasDialogComponent } from './chequera/gestionar-chequeras-dialog/gestionar-chequeras-dialog.component';
+import { NumerosInutilizadosDialogComponent } from './chequera/numeros-inutilizados-dialog/numeros-inutilizados-dialog.component';
 import { ListOperacionFinancieraComponent } from './operacion-financiera/list-operacion-financiera/list-operacion-financiera.component';
 import { ListMovimientosBancariosDialogComponent } from './operacion-financiera/list-movimientos-bancarios-dialog/list-movimientos-bancarios-dialog.component';
 import { AddBancoDialogComponent } from './banco/add-banco-dialog/add-banco-dialog.component';
@@ -129,7 +129,6 @@ import { LectorTecladoDirective } from '../../shared/lector-teclado/lector-tecla
     CuentaBancariaComponent,
     FinancieroDashboardComponent,
     FormaPagoComponent,
-    MaletinComponent,
     MonedaComponent,
     AddMonedaDialogComponent,
     ConfiguracionMonedaModuloComponent,
@@ -138,7 +137,6 @@ import { LectorTecladoDirective } from '../../shared/lector-teclado/lector-tecla
     ListMaletinComponent,
     AdicionarMaletinDialogComponent,
     AdicionarCajaDialogComponent,
-    SinMaletinDialogComponent,
     AdicionarConteoDialogComponent,
     HistorialConteoDialogComponent,
     AdicionarRetiroDialogComponent,
@@ -154,7 +152,6 @@ import { LectorTecladoDirective } from '../../shared/lector-teclado/lector-tecla
     EnviarFacturaCorreoDialogComponent,
     AddVentaCreditoDialogComponent,
     ListVentaCreditoComponent,
-    FinancieroConfiguracionDialogComponent,
     AddCajaCategoriaObsDialogComponent,
     AddCajaSubCategoriaObsDialogComponent,
     AddCajaMotivoObsDialogComponent,
@@ -176,8 +173,6 @@ import { LectorTecladoDirective } from '../../shared/lector-teclado/lector-tecla
     ListVentaTarjetaComponent,
     VentasTarjetaCajaDialogComponent,
     RegistrarVentaTarjetaDialogComponent,
-    FormatoQrPosComponent,
-    EditFormatoQrPosComponent,
     FormatoTerminalPosComponent,
     EditFormatoTerminalPosComponent,
     CargaManualCuponDialogComponent,
@@ -204,6 +199,7 @@ import { LectorTecladoDirective } from '../../shared/lector-teclado/lector-tecla
     ConfigurarCajaVirtualDialogComponent,
     RegistrarIngresoDialogComponent,
     IngresarRetiroCajaMayorDialogComponent,
+    IngresarCajaSinRetiroDialogComponent,
     VueltoEgresoDialogComponent,
     MaletinTesoreriaDialogComponent,
     PagarComprasDialogComponent,
@@ -215,13 +211,17 @@ import { LectorTecladoDirective } from '../../shared/lector-teclado/lector-tecla
     AddOperacionFinancieraDialogComponent,
     OperacionFinancieraDetalleDialogComponent,
     DetallePagoDialogComponent,
+    DetalleRetiroDialogComponent,
+    DetalleMovimientoDialogComponent,
     GestionarAccesosCajaDialogComponent,
     SucursalesDeCajaDialogComponent,
     AjustarSaldoCuentaDialogComponent,
     ChequesDashboardComponent,
+    AnularChequeDialogComponent,
     EmitirChequeDialogComponent,
     EditChequeraDialogComponent,
     GestionarChequerasDialogComponent,
+    NumerosInutilizadosDialogComponent,
     ListOperacionFinancieraComponent,
     ListMovimientosBancariosDialogComponent,
     AddBancoDialogComponent,

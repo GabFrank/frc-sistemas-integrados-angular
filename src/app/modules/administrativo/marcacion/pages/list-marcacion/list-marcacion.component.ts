@@ -2,7 +2,8 @@ import {
   Component,
   OnInit,
   ChangeDetectionStrategy,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  ViewChild
 } from '@angular/core';
 import {
   trigger,
@@ -12,22 +13,23 @@ import {
   animate,
 } from '@angular/animations';
 import { FormControl, FormGroup } from '@angular/forms';
-import { PageEvent } from '@angular/material/paginator';
-import { Subscription, timer } from 'rxjs';
-import { MatTableDataSource } from '@angular/material/table';
+import { Observable, timer } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
+import { DateAdapter } from '@angular/material/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
 import { MainService } from '../../../../../main.service';
+import { PaginacionLista, PaginaCentral } from '../../../../../shared/components/paginacion/paginacion-lista';
 import { dateToString } from '../../../../../commons/core/utils/dateUtils';
 import { MarcacionService } from '../../service/marcacion.service';
 import { Jornada, JornadaResumen } from '../../models/jornada.model';
-import { Usuario } from '../../../../personas/usuarios/usuario.model';
-import { UsuarioSearchGQL } from '../../../../personas/usuarios/graphql/usuarioSearch';
-import { SearchListDialogComponent, SearchListtDialogData } from '../../../../../shared/components/search-list-dialog/search-list-dialog.component';
+import { Funcionario } from '../../../../personas/funcionarios/funcionario.model';
 import { UsuarioService } from '../../../../personas/usuarios/usuario.service';
+import { LECTURA_ESTRICTA } from '../../../../../generics/generic-crud.constantes';
 import { NotificacionSnackbarService } from '../../../../../notificacion-snackbar.service';
-import { PersonaService } from '../../../../personas/persona/persona.service';
+import { BuscadorFieldComponent } from '../../../../../shared/components/buscador-field/buscador-field.component';
+import { FechaPyDateAdapter } from '../../../../../shared/utils/fecha-py-date-adapter';
 import { AsignarHorarioDialogComponent } from '../../../horarios/components/asignar-horario-dialog/asignar-horario-dialog.component';
 import { SucursalService } from '../../../../empresarial/sucursal/sucursal.service';
 import { Sucursal } from '../../../../empresarial/sucursal/sucursal.model';
@@ -37,7 +39,6 @@ import { TabService, TabData } from '../../../../../layouts/tab/tab.service';
 import { Tab } from '../../../../../layouts/tab/tab.model';
 import { ObservacionJornadaDialogComponent } from '../../components/observacion-jornada-dialog.component';
 import { EstadoJornada } from '../../enums/estado-jornada.enum';
-import { terminarSiFalla } from '../../../../../commons/core/utils/rxjsUtils';
 import { UbicacionMarcacionComponent } from '../ubicacion-marcacion/ubicacion-marcacion.component';
 import { avisoTrasMutacion, erroresDeRechazo, RECARGA_TRAS_CORTE_MS } from '../../../../../commons/core/utils/graphqlErrorUtils';
 
@@ -62,12 +63,14 @@ export interface JornadaFila extends Jornada {
   trabajadoTexto: string;
 }
 
-@UntilDestroy()
+@UntilDestroy({ checkProperties: true })
 @Component({
   selector: 'list-marcacion',
   templateUrl: './list-marcacion.component.html',
   styleUrls: ['./list-marcacion.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Las fechas escritas a mano se leen dia/mes, como se muestran: el adapter nativo leia 3/10 como 10 de marzo (#802).
+  providers: [{ provide: DateAdapter, useClass: FechaPyDateAdapter }],
   animations: [
     trigger('detailExpand', [
       state('collapsed', style({ height: '0px', minHeight: '0' })),
@@ -82,14 +85,20 @@ export interface JornadaFila extends Jornada {
 export class ListMarcacionComponent implements OnInit {
   estadoJornada = EstadoJornada;
 
-  dataSource = new MatTableDataSource<JornadaFila>([]);
-  totalElementos = 0;
-  private consulta: Subscription;
-  pageIndex = 0;
-  pageSize = 15;
+  pag = new PaginacionLista<JornadaFila>({
+    cargar: (page, size) => this.pedirPagina(page, size),
+    pageSize: 15,
+  });
 
-  usuarioIdControl = new FormControl();
-  usuarioNombreControl = new FormControl();
+  /** El funcionario elegido en el buscador (objeto), o `null`. Solo activos: los egresados no se buscan acá. */
+  usuarioControl = new FormControl<Funcionario>(null);
+  opcionesFuncionario = { soloActivos: true };
+  /**
+   * Usuario de la persona del funcionario: las marcaciones cuelgan de él. No es `funcionario.usuario`, que es
+   * quien cargó al funcionario (en la base apunta a otra persona).
+   */
+  usuarioId: number = null;
+  @ViewChild(BuscadorFieldComponent) buscadorUsuario: BuscadorFieldComponent;
   fechaInicioControl = new FormControl();
   fechaFinControl = new FormControl();
   turnoControl = new FormControl('TODOS');
@@ -104,7 +113,6 @@ export class ListMarcacionComponent implements OnInit {
   listaSucursales: Sucursal[] = [];
   fechaFormGroup: FormGroup;
 
-  usuarioSeleccionado: Usuario = null;
   hoy = new Date();
   mesResumen: string;
   diasTrabajados: number;
@@ -135,57 +143,63 @@ export class ListMarcacionComponent implements OnInit {
     public mainService: MainService,
     private marcacionService: MarcacionService,
     private matDialog: MatDialog,
-    private personaService: PersonaService,
-    private usuarioService: UsuarioService,
-    private searchUsuario: UsuarioSearchGQL,
     private notificacionService: NotificacionSnackbarService,
     private cdr: ChangeDetectorRef,
     private horarioService: HorarioService,
     private tabService: TabService,
-    private sucursalService: SucursalService
+    private sucursalService: SucursalService,
+    private usuarioService: UsuarioService
   ) { }
-
-  buscarUsuario(): void {
-    const valor = this.usuarioIdControl.value;
-    if (valor) {
-      if (!isNaN(valor)) {
-        this.usuarioService.onGetUsuarioPorPersonaId(valor)
-          .pipe(untilDestroyed(this))
-          .subscribe(res => {
-            if (res) {
-              this.seleccionarUsuario(res);
-            } else {
-              this.mensajeErrorPersona(valor);
-            }
-          });
-      } else {
-        this.abrirBuscadorUsuario();
-      }
-    } else {
-      this.abrirBuscadorUsuario();
-    }
-  }
-
-  mensajeErrorPersona(id: number): void {
-    this.personaService.onGetPersona(id)
-      // El control queda inválido igual: no se sabe quién es (#390).
-      .pipe(terminarSiFalla(() => this.usuarioIdControl.setErrors({ invalid: true })), untilDestroyed(this))
-      .subscribe(res => {
-        if (res) {
-          this.notificacionService.openWarn('La persona encontrada no tiene usuario asociado. Debe crear un usuario para esta persona.');
-        } else {
-          this.notificacionService.openWarn('No se encontró ninguna persona con ese ID');
-        }
-        this.usuarioIdControl.setErrors({ invalid: true });
-      });
-  }
 
   selectedJornada: JornadaFila;
 
-  seleccionarUsuario(usuario: Usuario): void {
-    this.usuarioSeleccionado = usuario;
-    this.usuarioNombreControl.setValue(usuario.persona?.nombre);
-    this.usuarioIdControl.setValue(usuario.id);
+  /**
+   * El buscador eligio un usuario o se quito con la X: se filtra enseguida, como turno y sucursal. Al editar el
+   * texto de uno ya elegido tambien llega `null`, pero ahi todavia no hay a quien buscar: se espera la eleccion.
+   */
+  onUsuarioElegido(funcionario: Funcionario): void {
+    if (funcionario == null && this.textoUsuarioPendiente()) return;
+    this.usuarioId = null;
+    if (funcionario == null) {
+      this.filtrar();
+      return;
+    }
+    this.usuarioService.onGetUsuarioPorPersonaId(funcionario.persona?.id, true, LECTURA_ESTRICTA)
+      .pipe(untilDestroyed(this))
+      .subscribe({
+        next: usuario => {
+          // Se eligio otro mientras se buscaba: manda la ultima eleccion.
+          if (this.usuarioControl.value !== funcionario) return;
+          if (usuario?.id == null) {
+            this.notificacionService.openWarn('El funcionario no tiene usuario: no tiene marcaciones.');
+            this.usuarioControl.setValue(null);
+            return;
+          }
+          this.usuarioId = usuario.id;
+          this.filtrar();
+        },
+        error: () => {
+          if (this.usuarioControl.value !== funcionario) return;
+          this.notificacionService.openWarn('No se pudo buscar el usuario del funcionario. Intente de nuevo.');
+          this.usuarioControl.setValue(null);
+        }
+      });
+  }
+
+  /** Hay un nombre o id escrito que todavia no se convirtio en un usuario elegido. */
+  private textoUsuarioPendiente(): boolean {
+    return this.usuarioControl.value == null && !!this.buscadorUsuario?.textoControl.value?.trim();
+  }
+
+  /**
+   * Boton Buscar. Con un nombre escrito y sin elegir, antes buscaba a todos sin avisar (#802): ahora abre el
+   * buscador con ese texto y, al elegir, filtra.
+   */
+  onBuscar(): void {
+    if (this.textoUsuarioPendiente()) {
+      this.buscadorUsuario.abrir();
+      return;
+    }
     this.filtrar();
   }
 
@@ -235,33 +249,52 @@ export class ListMarcacionComponent implements OnInit {
     this.fechaFinControl.setValue(this.hoy);
   }
 
-  handlePageEvent(e: PageEvent): void {
-    this.pageIndex = e.pageIndex;
-    this.pageSize = e.pageSize;
-    this.cargar();
-  }
-
   /** Una búsqueda nueva (botón o cambio de filtro) arranca en la primera página. */
   filtrar(): void {
-    this.pageIndex = 0;
-    this.cargar();
+    if (!this.rangoDeFechasValido()) return;
+    this.pag.filtrar();
   }
 
-  /** Pide al central la página actual: él filtra, pagina y suma el resumen. */
-  private cargar(): void {
+  /**
+   * Fecha mal escrita, posterior a hoy o un fin antes del inicio: antes salia la lista vacia sin aviso (#802).
+   * El error de lectura se mira antes de completar: una fecha mal escrita deja el control en null, y completar
+   * la reemplazaria por hoy sin decir nada.
+   */
+  private rangoDeFechasValido(): boolean {
+    const malEscrita = this.fechaInicioControl.hasError('matDatepickerParse') || this.fechaFinControl.hasError('matDatepickerParse');
+    if (!malEscrita) this.completarFechas();
+    if (malEscrita || this.fechaFormGroup.invalid) {
+      this.notificacionService.openWarn('Revisá el rango de fechas: una fecha no es válida o el fin es anterior al inicio.');
+      return false;
+    }
+    return true;
+  }
+
+  /** Sin fin, hasta hoy; sin inicio, una semana antes del fin. */
+  private completarFechas(): void {
     if (this.fechaFinControl.value == null) {
       this.fechaFinControl.setValue(this.hoy);
     }
-
     if (this.fechaInicioControl.value == null) {
-      const unaSemanaAtras = new Date();
-      unaSemanaAtras.setDate(this.fechaFinControl.value.getDate() - 7);
-      this.fechaInicioControl.setValue(unaSemanaAtras);
+      // Desde la fecha fin: antes se le restaban 7 dias al dia del fin pero en el mes actual (#802).
+      const unaSemanaAntes = new Date(this.fechaFinControl.value);
+      unaSemanaAntes.setDate(unaSemanaAntes.getDate() - 7);
+      unaSemanaAntes.setHours(0, 0, 0, 0);
+      this.fechaInicioControl.setValue(unaSemanaAntes);
     }
+  }
 
+  /** Repite la página actual. */
+  private cargar(): void {
+    this.pag.recargar();
+  }
+
+  /** Pide al central una página: él filtra, pagina y suma el resumen. */
+  private pedirPagina(page: number, size: number): Observable<PaginaCentral<JornadaFila>> {
+    this.completarFechas();
     const turno = this.turnoControl.value;
     const filtro = {
-      usuarioId: this.usuarioSeleccionado?.id || null,
+      usuarioId: this.usuarioId,
       fechaInicio: dateToString(this.fechaInicioControl.value, 'yyyy-MM-dd'),
       fechaFin: dateToString(this.fechaFinControl.value, 'yyyy-MM-dd'),
       turno: turno && turno !== 'TODOS' ? turno : null,
@@ -269,19 +302,16 @@ export class ListMarcacionComponent implements OnInit {
       sucursalSalidaId: this.sucursalSalidaControl.value || null
     };
 
-    // Una búsqueda nueva descarta la que estaba en camino: no se dibuja dos veces ni gana la más lenta.
-    this.consulta?.unsubscribe();
-    this.consulta = this.marcacionService.onGetJornadasHistorial(filtro, this.pageIndex, this.pageSize)
-      .pipe(untilDestroyed(this))
-      .subscribe(res => {
-        if (res != null) {
-          this.expandedMarcacion = null;
-          this.totalElementos = res.pagina?.getTotalElements || 0;
-          this.dataSource.data = (res.pagina?.getContent || []).map(j => this.aFila(j));
-          this.mostrarResumen(res.resumen);
-          this.cdr.markForCheck();
-        }
-      });
+    // La lista descarta la respuesta de una página vieja si se pide otra antes (PaginacionLista).
+    return this.marcacionService.onGetJornadasHistorial(filtro, page, size).pipe(
+      map(res => {
+        if (res == null) return null;
+        this.expandedMarcacion = null;
+        this.mostrarResumen(res.resumen);
+        this.cdr.markForCheck();
+        return { ...res.pagina, getContent: (res.pagina?.getContent || []).map(j => this.aFila(j)) };
+      })
+    );
   }
 
   private aFila(jornada: Jornada): JornadaFila {
@@ -332,61 +362,14 @@ export class ListMarcacionComponent implements OnInit {
   }
 
   resetearFiltro(): void {
-    this.pageIndex = 0;
-    this.usuarioIdControl.setValue(null);
-    this.usuarioNombreControl.setValue(null);
-    this.usuarioSeleccionado = null;
+    // writeValue del buscador: tambien borra el texto escrito, sin emitir (seleccionado).
+    this.usuarioControl.setValue(null);
+    this.usuarioId = null;
     this.inicializarFechas();
     // Sin emitir: la consulta de abajo ya lleva los tres filtros, y se hace una sola vez.
     this.turnoControl.setValue('TODOS', { emitEvent: false });
     this.sucursalEntradaControl.setValue(null, { emitEvent: false });
     this.sucursalSalidaControl.setValue(null, { emitEvent: false });
-    this.filtrar();
-  }
-
-  abrirBuscadorUsuario(): void {
-    let data: SearchListtDialogData = {
-      titulo: "Buscar Persona",
-      tableData: [
-        { id: "id", nombre: "Id", width: "10%" },
-        {
-          id: "nombre",
-          nombre: "Nombre",
-          nested: true,
-          nestedId: "persona",
-          width: "50%",
-        },
-        {
-          id: "documento",
-          nombre: "Documento",
-          nested: true,
-          nestedId: "persona",
-          width: "40%",
-        },
-      ],
-      query: this.searchUsuario,
-    };
-
-    this.matDialog
-      .open(SearchListDialogComponent, {
-        data: data,
-        height: "80vh",
-        width: "70vw",
-        panelClass: 'search-dialog-dark'
-      })
-      .afterClosed()
-      .pipe(untilDestroyed(this))
-      .subscribe((usuario: Usuario) => {
-        if (usuario) {
-          this.seleccionarUsuario(usuario);
-        }
-      });
-  }
-
-  limpiarUsuario(): void {
-    this.usuarioSeleccionado = null;
-    this.usuarioNombreControl.setValue(null);
-    this.usuarioIdControl.setValue(null);
     this.filtrar();
   }
 
@@ -415,15 +398,7 @@ export class ListMarcacionComponent implements OnInit {
   }
 
   onGenerarPdf(): void {
-    if (this.fechaFinControl.value == null) {
-      this.fechaFinControl.setValue(this.hoy);
-    }
-
-    if (this.fechaInicioControl.value == null) {
-      const unaSemanaAtras = new Date();
-      unaSemanaAtras.setDate(this.fechaFinControl.value.getDate() - 7);
-      this.fechaInicioControl.setValue(unaSemanaAtras);
-    }
+    if (!this.rangoDeFechasValido()) return;
 
     const fechaInicio = this.fechaInicioControl.value
       ? dateToString(this.fechaInicioControl.value, 'yyyy-MM-dd')
@@ -431,7 +406,7 @@ export class ListMarcacionComponent implements OnInit {
     const fechaFin = this.fechaFinControl.value
       ? dateToString(this.fechaFinControl.value, 'yyyy-MM-dd')
       : null;
-    const usuarioId = this.usuarioSeleccionado?.id || null;
+    const usuarioId = this.usuarioId;
 
     this.marcacionService.onImprimirReporteMarcaciones(usuarioId, fechaInicio, fechaFin);
   }

@@ -1,12 +1,12 @@
-<div style="padding: 20px">
+<div class="relleno-20">
   <form [formGroup]="formGroup">
     <div fxLayout="column" fxLayoutAlign="start">
-      <div fxFlex style="width: 100%; text-align: center">
+      <div fxFlex class="ancho-100 texto-centro">
         <h3 *ngIf="selectedPrecioPorSucursal?.id != null">Editar Precio</h3>
         <h3 *ngIf="selectedPrecioPorSucursal?.id == null">Nuevo Precio</h3>
       </div>
       <div fxFlex *ngIf="mostrarSelectorMoneda">
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Moneda</mat-label>
           <mat-select formControlName="moneda">
             <mat-option *ngFor="let moneda of monedaList" [value]="moneda.id">
@@ -16,7 +16,7 @@
         </mat-form-field>
       </div>
       <div fxFlex>
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Precio</mat-label>
           <!-- Moneda de la empresa: el campo de siempre. Otra moneda: con la máscara y los decimales de esa moneda. -->
           <input
@@ -44,7 +44,7 @@
         </mat-form-field>
       </div>
       <div fxFlex>
-        <mat-form-field style="width: 100%">
+        <mat-form-field class="ancho-100">
           <mat-label>Tipo Precio</mat-label>
           <mat-select #tipoPrecioSelect formControlName="tipoPrecio">
             <mat-option
@@ -59,11 +59,11 @@
           </mat-error>
         </mat-form-field>
       </div>
-      <div *ngIf="tiposPrecioFallo" fxLayout="row" fxLayoutAlign="space-between center" style="padding-bottom: 10px">
+      <div *ngIf="tiposPrecioFallo" fxLayout="row" fxLayoutAlign="space-between center" class="relleno-aba-10">
         <span>No se pudieron cargar los tipos de precio.</span>
         <button mat-stroked-button type="button" (click)="loadTipoPrecios()">Reintentar</button>
       </div>
-      <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="24px" style="height: 50px !important; padding-left: 20px">
+      <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="24px" class="relleno-izq-20" style="height: 50px !important">
         <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="8px">
           <mat-label>Principal</mat-label>
           <mat-slide-toggle formControlName="principal">
@@ -83,15 +83,15 @@
           }}</mat-slide-toggle>
         </div>
       </div>
-      <div *ngIf="promocionControl.value" style="font-size: 12px; opacity: 0.7; padding-left: 20px">
+      <div *ngIf="promocionControl.value" class="relleno-izq-20" style="font-size: 12px; opacity: 0.7">
         Queda inactivo: solo se cobra en las sucursales que elijas al guardar. Las cajas sin tipos de precio
         cobran solo el principal.
       </div>
       <br />
       <div fxFlex fxLayout="row">
-        <div fxFlex="50%" style="text-align: center">
+        <div fxFlex="50%" class="texto-centro">
           <button
-            style="width: 70%"
+            class="ancho-70"
             mat-raised-button
             color="primary"
             (click)="onCancelar()"
@@ -99,9 +99,9 @@
             Cancelar
           </button>
         </div>
-        <div fxFlex="50%" style="text-align: center">
+        <div fxFlex="50%" class="texto-centro">
           <button
-            style="width: 70%"
+            class="ancho-70"
             mat-raised-button
             [color]="isEditting ? 'accent' : 'primary'"
             [disabled]="isEditting ? !formGroup.valid : false"
