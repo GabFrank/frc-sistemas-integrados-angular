@@ -1,4 +1,30 @@
+// Título, contenido y botones con el mismo borde lateral. Arriba, aire para que no se corte
+// la etiqueta flotante de los campos outline.
+.combo-dialog__titulo {
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+}
+
+.combo-dialog {
+  padding: 20px 32px 8px !important;
+}
+
+.combo-dialog__acciones {
+  padding: 16px 32px 20px !important;
+  gap: 8px;
+}
+
+.combo-dialog__productos {
+  margin: 16px 0 8px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
 .combo-dialog__sucursales {
+  // El hint del código ocupa una línea debajo del campo: sin este aire queda encima del toggle.
+  margin-top: 32px;
   min-height: 72px;
 }
 

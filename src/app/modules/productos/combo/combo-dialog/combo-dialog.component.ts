@@ -64,7 +64,8 @@ export class ComboDialogComponent implements OnInit {
       this.descripcionControl.setValue(combo.descripcion);
       this.activoControl.setValue(combo.activo !== false);
       this.todasControl.setValue(combo.todasSucursales !== false);
-      this.sucursalesControl.setValue((combo.sucursales ?? []).map((s) => Number(s.id)));
+      // El ID llega como texto, igual que en las opciones: mat-select compara con ===.
+      this.sucursalesControl.setValue((combo.sucursales ?? []).map((s) => s.id));
       for (const item of combo.comboItens ?? []) {
         this.agregarFila(item.presentacion, item.presentacion?.precioPrincipal?.precio, item.cantidad);
       }

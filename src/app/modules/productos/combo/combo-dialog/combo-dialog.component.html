@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>{{ titulo }}</h2>
+<h2 mat-dialog-title class="combo-dialog__titulo">{{ titulo }}</h2>
 <mat-dialog-content class="combo-dialog">
   <div fxLayout="row wrap" fxLayoutGap="12px" fxLayoutAlign="start center">
     <mat-form-field appearance="outline" fxFlex="25%">
@@ -27,7 +27,7 @@
     </mat-form-field>
   </div>
 
-  <div fxLayout="row" fxLayoutAlign="space-between center">
+  <div fxLayout="row" fxLayoutAlign="space-between center" class="combo-dialog__productos">
     <h3>Productos</h3>
     <button mat-stroked-button type="button" *ngIf="data.puedeEditar" (click)="onAgregarProducto()">
       <mat-icon>add</mat-icon> Agregar producto
@@ -61,7 +61,7 @@
     </tfoot>
   </table>
 </mat-dialog-content>
-<mat-dialog-actions align="end">
+<mat-dialog-actions align="end" class="combo-dialog__acciones">
   <button mat-stroked-button type="button" (click)="onCerrar()">Cerrar</button>
   <button mat-flat-button color="primary" type="button" *ngIf="data.puedeEditar" [disabled]="guardando" (click)="onGuardar()">
     Guardar
