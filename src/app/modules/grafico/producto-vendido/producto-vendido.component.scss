@@ -311,3 +311,36 @@ $border: var(--frc-borde-solido-fuerte);
     flex-shrink: 0;
     white-space: nowrap;
 }
+.item-sucursales {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba($border, 0.3);
+}
+
+.item-sucursal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: $text-secondary;
+
+    &__nombre {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__cantidad,
+    &__monto {
+        white-space: nowrap;
+        text-align: right;
+    }
+
+    &__monto {
+        color: $primary-light;
+        font-weight: 600;
+    }
+}

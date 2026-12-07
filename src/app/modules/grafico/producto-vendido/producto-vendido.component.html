@@ -256,6 +256,19 @@
             <div class="item-info">
               <span class="item-name">{{ item.descripcion }}</span>
               <span class="item-qty">{{ item.cantidadFormateada }}</span>
+              <div
+                *ngIf="item.sucursales.length"
+                class="item-sucursales"
+              >
+                <div
+                  *ngFor="let suc of item.sucursales"
+                  class="item-sucursal"
+                >
+                  <span class="item-sucursal__nombre">{{ suc.nombre }}</span>
+                  <span class="item-sucursal__cantidad">{{ suc.cantidad }}</span>
+                  <span class="item-sucursal__monto">{{ suc.monto }}</span>
+                </div>
+              </div>
             </div>
             <div class="item-amount">{{ item.montoFormateado }}</div>
           </div>
