@@ -20,6 +20,9 @@ import { FormControl, FormGroup } from "@angular/forms";
 import { timer } from "rxjs";
 import { NotificacionSnackbarService } from "../../notificacion-snackbar.service";
 import { avisoTrasMutacion, RECARGA_TRAS_CORTE_MS } from "../../commons/core/utils/graphqlErrorUtils";
+import { NOVEDADES } from "../../shared/novedades/novedades.data";
+import { Novedades } from "../../shared/novedades/novedades.model";
+import { NovedadesDialogComponent } from "../../shared/novedades/novedades-dialog.component";
 
 @UntilDestroy()
 @Component({
@@ -41,6 +44,8 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
   notificationsOpen = false;
   /** «Crear Notificación»: el central solo deja enviarla a un administrador. */
   esAdmin = false;
+  /** Notas de la versión instalada (las mete release.yml en beta/stable); null en alpha y dev. */
+  novedades: Novedades | null = NOVEDADES;
 
   tabs = new Array<Tab>();
 
@@ -83,6 +88,24 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
       fin: this.fechaFinControl
     });
   }
+  /**
+   * Una vez por versión y por usuario en esta PC. Se marca vista al abrir, no al cerrar:
+   * authenticationSub emite varias veces por sesión y si no se apilarían diálogos.
+   */
+  private mostrarNovedades(): void {
+    const id = this.mainService.usuarioActual?.id;
+    if (!this.novedades || id == null) return;
+    const clave = `novedades-vista-${id}`;
+    if (localStorage.getItem(clave) === this.novedades.version) return;
+    localStorage.setItem(clave, this.novedades.version);
+    this.dialog.open(NovedadesDialogComponent, {
+      data: this.novedades,
+      width: "700px",
+      maxWidth: "95vw",
+      autoFocus: false,
+    });
+  }
+
   crearNotificacion(): void {
     const dialogRef = this.dialog.open(NotificacionPersonalizadaComponent, {
       width: '800px',
@@ -138,6 +161,7 @@ export class DefaultComponent implements OnInit, OnDestroy, AfterViewInit {
       .subscribe((res) => {
         // En cada emisión: el layout vive antes del login y entre sesiones de distintos usuarios.
         this.esAdmin = !!res && this.mainService.tieneAlgunRol([ROLES.ADMIN]);
+        if (this.esAdmin) this.mostrarNovedades();
         if (res) {
           this.tabService.tabSub
             .pipe(untilDestroyed(this))

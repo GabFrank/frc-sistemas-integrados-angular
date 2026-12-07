@@ -1,0 +1,20 @@
+<h2 mat-dialog-title>Novedades — v{{ data.version }}</h2>
+
+<mat-dialog-content class="novedades">
+  <ng-container *ngIf="data.nuevo.length">
+    <h4>NUEVO</h4>
+    <ul>
+      <li *ngFor="let item of data.nuevo">{{ item }}</li>
+    </ul>
+  </ng-container>
+  <ng-container *ngIf="data.corregido.length">
+    <h4>CORREGIDO</h4>
+    <ul>
+      <li *ngFor="let item of data.corregido">{{ item }}</li>
+    </ul>
+  </ng-container>
+</mat-dialog-content>
+
+<mat-dialog-actions fxLayoutAlign="end center">
+  <app-boton nombre="ENTENDIDO" color="primary" (clickEvent)="dialogRef.close()"></app-boton>
+</mat-dialog-actions>

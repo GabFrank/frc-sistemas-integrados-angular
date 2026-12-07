@@ -11,6 +11,7 @@ import { TabService } from '../tab/tab.service';
 import { TabContentComponent } from './tab-content/tab-content.component';
 import { ContentContainerDirective } from './content-container.directive';
 import { CloseTabPopupComponent } from './close-tab-popup.component';
+import { NovedadesDialogComponent } from '../../shared/novedades/novedades-dialog.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,7 +25,8 @@ import { MatNativeDateModule } from '@angular/material/core';
     DefaultComponent,
     TabContentComponent,
     CloseTabPopupComponent,
-    ContentContainerDirective
+    ContentContainerDirective,
+    NovedadesDialogComponent
   ],
   imports: [
     CommonModule,
