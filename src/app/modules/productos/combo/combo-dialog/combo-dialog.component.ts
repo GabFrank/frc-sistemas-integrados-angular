@@ -3,6 +3,7 @@ import { FormControl, Validators } from '@angular/forms';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_DE_FONDO_MS } from '../../../../generics/generic-crud.service';
+import { CurrencyMask } from '../../../../commons/core/utils/numbersUtils';
 import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.service';
 import { Sucursal } from '../../../empresarial/sucursal/sucursal.model';
 import { SucursalService } from '../../../empresarial/sucursal/sucursal.service';
@@ -26,6 +27,8 @@ interface FilaCombo {
   balanza: boolean;
   precio: number;
   cantidad: FormControl<number>;
+  /** precio × cantidad, recalculado al cambiar la cantidad. */
+  subtotal: number;
 }
 
 @UntilDestroy()
@@ -42,8 +45,18 @@ export class ComboDialogComponent implements OnInit {
   sucursalesControl = new FormControl<number[]>([]);
   /** Precio propio en guaraníes; vacío = cobrar la suma. */
   precioControl = new FormControl<number>(null, [Validators.min(1)]);
+  /** Guaraníes con separador de miles; vacío = null (se cobra la suma). */
+  readonly mascaraPrecio = {
+    ...new CurrencyMask().currencyOptionsGuarani,
+    allowNegative: false,
+    allowZero: false,
+    nullable: true,
+    align: 'left',
+  };
   /** Rebaja frente a la suma a precio principal; null si no hay precio propio. */
   ahorro: number = null;
+  /** Ahorro en % de la suma (entero); null si no rebaja. */
+  ahorroPorcentaje: number = null;
   sucursales: Sucursal[] = [];
   sucursalesFallo = false;
   filas: FilaCombo[] = [];
@@ -134,6 +147,7 @@ export class ComboDialogComponent implements OnInit {
       balanza: producto?.balanza === true,
       precio: precio ?? null,
       cantidad: new FormControl<number>(cantidad, [Validators.required, Validators.min(0.001)]),
+      subtotal: 0,
     }];
     this.recalcular();
   }
@@ -145,9 +159,11 @@ export class ComboDialogComponent implements OnInit {
 
   /** Total informativo a precio principal: el PDV cobra cada ítem con el precio de su caja. */
   recalcular(): void {
-    this.total = this.filas.reduce((suma, f) => suma + (f.precio ?? 0) * (+f.cantidad.value || 0), 0);
+    this.filas.forEach((f) => (f.subtotal = (f.precio ?? 0) * (+f.cantidad.value || 0)));
+    this.total = this.filas.reduce((suma, f) => suma + f.subtotal, 0);
     const precio = this.precioControl.value;
     this.ahorro = precio != null && `${precio}` !== '' ? this.total - +precio : null;
+    this.ahorroPorcentaje = this.ahorro > 0 && this.total > 0 ? Math.round((this.ahorro * 100) / this.total) : null;
   }
 
   onGuardar(): void {
