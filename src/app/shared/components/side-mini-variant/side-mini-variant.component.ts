@@ -86,6 +86,7 @@ import { FormatoTerminalPosComponent } from '../../../modules/financiero/venta-t
 import { ListVentaTarjetaComponent } from '../../../modules/financiero/venta-tarjeta/list-venta-tarjeta/list-venta-tarjeta.component';
 import { ListSorteoComponent } from '../../../modules/operaciones/sorteo/list-sorteo/list-sorteo.component';
 import { ListPrecioEspecialComponent } from '../../../modules/productos/precio-especial/list-precio-especial/list-precio-especial.component';
+import { ListComboComponent } from '../../../modules/productos/combo/list-combo/list-combo.component';
 import { ListProveedorServicioComponent } from '../../../modules/personas/proveedor-servicio/list-proveedor-servicio/list-proveedor-servicio.component';
 import { ConfiguracionVentaTarjetaDialogComponent } from '../../../modules/financiero/venta-tarjeta/configuracion-venta-tarjeta-dialog/configuracion-venta-tarjeta-dialog.component';
 import { ConfiguracionCobroComponent } from '../../../modules/financiero/configuracion-cobro/configuracion-cobro.component';
@@ -745,6 +746,12 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
           icon: 'local_offer',
           action: 'list-precio-especial',
           visibilityRoles: [ROLES.ADMIN, ROLES.CREAR_PRECIOS, ROLES.EDITAR_PRECIOS]
+        },
+        {
+          name: 'Combos',
+          icon: 'redeem',
+          action: 'list-combo',
+          visibilityRoles: [ROLES.ADMIN, ROLES.VER_PRODUCTOS, ROLES.EDITAR_PRODUCTOS]
         },
         {
           name: 'Sorteos',
@@ -1442,6 +1449,9 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
         } else {
           this.notificacionService.openWarn('No tenés acceso a esta opción.');
         }
+        break;
+      case "list-combo":
+        this.openTabIfAuthorized([ROLES.VER_PRODUCTOS, ROLES.EDITAR_PRODUCTOS], ListComboComponent, "Combos");
         break;
       case "list-precio-especial":
         this.openTabIfAuthorized([ROLES.CREAR_PRECIOS, ROLES.EDITAR_PRECIOS], ListPrecioEspecialComponent, "Promociones");

@@ -1,0 +1,241 @@
+// Título, contenido y botones con el mismo borde lateral.
+.combo-dialog__titulo {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px !important;
+}
+
+.combo-dialog__titulo-texto {
+  flex: 1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+
+  mat-icon {
+    color: #f44336;
+  }
+}
+
+.combo-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 32px 4px !important;
+}
+
+// Resumen de precio fijo entre el contenido (que scrollea) y los botones.
+.combo-pie {
+  margin: 0 32px;
+  padding: 14px 16px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--frc-borde);
+  background: var(--frc-superficie-alta);
+}
+
+.combo-dialog__sucursales {
+  align-items: center;
+  min-height: 40px;
+  margin-top: 6px;
+
+  mat-slide-toggle {
+    flex: 0 0 auto;
+    margin-right: 8px;
+  }
+}
+
+.combo-dialog__acciones {
+  padding: 12px 32px 20px !important;
+  gap: 8px;
+}
+
+// Cada bloque del formulario es una tarjeta hundida con su título.
+.combo-seccion {
+  background: var(--frc-superficie-alta);
+  border: 1px solid var(--frc-borde);
+  border-radius: 8px;
+  padding: 14px 16px 12px;
+}
+
+.combo-seccion__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+
+.combo-seccion__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--frc-texto-suave);
+}
+
+.combo-seccion__contador {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--frc-relleno-fuerte);
+  color: var(--frc-texto);
+  font-size: 11px;
+  text-align: center;
+}
+
+.combo-seccion__fila {
+  display: flex;
+  gap: 12px;
+}
+
+// Los campos outline no reservan alto para la ayuda (estilo global): la ayuda va en su propio párrafo.
+.combo-seccion__ayuda {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--frc-texto-tenue);
+}
+
+.combo-dialog__codigo {
+  width: 200px;
+  flex: 0 0 200px;
+}
+
+.combo-dialog__descripcion,
+.combo-dialog__ancho {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.combo-dialog__tabla {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--frc-encabezado-tabla-texto);
+    background: var(--frc-encabezado-tabla);
+    border-bottom: 1px solid var(--frc-encabezado-tabla-borde);
+  }
+
+  td {
+    padding: 4px 8px;
+    height: 44px;
+    text-align: center;
+    border-bottom: 1px solid var(--frc-borde-suave);
+  }
+
+  tbody tr:hover {
+    background: var(--frc-hover);
+  }
+
+  .izquierda {
+    text-align: left;
+  }
+}
+
+.combo-dialog__accion {
+  width: 48px;
+}
+
+.combo-dialog__cantidad {
+  width: 80px;
+  height: 30px;
+  text-align: center;
+  background: var(--frc-superficie-baja);
+  color: var(--frc-texto-fuerte);
+  border: 1px solid var(--frc-borde-fuerte);
+  border-radius: 4px;
+
+  &:focus {
+    outline: none;
+    border-color: #f44336;
+  }
+}
+
+.combo-dialog__vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 0;
+  color: var(--frc-texto-tenue);
+  border: 1px dashed rgba(var(--frc-tinta), 0.15);
+  border-radius: 6px;
+
+  mat-icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+// Resumen de precio: suma → precio del combo → ahorro, en una sola fila.
+.combo-precio {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.combo-precio__dato {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.combo-precio__etiqueta {
+  font-size: 12px;
+  color: var(--frc-texto-suave);
+}
+
+.combo-precio__valor {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--frc-texto-fuerte);
+}
+
+.combo-precio__nota {
+  font-size: 11px;
+  color: var(--frc-texto-tenue);
+}
+
+.combo-precio__flecha {
+  color: var(--frc-texto-tenue);
+}
+
+.combo-precio__campo {
+  width: 100%;
+}
+
+.combo-precio__resultado {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--frc-borde);
+  background: var(--frc-relleno-suave);
+}
+
+.combo-precio__resultado--ahorro {
+  border-color: rgba(67, 160, 71, 0.5);
+  background: rgba(67, 160, 71, 0.12);
+
+  .combo-precio__etiqueta,
+  .combo-precio__valor {
+    color: #43a047;
+  }
+}
+
+.combo-precio__resultado--aviso {
+  border-color: rgba(245, 124, 0, 0.5);
+  background: rgba(245, 124, 0, 0.12);
+
+  .combo-precio__etiqueta {
+    color: #f57c00;
+  }
+}

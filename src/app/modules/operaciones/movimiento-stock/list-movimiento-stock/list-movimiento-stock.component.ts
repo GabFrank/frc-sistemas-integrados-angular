@@ -51,6 +51,7 @@ import { TabService, TabData } from "../../../../layouts/tab/tab.service";
 import { Tab } from "../../../../layouts/tab/tab.model";
 import { ListVentaComponent } from "../../venta/list-venta/list-venta.component";
 import { VentaService } from "../../venta/venta.service";
+import { agruparItemsPorCombo } from "../../venta/list-venta/agrupar-por-combo";
 import { TransferenciaService } from "../../transferencia/transferencia.service";
 import { InventarioService } from "../../inventario/inventario.service";
 import { Venta } from "../../venta/venta.model";
@@ -884,6 +885,23 @@ export class ListMovimientoStockComponent implements OnInit {
     this.dataSource.data = updateDataSource(this.dataSource.data, movimiento, index);
   }
 
+  /** Agrupa los ítems de la venta del detalle que entraron por un combo. Si la consulta falla, se ve sin agrupar. */
+  private agruparPorCombo(movimiento: MovimientoStock, index: number): void {
+    const venta = movimiento.data?.venta;
+    if (venta?.id == null || !(venta.ventaItemList?.length > 0)) return;
+    this.ventaService.onGetCombosDeVenta(venta.id, venta.sucursalId ?? movimiento.sucursalId)
+      .pipe(untilDestroyed(this)).subscribe({
+        next: (combos) => {
+          const agrupados = agruparItemsPorCombo(venta.ventaItemList, combos);
+          // Otro detalle reemplazó a este mientras llegaba la respuesta: no se pisa.
+          if (agrupados === venta.ventaItemList || movimiento.data?.venta !== venta) return;
+          // La venta viene de Apollo (congelada): se reemplaza por una copia.
+          this.escribirDetalle(movimiento, index, { ...movimiento.data, venta: { ...venta, ventaItemList: agrupados } });
+        },
+        error: () => {},
+      });
+  }
+
   obtenerStockAnteriorYProcesarMovimiento(movimiento: MovimientoStock, index: number) {
     const fechaFormateada = this.formatearFechaParaBackend(movimiento.creadoEn);
     this.service.onGetStockAntesDeFecha(
@@ -943,6 +961,7 @@ export class ListMovimientoStockComponent implements OnInit {
                   totales: this.getTotales(venta),
                   ...stock,
                 });
+                this.agruparPorCombo(movimiento, index);
               } });
           } });
         break;
