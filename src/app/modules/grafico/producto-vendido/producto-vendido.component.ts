@@ -423,7 +423,29 @@ export class ProductoVendidoComponent implements OnInit {
       cantidadEntrada: Number(item?.cantidadEntrada ?? 0),
       cantidadVentaMovimiento: Number(item?.cantidadVentaMovimiento ?? 0),
       indiceRotacion: Number(item?.indiceRotacion ?? 0),
+      desgloseSucursales: (item?.desgloseSucursales ?? []).map((d) => ({
+        sucursalId: String(d?.sucursalId ?? ""),
+        sucursal: d?.sucursal ?? "",
+        total: Number(d?.total ?? 0),
+        cantidad: Number(d?.cantidad ?? 0),
+      })),
     }));
+  }
+
+  private lineasTooltipSucursales(
+    item: ProductoVendidoEstadistica | undefined
+  ): string[] {
+    const desglose = item?.desgloseSucursales ?? [];
+    if (!desglose.length) {
+      return [];
+    }
+    return [
+      `<hr style="border:0;border-top:1px solid #666;margin:5px 0"/><span style="font-size:0.9em;color:#bbb">Por sucursal:</span>`,
+      ...desglose.map(
+        (d) =>
+          `${d.sucursal}: ${formatoMonedaPy(d.total)} · ${d.cantidad.toLocaleString("es-PY")} unidades`
+      ),
+    ];
   }
 
   private procesarDatos(
@@ -442,6 +464,11 @@ export class ProductoVendidoComponent implements OnInit {
           cantidadFormateada: `${e.cantidad.toLocaleString("es-PY")} unidades`,
           color: GRAFICO_PALETA_BARRAS[i % GRAFICO_PALETA_BARRAS.length],
           oculto: idsOcultos.has(idStr),
+          sucursales: (e.desgloseSucursales ?? []).map((d) => ({
+            nombre: d.sucursal,
+            cantidad: `${d.cantidad.toLocaleString("es-PY")} u.`,
+            monto: formatoMonedaPy(d.total),
+          })),
         };
       }
     );
@@ -479,6 +506,7 @@ export class ProductoVendidoComponent implements OnInit {
             lineasExtra: [
               `Cantidad: ${(item?.cantidad ?? 0).toLocaleString("es-PY")} unidades`,
               `Porcentaje: ${p.percent.toFixed(2)}%`,
+              ...this.lineasTooltipSucursales(item),
             ],
           });
         },
