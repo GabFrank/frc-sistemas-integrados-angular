@@ -2,7 +2,7 @@ import gql from 'graphql-tag';
 
 /** Campos del ABM (central). El precio principal es solo para mostrar el total informativo. */
 const campos = `
-  id codigo descripcion activo todasSucursales creadoEn
+  id codigo descripcion activo todasSucursales precio creadoEn
   usuario { id nickname }
   sucursales { id nombre }
   comboItens {
@@ -43,7 +43,7 @@ export const deleteComboMutation = gql`
 export const comboPorCodigoQuery = gql`
   query comboPorCodigo($texto: String) {
     data: comboPorCodigo(texto: $texto) {
-      id codigo descripcion
+      id codigo descripcion precio
       comboItens {
         id cantidad
         presentacion {
@@ -69,6 +69,19 @@ export const comboPorCodigoQuery = gql`
           }
         }
       }
+    }
+  }
+`;
+
+/** Combos vendidos por sucursal en un rango (central, EDITAR PRODUCTOS). */
+export const comboVentasQuery = gql`
+  query ($id: ID!, $inicio: String!, $fin: String!) {
+    data: comboVentas(id: $id, inicio: $inicio, fin: $fin) {
+      sucursalId
+      sucursal
+      combos
+      tickets
+      total
     }
   }
 `;

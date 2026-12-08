@@ -1,0 +1,44 @@
+// Mismos bordes laterales que el diálogo del combo.
+.combo-ventas__titulo {
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+}
+
+.combo-ventas {
+  padding: 20px 32px 8px !important;
+}
+
+.combo-ventas__acciones {
+  padding: 16px 32px 20px !important;
+}
+
+.combo-ventas__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+
+  th,
+  td {
+    text-align: center;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--frc-borde);
+  }
+
+  tfoot th {
+    border-bottom: none;
+  }
+}
+
+.combo-ventas__error {
+  color: #f44336;
+}
+
+.combo-ventas__vacio,
+.combo-ventas__nota {
+  color: var(--frc-texto-suave);
+}
+
+.combo-ventas__nota {
+  font-size: 12px;
+  margin-top: 12px;
+}

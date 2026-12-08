@@ -35,11 +35,15 @@ interface FilaCombo {
   styleUrls: ['./combo-dialog.component.scss'],
 })
 export class ComboDialogComponent implements OnInit {
-  codigoControl = new FormControl<string>(null, [Validators.required, Validators.pattern(/^[A-Za-z0-9-]+$/)]);
+  codigoControl = new FormControl<string>(null, [Validators.required, Validators.pattern(/^[0-9]+$/)]);
   descripcionControl = new FormControl<string>(null, Validators.required);
   activoControl = new FormControl<boolean>(true);
   todasControl = new FormControl<boolean>(true);
   sucursalesControl = new FormControl<number[]>([]);
+  /** Precio propio en guaraníes; vacío = cobrar la suma. */
+  precioControl = new FormControl<number>(null, [Validators.min(1)]);
+  /** Rebaja frente a la suma a precio principal; null si no hay precio propio. */
+  ahorro: number = null;
   sucursales: Sucursal[] = [];
   sucursalesFallo = false;
   filas: FilaCombo[] = [];
@@ -63,6 +67,7 @@ export class ComboDialogComponent implements OnInit {
       this.codigoControl.setValue(combo.codigo);
       this.descripcionControl.setValue(combo.descripcion);
       this.activoControl.setValue(combo.activo !== false);
+      this.precioControl.setValue(combo.precio ?? null);
       this.todasControl.setValue(combo.todasSucursales !== false);
       // El ID llega como texto, igual que en las opciones: mat-select compara con ===.
       this.sucursalesControl.setValue((combo.sucursales ?? []).map((s) => s.id));
@@ -71,11 +76,14 @@ export class ComboDialogComponent implements OnInit {
       }
     }
     if (!this.data?.puedeEditar) {
-      [this.codigoControl, this.descripcionControl, this.activoControl, this.todasControl, this.sucursalesControl]
+      [this.codigoControl, this.descripcionControl, this.activoControl, this.todasControl, this.sucursalesControl,
+        this.precioControl]
         .forEach((c) => c.disable());
       this.filas.forEach((f) => f.cantidad.disable());
     }
     this.cargarSucursales();
+    this.precioControl.valueChanges.pipe(untilDestroyed(this)).subscribe(() => this.recalcular());
+    this.recalcular();
   }
 
   cargarSucursales(): void {
@@ -138,6 +146,8 @@ export class ComboDialogComponent implements OnInit {
   /** Total informativo a precio principal: el PDV cobra cada ítem con el precio de su caja. */
   recalcular(): void {
     this.total = this.filas.reduce((suma, f) => suma + (f.precio ?? 0) * (+f.cantidad.value || 0), 0);
+    const precio = this.precioControl.value;
+    this.ahorro = precio != null && `${precio}` !== '' ? this.total - +precio : null;
   }
 
   onGuardar(): void {
@@ -154,6 +164,7 @@ export class ComboDialogComponent implements OnInit {
       descripcion: this.descripcionControl.value.trim().toUpperCase(),
       activo: this.activoControl.value !== false,
       todasSucursales: todas,
+      precio: this.precioIngresado(),
       items: this.filas.map((f) => ({ presentacionId: Number(f.presentacion.id), cantidad: +f.cantidad.value })),
       sucursalIds: todas ? [] : (this.sucursalesControl.value ?? []).map(Number),
     };
@@ -170,9 +181,13 @@ export class ComboDialogComponent implements OnInit {
 
   /** Lo mismo que valida el central, para avisar sin ir y volver. */
   private validar(): string | null {
-    if (this.codigoControl.invalid) return 'El código es obligatorio, sin espacios: letras, números o guiones.';
+    if (this.codigoControl.invalid) return 'El código es obligatorio y solo puede tener números.';
     if (!this.descripcionControl.value?.trim()) return 'La descripción es obligatoria.';
     if (this.filas.length === 0) return 'Agregá al menos un producto.';
+    const precio = this.precioIngresado();
+    if (precio != null && !(precio > 0 && Number.isInteger(precio))) {
+      return 'El precio del combo va en guaraníes, sin decimales y mayor a 0 (o vacío para cobrar la suma).';
+    }
     for (const f of this.filas) {
       const cantidad = +f.cantidad.value;
       if (!(cantidad > 0)) return `La cantidad de ${f.producto} tiene que ser mayor a cero.`;
@@ -182,6 +197,12 @@ export class ComboDialogComponent implements OnInit {
       return 'Elegí al menos una sucursal o marcá «Todas las sucursales».';
     }
     return null;
+  }
+
+  /** null si el campo está vacío. */
+  private precioIngresado(): number | null {
+    const v = this.precioControl.value;
+    return v == null || `${v}`.trim() === '' ? null : +v;
   }
 
   onCerrar(): void {

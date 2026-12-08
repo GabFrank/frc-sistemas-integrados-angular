@@ -329,12 +329,12 @@ export class BuscadorComponent implements OnInit {
   /**
    * No es un producto: puede ser el código de un combo (el ticket de una canasta). Si no lo es, o la consulta
    * falla (filial sin combos, red), se abre el buscador de productos como siempre, sin avisos: el filial ya
-   * respondió por el producto, así que «no responde» sería falso. Un texto con espacios o la vista de precios
-   * van directo al diálogo.
+   * respondió por el producto, así que «no responde» sería falso. Los códigos de combo son solo números: un
+   * texto con letras o símbolos, o la vista de precios, van directo al diálogo.
    */
   private buscarComboOAbrirDialogo(): void {
     const texto: string = this.buscadorControl.value?.toString().trim();
-    if (this.mostrarPrecios || !texto || !/^[A-Za-z0-9-]+$/.test(texto)) {
+    if (this.mostrarPrecios || !texto || !/^[0-9]+$/.test(texto)) {
       this.buscarProductoDialog();
       return;
     }

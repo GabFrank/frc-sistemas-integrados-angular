@@ -10,3 +10,8 @@ th {
 .puntero {
   cursor: pointer;
 }
+
+// Precio propio que ya no rebaja: la suma de hoy no lo supera y el PDV cobra la suma.
+.combo-precio-sin-efecto {
+  color: #f57c00;
+}

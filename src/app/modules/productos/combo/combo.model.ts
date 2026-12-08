@@ -14,6 +14,8 @@ export class Combo {
   descripcion: string;
   activo: boolean;
   todasSucursales: boolean;
+  /** Precio del combo en guaraníes; null = la suma de sus productos. */
+  precio?: number;
   usuario: Usuario;
   creadoEn: Date;
   comboItens: ComboItem[];
@@ -31,6 +33,19 @@ export interface ComboInput {
   descripcion: string;
   activo: boolean;
   todasSucursales: boolean;
+  /** Guaraníes, entero y mayor a 0; null = cobrar la suma de sus productos. */
+  precio: number | null;
   items: ComboItemInput[];
   sucursalIds: number[];
+}
+
+/** Una fila del reporte de ventas de un combo (comboVentas del central). */
+export interface ComboVentasSucursal {
+  sucursalId: number;
+  sucursal: string;
+  /** Combos vendidos (lo que tipeó el cajero), no la receta actual. */
+  combos: number;
+  tickets: number;
+  /** Suma de cantidad x precio de sus líneas, sin descuentos de la venta. */
+  total: number;
 }

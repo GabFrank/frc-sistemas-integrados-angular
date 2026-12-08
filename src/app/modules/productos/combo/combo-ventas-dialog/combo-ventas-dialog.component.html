@@ -1,0 +1,57 @@
+<h2 mat-dialog-title class="combo-ventas__titulo">Ventas de {{ combo.codigo }} - {{ combo.descripcion }}</h2>
+<mat-dialog-content class="combo-ventas">
+  <div fxLayout="row" fxLayoutGap="12px" fxLayoutAlign="start center">
+    <mat-form-field appearance="outline" fxFlex>
+      <mat-label>Fechas</mat-label>
+      <mat-date-range-input [rangePicker]="pickerRango">
+        <input matStartDate [formControl]="desdeControl" placeholder="Desde" />
+        <input matEndDate [formControl]="hastaControl" placeholder="Hasta" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matSuffix [for]="pickerRango"></mat-datepicker-toggle>
+      <mat-date-range-picker #pickerRango></mat-date-range-picker>
+    </mat-form-field>
+    <mat-form-field appearance="outline" fxFlex="35%">
+      <mat-label>Sucursal</mat-label>
+      <mat-select [formControl]="sucursalControl" (selectionChange)="aplicarFiltro()">
+        <mat-option [value]="null">Todas</mat-option>
+        <mat-option *ngFor="let s of sucursales" [value]="s.id">{{ s.id }} - {{ s.nombre | titlecase }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-stroked-button [disabled]="cargando" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
+  </div>
+
+  <mat-progress-bar *ngIf="cargando" mode="indeterminate"></mat-progress-bar>
+  <p *ngIf="error" class="combo-ventas__error">{{ error }}</p>
+  <p *ngIf="!cargando && !error && filas?.length === 0" class="combo-ventas__vacio">Sin ventas de este combo en esas fechas{{ sucursalControl.value != null ? ' y sucursal' : '' }}.</p>
+
+  <table *ngIf="filas?.length > 0" class="combo-ventas__tabla">
+    <thead>
+      <tr>
+        <th>Sucursal</th>
+        <th>Combos</th>
+        <th>Tickets</th>
+        <th>Total Gs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let f of filas">
+        <td>{{ f.sucursal ?? f.sucursalId }}</td>
+        <td>{{ f.combos | number : "1.0-0" }}</td>
+        <td>{{ f.tickets | number : "1.0-0" }}</td>
+        <td>{{ f.total | number : "1.0-0" }}</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th>Total</th>
+        <th>{{ totalCombos | number : "1.0-0" }}</th>
+        <th>{{ totalTickets | number : "1.0-0" }}</th>
+        <th>{{ totalGs | number : "1.0-0" }}</th>
+      </tr>
+    </tfoot>
+  </table>
+  <p class="combo-ventas__nota">Combos: los que cargó el cajero. Total: precio de sus productos, sin descuentos de la venta.</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="combo-ventas__acciones">
+  <button mat-button mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

@@ -4,8 +4,8 @@ import { PageInfo } from '../../../app.component';
 import { ContextoConsulta, GenericCrudService, QueryError } from '../../../generics/generic-crud.service';
 import { TIMEOUT_CONSULTA_MOSTRADOR_MS } from '../../../generics/generic-crud.constantes';
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../shared/services/timeout-link';
-import { ComboPorCodigoGQL, CombosGQL, DeleteComboGQL, SaveComboGQL } from './graphql/combo.gql';
-import { Combo, ComboInput } from './combo.model';
+import { ComboPorCodigoGQL, CombosGQL, ComboVentasGQL, DeleteComboGQL, SaveComboGQL } from './graphql/combo.gql';
+import { Combo, ComboInput, ComboVentasSucursal } from './combo.model';
 import { TicketEscposCentralGQL } from '../../../shared/services/impresion-pos/graphql/ticketEscposCentral';
 
 /** El error de red y el del servidor llegan al llamador, que decide qué hacer (#390). */
@@ -26,8 +26,14 @@ export class ComboService {
     private saveGQL: SaveComboGQL,
     private deleteGQL: DeleteComboGQL,
     private porCodigoGQL: ComboPorCodigoGQL,
-    private ticketGQL: TicketEscposCentralGQL
+    private ticketGQL: TicketEscposCentralGQL,
+    private ventasGQL: ComboVentasGQL
   ) {}
+
+  /** Combos vendidos por sucursal entre inicio y fin (yyyy-MM-dd, incluidas). Errores al llamador. */
+  onVentas(id: number, inicio: string, fin: string): Observable<ComboVentasSucursal[]> {
+    return this.genericService.onCustomQuery(this.ventasGQL, { id, inicio, fin }, true, PROPAGAR_TODO, true, CONSULTA_LISTA);
+  }
 
   onFiltrar(params: { texto?: string; activo?: boolean; page: number; size: number }): Observable<PageInfo<Combo>> {
     return this.genericService.onCustomQuery(this.combosGQL, params, true, PROPAGAR_TODO, true, CONSULTA_LISTA);

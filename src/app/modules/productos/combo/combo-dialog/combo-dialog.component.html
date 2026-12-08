@@ -3,14 +3,26 @@
   <div fxLayout="row wrap" fxLayoutGap="12px" fxLayoutAlign="start center">
     <mat-form-field appearance="outline" fxFlex="25%">
       <mat-label>Código del ticket</mat-label>
-      <input matInput [formControl]="codigoControl" autocomplete="off" placeholder="00001" />
-      <mat-hint>Lo que el cajero escribe en el PDV. Sin espacios.</mat-hint>
+      <input matInput [formControl]="codigoControl" autocomplete="off" inputmode="numeric" placeholder="00001" />
+      <mat-hint>Solo números (se escanea en el PDV).</mat-hint>
     </mat-form-field>
     <mat-form-field appearance="outline" fxFlex>
       <mat-label>Descripción</mat-label>
       <input matInput [formControl]="descripcionControl" autocomplete="off" placeholder="CANASTA NAVIDEÑA" />
     </mat-form-field>
     <mat-slide-toggle [formControl]="activoControl">Activo</mat-slide-toggle>
+  </div>
+
+  <div fxLayout="row wrap" fxLayoutGap="12px" fxLayoutAlign="start center" class="combo-dialog__precio">
+    <mat-form-field appearance="outline" fxFlex="25%">
+      <mat-label>Precio del combo (Gs)</mat-label>
+      <input matInput type="number" min="1" step="1" [formControl]="precioControl" autocomplete="off" placeholder="Suma de productos" />
+      <mat-hint>Vacío: se cobra la suma de los productos.</mat-hint>
+    </mat-form-field>
+    <span *ngIf="ahorro != null && ahorro > 0" class="combo-dialog__ahorro">Ahorro hoy: {{ ahorro | number: '1.0-0' }} Gs</span>
+    <span *ngIf="ahorro != null && ahorro <= 0" class="combo-dialog__sin-ahorro">
+      La suma de hoy no supera este precio: el PDV cobraría la suma ({{ total | number: '1.0-0' }} Gs).
+    </span>
   </div>
 
   <div fxLayout="row wrap" fxLayoutGap="12px" fxLayoutAlign="start center" class="combo-dialog__sucursales">
@@ -54,7 +66,7 @@
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="3" class="derecha">Total a precio principal</td>
+        <td colspan="3" class="derecha">Suma a precio principal</td>
         <td><strong>{{ total | number: '1.0-2' }}</strong></td>
         <td></td>
       </tr>

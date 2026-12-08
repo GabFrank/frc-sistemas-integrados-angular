@@ -26,6 +26,7 @@ import { PrecioEspecialDialogComponent } from './precio-especial/precio-especial
 import { PrecioClienteDialogComponent } from './precio-cliente/precio-cliente-dialog/precio-cliente-dialog.component';
 import { ListComboComponent } from './combo/list-combo/list-combo.component';
 import { ComboDialogComponent } from './combo/combo-dialog/combo-dialog.component';
+import { ComboVentasDialogComponent } from './combo/combo-ventas-dialog/combo-ventas-dialog.component';
 import { ListPrecioEspecialComponent } from './precio-especial/list-precio-especial/list-precio-especial.component';
 import { SugerenciasImagenPanelComponent } from './presentacion/sugerencias-imagen-panel/sugerencias-imagen-panel.component';
 
@@ -55,6 +56,7 @@ import { SugerenciasImagenPanelComponent } from './presentacion/sugerencias-imag
     ListPrecioEspecialComponent,
     ListComboComponent,
     ComboDialogComponent,
+    ComboVentasDialogComponent,
     SugerenciasImagenPanelComponent
   ],
   imports: [

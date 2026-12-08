@@ -1236,9 +1236,15 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       this.cantidadControl.setValue(1);
       return esperaEnvase;
     }
+    // Línea de un combo con precio propio: se cobra su parte del precio (el de lista queda en precioVenta). Solo si
+    // no hubo conversión: el precio del combo está en guaraníes.
+    if (item.precioCombo != null && item.precioMonedaId == null && !this.esOtraMoneda) {
+      item.precio = item.precioCombo;
+    }
 
     let presentacionCaja: Presentacion;
-    item.producto.presentaciones.forEach((p) => {
+    // Una línea de combo no se parte en caja: el precio del combo se repartió sobre esta presentación.
+    if (item.comboId == null) item.producto.presentaciones.forEach((p) => {
       if (
         p.cantidad <= cantidad * item.presentacion.cantidad &&
         p.cantidad > 1 &&
@@ -1296,11 +1302,18 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         (i) =>
           i.presentacion?.id == item.presentacion?.id &&
           i.precioVenta?.precio == item.precioVenta?.precio &&
-          i.precioMonedaId == item.precioMonedaId
+          i.precioMonedaId == item.precioMonedaId &&
+          // Una línea de combo no absorbe un producto suelto (ni al revés): la venta guarda de qué combo salió.
+          (i.comboId ?? null) == (item.comboId ?? null)
       );
     }
     if (index != -1 && index != null) {
       this.selectedItemList[index].cantidad += cantidad;
+      // Otro combo igual en la misma venta: la línea cuenta los dos (el reporte de combos vendidos lo lee).
+      if (item.comboId != null && this.selectedItemList[index].comboId == item.comboId) {
+        this.selectedItemList[index].comboCantidad =
+          (this.selectedItemList[index].comboCantidad ?? 0) + (item.comboCantidad ?? 0);
+      }
     } else {
       if (item.cantidad > 0) {
         if (item.producto?.envase != null) {
@@ -1565,7 +1578,8 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       this.notificacionSnackbar.openWarn(`${nombre}: ${motivo}`, 5);
       return;
     }
-    const { items, sinPrecio } = armarItemsDeCombo(combo, cantidad, (p) => this.elegirPrecio(p));
+    const { items, sinPrecio, precioDelCombo } = armarItemsDeCombo(combo, cantidad, (p) => this.elegirPrecio(p),
+      (p) => !this.esOtraMoneda && claveMonedaDePrecio(p?.id, this.preciosEnOtraMoneda) == null);
     if (sinPrecio.length > 0) {
       this.notificacionSnackbar.openWarn(
         `${nombre} no se cargó: sin precio válido en ${sinPrecio.join(", ")}. Avise al encargado.`, 8);
@@ -1579,7 +1593,13 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     const siguiente = (i: number) => {
       if (i >= items.length) {
         this.cargandoCombo = false;
-        this.notificacionSnackbar.openSucess(`${nombre}: ${items.length} ítems agregados`, 3);
+        if (precioDelCombo === "noRebaja") {
+          this.notificacionSnackbar.openWarn(`${nombre}: la suma de hoy no supera su precio, se cobra la suma. Avise al encargado.`, 6);
+        } else if (precioDelCombo === "otraMoneda") {
+          this.notificacionSnackbar.openWarn(`${nombre}: el precio del combo es en guaraníes; en otra moneda se cobra la suma.`, 6);
+        } else {
+          this.notificacionSnackbar.openSucess(`${nombre}: ${items.length} ítems agregados`, 3);
+        }
         this.buscadorFocusSub.next();
         return;
       }

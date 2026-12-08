@@ -50,10 +50,12 @@ describe("BuscadorComponent: código de combo", () => {
     expect(avisos).toEqual([]);
   });
 
-  it("un texto con espacios no consulta: va directo al diálogo", () => {
+  it("un texto con letras, espacios o símbolos no consulta: va directo al diálogo", () => {
     buscar("coca cola");
+    buscar("CANASTA1");
+    buscar("ZZ'TICKET1");
     expect(comboService.onPorCodigo).not.toHaveBeenCalled();
-    expect(abrirDialogo).toHaveBeenCalledTimes(1);
+    expect(abrirDialogo).toHaveBeenCalledTimes(3);
   });
 
   it("con la vista de precios no consulta ni emite", () => {

@@ -61,3 +61,16 @@
 .puntero {
   cursor: pointer;
 }
+
+.combo-dialog__precio {
+  // La ayuda del código no ocupa alto (estilo global) y cae debajo del campo: este aire la deja visible.
+  margin-top: 40px;
+}
+
+.combo-dialog__ahorro {
+  color: #43a047;
+}
+
+.combo-dialog__sin-ahorro {
+  color: #f57c00;
+}

@@ -12,6 +12,7 @@ import { ConfiguracionService } from '../../../../shared/services/configuracion.
 import { ImpresionPosService } from '../../../../shared/services/impresion-pos/impresion-pos.service';
 import { ROLES } from '../../../personas/roles/roles.enum';
 import { ComboDialogComponent, ComboDialogData } from '../combo-dialog/combo-dialog.component';
+import { ComboVentasDialogComponent } from '../combo-ventas-dialog/combo-ventas-dialog.component';
 import { Combo } from '../combo.model';
 import { ComboService } from '../combo.service';
 
@@ -20,6 +21,10 @@ interface FilaCombo {
   combo: Combo;
   sucursales: string;
   items: number;
+  /** Suma a precio principal de hoy. */
+  suma: number;
+  /** El precio propio ya no rebaja: la suma de hoy es menor o igual (el PDV cobra la suma). */
+  precioSinEfecto: boolean;
 }
 
 @UntilDestroy({ checkProperties: true })
@@ -29,7 +34,7 @@ interface FilaCombo {
   styleUrls: ['./list-combo.component.scss'],
 })
 export class ListComboComponent implements OnInit {
-  displayedColumns = ['id', 'codigo', 'descripcion', 'items', 'sucursales', 'activo', 'usuario', 'acciones'];
+  displayedColumns = ['id', 'codigo', 'descripcion', 'items', 'precio', 'sucursales', 'activo', 'usuario', 'acciones'];
   textoControl = new FormControl<string>(null);
   soloActivosControl = new FormControl<boolean>(true);
   copiasControl = new FormControl<number>(1);
@@ -73,7 +78,14 @@ export class ListComboComponent implements OnInit {
         ? 'TODAS'
         : (combo.sucursales ?? []).map((s) => s.nombre).join(', ').toUpperCase() || 'NINGUNA',
       items: combo.comboItens?.length ?? 0,
+      ...ListComboComponent.precios(combo),
     }));
+  }
+
+  private static precios(combo: Combo): { suma: number; precioSinEfecto: boolean } {
+    const suma = (combo.comboItens ?? []).reduce(
+      (s, i) => s + (i.presentacion?.precioPrincipal?.precio ?? 0) * (+i.cantidad || 0), 0);
+    return { suma, precioSinEfecto: combo.precio != null && suma <= combo.precio };
   }
 
   /** Filtrar vuelve siempre a la página 1. */
@@ -113,7 +125,11 @@ export class ListComboComponent implements OnInit {
     });
   }
 
-  /** El ticket que va en la canasta: código de barras y descripción, por la impresora de tickets de esta PC. */
+  /** Cuántos combos se vendieron por sucursal (por defecto, en el mes en curso). */
+  onVentas(fila: FilaCombo): void {
+    this.matDialog.open(ComboVentasDialogComponent, { data: fila.combo, width: '820px', maxWidth: '95vw' });
+  }
+
   /** El central arma el ticket (productos, totales y código de barras) y sale N veces por la impresora USB local. */
   onImprimir(fila: FilaCombo): void {
     if (!this.electronService.isElectron) {
