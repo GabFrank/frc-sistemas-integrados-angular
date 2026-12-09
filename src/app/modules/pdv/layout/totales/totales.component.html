@@ -84,29 +84,32 @@
     fxLayout="row"
     fxLayoutAlign="space-between center"
   >
-    <div fxFlex="30" FxLayout="row" fxLayoutAlign="start center">
-      <div fxFlex="20">
+    <div fxFlex="35" FxLayout="row" fxLayoutAlign="start center">
+      <div fxFlex="15">
         <img
           src="assets/flags/br/br32.png"
           alt="br"
           style="width: 50%; height: 50%"
         />
       </div>
-      <div fxFlex="80" class="valores-cambios" style="font-size: 1.2em">
-        {{ cambioRs ? (cambioRs | number) + " " + simbolo : "—" }}
+      <div fxFlex="85" class="valores-cambios" style="font-size: 1.1em; white-space: nowrap">
+        {{ cotizacionRs > 0 ? "1 R$ = " + (cotizacionRs | number : "1.0-2") + " Gs" : "—" }}
       </div>
     </div>
-    <div fxFlex="30" FxLayout="row" fxLayoutAlign="start center">
-      <div fxFlex="20">
+    <div fxFlex="35" FxLayout="row" fxLayoutAlign="start center">
+      <div fxFlex="15">
         <img
           src="assets/flags/usa/usa32.png"
-          alt="br"
+          alt="usa"
           style="width: 50%; height: 50%"
         />
       </div>
-      <div fxFlex="70" class="valores-cambios" style="font-size: 1.2em">
-        {{ cambioDs ? (cambioDs | number) + " " + simbolo : "—" }}
+      <div fxFlex="85" class="valores-cambios" style="font-size: 1.1em; white-space: nowrap">
+        {{ cotizacionDs > 0 ? "1 US$ = " + (cotizacionDs | number : "1.0-2") + " Gs" : "—" }}
       </div>
+    </div>
+    <div fxFlex="30" class="valores-cambios" style="font-size: 1.1em; white-space: nowrap; text-align: right">
+      {{ cotizacionRs > 0 && cotizacionDs > 0 ? "1 US$ = " + (cotizacionDs / cotizacionRs | number : "1.2-2") + " R$" : "" }}
     </div>
   </div>
 </div>
