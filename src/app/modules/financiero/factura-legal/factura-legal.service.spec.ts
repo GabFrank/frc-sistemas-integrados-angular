@@ -137,3 +137,66 @@ describe('FacturaLegalService: onReimprimirFactura', () => {
     expect(avisos).toEqual([]);
   });
 });
+
+describe('FacturaLegalService: factura de «Finalizar con factura» (#301 del filial)', () => {
+  let impresos: any[];
+  let consultas: any[];
+  let mutaciones: any[];
+  let desdeEstaPc: boolean;
+
+  const servicio = (): FacturaLegalService => {
+    const notificacion: any = { notification$: new Subject<any>(), openGuardadoConExito: () => {}, openWarn: () => {} };
+    const cargando: any = { openDialog: () => ({ requestId: 7 }), closeDialog: () => {} };
+    const generico = new GenericCrudService(notificacion, null, notificacion, cargando, { get: () => null } as any, null);
+    spyOn(generico, 'onCustomQuery').and.callFake((...a: any[]) => { consultas.push(a); return of(true); });
+    const args: any[] = new Array(26).fill(null);
+    args[0] = { mutate: (v: any) => { mutaciones.push(v); return of({ data: { data: { id: 3, facturaLegalId: 9 } } }); } };
+    args[1] = generico;
+    args[2] = notificacion;
+    args[12] = { getConfig: () => ({ pdvId: 1, printers: { ticket: 'ticket' } }) };
+    args[25] = {
+      porCliente: (servidor: boolean) => servidor === false && desdeEstaPc,
+      imprimirTicket: (...a: any[]) => { impresos.push(a); return of(true); },
+      contextoImpresionServidor: {},
+      avisarSinRespuesta: () => (o: Observable<any>) => o,
+    };
+    return new (FacturaLegalService as any)(...args);
+  };
+
+  beforeEach(() => {
+    impresos = [];
+    consultas = [];
+    mutaciones = [];
+    desdeEstaPc = false;
+  });
+
+  it('guardar sin imprimir no manda impresora a la filial', () => {
+    servicio().onSaveFactura({} as any, [], false, false).subscribe();
+    expect(mutaciones.length).toBe(1);
+    expect(JSON.stringify(mutaciones[0])).not.toContain('"ticket"');
+    expect(impresos).toEqual([]);
+  });
+
+  it('guardar sin imprimir desde esta PC no pide el ticket', () => {
+    desdeEstaPc = true;
+    servicio().onSaveFactura({} as any, [], false, false).subscribe();
+    expect(impresos).toEqual([]);
+  });
+
+  it('al vincular la imprime la filial (servidor=false) en la ticketera', () => {
+    servicio().onImprimirFacturaLigada(9, 24);
+    expect(consultas.length).toBe(1);
+    expect(consultas[0][1]).toEqual({ id: 9, sucId: 24, printerName: 'ticket' });
+    expect(consultas[0][2]).toBe(false);
+    expect(impresos).toEqual([]);
+  });
+
+  it('al vincular, desde esta PC la pide e imprime acá', () => {
+    desdeEstaPc = true;
+    servicio().onImprimirFacturaLigada(9, 24);
+    expect(impresos.length).toBe(1);
+    expect(impresos[0][0]).toBe('FACTURA');
+    expect(impresos[0][1]).toBe(9);
+    expect(consultas).toEqual([]);
+  });
+});

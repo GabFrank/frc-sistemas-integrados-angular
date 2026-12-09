@@ -141,10 +141,11 @@ export class FacturaLegalService {
   onSaveFactura(
     input: FacturaLegalInput,
     facturaLegalItemInputList: FacturaLegalItemInput[],
-    servidor: boolean = true
+    servidor: boolean = true,
+    imprimir = true
   ): Observable<{ data?: TimbradoDetalle; error?: any }> {
     if (input?.nombre != null) input.nombre = input.nombre.toUpperCase();
-    if (this.impresionPos.porCliente(servidor)) {
+    if (imprimir && this.impresionPos.porCliente(servidor)) {
       // "Imprimir desde esta PC": sin printerName la filial guarda y no imprime (saveFacturaLegal
       // solo imprime con printerName), y la factura se pide y se imprime acá.
       return this.genericService.onSaveConDetalle(
@@ -167,9 +168,22 @@ export class FacturaLegalService {
       input,
       facturaLegalItemInputList,
       null,
-      this.configService?.getConfig()?.printers?.ticket,
+      // Sin printerName la filial guarda y no imprime
+      imprimir ? this.configService?.getConfig()?.printers?.ticket : null,
       this.configService?.getConfig()?.pdvId, servidor, true
     );
+  }
+
+  /**
+   * Imprime en la filial la factura de «Finalizar con factura», guardada sin imprimir, cuando ya tiene su venta
+   * (filial #301): «Imprimir desde esta PC» la pide e imprime acá; si no, la filial la imprime en su térmica.
+   */
+  onImprimirFacturaLigada(id: number, sucId: number): void {
+    if (this.impresionPos.porCliente(false)) {
+      this.impresionPos.imprimirTicket("FACTURA", id, "La factura").subscribe();
+      return;
+    }
+    this.onReimprimirFactura(id, sucId, false);
   }
 
   onImprimirFacturasPorCaja(id: number, servidor: boolean = true) {

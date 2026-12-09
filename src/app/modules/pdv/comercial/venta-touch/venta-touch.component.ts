@@ -1832,6 +1832,9 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
             // su venta guardada en esa moneda (saveVentaDelivery solo toma el id): solo sus líneas de cobro llevan
             // la cotización de su moneda.
             if (!this.isDelivery && !this.aplicarMonedaDelPdv(venta, cobro)) {
+              if (response.facturaLegalId != null) {
+                this.cerrarFacturaLigada(response.facturaLegalId, null, response.facturaImpresionPendiente);
+              }
               this.buscadorFocusSub.next();
               return;
             }
@@ -1860,6 +1863,9 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
                 );
               } catch (err) {
                 this.guardandoVenta = false;
+                if (response?.facturaLegalId != null) {
+                  this.cerrarFacturaLigada(response.facturaLegalId, null, response.facturaImpresionPendiente);
+                }
                 this.avisarErrorAlGuardar(err, "No se pudo guardar el delivery. Verifique antes de continuar.");
               }
               guardadoDelivery$
@@ -1873,7 +1879,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
                     // «Finalizar con factura» también se usa en delivery: la factura ligada se emitió antes y
                     // esta rama no la vinculaba (#501)
                     if (response?.facturaLegalId != null) {
-                      this.vincularFacturaManual(response.facturaLegalId, venta.id);
+                      this.cerrarFacturaLigada(response.facturaLegalId, venta.id, response.facturaImpresionPendiente);
                     }
                     this.volverAlCarritoActivo();
                   },
@@ -1883,6 +1889,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
                     // y las duplica (visto en la prueba de runtime). Reabrirlo desde la lista las trae del filial (#501).
                     // La factura de «Finalizar con factura» ya se emitió y quedó sin venta: reintentar con factura emitiría otra
                     const conFactura = response?.facturaLegalId != null;
+                    if (conFactura) this.cerrarFacturaLigada(response.facturaLegalId, null, response.facturaImpresionPendiente);
                     if (erroresDeRechazo(err) != null) {
                       // El genérico ya mostró el motivo y no se aplicó nada
                       if (conFactura) {
@@ -1930,7 +1937,10 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
                 !response?.facturado,
                 ventaCredito?.toInput(),
                 ventaCreditoCuotaInputList,
-                response?.facturaLegalId
+                response?.facturaLegalId,
+                0,
+                undefined,
+                response?.facturaImpresionPendiente
               ).subscribe((ventaRes) => { });
             }
             this.dialogReference = undefined;
@@ -1943,14 +1953,54 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /**
+   * Cierra la factura de «Finalizar con factura», emitida antes de que la venta existiera: la vincula a la venta si
+   * se guardó y, si se emitió sin imprimir (`imprimir`), la imprime recién ahora, con el cobro ya guardado (filial
+   * #301: el ticket muestra cómo se pagó). Sale el papel aunque la venta o el vínculo fallen, como antes de #301:
+   * sin respuesta la venta pudo haberse guardado y el cliente se iría sin comprobante.
+   */
+  private cerrarFacturaLigada(facturaLegalId: number, ventaId: number | null, imprimir: boolean): void {
+    if (ventaId == null) {
+      if (imprimir) this.imprimirFacturaLigada(facturaLegalId, null);
+      return;
+    }
+    this.vincularFacturaManual(facturaLegalId, ventaId, (vinculada) => {
+      if (imprimir) this.imprimirFacturaLigada(facturaLegalId, vinculada ? ventaId : null);
+    });
+  }
+
+  /**
+   * Vinculada, por la venta: `reimprimirVenta` del filial imprime su factura y existe en todas las versiones. Sin
+   * venta, por el id de la factura (`reimprimirFacturaLegal`, filial #301 en adelante).
+   */
+  private imprimirFacturaLigada(facturaLegalId: number, ventaId: number | null): void {
+    if (ventaId == null) {
+      this.facturaLegalService.onImprimirFacturaLigada(facturaLegalId, this.mainService.sucursalActual?.id);
+      return;
+    }
+    this.ventaService.onReimprimirVenta(ventaId, false).subscribe({
+      error: (err) => {
+        console.error("Error al imprimir la factura de la venta:", err);
+        this.notificacionSnackbar.notification$.next({
+          color: NotificacionColor.warn,
+          texto: "La venta y la factura se guardaron, pero no se pudo confirmar la impresión: si no salió, reimprimila desde la lista.",
+          duracion: 8,
+        });
+      },
+    });
+  }
+
+  /**
    * Vincula a la venta la factura emitida a mano antes de que la venta existiera («Finalizar con factura»). Si falla,
    * la factura queda sin venta: antes solo quedaba en la consola (#501).
    */
-  private vincularFacturaManual(facturaLegalId: number, ventaId: number): void {
+  private vincularFacturaManual(facturaLegalId: number, ventaId: number, alTerminar: (vinculada: boolean) => void): void {
+    let vinculada = false;
+    // Sin untilDestroyed: si se cierra la pestaña del PDV antes de la respuesta, la factura igual tiene que salir
     this.facturaLegalService
       .onVincularFacturaAVenta(facturaLegalId, ventaId, false)
-      .pipe(untilDestroyed(this))
+      .pipe(finalize(() => alTerminar(vinculada)))
       .subscribe({
+        next: (res) => (vinculada = res != null && res !== false),
         error: (err) => {
           console.error("Error al vincular factura a la venta:", err);
           this.notificacionSnackbar.notification$.next({
@@ -2251,7 +2301,8 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     ventaCreditoCuotaInputList?,
     facturaLegalId?: number,
     pedidosCliente = 0,
-    sorteoPrevio?: SorteoClienteInput | null
+    sorteoPrevio?: SorteoClienteInput | null,
+    imprimirFacturaLigada = false
   ): Observable<Venta> {
     if (facturar == null) {
       // Solo el Cobro Rapido + Ticket (F11) pide factura explicita. Para el Cobro
@@ -2268,6 +2319,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     const reservados = itemsBloqueados(venta?.ventaItemList, ventaCreditoInput?.clienteId ?? venta?.cliente?.id);
     if (reservados.length > 0) {
       this.notificacionSnackbar.openWarn(mensajeBloqueo(reservados), 8);
+      if (facturaLegalId != null) this.cerrarFacturaLigada(facturaLegalId, null, imprimirFacturaLigada);
       return of(null);
     }
     // Foto de los ítems: la lista es la del carrito vivo, y si el filial pide el cliente la venta se
@@ -2295,6 +2347,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           );
         } catch (err) {
           this.guardandoVenta = false;
+          if (facturaLegalId != null) this.cerrarFacturaLigada(facturaLegalId, null, imprimirFacturaLigada);
           this.avisarErrorAlGuardar(
             err,
             facturaLegalId != null
@@ -2323,7 +2376,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
                   if (facturaLegalId != null) {
                     // La factura se generó manualmente antes de que la venta existiera
                     // (flujo "Finalizar con Factura"): se vincula ahora que ya tenemos el id.
-                    this.vincularFacturaManual(facturaLegalId, res.id);
+                    this.cerrarFacturaLigada(facturaLegalId, res.id, imprimirFacturaLigada);
                   }
                   if (ventaCreditoInput != null && ventaCreditoInput.clienteId != null) {
                     const sucursalId = ventaCreditoInput.sucursalId || this.mainService.sucursalActual?.id;
@@ -2430,6 +2483,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
                   texto: "Ups! Ocurrió un problema al guardar",
                   duracion: 3,
                 });
+                if (facturaLegalId != null) this.cerrarFacturaLigada(facturaLegalId, null, imprimirFacturaLigada);
                 obs.next(null);
               }
             },
@@ -2439,6 +2493,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
             // número de timbrado ya consumido y el stock sin descontar.
             error: (err) => {
               console.error("Error al guardar la venta:", err);
+              if (facturaLegalId != null) this.cerrarFacturaLigada(facturaLegalId, null, imprimirFacturaLigada);
               // El aviso genérico es para el estado DESCONOCIDO: red caída o timeout, donde la
               // venta pudo haberse aplicado igual y por eso hay que verificar antes de seguir.
               // Un rechazo del servidor no es ese caso: respondió, explicó por qué, y no escribió
