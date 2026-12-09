@@ -1,44 +1,52 @@
-// Mismos bordes laterales que el diálogo del combo.
-.combo-ventas__titulo {
-  padding-left: 32px !important;
-  padding-right: 32px !important;
+@import '../combo-dialogo';
+
+// Código y descripción del combo junto al título, en gris.
+.combo-ventas__combo {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--frc-texto-suave);
 }
 
-.combo-ventas {
-  padding: 20px 32px 8px !important;
-}
+.combo-ventas__filtros {
+  align-items: center;
 
-.combo-ventas__acciones {
-  padding: 16px 32px 20px !important;
-}
-
-.combo-ventas__tabla {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 8px;
-
-  th,
-  td {
-    text-align: center;
-    padding: 6px 8px;
-    border-bottom: 1px solid var(--frc-borde);
+  button {
+    flex: 0 0 auto;
   }
+}
 
-  tfoot th {
-    border-bottom: none;
-  }
+// El rango solo necesita lo justo para dos fechas; el resto es para el nombre de la sucursal.
+.combo-ventas__fechas {
+  flex: 0 0 270px;
+  width: 270px;
+}
+
+.combo-ventas__sucursal {
+  flex: 1 1 auto;
 }
 
 .combo-ventas__error {
   color: #f44336;
+  border-color: rgba(244, 67, 54, 0.4);
 }
 
-.combo-ventas__vacio,
-.combo-ventas__nota {
-  color: var(--frc-texto-suave);
+// Totales del período en una fila: combos, tickets y total.
+.combo-ventas__totales {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 16px;
+  padding-bottom: 8px;
 }
 
-.combo-ventas__nota {
-  font-size: 12px;
-  margin-top: 12px;
+.combo-ventas__total {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(67, 160, 71, 0.5);
+  background: rgba(67, 160, 71, 0.12);
+
+  .combo-precio__etiqueta,
+  .combo-precio__valor {
+    color: #43a047;
+  }
 }
