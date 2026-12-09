@@ -80,10 +80,13 @@ export interface PagoResponseData {
   cliente?: Cliente;
   tarjetaPagos?: TarjetaPago[];
   facturaLegalId?: number;
+  /** La factura se guardó sin imprimir: la imprime quien la vincula a la venta (filial #301). */
+  facturaImpresionPendiente?: boolean;
 }
 
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { AddFacturaLegalDialogComponent } from "../../../../financiero/factura-legal/add-factura-legal-dialog/add-factura-legal-dialog.component";
+import { FacturaLegalService } from "../../../../financiero/factura-legal/factura-legal.service";
 import { AddVentaCreditoDialogComponent } from "../../../../financiero/venta-credito/add-venta-credito-dialog/add-venta-credito-dialog.component";
 import {
   VentaCredito,
@@ -205,6 +208,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   isCredito = false;
   finalizarConFacturaHabilitado = false;
   facturaLegalId: number;
+  facturaImpresionPendiente = false;
 
   /**
    * Si las configs del cobro respondieron (#390). `false` en las banderas de arriba es «deshabilitado»
@@ -284,7 +288,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     private cajaService: CajaService,
     private configuracionCobroService: ConfiguracionCobroService,
     private monedaModulo: MonedaModuloService,
-    private clienteService: ClienteService
+    private clienteService: ClienteService,
+    private facturaLegalService: FacturaLegalService
   ) {
     this.formaPagoList = [];
     this.optionsValor = this.currencyOptionsGuarani;
@@ -309,6 +314,13 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnInit(): void {
+    // Una factura de «Finalizar con factura» guardada sin imprimir y un cobro que se cierra sin finalizar (Esc,
+    // un bloqueo de onFinalizar): nadie la vincula, así que sale ahora, como antes de #301 del filial.
+    this.dialogRef.beforeClosed().subscribe((res: PagoResponseData) => {
+      if (this.facturaImpresionPendiente && res?.facturaImpresionPendiente !== true && this.facturaLegalId != null) {
+        this.facturaLegalService.onImprimirFacturaLigada(this.facturaLegalId, this.mainService.sucursalActual?.id);
+      }
+    });
     // Con su id: closeDialog() sin id cierra el primer spinner pendiente, que puede ser el de un
     // guardado en curso, y el de acá quedaba abierto hasta el timer de seguridad (#316, #319).
     const { requestId } = this.cargandoDialog.openDialog();
@@ -1367,6 +1379,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       cliente: this.selectedCliente,
       tarjetaPagos,
       facturaLegalId: this.facturaLegalId,
+      facturaImpresionPendiente: this.facturaImpresionPendiente,
     };
     this.dialogRef.close(response);
   }
@@ -1661,6 +1674,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           ventaItemList: itemList,
           descuento,
           ligarAVenta: this.finalizarConFacturaHabilitado,
+          // El cobro de créditos (isCredito) no vincula la factura a una venta: ahí se imprime al guardarla
+          imprimirAlVincular: this.finalizarConFacturaHabilitado && !this.isCredito,
           // F9 en la factura vuelve acá con el cliente elegido para aplicar el descuento con su tope.
           permitirDescuento: true,
           clientePrecargado: this.selectedCliente,
@@ -1681,6 +1696,7 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           this.facturado = res?.facturado;
           this.selectedCliente = res?.cliente;
           this.facturaLegalId = res?.facturaLegalId;
+          this.facturaImpresionPendiente = res?.impresionPendiente === true;
         }
         this.isDialogOpen = false;
         if (res?.facturado && this.finalizarConFacturaHabilitado) {
