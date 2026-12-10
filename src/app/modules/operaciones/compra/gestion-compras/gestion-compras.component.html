@@ -69,6 +69,19 @@
             </div>
 
             <div class="info-item">
+              <div class="info-label">Sucursal</div>
+              <div class="info-content">
+                <div
+                  class="info-value una-linea"
+                  [matTooltip]="headerDataComputed.sucursalTooltip"
+                  [matTooltipDisabled]="!headerDataComputed.sucursalTooltip"
+                >
+                  {{ headerDataComputed.sucursal }}
+                </div>
+              </div>
+            </div>
+
+            <div class="info-item">
               <div class="info-label">Fecha Creación</div>
               <div class="info-content">
                 <div class="info-value">

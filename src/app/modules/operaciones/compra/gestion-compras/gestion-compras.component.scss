@@ -104,6 +104,7 @@
 
           .info-item {
             flex: 1;
+            min-width: 0;
 
             .info-label {
               font-size: 1.2rem;
@@ -120,6 +121,13 @@
                 font-weight: 500;
                 margin-bottom: 4px;
                 color: var(--frc-texto-fuerte);
+              }
+
+              // La tarjeta es de alto fijo (180px): una línea con «…» y la lista en el tooltip
+              .una-linea {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
               }
             }
           }
