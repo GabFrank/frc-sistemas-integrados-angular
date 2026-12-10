@@ -224,6 +224,10 @@
                   <button mat-menu-item *ngIf="row._verOrigen" (click)="irAlOrigen(row)">
                     <mat-icon>{{ row._origenIcon }}</mat-icon><span>{{ row._origenLabel }}</span>
                   </button>
+                  <!-- Antes de Anular: la acción destructiva va al final del menú. -->
+                  <button mat-menu-item *ngIf="row._corregible" (click)="onCorregirConteo(row)">
+                    <mat-icon>edit</mat-icon><span>Editar conteo</span>
+                  </button>
                   <!-- El tooltip va en el contenedor: un mat-menu-item deshabilitado no recibe el hover. -->
                   <div [matTooltip]="row._motivoNoAnulable" [matTooltipDisabled]="!row._motivoNoAnulable" matTooltipPosition="left">
                     <button mat-menu-item (click)="onAnular(row)" [disabled]="!row._anulable">
