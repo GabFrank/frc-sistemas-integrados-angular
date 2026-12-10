@@ -32,6 +32,12 @@ export class ProductosMasVendidosMultiGQL extends Query<any> {
         cantidadEntrada
         cantidadVentaMovimiento
         indiceRotacion
+        desgloseSucursales {
+          sucursalId
+          sucursal
+          total
+          cantidad
+        }
         ${GRAFICO_MULTI_FRAGMENTS.DESGLOSE_PERIODO}
       }
     }

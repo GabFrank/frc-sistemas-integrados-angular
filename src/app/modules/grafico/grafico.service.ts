@@ -43,6 +43,10 @@ import { VentaSucursalItem } from './venta-sucursal/venta-sucursal-item.model';
 import { VentaCiudadItem } from './venta-ciudad/venta-ciudad-item.model';
 import { IngresoGastoSerieGrafico } from './ingreso-gasto/interfaces/ingreso-gasto-serie-grafico.model';
 import { VentasPorHoraSerieGrafico } from './ventas-dias/interfaces/ventas-por-hora-serie-grafico.model';
+import { ComprasPorProveedorMultiGQL } from './graphql/compras-por-proveedor-multi.gql';
+import { CompraProveedorDetalleGQL } from './graphql/compra-proveedor-detalle.gql';
+import { CompraPorProveedor } from './compras-proveedor/interfaces/compra-por-proveedor.model';
+import { CompraProveedorDetalle } from './compras-proveedor/interfaces/compra-proveedor-detalle.model';
 
 @Injectable({
   providedIn: 'root'
@@ -70,6 +74,8 @@ export class GraficoService {
   private comprasProductoPorMesGQL = inject(ComprasProductoPorMesGQL);
   private evolucionCostoProductoGQL = inject(EvolucionCostoProductoGQL);
   private rankingInflacionCostoGQL = inject(RankingInflacionCostoGQL);
+  private comprasPorProveedorMultiGQL = inject(ComprasPorProveedorMultiGQL);
+  private compraProveedorDetalleGQL = inject(CompraProveedorDetalleGQL);
 
   obtenerSucursales(): Observable<Sucursal[]> {
     return this.sucursalService.onGetAllSucursales(true);
@@ -391,6 +397,47 @@ export class GraficoService {
       {
         periodos,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
+      },
+      true,
+      null,
+      true
+    );
+  }
+
+  obtenerComprasPorProveedorMulti(
+    periodos: PeriodoGraficoInput[],
+    sucIds?: number[],
+    limit?: number,
+    proveedorId?: number | null
+  ): Observable<CompraPorProveedor[]> {
+    return this.genericService.onCustomQuery(
+      this.comprasPorProveedorMultiGQL,
+      {
+        periodos,
+        sucIds: sucIds?.length ? sucIds.map(String) : null,
+        limit: limit ?? null,
+        proveedorId: proveedorId != null ? String(proveedorId) : null,
+      },
+      true,
+      null,
+      true
+    );
+  }
+
+  /** @param mes yyyy-MM */
+  obtenerCompraProveedorDetalle(
+    proveedorId: number,
+    mes: string,
+    sucIds?: number[],
+    limit?: number
+  ): Observable<CompraProveedorDetalle> {
+    return this.genericService.onCustomQuery(
+      this.compraProveedorDetalleGQL,
+      {
+        proveedorId: String(proveedorId),
+        mes,
+        sucIds: sucIds?.length ? sucIds.map(String) : null,
+        limit: limit ?? null,
       },
       true,
       null,

@@ -1,0 +1,72 @@
+// Filas al estilo de las notas de Zen: etiqueta de color + chip del módulo + texto.
+:host {
+  --nov-nuevo: #f0a660;
+  --nov-corregido: #ec8571;
+  display: block;
+  color: var(--frc-texto);
+}
+
+:host-context(.lightMode) {
+  --nov-nuevo: #b8600f;
+  --nov-corregido: #c0432c;
+}
+
+.encabezado {
+  padding: 22px 26px 10px;
+}
+
+.antetitulo {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--frc-texto-suave);
+}
+
+.titulo {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--frc-texto-fuerte);
+}
+
+.lista {
+  max-height: 60vh;
+  padding: 6px 26px 10px;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 14px;
+  padding: 5px 0;
+  line-height: 1.45;
+}
+
+.etiqueta {
+  font-weight: 600;
+  &.nuevo {
+    color: var(--nov-nuevo);
+  }
+  &.corregido {
+    color: var(--nov-corregido);
+  }
+}
+
+.modulo {
+  margin-right: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--frc-relleno-suave);
+  color: var(--frc-texto-suave);
+}
+
+.separador {
+  height: 14px;
+}
+
+.acciones {
+  justify-content: flex-end;
+  padding: 10px 22px 18px;
+}

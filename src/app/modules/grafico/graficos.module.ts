@@ -22,6 +22,7 @@ import { VentaMesComponent } from './venta-mes/venta-mes.component';
 import { EvolucionCostoComponent } from './evolucion-costo/evolucion-costo.component';
 import { RankingInflacionComponent } from './ranking-inflacion/ranking-inflacion.component';
 import { ConvenioSucursalComponent } from './convenio-sucursal/convenio-sucursal.component';
+import { ComprasProveedorComponent } from './compras-proveedor/compras-proveedor.component';
 
 export function loadEcharts() {
     return import('echarts/core').then(echarts => {
@@ -62,6 +63,7 @@ export function loadEcharts() {
         EvolucionCostoComponent,
         RankingInflacionComponent,
         ConvenioSucursalComponent,
+        ComprasProveedorComponent,
     ],
     imports: [
         CommonModule,

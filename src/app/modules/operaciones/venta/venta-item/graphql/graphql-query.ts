@@ -96,3 +96,18 @@ export const deleteVentaItemQuery = gql`
     deleteVentaItem(id: $id)
   }
 `;
+
+/** Solo central: de qué combo salió cada ítem (lista de ventas de la caja). Aparte de ventaQuery, que también va al filial. */
+export const combosDeVentaQuery = gql`
+  query ($id: ID!, $sucId: ID) {
+    data: ventaItemListPorVentaId(id: $id, sucId: $sucId) {
+      id
+      comboId
+      combo {
+        id
+        codigo
+        descripcion
+      }
+    }
+  }
+`;

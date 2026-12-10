@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 24px 0 24px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .close-btn {
+    opacity: 0.6;
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.dialog-content-modern {
+  padding: 16px 24px 0 24px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 640px;
+  max-height: 60vh;
+}
+
+.mensaje {
+  padding: 16px 0;
+  opacity: 0.8;
+}
+
+.numero {
+  text-align: right;
+}
+
+.secundario {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.dialog-actions-modern {
+  padding: 16px 24px !important;
+  gap: 8px;
+
+  .total {
+    margin-right: auto;
+    font-weight: 500;
+  }
+}

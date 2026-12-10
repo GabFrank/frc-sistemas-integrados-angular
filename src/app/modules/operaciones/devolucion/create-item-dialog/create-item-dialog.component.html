@@ -31,7 +31,8 @@
     </mat-select>
   </mat-form-field>
 
-  <mat-form-field class="ancho-100">
+  <!-- Sin rol de costo el central calcula el costo con el costo medio e ignora el que se mande (#731). -->
+  <mat-form-field class="ancho-100" *ngIf="puedeVerCostos">
     <mat-label>Costo unitario</mat-label>
     <input matInput type="text" currencyMask [options]="costoUnitarioOptions"
       [formControl]="costoUnitarioControl" />

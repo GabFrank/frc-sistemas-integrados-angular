@@ -12,6 +12,7 @@
         echarts
         [options]="opcionesTema"
         (chartInit)="onChartInit($event)"
+        (chartClick)="graficoClick.emit($event)"
         class="grafico-shell__chart-instance"
       ></div>
 

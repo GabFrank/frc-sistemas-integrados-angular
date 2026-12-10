@@ -1,0 +1,64 @@
+<div class="dialog-header">
+  <h2 mat-dialog-title>Cobrar grupo {{ data.grupo?.nombre }}</h2>
+  <button mat-icon-button (click)="cancelar()" class="close-btn" tabindex="-1">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dialog-content-modern">
+  <mat-checkbox [formControl]="incluirSecundariosControl">Incluir a los que tienen otro grupo principal</mat-checkbox>
+
+  <div *ngIf="cargando" class="mensaje">Cargando…</div>
+  <div *ngIf="!cargando && errorAlCargar" class="mensaje">
+    No se pudieron leer las ventas del grupo.
+    <button mat-button color="primary" (click)="cargar()">Reintentar</button>
+  </div>
+  <div *ngIf="!cargando && !errorAlCargar && filas.length === 0" class="mensaje">
+    No hay ventas a crédito abiertas en este grupo.
+  </div>
+
+  <table mat-table [dataSource]="filas" *ngIf="!cargando && filas.length > 0" class="ancho-100">
+    <ng-container matColumnDef="select">
+      <th mat-header-cell *matHeaderCellDef>
+        <mat-checkbox [checked]="todosTildados" [indeterminate]="seleccion.hasValue() && !todosTildados"
+          (change)="alternarTodos()" matTooltip="Todos"></mat-checkbox>
+      </th>
+      <td mat-cell *matCellDef="let f">
+        <mat-checkbox [checked]="seleccion.isSelected(+f.clienteId)" (change)="seleccion.toggle(+f.clienteId)"></mat-checkbox>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Cliente</th>
+      <td mat-cell *matCellDef="let f">
+        {{ f.nombre }}
+        <span *ngIf="f.principal === false" class="secundario">(otro principal)</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="documento">
+      <th mat-header-cell *matHeaderCellDef>Documento</th>
+      <td mat-cell *matCellDef="let f">{{ f.documento }}</td>
+    </ng-container>
+    <ng-container matColumnDef="cantidadVentas">
+      <th mat-header-cell *matHeaderCellDef class="numero">Ventas abiertas</th>
+      <td mat-cell *matCellDef="let f" class="numero">{{ f.cantidadVentas }}</td>
+    </ng-container>
+    <ng-container matColumnDef="deuda">
+      <th mat-header-cell *matHeaderCellDef class="numero">Deuda</th>
+      <td mat-cell *matCellDef="let f" class="numero">{{ f.deuda | number: '1.0-2' }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+    <tr mat-row *matRowDef="let f; columns: displayedColumns"></tr>
+  </table>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions-modern">
+  <span class="total" *ngIf="filas.length > 0">
+    {{ seleccion.selected.length }} cliente(s) · Total {{ total | number: '1.0-2' }}
+  </span>
+  <button mat-button (click)="cancelar()">Cancelar</button>
+  <button mat-flat-button color="primary" (click)="cobrar()"
+    [disabled]="cobrando || cargando || seleccion.selected.length === 0">
+    <mat-icon>{{ cobrando ? 'hourglass_empty' : 'payments' }}</mat-icon>
+    {{ cobrando ? 'Cobrando…' : 'Cobrar' }}
+  </button>
+</mat-dialog-actions>

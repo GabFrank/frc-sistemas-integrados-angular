@@ -68,16 +68,29 @@ export function descuentoConTope(config?: ConfiguracionCobro | null): boolean {
   return config?.descuentoConTope === true;
 }
 
-/** El cliente (o lo que se sepa de él) para el tope propio; `null`/sin porcentaje = rige el global. */
-export type ClienteTope = { descuentoTopePorcentaje?: number | null; nombre?: string } | null;
+/**
+ * El cliente (o lo que se sepa de él) para el tope propio; `null`/sin porcentaje = rige el global.
+ * `descuentoTopeEfectivo` (#735) es el que calcula el backend: el del cliente o, sin él, el de su grupo de convenio
+ * principal. Si no vino (consulta vieja), se usa el del cliente.
+ */
+export type ClienteTope = {
+  descuentoTopePorcentaje?: number | null;
+  descuentoTopeEfectivo?: number | null;
+  nombre?: string;
+} | null;
 
-/** Si el cliente tiene un tope de descuento propio (> 0), que reemplaza al global. */
+/** El tope del cliente o de su grupo, sin el global. */
+function topeDelCliente(cliente?: ClienteTope): number {
+  return cliente?.descuentoTopeEfectivo ?? cliente?.descuentoTopePorcentaje ?? 0;
+}
+
+/** Si el cliente tiene un tope de descuento propio o de su grupo (> 0), que reemplaza al global. */
 export function tieneTopePropio(cliente?: ClienteTope): boolean {
-  return (cliente?.descuentoTopePorcentaje ?? 0) > 0;
+  return topeDelCliente(cliente) > 0;
 }
 
 export function porcentajeTopeDescuento(config?: ConfiguracionCobro | null, cliente?: ClienteTope): number {
-  if (tieneTopePropio(cliente)) return cliente!.descuentoTopePorcentaje!;
+  if (tieneTopePropio(cliente)) return topeDelCliente(cliente);
   const pct = config?.descuentoTopePorcentaje;
   return pct != null && pct > 0 ? pct : TOPE_DESCUENTO_DEFAULT;
 }

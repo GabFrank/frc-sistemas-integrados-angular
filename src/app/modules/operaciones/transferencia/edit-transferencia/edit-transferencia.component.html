@@ -279,7 +279,7 @@
           </div>
         </div>
         <div *ngIf="
-            selectedTransferencia.sucursalOrigen?.nombre?.includes('COMPRAS')
+            selectedTransferencia.sucursalOrigen?.nombre?.includes('COMPRAS') && puedeVerCostos
           " fxFlex fxLayout="row" class="ancho-100" fxLayoutGap="10px">
           <div fxFlex="15"></div>
           <div fxFlex="15"></div>

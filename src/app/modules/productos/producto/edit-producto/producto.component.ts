@@ -229,6 +229,8 @@ export class ProductoComponent implements OnInit, OnDestroy {
     "eliminar",
   ];
   puedeGestionarPrecios = false;
+  /** Mismo criterio que el central para mandar el costo (#730). */
+  puedeVerCostos = false;
 
   precioCostoColumnsToDisplay = [
     "id",
@@ -320,6 +322,7 @@ export class ProductoComponent implements OnInit, OnDestroy {
   ngOnInit() {
     // ADMIN (por rol o por nickname) pasa siempre: lo resuelve tieneAlgunRol.
     this.puedeGestionarPrecios = this.mainService.tieneAlgunRol([ROLES.CREAR_PRECIOS, ROLES.EDITAR_PRECIOS]);
+    this.puedeVerCostos = this.mainService.tieneAlgunRol([ROLES.EDITAR_PRODUCTOS, ROLES.VER_PRECIO_COSTO]);
     // Sin rol de precios el central rechaza guardar y borrar precios: no se ofrecen.
     if (!this.puedeGestionarPrecios) this.precioColumnsToDisplay = this.precioColumnsToDisplay.filter(c => c !== "eliminar");
 

@@ -218,6 +218,8 @@ export class EditTransferenciaComponent implements OnInit {
   puedePrepararEnvio = false;
   /** Compras avanza cualquier etapa sin importar sucursal ni responsable (ADMIN entra por tieneAlgunRol). */
   esCompras = false;
+  /** El costo de una transferencia desde COMPRAS solo lo carga quien tiene rol de costo (#731). */
+  puedeVerCostos = false;
   isPesable = false;
   selection = new SelectionModel<TransferenciaItem>(true, []);
 
@@ -285,6 +287,7 @@ export class EditTransferenciaComponent implements OnInit {
 
   ngOnInit(): void {
     this.esCompras = this.mainService.tieneAlgunRol([ROLES.VER_STOCK_COMPRAS]);
+    this.puedeVerCostos = this.mainService.tieneAlgunRol([ROLES.EDITAR_PRODUCTOS, ROLES.VER_PRECIO_COSTO]);
     this.selectedTransferencia = new Transferencia();
     this.dataSource.data = [];
     this.etapaList = Object.values(EtapaTransferencia);
@@ -1793,7 +1796,7 @@ export class EditTransferenciaComponent implements OnInit {
       }
     }
 
-    if (esSucursalCompras(this.selectedTransferencia?.sucursalOrigen)) {
+    if (esSucursalCompras(this.selectedTransferencia?.sucursalOrigen) && this.puedeVerCostos) {
       this.precioUnidadInput.nativeElement.select();
     } else {
       this.onValidarCostoConDialogo().then((puedeGuardar) => {
@@ -1985,16 +1988,19 @@ export class EditTransferenciaComponent implements OnInit {
     const sucursalOrigenId = this.selectedTransferencia?.sucursalOrigen?.id;
     const productoId = this.selectedProducto?.id;
 
+    // Origen COMPRAS sin VER_STOCK_COMPRAS: el central ya no manda ese stock (#729) y es él quien
+    // aplica la regla de negativo al guardar el ítem. En COMPRAS no hay confirmación que pedir.
+    if (
+      esSucursalCompras(this.selectedTransferencia?.sucursalOrigen) &&
+      !this.mainService.tieneAlgunRol([ROLES.VER_STOCK_COMPRAS])
+    ) {
+      this.procederConGuardadoItem();
+      return;
+    }
+
     if (productoId != null && sucursalOrigenId != null) {
-      // Origen COMPRAS sin VER_STOCK_COMPRAS: el aviso no dice el número. La regla de bloqueo
-      // sigue mirando el stock real.
-      const ocultarStock =
-        esSucursalCompras(this.selectedTransferencia?.sucursalOrigen) &&
-        !this.mainService.tieneAlgunRol([ROLES.VER_STOCK_COMPRAS]);
       const avisoNegativo = (stock: number) =>
-        ocultarStock
-          ? "El producto tiene stock negativo y no puede ser transferido."
-          : `El producto tiene stock negativo (${stock}) y no puede ser transferido.`;
+        `El producto tiene stock negativo (${stock}) y no puede ser transferido.`;
       const { requestId } = this.cargandoService.openDialog(false, "Verificando stock...");
       // Fail-closed (#390): sin respuesta del central, o con un null (error del servidor), no se agrega el ítem.
       // Antes, sin red el overlay tapaba la app 65 s sin avisar, y un null agregaba el ítem sin verificar.
@@ -2009,13 +2015,13 @@ export class EditTransferenciaComponent implements OnInit {
             }
             if (!necesitaConfiguracion(stock)) {
               this.cargandoService.closeDialog(requestId);
-              this.resolverAvisoStock(stock, false, ocultarStock, avisoNegativo);
+              this.resolverAvisoStock(stock, false, avisoNegativo);
               return;
             }
             this.configuracionTransferenciaService.onGetConfiguracion().subscribe({
               next: (config) => {
                 this.cargandoService.closeDialog(requestId);
-                this.resolverAvisoStock(stock, !!config?.permitirStockNegativo, ocultarStock, avisoNegativo);
+                this.resolverAvisoStock(stock, !!config?.permitirStockNegativo, avisoNegativo);
               },
               error: () => {
                 // Sin la configuración no se puede saber si el negativo está permitido: se bloquea, como hoy.
@@ -2042,7 +2048,6 @@ export class EditTransferenciaComponent implements OnInit {
   private resolverAvisoStock(
     stock: number,
     permitirNegativo: boolean,
-    ocultarStock: boolean,
     avisoNegativo: (stock: number) => string
   ): void {
     const decision = decidirAvisoStock(
@@ -2068,8 +2073,6 @@ export class EditTransferenciaComponent implements OnInit {
     const mensaje =
       stock === 0
         ? "El producto tiene stock 0 en la sucursal de origen."
-        : ocultarStock
-        ? "El producto tiene stock negativo en la sucursal de origen."
         : `El producto tiene stock negativo (${stock}) en la sucursal de origen.`;
     this.dialogoService
       .confirm("Atención", mensaje, "¿Está seguro de continuar?")

@@ -11,6 +11,9 @@ export class TotalesComponent implements OnInit {
   @Input() cambioRs;
   @Input() cambioDs;
   @Input() cambioArg;
+  /** `moneda.cambio` de R$ / US$ (guaraníes por unidad), sea cual sea la moneda del PDV: el «Cambio del día» (#858). */
+  @Input() cotizacionRs: number;
+  @Input() cotizacionDs: number;
   /**
    * Moneda del PDV (Fase 4). Los valores por defecto son los de siempre (guaraníes, sin decimales): con la
    * moneda del PDV igual a la de la empresa nadie los toca. En ese caso `cambioRs` / `cambioDs` son los cambios

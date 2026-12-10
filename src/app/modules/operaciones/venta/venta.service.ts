@@ -3,7 +3,8 @@ import { BehaviorSubject, EMPTY, Observable, of, throwError } from "rxjs";
 import { catchError, map, switchMap, tap } from "rxjs/operators";
 import { erroresDeRechazo, esRechazoDelServidor, motivoDelRechazo } from "../../../commons/core/utils/graphqlErrorUtils";
 import { ContextoConsulta, GenericCrudService, QueryError } from "../../../generics/generic-crud.service";
-import { PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_DE_FONDO_MS } from "../../../generics/generic-crud.constantes";
+import { LECTURA_ESTRICTA, PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_DE_FONDO_MS } from "../../../generics/generic-crud.constantes";
+import { CombosDeVentaGQL } from "./venta-item/graphql/combosDeVenta";
 import { esTimeoutDeLink, TIMEOUT_POR_DEFECTO_MS } from "../../../shared/services/timeout-link";
 import { MainService } from "../../../main.service";
 import { CobroDetalle, CobroDetalleInput } from "./cobro/cobro-detalle.model";
@@ -101,6 +102,7 @@ export class VentaService {
   ventas$ = this.ventasBS.asObservable();
   
   constructor(
+    private combosDeVenta: CombosDeVentaGQL,
     private genericService: GenericCrudService,
     private saveVenta: SaveVentaGQL,
     private saveVentaItemList: SaveVentaItemListGQL,
@@ -616,6 +618,12 @@ export class VentaService {
       errorConf,
       contexto
     );
+  }
+
+  /** Ítems de la venta con su combo (solo central). Sin avisos: si falla, la lista se ve sin agrupar. */
+  onGetCombosDeVenta(id: number, sucId: number): Observable<VentaItem[]> {
+    return this.genericService.onCustomQuery(this.combosDeVenta, { id, sucId }, true, LECTURA_ESTRICTA, true,
+      { timeoutMs: TIMEOUT_CONSULTA_DE_FONDO_MS, silenciarAvisoTimeout: true });
   }
 
   onGetVentasPorPeriodo(inicio: string, fin: string, sucId?, servidor = true): Observable<any> {

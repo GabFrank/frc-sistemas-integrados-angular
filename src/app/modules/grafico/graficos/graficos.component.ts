@@ -16,6 +16,7 @@ import { VentaCiudadComponent } from "../venta-ciudad/venta-ciudad.component";
 import { EvolucionCostoComponent } from "../evolucion-costo/evolucion-costo.component";
 import { RankingInflacionComponent } from "../ranking-inflacion/ranking-inflacion.component";
 import { ConvenioSucursalComponent } from "../convenio-sucursal/convenio-sucursal.component";
+import { ComprasProveedorComponent } from "../compras-proveedor/compras-proveedor.component";
 import { GraficosDashboardVista } from "./interfaces/graficos-dashboard-vista.model";
 import { construirVistaDashboardMock } from "./graficos-dashboard-opciones.util";
 import { Tema, TemaService } from "../../../shared/services/tema.service";
@@ -34,7 +35,8 @@ type TipoGraficoDashboard =
   | "venta-ciudad"
   | "evolucion-costo"
   | "ranking-inflacion"
-  | "convenio-sucursal";
+  | "convenio-sucursal"
+  | "compras-proveedor";
 
 @Component({
   selector: "app-graficos",
@@ -126,6 +128,11 @@ export class GraficosComponent {
       case "convenio-sucursal":
         this.tabService.addTab(
           new Tab(ConvenioSucursalComponent, "Convenios por Sucursal", null, null)
+        );
+        break;
+      case "compras-proveedor":
+        this.tabService.addTab(
+          new Tab(ComprasProveedorComponent, "Compras por Proveedor", null, null)
         );
         break;
     }

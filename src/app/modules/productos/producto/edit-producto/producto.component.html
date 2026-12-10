@@ -139,6 +139,8 @@
         </div>
       </div>
 
+      <!-- Sin EDITAR PRODUCTOS / VER PRECIO COSTO el central no manda el costo (#730). -->
+      <ng-container *ngIf="puedeVerCostos">
       <div
         fxLayout="column"
         fxLayoutAlign="space-around start"
@@ -172,6 +174,7 @@
           ></app-costo-display>
         </div>
       </div>
+      </ng-container>
     </mat-card>
   </div>
   <mat-horizontal-stepper
@@ -1113,6 +1116,7 @@
                 class="ancho-100"
                 fxLayoutGap="10px"
               >
+                <ng-container *ngIf="puedeVerCostos">
                 <div fxFlex="25" fxLayout="column">
                   <div class="title" fxFlex="50">Costo medio</div>
                   <div class="item" fxFlex="50">
@@ -1139,6 +1143,7 @@
                     {{ selectedProducto?.costo?.creadoEn | date : "short" }}
                   </div>
                 </div>
+                </ng-container>
               </div>
               <div fxFlex="10">
                 <button

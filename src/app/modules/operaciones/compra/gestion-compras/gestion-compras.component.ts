@@ -149,6 +149,8 @@ interface PedidoHeader {
   moneda: Moneda;
   cotizacion?: number;
   plazoCredito: number;
+  sucursal: string;
+  sucursalTooltip: string | null;
 }
 
 interface MockSucursal {
@@ -339,6 +341,8 @@ export class GestionComprasComponent
     montoTotal: 0,
     moneda: null,
     plazoCredito: 0,
+    sucursal: "No seleccionada",
+    sucursalTooltip: null,
   };
 
   // Computed properties para UI (siguiendo regla @no-direct-function-calls-in-template.mdc)
@@ -1519,6 +1523,13 @@ export class GestionComprasComponent
       });
   }
 
+  /** Hasta 3 nombres; más de 3 se resumen. El tooltip lleva siempre la lista: la tarjeta es de alto fijo y corta con «…». */
+  private resumirSucursales(nombres: string[] | undefined, sinSucursal: string): Pick<PedidoHeader, "sucursal" | "sucursalTooltip"> {
+    const lista = (nombres ?? []).filter((n) => !!n).map((n) => n.toUpperCase());
+    if (lista.length === 0) return { sucursal: sinSucursal, sucursalTooltip: null };
+    return { sucursal: lista.length <= 3 ? lista.join(", ") : `${lista.length} SUCURSALES`, sucursalTooltip: lista.join(", ") };
+  }
+
   private calculateItemComputedProperties(item: PedidoItem): void {
     // Calculate subtotal
     // TODO: Implementar algo aqui
@@ -1544,6 +1555,8 @@ export class GestionComprasComponent
         moneda: this.currentPedido?.moneda || null,
         cotizacion: this.currentPedido?.cotizacion ?? formValue.cotizacion ?? undefined,
         plazoCredito: this.currentPedido?.plazoCredito || 0,
+        // Lo guardado, no el formulario: loadPedidoIntoForm descarta sucursales inactivas y sin lista marca «Todos»
+        ...this.resumirSucursales(this.currentPedido?.sucursalEntregaList?.map((e) => e?.sucursal?.nombre), "-"),
       };
     } else {
       // Modo nueva compra o sin resumen - usar datos del formulario y valores por defecto
@@ -1558,6 +1571,9 @@ export class GestionComprasComponent
         moneda: formValue.moneda || null,
         cotizacion: formValue.cotizacion ?? undefined,
         plazoCredito: formValue.plazoCredito || 0,
+        ...(formValue.sucursalesEntrega?.some((s: Sucursal) => s?.id === -1)
+          ? { sucursal: "TODAS", sucursalTooltip: null }
+          : this.resumirSucursales(formValue.sucursalesEntrega?.map((s: Sucursal) => s?.nombre), "No seleccionada")),
       };
     }
 
@@ -2334,6 +2350,7 @@ export class GestionComprasComponent
         { emitEvent: false }
       );
     }
+    this.updateComputedProperties();
   }
 
   onSucursalInfluenciaSelectionChange(event: any): void {
@@ -4892,7 +4909,10 @@ export class GestionComprasComponent
                 ? this.formatDate(new Date(compra.creadoEn))
                 : 'Sin fecha',
               proveedorDisplayComputed: compra.pedido?.proveedor?.persona?.nombre || 'N/A',
-              precioDisplayComputed: (compra.moneda?.simbolo ? compra.moneda.simbolo + ' ' : '') + this.formatNumber(compra.precio),
+              // Sin rol de costo de compras el central manda el precio en null (#731): se muestra «-», no 0.
+              precioDisplayComputed: compra.precio == null
+                ? '-'
+                : (compra.moneda?.simbolo ? compra.moneda.simbolo + ' ' : '') + this.formatNumber(compra.precio),
               cantidadDisplayComputed: cantidadDisplay
             };
             return item;

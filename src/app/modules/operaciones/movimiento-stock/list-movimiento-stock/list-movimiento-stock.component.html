@@ -349,7 +349,13 @@
                     <div *ngFor="
                         let ventaItem of movimiento?.data?.venta?.ventaItemList;
                         let i = index
-                      " fxLayout="column" fxFlex class="ancho-100 relleno-aba-5 relleno-arr-5">
+                      " fxLayout="column" fxFlex class="ancho-100 relleno-aba-5 relleno-arr-5"
+                      [class.venta-item-de-combo]="ventaItem?.comboId != null">
+                      <div fxFlex fxLayout="row" class="venta-combo-grupo" *ngIf="ventaItem?.grupoCombo as grupo">
+                        <div fxFlex="20%"></div>
+                        <div fxFlex="60%"><span class="venta-combo-titulo">COMBO {{ grupo.descripcion | uppercase }}</span></div>
+                        <div fxFlex="20%"><strong>{{ grupo.total | number : "1.0-0" }}</strong></div>
+                      </div>
                       <div fxFlex fxLayout="row">
                         <div fxFlex="5%"></div>
                         <div fxFlex="35%">

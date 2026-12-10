@@ -1529,6 +1529,12 @@ export const pedidosWithFiltersQuery = gql`
           }
           creadoEn
         }
+        sucursalEntregaList {
+          sucursal {
+            id
+            nombre
+          }
+        }
         montoTotal
       }
     }

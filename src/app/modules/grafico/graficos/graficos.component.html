@@ -156,6 +156,18 @@
           class="chart"
         ></div>
       </div>
+
+      <div
+        class="chart-card clickable"
+        (click)="onChartClick('compras-proveedor')"
+      >
+        <div
+          *ngIf="vista.comprasProveedor as opciones"
+          echarts
+          [options]="opciones"
+          class="chart"
+        ></div>
+      </div>
     </div>
   </ng-container>
 </div>

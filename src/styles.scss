@@ -981,3 +981,21 @@ mat-form-field.transferencia-input-field {
   white-space: pre-line;
   line-height: 1.5;
 }
+
+// Ítems de una venta que entraron por un combo (lista de ventas de la caja y detalle en Movimientos):
+// franja y subrayado del título en el rojo de marca, fijo en los dos modos; fondo con el token del tema.
+.venta-item-de-combo {
+  border-left: 3px solid #f44336;
+  background-color: var(--frc-relleno-tenue);
+}
+
+.venta-combo-grupo {
+  padding-bottom: 4px;
+}
+
+.venta-combo-titulo {
+  text-decoration: underline;
+  text-decoration-color: #f44336;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}

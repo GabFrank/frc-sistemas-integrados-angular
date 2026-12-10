@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 24px 0 24px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .close-btn {
+    opacity: 0.6;
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.dialog-content-modern {
+  padding: 20px 24px 0 24px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 420px;
+}
+
+.fila {
+  display: flex;
+  gap: 12px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  // El hint de los campos de arriba ocupa la línea de abajo: sin margen el aviso se le encima
+  margin: 20px 0 12px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.dialog-actions-modern {
+  padding: 16px 24px !important;
+}

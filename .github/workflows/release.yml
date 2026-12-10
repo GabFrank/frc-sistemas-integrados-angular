@@ -131,6 +131,21 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      # Las notas de esta release van dentro del bundle: el desktop se las muestra a los ADMIN al iniciar
+      # sesión con la versión nueva. Alpha no (queda null). Nunca falla: sin notas, sin diálogo.
+      - name: Novedades de la versión
+        if: ${{ !contains(needs.release.outputs.version, '-alpha') }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          if ! gh release view "v${VERSION}" --repo "${GITHUB_REPOSITORY}" --json body -q .body > notas-release.md; then
+            echo "::warning::No se pudieron leer las notas de v${VERSION}"
+            : > notas-release.md
+          fi
+          node scripts/novedades-desde-notas.js "${VERSION}" notas-release.md
+
       - name: Build Angular (production)
         run: npm run build:prod
 

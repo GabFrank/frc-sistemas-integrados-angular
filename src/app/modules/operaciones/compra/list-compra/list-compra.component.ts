@@ -100,6 +100,7 @@ export class ListCompraComponent implements OnInit, OnDestroy {
   displayedColumns = [
     "id",
     "proveedor",
+    "sucursal",
     "vendedor",
     "responsable",
     "montoTotal",
@@ -516,6 +517,13 @@ export class ListCompraComponent implements OnInit, OnDestroy {
   private enriquecerPedido(pedido: Pedido): void {
     (pedido as any).etapaActualComputed = this.computeEtapaActual(pedido);
     (pedido as any).formaPagoComputed = this.computeFormaPago(pedido);
+    const nombres = (pedido?.sucursalEntregaList ?? [])
+      .map((e) => e?.sucursal?.nombre?.toUpperCase())
+      .filter((n) => !!n);
+    // Con «todas» el central guarda cada depósito: más de 3 se resume y la lista va al tooltip
+    (pedido as any).sucursalEntregaComputed =
+      nombres.length === 0 ? "-" : nombres.length > 3 ? `${nombres.length} SUCURSALES` : nombres.join(", ");
+    (pedido as any).sucursalEntregaTooltip = nombres.length > 3 ? nombres.join(", ") : null;
   }
 
   /**
