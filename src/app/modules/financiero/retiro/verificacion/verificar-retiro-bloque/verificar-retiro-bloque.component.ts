@@ -6,7 +6,7 @@ import { Moneda } from '../../../moneda/moneda.model';
 import { MonedaService } from '../../../moneda/moneda.service';
 import { RetiroVerificacionService } from '../retiro-verificacion.service';
 import {
-  BorradorVerificacion, CATEGORIA_LABEL, CategoriaDiferenciaRetiro, ConteoRetiroMonedaInput,
+  BorradorVerificacion, CATEGORIA_LABEL, CategoriaDiferenciaRetiro, ConteoRetiroMonedaInput, RetiroVerificacion,
 } from '../retiro-verificacion.model';
 
 /** Una moneda del retiro: lo declarado, lo contado (null = sin contar) y la diferencia. */
@@ -62,6 +62,12 @@ export class VerificarRetiroBloqueComponent implements OnInit, OnDestroy {
   @Input() retiro: Retiro;
   /** Con varios retiros la tabla lleva la columna Retiro. */
   @Input() conEncabezado = false;
+  /**
+   * Corrección de un retiro ya ingresado: las filas arrancan con lo que se contó en esta verificación. Lo declarado
+   * sale de ella (no hace falta el retiro_detalle) y no se usa el borrador local: un conteo de corrección abandonado
+   * aparecería como «En proceso» si el retiro se anula después.
+   */
+  @Input() previa: RetiroVerificacion = null;
 
   filas: FilaMoneda[] = [];
   observacion = '';
@@ -93,6 +99,10 @@ export class VerificarRetiroBloqueComponent implements OnInit, OnDestroy {
   constructor(private service: RetiroVerificacionService, private monedaService: MonedaService) {}
 
   ngOnInit(): void {
+    if (this.previa) {
+      this.armarDesdePrevia();
+      return;
+    }
     const borrador = this.service.leerBorrador(this.retiro.id, this.retiro.sucursalId);
     if (borrador) {
       this.cantidades = borrador.cantidades || {};
@@ -134,6 +144,29 @@ export class VerificarRetiroBloqueComponent implements OnInit, OnDestroy {
     this.filas = [...Array.from(porMoneda.values()), ...extra];
     // Del borrador: si hay billetes mandan los billetes, si no el monto, y si no queda sin contar.
     this.filas.forEach(f => f.contado = this.contadoGuardado(f.moneda.id));
+    this.recalcular();
+  }
+
+  /**
+   * Filas con lo contado en la verificación previa, como montos (los billetes no se guardan). Declarado 0 = la agregó
+   * quien verificó. Se omiten las que no tienen ni declarado ni contado: pueden ser de una moneda que se inactivó
+   * después, y el central la rechazaría sin que se pueda quitar de la tabla.
+   */
+  private armarDesdePrevia() {
+    this.observacion = this.previa.observacion || '';
+    this.verObservacion = !!this.observacion;
+    this.filas = (this.previa.detalles || [])
+      .filter(d => d?.moneda?.id != null && ((d.declarado || 0) > 0 || (d.contado || 0) > 0))
+      .map(d => {
+        const fila = filaVacia(d.moneda);
+        fila.declarado = d.declarado || 0;
+        fila.noDeclarada = !(fila.declarado > 0);
+        fila.contado = d.contado || 0;
+        fila.categoria = d.categoria || null;
+        this.montos[String(d.moneda.id)] = fila.contado;
+        return fila;
+      });
+    this.noDeclaradas = this.filas.filter(f => f.noDeclarada).map(f => f.moneda);
     this.recalcular();
   }
 
@@ -282,6 +315,7 @@ export class VerificarRetiroBloqueComponent implements OnInit, OnDestroy {
   }
 
   private guardarBorrador() {
+    if (this.previa) return;
     const borrador: BorradorVerificacion = {
       cantidades: this.cantidades,
       montos: this.montos,

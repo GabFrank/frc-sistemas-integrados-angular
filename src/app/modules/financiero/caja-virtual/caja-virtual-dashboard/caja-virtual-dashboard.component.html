@@ -230,6 +230,9 @@
                       <mat-icon>block</mat-icon><span>Anular</span>
                     </button>
                   </div>
+                  <button mat-menu-item *ngIf="row._corregible" (click)="onCorregirConteo(row)">
+                    <mat-icon>edit</mat-icon><span>Editar conteo</span>
+                  </button>
                 </mat-menu>
               </td>
             </ng-container>

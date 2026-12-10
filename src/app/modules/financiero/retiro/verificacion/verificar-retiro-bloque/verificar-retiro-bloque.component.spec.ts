@@ -24,7 +24,7 @@ describe('VerificarRetiroBloqueComponent — contado editable', () => {
     localStorage.removeItem(claveBorrador(543, 24));
     localStorage.removeItem(claveBorradorV1(543, 24));
     // Solo se usa la parte del borrador, que no toca Apollo.
-    service = new RetiroVerificacionService(null, null, null, null, null, null, null, null as any);
+    service = new RetiroVerificacionService(null, null, null, null, null, null, null, null, null as any);
   });
 
   afterEach(() => {
@@ -229,6 +229,56 @@ describe('VerificarRetiroBloqueComponent — contado editable', () => {
       b.quitarMonedaNoDeclarada(b.filas[1]);
       expect(b.filas.length).toBe(1);
       expect(armar([{ cantidad: 500000, moneda: GS }]).filas.length).toBe(1);
+    });
+  });
+
+  describe('corrección de un retiro ya ingresado', () => {
+    const previa = {
+      id: 30, retiroId: 543, sucursalId: 24, rapida: false, observacion: 'CONTADO EN LA MESA 2',
+      detalles: [
+        { moneda: GS, declarado: 3000000, contado: 2950000, diferencia: -50000, categoria: 'BILLETE_NO_RECIBIBLE' },
+        { moneda: US, declarado: 0, contado: 20, diferencia: 20, categoria: 'SOBRANTE' },
+        // Declarado 0 y contado 0: puede ser una moneda inactivada después; no se precarga.
+        { moneda: RS, declarado: 0, contado: 0, diferencia: 0, categoria: null },
+      ],
+    } as any;
+
+    function armarCorreccion() {
+      const b = new VerificarRetiroBloqueComponent(service, monedaService as any);
+      b.retiro = retiro([]);
+      b.previa = previa;
+      b.ngOnInit();
+      return b;
+    }
+
+    it('arranca con lo contado en la verificación previa, su motivo y su observación', () => {
+      const b = armarCorreccion();
+      expect(b.filas.map(f => f.moneda.id)).toEqual([1, 3]);
+      expect(b.filas.map(f => f.declarado)).toEqual([3000000, 0]);
+      expect(b.filas.map(f => f.contado)).toEqual([2950000, 20]);
+      expect(b.filas[0].categoria).toBe('BILLETE_NO_RECIBIBLE' as any);
+      expect(b.filas[1].noDeclarada).toBeTrue();
+      expect(b.observacion).toBe('CONTADO EN LA MESA 2');
+      expect(b.motivoParaNoConfirmar()).toBeNull();
+    });
+
+    it('editar un monto recalcula la diferencia y se manda lo nuevo', () => {
+      const b = armarCorreccion();
+      b.onContadoChange(b.filas[0], 3000000);
+      expect(b.filas[0].diferencia).toBe(0);
+      expect(b.conteos()).toEqual([
+        { monedaId: 1, contado: 3000000, categoria: null },
+        { monedaId: 3, contado: 20, categoria: 'SOBRANTE' as any },
+      ]);
+    });
+
+    it('no lee ni escribe el borrador local', () => {
+      localStorage.setItem(claveBorrador(543, 24), JSON.stringify({ montos: { 1: 1 }, cantidades: {}, actualizadoEn: '' }));
+      const b = armarCorreccion();
+      expect(b.filas[0].contado).toBe(2950000);
+      localStorage.removeItem(claveBorrador(543, 24));
+      b.onContadoChange(b.filas[0], 3000000);
+      expect(localStorage.getItem(claveBorrador(543, 24))).toBeNull();
     });
   });
 });

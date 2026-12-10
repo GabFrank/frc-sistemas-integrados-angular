@@ -42,6 +42,8 @@ import { AccionAnularMovimientoBancario, PermisosAnulacionBancaria,
          accionAnularMovimientoBancario } from '../../operacion-financiera/movimiento-bancario-anulacion';
 import { MovimientoBancarioAnulacionService } from '../../operacion-financiera/movimiento-bancario-anulacion.service';
 import { RetiroVerificacionService } from '../../retiro/verificacion/retiro-verificacion.service';
+import { VerificarRetiroDialogComponent, VerificarRetiroDialogData } from '../../retiro/verificacion/verificar-retiro-dialog/verificar-retiro-dialog.component';
+import { Retiro } from '../../retiro/retiro.model';
 import { EntradaVariaService } from '../../entrada-varia/entrada-varia.service';
 import { DialogosService } from '../../../../shared/components/dialogos/dialogos.service';
 import { NotificacionSnackbarService, NotificacionColor } from '../../../../notificacion-snackbar.service';
@@ -65,6 +67,8 @@ interface MovimientoRow extends MovimientoCajaVirtual {
   _color?: string;          // color saturado del chip (fondo)
   _colorTexto?: string;     // color claro del monto (texto sobre fondo oscuro)
   _anulable?: boolean;
+  /** Retiro ingresado cuyo conteo se puede editar (anula y verifica de nuevo en el central). */
+  _corregible?: boolean;
   _motivoNoAnulable?: string | null;  // por qué no se anula desde la caja (tooltip de «Anular»)
   _verOrigen?: boolean;     // el origenTipo tiene una pantalla destino navegable
   _origenLabel?: string;    // etiqueta del ítem "Ir al origen"
@@ -646,6 +650,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
     }
     row._motivoNoAnulable = this.motivoNoAnulable(m);
     row._anulable = this.esAnulable(m);
+    row._corregible = this.esCorregible(m);
     row._opGrupo = (m.origenTipo === 'OPERACION_FINANCIERA' && m.referenciaId) ? m.referenciaId : null;
     return row;
   }
@@ -956,7 +961,62 @@ export class CajaVirtualDashboardComponent implements OnInit {
 
   /** Vuelve a calcular «Anular» en las filas en pantalla (el bloqueo cambió sin que se releyera la tabla). */
   private actualizarAnulables(): void {
-    this.dataSource.data.forEach(row => row._anulable = this.esAnulable(row));
+    this.dataSource.data.forEach(row => {
+      row._anulable = this.esAnulable(row);
+      row._corregible = this.esCorregible(row);
+    });
+  }
+
+  /**
+   * Editar el conteo de un retiro: lo mismo que anular su verificación (el rol acotado no puede) más GESTIONAR, que es
+   * lo que pide el central.
+   */
+  private esCorregible(m: MovimientoCajaVirtual): boolean {
+    return this.puedeGestionar && m.origenTipo === 'RETIRO_CAJA' && !!m.origenId && !!m.origenSucursalId
+      && this.esAnulable(m);
+  }
+
+  /**
+   * Edita el conteo de un retiro ingresado: abre la verificación con lo contado antes y el central la reemplaza en una
+   * transacción. La fila queda bloqueada (como al anular) hasta que una lectura posterior de la caja la muestre: con la
+   * tabla vieja, un segundo intento corregiría la verificación nueva.
+   */
+  onCorregirConteo(mov: MovimientoCajaVirtual) {
+    if (!this.esCorregible(mov)) return;
+    const clave = this.claveAnulacion(mov);
+    this.anulacionesPendientes.set(clave, null);
+    this.actualizarAnulables();
+    const liberar = () => {
+      this.anulacionesPendientes.delete(clave);
+      this.actualizarAnulables();
+    };
+    this.retiroVerificacionService.onGetVerificacion(mov.origenId, mov.origenSucursalId)
+      .pipe(untilDestroyed(this)).subscribe({
+        next: previa => {
+          if (!previa?.id) {
+            // Entró por el camino viejo, sin conteo: no hay nada que editar.
+            this.notificacion.openWarn(`El retiro #${mov.origenId} entró sin verificación: para corregirlo, anulalo e ingresalo de nuevo.`, 6);
+            liberar();
+            return;
+          }
+          const data: VerificarRetiroDialogData = {
+            retiros: [{ id: mov.origenId, sucursalId: mov.origenSucursalId } as Retiro],
+            cajaVirtual: this.cajaVirtual,
+            correccion: previa,
+          };
+          this.dialog.open(VerificarRetiroDialogComponent, {
+            width: '65vw', height: '70vh', maxWidth: '96vw', disableClose: true, data,
+          }).afterClosed().pipe(untilDestroyed(this)).subscribe(() => {
+            // Con cualquier cierre se relee: la corrección pudo entrar aunque el diálogo no lo haya podido confirmar.
+            this.anulacionesPendientes.set(clave, this.movimientosCargaId);
+            this.recargar();
+          });
+        },
+        error: () => {
+          this.notificacion.openWarn('No se pudo consultar la verificación del retiro: intentá de nuevo.', 5);
+          liberar();
+        },
+      });
   }
 
   /** Una lectura de caja que empezó después de terminar la anulación ya refleja su resultado: se desbloquea. */
