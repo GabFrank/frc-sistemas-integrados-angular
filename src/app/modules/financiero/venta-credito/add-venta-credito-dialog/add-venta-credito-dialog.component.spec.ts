@@ -1,5 +1,5 @@
 import { discardPeriodicTasks, fakeAsync, flush, tick } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 
 import { AddVentaCreditoData, AddVentaCreditoDialogComponent } from './add-venta-credito-dialog.component';
@@ -81,6 +81,21 @@ describe('AddVentaCreditoDialogComponent', () => {
       expect(clienteService.onGetByPersonaIdFromServer).toHaveBeenCalledWith(934);
       expect(component.selectedCliente).toBe(cliente);
       expect(component.saldoEnCredito).toBe(8416000);
+    }));
+
+    /** Red de convenios (#746): sin el central no hay venta a crédito, así ninguna venta a convenio pasa el límite. */
+    it('sin conexión con el central no habilita el crédito (el filial da saldo 0)', fakeAsync(() => {
+      clienteService.onGetByPersonaIdFromServer.and.returnValue(throwError('sin conexión').pipe(delay(RED_MS)));
+      crear({ valor: 12000, clientePrecargado: { ...cliente, saldo: 0 } });
+      tick(RED_MS);
+      flush();
+
+      expect(component.selectedCliente == null || component.saldoEnCredito == null
+        || component.total > component.saldoEnCredito).toBeTrue();
+      component.onClienteSelect({ ...cliente, saldo: 0 });
+      expect(notificacion.openWarn).toHaveBeenCalledWith('No posee saldo suficiente. Verifique en el aplicativo.');
+      expect(component.total > component.saldoEnCredito).toBeTrue();
+      flush();
     }));
 
     it('sin precargado arranca vacío', () => {
