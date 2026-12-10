@@ -178,7 +178,8 @@ export class FinancieroLegajoComponent implements OnInit, OnChanges {
       untilDestroyed(this)
     ).subscribe((cli: any) => {
       if (cli == null || id !== this.cargaId) { return; }
-      this.creditoLimite = +cli.credito || 0;
+      // #735: el límite que rige (sin crédito propio, el del grupo de convenio principal)
+      this.creditoLimite = +(cli.limiteCreditoEfectivo ?? cli.credito) || 0;
       this.ventaCreditoService.onGetPorCliente(cli.id, null, null, null, null, PROPAGAR_ERROR_DE_RED,
         { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true })
         .pipe(untilDestroyed(this)).subscribe({

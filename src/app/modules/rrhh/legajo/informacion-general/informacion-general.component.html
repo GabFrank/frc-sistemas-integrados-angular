@@ -124,8 +124,8 @@
           type="text"
           [formControl]="creditoControl"
           currencyMask
-          [options]="currencyMask.currencyOptionsGuarani" />
-        <mat-hint>Límite de venta a crédito asignado al funcionario</mat-hint>
+          [options]="opcionesCredito" />
+        <mat-hint>{{ creditoControl.value == null ? 'Vacío: usa el límite de su grupo de convenio' : 'Límite de venta a crédito asignado al funcionario' }}</mat-hint>
       </mat-form-field>
 
       <div fxLayout="row" fxLayoutGap="24px" class="toggles-row">

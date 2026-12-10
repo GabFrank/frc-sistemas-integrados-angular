@@ -18,6 +18,7 @@ import { ImprimirVentaCreditoGQL } from './graphql/imprimirVentaCredito';
 import { SaveVentaCreditoByIdGQL } from './graphql/saveVentaCredito';
 import { VentaCreditoPorClienteGQL } from './graphql/ventaCreditoPorCliente';
 import { VentaCreditoByIdGQL } from './graphql/ventaCreditoPorId';
+import { CobrarConvenioPorGrupoGQL, CobroConvenioCliente, CobroConvenioPreviewGQL } from './graphql/cobroConvenioGrupo';
 import { VentaCreditoQrSubAuthGQL } from './graphql/ventaCreditoQrSub';
 import { EstadoVentaCredito, VentaCredito, VentaCreditoCuotaInput, VentaCreditoInput } from './venta-credito.model';
 import { PageInfo } from '../../../app.component';
@@ -40,6 +41,8 @@ export class VentaCreditoService {
     private cancelarVentaCredito: CancelarVentaCreditoGQL,
     private imprimirReporteCobroVentaCredito: ReporteCobroVentaCreditoGQL,
     private imprimirReporteCobroVentaCreditoMultiples: ReporteCobroVentaCreditoMultiplesGQL,
+    private cobroConvenioPreview: CobroConvenioPreviewGQL,
+    private cobrarConvenioPorGrupo: CobrarConvenioPorGrupoGQL,
     private reporteService: ReporteService,
     private tabService: TabService,
     private configService: ConfiguracionService
@@ -70,6 +73,16 @@ export class VentaCreditoService {
 
   onFinalizarVentaCredito(id, sucId): Observable<boolean> {
     return this.genericService.onCustomMutation(this.finalizarVentaCredito, { id, sucId }, true);
+  }
+
+  /** Cobro por grupo de convenio (#735): clientes del grupo con ventas abiertas y su deuda. */
+  onCobroConvenioPreview(grupoConvenioId: number, soloPrincipal: boolean): Observable<CobroConvenioCliente[]> {
+    return this.genericService.onCustomQuery(this.cobroConvenioPreview, { grupoConvenioId, soloPrincipal }, true, null, true);
+  }
+
+  /** Finaliza en una transacción las ventas abiertas de esos clientes; devuelve lo cobrado, con las ventas. */
+  onCobrarConvenioPorGrupo(grupoConvenioId: number, clienteIds: number[], soloPrincipal: boolean): Observable<CobroConvenioCliente[]> {
+    return this.genericService.onCustomMutation(this.cobrarConvenioPorGrupo, { grupoConvenioId, clienteIds, soloPrincipal }, true);
   }
 
   onFinalizarVentaCreditos(ventaCreditoInputList: VentaCreditoInput[]): Observable<boolean> {

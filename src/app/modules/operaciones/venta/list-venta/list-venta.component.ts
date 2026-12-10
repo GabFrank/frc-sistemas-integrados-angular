@@ -14,6 +14,7 @@ import { PdvCaja, PdvCajaReapertura } from "../../../financiero/pdv/caja/caja.mo
 import { CajaService } from "../../../financiero/pdv/caja/caja.service";
 import { CajaPorIdGQL } from "../../../financiero/pdv/caja/graphql/cajaPorId";
 import { CobroDetalle } from "../cobro/cobro-detalle.model";
+import { agruparItemsPorCombo } from "./agrupar-por-combo";
 import { Venta } from "../venta.model";
 import { ErrorCancelacionVenta, VentaService } from "../venta.service";
 import { LECTURA_ESTRICTA, PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_DE_FONDO_MS } from "../../../../generics/generic-crud.service";
@@ -443,6 +444,7 @@ export class ListVentaComponent implements OnInit {
               index
             );
             this.getTotales(venta);
+            this.agruparPorCombo(selectedVenta, index);
           }
         } });
     } else {
@@ -475,6 +477,19 @@ export class ListVentaComponent implements OnInit {
   }
 
   /** «Lote X · Vto dd/mm/aa» de un ítem; con varios lotes, cada uno con sus unidades. */
+  /** Agrupa los ítems que entraron por un combo. Si la consulta falla, la venta se ve sin agrupar. */
+  private agruparPorCombo(venta: Venta, index: number): void {
+    this.ventaService.onGetCombosDeVenta(venta.id, venta.sucursalId).pipe(untilDestroyed(this)).subscribe({
+      next: (combos) => {
+        const agrupados = agruparItemsPorCombo(venta.ventaItemList, combos);
+        if (agrupados === venta.ventaItemList) return;
+        venta.ventaItemList = agrupados;
+        this.ventaDataSource.data = updateDataSource(this.ventaDataSource.data, venta, index);
+      },
+      error: () => {},
+    });
+  }
+
   textoLotes(ventaItemId: number): string {
     return textoLotesDeItem(this.lotesPorItem[String(ventaItemId)]);
   }

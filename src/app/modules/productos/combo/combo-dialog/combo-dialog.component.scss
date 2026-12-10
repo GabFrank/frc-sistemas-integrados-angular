@@ -1,0 +1,94 @@
+@import '../combo-dialogo';
+
+// Título, contenido y botones con el mismo borde lateral.
+
+// Resumen de precio fijo entre el contenido (que scrollea) y los botones.
+
+.combo-dialog__sucursales {
+  align-items: center;
+  min-height: 40px;
+  margin-top: 6px;
+
+  mat-slide-toggle {
+    flex: 0 0 auto;
+    margin-right: 8px;
+  }
+}
+
+// Cada bloque del formulario es una tarjeta hundida con su título.
+
+// Los campos outline no reservan alto para la ayuda (estilo global): la ayuda va en su propio párrafo.
+
+.combo-dialog__codigo {
+  width: 200px;
+  flex: 0 0 200px;
+}
+
+.combo-dialog__descripcion,
+
+.combo-dialog__ancho {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.combo-dialog__accion {
+  width: 48px;
+}
+
+.combo-dialog__cantidad {
+  width: 80px;
+  height: 30px;
+  text-align: center;
+  background: var(--frc-superficie-baja);
+  color: var(--frc-texto-fuerte);
+  border: 1px solid var(--frc-borde-fuerte);
+  border-radius: 4px;
+
+  &:focus {
+    outline: none;
+    border-color: #f44336;
+  }
+}
+
+// Resumen de precio: suma → precio del combo → ahorro, en una sola fila.
+
+.combo-precio {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.combo-precio__flecha {
+  color: var(--frc-texto-tenue);
+}
+
+.combo-precio__campo {
+  width: 100%;
+}
+
+.combo-precio__resultado {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--frc-borde);
+  background: var(--frc-relleno-suave);
+}
+
+.combo-precio__resultado--ahorro {
+  border-color: rgba(67, 160, 71, 0.5);
+  background: rgba(67, 160, 71, 0.12);
+
+  .combo-precio__etiqueta,
+  .combo-precio__valor {
+    color: #43a047;
+  }
+}
+
+.combo-precio__resultado--aviso {
+  border-color: rgba(245, 124, 0, 0.5);
+  background: rgba(245, 124, 0, 0.12);
+
+  .combo-precio__etiqueta {
+    color: #f57c00;
+  }
+}

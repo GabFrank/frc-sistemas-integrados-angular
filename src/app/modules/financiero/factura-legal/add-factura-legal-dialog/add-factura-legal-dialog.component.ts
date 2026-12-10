@@ -71,6 +71,8 @@ export interface FacturaLegalData {
   descuento: number;
   isServidor?: boolean;
   ligarAVenta?: boolean;
+  /** Con ligarAVenta: guardar sin imprimir; la imprime el PDV al vincularla a la venta, con los pagos (filial #301). */
+  imprimirAlVincular?: boolean;
   /**
    * Moneda en que se factura cuando la moneda del PDV no es la de la empresa (Fase 4): `venta.totalGs`,
    * `descuento` y los precios de `ventaItemList` ya vienen en la moneda de la empresa; la factura queda marcada con
@@ -919,9 +921,9 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
           this.onSaveFactura(deseaImprimir);
         });
     } else if (this.data?.ligarAVenta) {
-      // La venta está ligada a la factura por configuración: se guarda e
-      // imprime siempre, sin preguntar, para evitar una factura impresa
-      // sin que la venta se haya finalizado.
+      // La venta está ligada a la factura por configuración: se guarda sin
+      // preguntar. Desde el PDV (imprimirAlVincular) se imprime al vincularla
+      // a la venta, con los pagos; si no, se imprime ahora.
       this.onSaveFactura();
     } else {
       // Modo normal (desde venta)
@@ -1125,7 +1127,7 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
       // Un rechazo del servidor no es duda: el backend corta antes de escribir y el
       // motivo ya se avisó, así que solo se libera el botón para corregir y emitir (#470).
       this.facturaService
-        .onSaveFactura(facturaInput, facturaItemInputList, false)
+        .onSaveFactura(facturaInput, facturaItemInputList, false, !this.imprimeAlVincular())
         .pipe(untilDestroyed(this))
         .subscribe({
           next: (res) => this.alResponderLaEmision(res),
@@ -1259,6 +1261,11 @@ export class AddFacturaLegalDialogComponent implements OnInit, AfterViewInit {
       facturado: true,
       cliente: this.selectedCliente,
       facturaLegalId: res?.facturaLegalId,
+      impresionPendiente: this.imprimeAlVincular(),
     });
+  }
+
+  private imprimeAlVincular(): boolean {
+    return this.data?.ligarAVenta === true && this.data?.imprimirAlVincular === true;
   }
 }

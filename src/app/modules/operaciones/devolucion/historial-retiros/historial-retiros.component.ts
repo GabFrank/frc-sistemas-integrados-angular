@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, inject, OnInit } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { of, timer } from "rxjs";
@@ -13,6 +13,8 @@ import { ReporteService } from "../../../reportes/reporte.service";
 import { ReportesComponent } from "../../../reportes/reportes/reportes.component";
 import { AcreditarRetiroDialogComponent } from "../acreditar-retiro-dialog/acreditar-retiro-dialog.component";
 import { OperacionDevolucionService } from "../operacion-devolucion/operacion-devolucion.service";
+import { MainService } from "../../../../main.service";
+import { ROLES } from "../../../personas/roles/roles.enum";
 
 /**
  * Histórico de retiros a proveedor (cabeceras). Permite reimprimir el remito de
@@ -44,6 +46,8 @@ export class HistorialRetirosComponent implements OnInit {
     pageSizeOptions: [15, 25, 50],
   });
   procesando = false;
+  /** Registrar el crédito muestra y edita el costo de lo devuelto: el central pide rol de costo (#731). */
+  readonly puedeVerCostos = inject(MainService).tieneAlgunRol([ROLES.EDITAR_PRODUCTOS, ROLES.VER_PRECIO_COSTO]);
   desde: string | null = null; // yyyy-MM-dd
   hasta: string | null = null;
 
@@ -86,7 +90,7 @@ export class HistorialRetirosComponent implements OnInit {
     // Se puede acreditar un retiro confirmado, no revertido, aun no acreditado y
     // con todas sus devoluciones en RETIRADO.
     const puedeAcreditar =
-      !revertida && !acreditada && devs.length > 0 && devs.every((d: any) => d.estado === "RETIRADO");
+      this.puedeVerCostos && !revertida && !acreditada && devs.length > 0 && devs.every((d: any) => d.estado === "RETIRADO");
     return {
       ...op,
       devoluciones: devs,

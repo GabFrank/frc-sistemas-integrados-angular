@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input } from "@angular/core";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output } from "@angular/core";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import type { ECharts } from "echarts";
 import { EChartsOption } from "echarts";
@@ -38,6 +38,8 @@ export class GraficoShellComponent {
     "No hay datos disponibles para los filtros seleccionados";
   @Input() mensajeInicial = "Seleccione filtros para visualizar datos";
   @Input() alturaMinima = "500px";
+  /** Clic sobre un elemento del gráfico (barra, punto…): el evento tal cual lo da ECharts. */
+  @Output() graficoClick = new EventEmitter<unknown>();
 
   constructor(temaService: TemaService, cdr: ChangeDetectorRef) {
     this.tema = temaService.tema;

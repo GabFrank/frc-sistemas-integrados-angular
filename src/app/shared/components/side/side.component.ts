@@ -22,6 +22,7 @@ import { LucroPorFuncionarioComponent } from '../../../modules/operaciones/venta
 import { UltimasCajasDialogComponent } from '../../../modules/pdv/comercial/venta-touch/ultimas-cajas-dialog/ultimas-cajas-dialog.component';
 import { VentaTouchComponent } from "../../../modules/pdv/comercial/venta-touch/venta-touch.component";
 import { ListClientesComponent } from '../../../modules/personas/clientes/list-clientes/list-clientes.component';
+import { ListGrupoConvenioComponent } from '../../../modules/personas/grupo-convenio/list-grupo-convenio/list-grupo-convenio.component';
 import { FuncionarioDashboardComponent } from '../../../modules/personas/funcionarios/funcionario-dashboard/funcionario-dashboard.component';
 import { ListPersonaComponent } from "../../../modules/personas/persona/list-persona/list-persona.component";
 import { ROLES } from "../../../modules/personas/roles/roles.enum";
@@ -193,6 +194,15 @@ export class SideComponent implements OnInit {
           );
         } else {
           this.notificacionService.openWarn('No tenés acceso a esta opción. ')
+        }
+        break;
+      case "grupos-convenio":
+        if (this.mainService.usuarioActual?.roles.includes(ROLES.GRUPOS_CONVENIO)
+          || this.mainService.usuarioActual?.roles.includes(ROLES.VER_PERSONAS)
+          || this.mainService.usuarioActual?.roles.includes(ROLES.ADMIN)) {
+          this.tabService.addTab(new Tab(ListGrupoConvenioComponent, "Grupos de convenio", null, null));
+        } else {
+          this.notificacionService.openWarn('No tenés acceso a esta opción.');
         }
         break;
       case "clientes-dashboard":

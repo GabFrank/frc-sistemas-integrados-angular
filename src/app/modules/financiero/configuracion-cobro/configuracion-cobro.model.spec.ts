@@ -126,6 +126,20 @@ describe('tope del descuento', () => {
     expect(tieneTopePropio(null)).toBeFalse();
   });
 
+  it('el tope del grupo de convenio rige como uno propio cuando el cliente no tiene (#735)', () => {
+    const delGrupo = { descuentoTopePorcentaje: null, descuentoTopeEfectivo: 30 };
+    expect(tieneTopePropio(delGrupo)).toBeTrue();
+    expect(porcentajeTopeDescuento(conTope(10), delGrupo)).toBe(30);
+    expect(topeDescuento(100000, { descuentoConTope: false }, delGrupo)).toBe(30000);
+    expect(mensajeTopeDescuento(conTope(10), delGrupo)).toBe('El descuento supera el tope de 30%.');
+  });
+
+  it('con tope propio el efectivo es el mismo; sin ninguno rige el global (#735)', () => {
+    expect(porcentajeTopeDescuento(conTope(20), { descuentoTopePorcentaje: 10, descuentoTopeEfectivo: 10 })).toBe(10);
+    expect(tieneTopePropio({ descuentoTopePorcentaje: null, descuentoTopeEfectivo: null })).toBeFalse();
+    expect(porcentajeTopeDescuento(conTope(20), { descuentoTopePorcentaje: null, descuentoTopeEfectivo: null })).toBe(20);
+  });
+
   it('el mensaje solo dice el porcentaje que rige (el propio del cliente si tiene)', () => {
     expect(mensajeTopeDescuento(conTope(10))).toBe('El descuento supera el tope de 10%.');
     expect(mensajeTopeDescuento(conTope(10), { descuentoTopePorcentaje: 25, nombre: 'JUAN' })).toBe('El descuento supera el tope de 25%.');

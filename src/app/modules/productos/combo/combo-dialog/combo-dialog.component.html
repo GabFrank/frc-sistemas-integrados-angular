@@ -1,0 +1,126 @@
+<div mat-dialog-title class="combo-dialog__titulo">
+  <div class="combo-dialog__titulo-texto">
+    <mat-icon>redeem</mat-icon>
+    <span>{{ titulo }}</span>
+  </div>
+  <mat-slide-toggle [formControl]="activoControl">Activo</mat-slide-toggle>
+</div>
+
+<mat-dialog-content class="combo-dialog">
+  <!-- Datos y sucursales -->
+  <section class="combo-seccion">
+    <div class="combo-seccion__fila">
+      <mat-form-field appearance="outline" class="combo-dialog__codigo">
+        <mat-label>Código del ticket</mat-label>
+        <input matInput [formControl]="codigoControl" autocomplete="off" inputmode="numeric" placeholder="00001" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="combo-dialog__descripcion">
+        <mat-label>Descripción</mat-label>
+        <input matInput [formControl]="descripcionControl" autocomplete="off" placeholder="CANASTA NAVIDEÑA" />
+      </mat-form-field>
+    </div>
+    <p class="combo-seccion__ayuda">El código lleva solo números: es el que sale en el ticket y se escanea en el PDV.</p>
+    <div class="combo-seccion__fila combo-dialog__sucursales">
+      <mat-slide-toggle [formControl]="todasControl">Todas las sucursales</mat-slide-toggle>
+      <mat-form-field appearance="outline" class="combo-dialog__ancho" *ngIf="todasControl.value === false">
+        <mat-label>Sucursales donde se vende</mat-label>
+        <mat-select [formControl]="sucursalesControl" multiple>
+          <mat-option *ngFor="let s of sucursales" [value]="s.id">{{ s.id }} - {{ s.nombre | titlecase }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <p class="combo-seccion__ayuda" *ngIf="sucursalesFallo">
+      No se pudieron cargar las sucursales.
+      <a href="#" (click)="cargarSucursales(); $event.preventDefault()">Reintentar</a>
+    </p>
+  </section>
+
+  <!-- Productos -->
+  <section class="combo-seccion">
+    <div class="combo-seccion__cabecera">
+      <span class="combo-seccion__titulo">Productos <span class="combo-seccion__contador">{{ filas.length }}</span></span>
+      <button mat-stroked-button type="button" *ngIf="data.puedeEditar" (click)="onAgregarProducto()">
+        <mat-icon>add</mat-icon> Agregar producto
+      </button>
+    </div>
+
+    <table class="combo-dialog__tabla" *ngIf="filas.length; else sinProductos">
+      <thead>
+        <tr>
+          <th class="izquierda">Producto</th>
+          <th>Presentación</th>
+          <th>Cantidad</th>
+          <th>Precio</th>
+          <th>Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of filas">
+          <td class="izquierda">{{ f.producto }}</td>
+          <td>{{ f.presentacionTexto }}</td>
+          <td>
+            <input class="combo-dialog__cantidad" type="number" min="0" [step]="f.balanza ? 0.001 : 1"
+              [formControl]="f.cantidad" (input)="recalcular()" />
+          </td>
+          <td>{{ f.precio | number: '1.0-0' }}</td>
+          <td>{{ f.subtotal | number: '1.0-0' }}</td>
+          <td class="combo-dialog__accion">
+            <button mat-icon-button type="button" *ngIf="data.puedeEditar" matTooltip="Quitar" (click)="onQuitar(f)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #sinProductos>
+      <div class="combo-dialog__vacio">
+        <mat-icon>inventory_2</mat-icon>
+        <span>Todavía no hay productos. Agregá los que van en el combo.</span>
+      </div>
+    </ng-template>
+  </section>
+</mat-dialog-content>
+
+<!-- Precio: fuera del scroll, siempre a la vista -->
+<section class="combo-pie">
+  <div class="combo-precio">
+    <div class="combo-precio__dato">
+      <span class="combo-precio__etiqueta">Suma de productos</span>
+      <span class="combo-precio__valor">{{ total | number: '1.0-0' }} Gs</span>
+      <span class="combo-precio__nota">a precio principal de hoy</span>
+    </div>
+
+    <mat-icon class="combo-precio__flecha">arrow_forward</mat-icon>
+
+    <mat-form-field appearance="outline" class="combo-precio__campo">
+      <mat-label>Precio del combo (Gs)</mat-label>
+      <input matInput type="text" currencyMask [options]="mascaraPrecio" [formControl]="precioControl" autocomplete="off" placeholder="Suma de productos" />
+    </mat-form-field>
+
+    <div class="combo-precio__dato combo-precio__resultado"
+      [class.combo-precio__resultado--ahorro]="ahorro != null && ahorro > 0"
+      [class.combo-precio__resultado--aviso]="ahorro != null && ahorro <= 0">
+      <ng-container *ngIf="ahorro == null">
+        <span class="combo-precio__etiqueta">Sin precio propio</span>
+        <span class="combo-precio__nota">se cobra la suma</span>
+      </ng-container>
+      <ng-container *ngIf="ahorro != null && ahorro > 0">
+        <span class="combo-precio__etiqueta">Ahorro</span>
+        <span class="combo-precio__valor">{{ ahorro | number: '1.0-0' }} Gs</span>
+        <span class="combo-precio__nota">{{ ahorroPorcentaje }} % menos que suelto</span>
+      </ng-container>
+      <ng-container *ngIf="ahorro != null && ahorro <= 0">
+        <span class="combo-precio__etiqueta">No rebaja</span>
+        <span class="combo-precio__nota">la suma de hoy no supera este precio: el PDV cobra la suma</span>
+      </ng-container>
+    </div>
+  </div>
+</section>
+
+<mat-dialog-actions align="end" class="combo-dialog__acciones">
+  <button mat-stroked-button type="button" (click)="onCerrar()">Cerrar</button>
+  <button mat-flat-button color="primary" type="button" *ngIf="data.puedeEditar" [disabled]="guardando" (click)="onGuardar()">
+    <mat-icon>save</mat-icon> Guardar
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,221 @@
+<div class="compras-proveedor-container grafico-pantalla">
+  <div class="grafico-filtros">
+    <mat-form-field
+      appearance="outline"
+      class="grafico-filtros__campo grafico-filtros__campo--sucursal"
+    >
+      <mat-label>Sucursales</mat-label>
+      <mat-select
+        [formControl]="filtroSucursales.control"
+        multiple
+        placeholder="Todas las sucursales"
+        (selectionChange)="filtroSucursales.onSeleccionChange($event.value, filtrar.bind(this))"
+      >
+        <mat-option [value]="filtroSucursales.todosValor">Todos</mat-option>
+        <mat-option
+          *ngFor="let sucursal of sucursales$ | async"
+          [value]="sucursal.id"
+        >
+          {{ sucursal.nombre }}
+        </mat-option>
+      </mat-select>
+      <mat-icon matPrefix>store</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field
+      appearance="outline"
+      class="grafico-filtros__campo grafico-filtros__campo--anho"
+    >
+      <mat-label>Años</mat-label>
+      <mat-select [formControl]="filtroPeriodo.anhoControl" multiple>
+        <mat-option *ngFor="let y of filtroPeriodo.anhos" [value]="y">
+          {{ y }}
+        </mat-option>
+      </mat-select>
+      <mat-icon matPrefix>calendar_today</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field
+      appearance="outline"
+      class="grafico-filtros__campo grafico-filtros__campo--mes"
+    >
+      <mat-label>Meses</mat-label>
+      <mat-select
+        [formControl]="filtroPeriodo.mesControl"
+        multiple
+        (selectionChange)="filtroPeriodo.onMesesChange($event.value)"
+      >
+        <mat-option *ngFor="let m of filtroPeriodo.meses" [value]="m.valor">
+          {{ m.nombre }}
+        </mat-option>
+      </mat-select>
+      <mat-icon matPrefix>date_range</mat-icon>
+    </mat-form-field>
+
+    <app-buscador-field
+      class="grafico-filtros__campo grafico-filtros__campo--producto"
+      appearance="outline"
+      tipo="proveedor"
+      titulo="Proveedor"
+      placeholder="Todos los proveedores"
+      [rapido]="true"
+      [formControl]="proveedorControl"
+      (seleccionado)="filtrar()"
+    ></app-buscador-field>
+
+    <mat-form-field
+      appearance="outline"
+      class="grafico-filtros__campo compras-proveedor__campo-top"
+    >
+      <mat-label>Mostrar</mat-label>
+      <mat-select [formControl]="limiteControl">
+        <mat-option *ngFor="let l of limites" [value]="l">Top {{ l }}</mat-option>
+      </mat-select>
+      <mat-icon matPrefix>format_list_numbered</mat-icon>
+    </mat-form-field>
+
+    <div class="grafico-filtros__acciones">
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        (click)="filtrar()"
+        [disabled]="cargando$ | async"
+        aria-label="Aplicar filtros"
+      >
+        Filtrar
+      </button>
+
+      <button
+        mat-icon-button
+        type="button"
+        class="grafico-filtros__limpiar"
+        (click)="limpiarFiltros()"
+        matTooltip="Limpiar filtros"
+        aria-label="Limpiar filtros"
+      >
+        <mat-icon>filter_alt_off</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="vista$ | async as vista">
+    <frc-grafico-shell
+      class="grafico-wrapper"
+      titulo="Compras por Proveedor"
+      [opciones]="vista.opciones"
+      [cargando]="vista.cargando"
+      [hayDatos]="vista.hayDatos"
+      [datosListos]="vista.datosListos"
+      mensajeVacio="No hay compras registradas para los filtros seleccionados"
+      alturaMinima="480px"
+      (graficoClick)="onChartClick($event)"
+    ></frc-grafico-shell>
+  </ng-container>
+
+  <div class="detalle-cargando" *ngIf="cargandoDetalle$ | async">
+    <mat-spinner diameter="36"></mat-spinner>
+  </div>
+
+  <section class="detalle" *ngIf="detalle$ | async as detalle">
+    <header class="detalle__encabezado">
+      <h2 class="detalle__titulo">{{ detalle.titulo }}</h2>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="cerrarDetalle()"
+        matTooltip="Cerrar detalle"
+        aria-label="Cerrar detalle"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <div class="stats-row">
+      <div
+        class="stat-card"
+        *ngFor="let ind of detalle.indicadores"
+        [class.stat-card--sube]="ind.tendencia === 'sube'"
+        [class.stat-card--baja]="ind.tendencia === 'baja'"
+      >
+        <span class="stat-label">{{ ind.etiqueta }}</span>
+        <span class="stat-value">{{ ind.valor }}</span>
+        <span class="stat-detalle" *ngIf="ind.detalle">{{ ind.detalle }}</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel__titulo">Últimos 12 meses</h3>
+      <frc-grafico-shell
+        titulo="Compras de los últimos 12 meses"
+        [opciones]="detalle.evolucion"
+        [hayDatos]="detalle.hayEvolucion"
+        mensajeVacio="Sin compras en los últimos 12 meses"
+        alturaMinima="260px"
+      ></frc-grafico-shell>
+    </div>
+
+    <p class="detalle__aviso">
+      <mat-icon>info</mat-icon>
+      {{ detalle.avisoProductos }}
+    </p>
+
+    <div class="tablas">
+      <div class="panel">
+        <h3 class="panel__titulo">Más comprados en el mes</h3>
+        <table class="tabla" *ngIf="detalle.comprados.length; else sinComprados">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Comprado</th>
+              <th>Monto</th>
+              <th>Vendido</th>
+              <th matTooltip="Unidades vendidas por cada unidad comprada en el mes">Vendido / comprado</th>
+              <th matTooltip="Proveedores a los que también se les compra">Otros prov.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of detalle.comprados">
+              <td>{{ p.descripcion }}</td>
+              <td>{{ p.comprado }}</td>
+              <td>{{ p.montoComprado }}</td>
+              <td>{{ p.vendido }}</td>
+              <td [class.tabla__alerta]="p.rotacionBaja">{{ p.rotacion }}</td>
+              <td [class.tabla__otros]="p.tieneOtros">{{ p.otros }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #sinComprados>
+          <p class="panel__vacio">Sin compras en el mes</p>
+        </ng-template>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel__titulo">Más vendidos en el mes</h3>
+        <table class="tabla" *ngIf="detalle.vendidos.length; else sinVendidos">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Vendido</th>
+              <th>Monto</th>
+              <th>Comprado en el mes</th>
+              <th matTooltip="Proveedores a los que también se les compra">Otros prov.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of detalle.vendidos">
+              <td>{{ p.descripcion }}</td>
+              <td>{{ p.vendido }}</td>
+              <td>{{ p.montoVendido }}</td>
+              <td>{{ p.comprado }}</td>
+              <td [class.tabla__otros]="p.tieneOtros">{{ p.otros }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #sinVendidos>
+          <p class="panel__vacio">Sin ventas de sus productos en el mes</p>
+        </ng-template>
+      </div>
+    </div>
+  </section>
+</div>

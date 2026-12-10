@@ -1,0 +1,100 @@
+<div mat-dialog-title class="combo-dialog__titulo">
+  <div class="combo-dialog__titulo-texto">
+    <mat-icon>bar_chart</mat-icon>
+    <span>Ventas del combo</span>
+    <span class="combo-ventas__combo">{{ combo.codigo }} · {{ combo.descripcion }}</span>
+  </div>
+</div>
+
+<mat-dialog-content class="combo-dialog">
+  <!-- Filtros -->
+  <section class="combo-seccion">
+    <div class="combo-seccion__fila combo-ventas__filtros">
+      <mat-form-field appearance="outline" class="combo-ventas__fechas">
+        <mat-label>Fechas</mat-label>
+        <mat-date-range-input [rangePicker]="pickerRango">
+          <input matStartDate [formControl]="desdeControl" placeholder="Desde" />
+          <input matEndDate [formControl]="hastaControl" placeholder="Hasta" />
+        </mat-date-range-input>
+        <mat-datepicker-toggle matSuffix [for]="pickerRango"></mat-datepicker-toggle>
+        <mat-date-range-picker #pickerRango></mat-date-range-picker>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="combo-ventas__sucursal">
+        <mat-label>Sucursal</mat-label>
+        <mat-select [formControl]="sucursalControl" (selectionChange)="aplicarFiltro()">
+          <mat-option [value]="null">Todas</mat-option>
+          <mat-option *ngFor="let s of sucursales" [value]="s.id">{{ s.id }} - {{ s.nombre | titlecase }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button mat-flat-button color="primary" type="button" [disabled]="cargando" (click)="buscar()">
+        <mat-icon>search</mat-icon> Buscar
+      </button>
+    </div>
+  </section>
+
+  <!-- Por sucursal -->
+  <section class="combo-seccion">
+    <div class="combo-seccion__cabecera">
+      <span class="combo-seccion__titulo">
+        Por sucursal <span class="combo-seccion__contador">{{ filas?.length ?? 0 }}</span>
+      </span>
+    </div>
+
+    <mat-progress-bar *ngIf="cargando" mode="indeterminate"></mat-progress-bar>
+
+    <div *ngIf="error" class="combo-dialog__vacio combo-ventas__error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <div *ngIf="!cargando && !error && !(filas?.length > 0)" class="combo-dialog__vacio">
+      <mat-icon>receipt_long</mat-icon>
+      <span *ngIf="filas == null">Elegí las fechas y tocá Buscar.</span>
+      <span *ngIf="filas != null">Sin ventas de este combo en esas fechas{{ sucursalControl.value != null ? ' y sucursal' : '' }}.</span>
+    </div>
+
+    <table *ngIf="filas?.length > 0" class="combo-dialog__tabla">
+      <thead>
+        <tr>
+          <th class="izquierda">Sucursal</th>
+          <th>Combos</th>
+          <th>Tickets</th>
+          <th>Total Gs</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of filas">
+          <td class="izquierda">{{ f.sucursal ?? f.sucursalId }}</td>
+          <td>{{ f.combos | number : "1.0-0" }}</td>
+          <td>{{ f.tickets | number : "1.0-0" }}</td>
+          <td>{{ f.total | number : "1.0-0" }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</mat-dialog-content>
+
+<!-- Totales: fuera del scroll, siempre a la vista -->
+<section class="combo-pie">
+  <div class="combo-ventas__totales">
+    <div class="combo-precio__dato">
+      <span class="combo-precio__etiqueta">Combos vendidos</span>
+      <span class="combo-precio__valor">{{ totalCombos | number : "1.0-0" }}</span>
+      <span class="combo-precio__nota">los que cargó el cajero</span>
+    </div>
+    <div class="combo-precio__dato">
+      <span class="combo-precio__etiqueta">Tickets</span>
+      <span class="combo-precio__valor">{{ totalTickets | number : "1.0-0" }}</span>
+      <span class="combo-precio__nota">ventas con el combo</span>
+    </div>
+    <div class="combo-precio__dato combo-ventas__total">
+      <span class="combo-precio__etiqueta">Total</span>
+      <span class="combo-precio__valor">{{ totalGs | number : "1.0-0" }} Gs</span>
+      <span class="combo-precio__nota">precio de sus productos, sin descuentos de la venta</span>
+    </div>
+  </div>
+</section>
+
+<mat-dialog-actions align="end" class="combo-dialog__acciones">
+  <button mat-stroked-button type="button" mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

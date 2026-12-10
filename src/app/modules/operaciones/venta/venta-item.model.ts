@@ -1,5 +1,6 @@
 import { Usuario } from "../../personas/usuarios/usuario.model";
 import { PrecioPorSucursal } from "../../productos/precio-por-sucursal/precio-por-sucursal.model";
+import { Combo } from "../../productos/combo/combo.model";
 import { Presentacion } from "../../productos/presentacion/presentacion.model";
 import { Producto } from "../../productos/producto/producto.model";
 import { Venta } from "./venta.model";
@@ -50,6 +51,17 @@ export class VentaItem {
     monedaPrecioVista?: string | null;
     /** Solo pantalla (no viaja al servidor): "Lote X · Vto dd/mm/aa" bajo el ítem antes de cobrar (#429). */
     lotesEtiqueta?: string;
+    /** Combo con el que el PDV cargó el ítem; sin definir = suelto. Viaja solo si tiene valor. */
+    comboId?: number;
+    /** Cuántos combos de comboId tiene la venta: igual en cada línea del combo. Viaja solo con comboId. */
+    comboCantidad?: number;
+    /**
+     * Solo PDV (no viaja): precio unitario de esta línea con el precio propio del combo repartido. Al agregarla, el
+     * carrito lo cobra en `precio` (el precio cobrado que factura el filial); el de lista queda en `precioVenta`.
+     */
+    precioCombo?: number;
+    /** Solo lectura (central): el combo de comboId, para agrupar la lista de ventas. */
+    combo?: Combo;
 
     toInput(): VentaItemInput{
         let input = new VentaItemInput()
@@ -78,6 +90,11 @@ export class VentaItem {
         }
         if (this.precioEnMoneda != null) {
             input.precioEnMoneda = this.precioEnMoneda;
+        }
+        // Igual que el rastro: la clave se omite en un ítem suelto, así un filial anterior no rechaza la venta.
+        if (this.comboId != null) {
+            input.comboId = this.comboId;
+            input.comboCantidad = this.comboCantidad;
         }
         return input;
     }
@@ -116,4 +133,7 @@ export class VentaItemInput {
     precioCotizacion?: number;
     /** Precio en la moneda del PDV (ver VentaItem). Existe solo si la moneda del PDV no es la de la empresa. */
     precioEnMoneda?: number;
+    /** Combo con el que se cargó el ítem (ver VentaItem). Existe solo si salió de un combo. */
+    comboId?: number;
+    comboCantidad?: number;
 }
