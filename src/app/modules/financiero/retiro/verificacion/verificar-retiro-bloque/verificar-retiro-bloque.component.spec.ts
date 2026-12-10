@@ -272,6 +272,15 @@ describe('VerificarRetiroBloqueComponent — contado editable', () => {
       ]);
     });
 
+    it('un conteo previo por billetes no queda marcado como rápido al corregirlo', () => {
+      expect(armarCorreccion().esRapida()).toBeFalse();
+      const b = new VerificarRetiroBloqueComponent(service, monedaService as any);
+      b.retiro = retiro([]);
+      b.previa = { ...previa, rapida: true };
+      b.ngOnInit();
+      expect(b.esRapida()).toBeTrue();
+    });
+
     it('no lee ni escribe el borrador local', () => {
       localStorage.setItem(claveBorrador(543, 24), JSON.stringify({ montos: { 1: 1 }, cantidades: {}, actualizadoEn: '' }));
       const b = armarCorreccion();

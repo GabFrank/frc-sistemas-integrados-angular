@@ -216,6 +216,9 @@ export class CajaVirtualDashboardComponent implements OnInit {
       }
       this.liberarAnulacionesLeidas(res.carga);
       this.dataSource.data = res.getContent ?? [];
+      // Las filas se armaron con el bloqueo todavía puesto: la que se liberó (p. ej. al cancelar «Editar conteo»,
+      // que deja la fila igual) quedaría sin acciones hasta otra lectura.
+      this.actualizarAnulables();
     },
     // Un cambio de página que falla deja la página anterior, con el aviso; un filtro nuevo, la tabla vacía.
     alFallar: (filtroNuevo) => {

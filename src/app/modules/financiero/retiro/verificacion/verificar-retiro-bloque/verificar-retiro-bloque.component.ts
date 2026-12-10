@@ -360,9 +360,11 @@ export class VerificarRetiroBloqueComponent implements OnInit, OnDestroy {
   /**
    * true cuando no se contó ningún billete en la grilla: el retiro no se contó billete por billete
    * (aunque se haya tipeado el monto). Se marca a propósito, para poder saberlo si después aparece una
-   * diferencia.
+   * diferencia. Al corregir, un conteo previo por billetes sigue contando como tal: la corrección
+   * arregla montos, no repite el conteo.
    */
   esRapida(): boolean {
+    if (this.previa?.rapida === false) return false;
     return !this.filas.some(f => this.hayBilletes(f.moneda.id));
   }
 
