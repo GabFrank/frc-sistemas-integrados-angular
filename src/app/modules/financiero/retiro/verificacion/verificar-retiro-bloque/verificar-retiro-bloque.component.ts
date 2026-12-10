@@ -341,7 +341,23 @@ export class VerificarRetiroBloqueComponent implements OnInit, OnDestroy {
     if (sinContar != null) {
       return `Falta contar el retiro #${this.retiro.id} (${sinContar.moneda?.denominacion || 'una moneda'}).`;
     }
+    // Volver a guardar lo mismo anularía y re-acreditaría el retiro sin corregir nada (el central también lo rechaza).
+    if (this.previa && this.mismosMontosQueLaPrevia()) {
+      return `Los montos coinciden con el conteo anterior del retiro #${this.retiro.id}: no hay nada que corregir.`;
+    }
     return null;
+  }
+
+  /** Mismo contado por moneda que la verificación previa; una moneda en 0 cuenta como no contada, igual que en la caja. */
+  private mismosMontosQueLaPrevia(): boolean {
+    const montos = (pares: [number, number][]) => new Map(pares.filter(([, c]) => Math.abs(c) > 0.005));
+    const nuevos = montos(this.filas.map(f => [Number(f.moneda.id), redondear(f.contado, f.decimales)] as [number, number]));
+    const previos = montos((this.previa.detalles || []).map(d => [Number(d.moneda?.id), Number(d.contado) || 0] as [number, number]));
+    if (nuevos.size !== previos.size) return false;
+    for (const [id, c] of nuevos) {
+      if (!previos.has(id) || Math.abs(previos.get(id) - c) > 0.005) return false;
+    }
+    return true;
   }
 
   /** Lo que se manda al central: redondeado a los decimales de cada moneda (allá se compara exacto). */

@@ -259,6 +259,17 @@ describe('VerificarRetiroBloqueComponent — contado editable', () => {
       expect(b.filas[0].categoria).toBe('BILLETE_NO_RECIBIBLE' as any);
       expect(b.filas[1].noDeclarada).toBeTrue();
       expect(b.observacion).toBe('CONTADO EN LA MESA 2');
+    });
+
+    it('no deja guardar si los montos coinciden con el conteo anterior', () => {
+      const b = armarCorreccion();
+      expect(b.motivoParaNoConfirmar()).toContain('coinciden con el conteo anterior');
+      b.observacion = 'OTRA';
+      expect(b.motivoParaNoConfirmar()).toContain('coinciden con el conteo anterior');
+      b.onContadoChange(b.filas[0], 3000000);
+      expect(b.motivoParaNoConfirmar()).toBeNull();
+      b.onContadoChange(b.filas[0], 2950000);
+      b.onContadoChange(b.filas[1], 0);
       expect(b.motivoParaNoConfirmar()).toBeNull();
     });
 
