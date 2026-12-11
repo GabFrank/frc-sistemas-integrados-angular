@@ -56,10 +56,16 @@ describe('compras-credito (#764)', () => {
   });
 
   it('reconoce un item manual que repite la fila', () => {
-    expect(pareceCompraACredito('compras en la bodega', bodega)).toBeTrue();
-    expect(pareceCompraACredito('COMPRAS EN LA FARMACIA', bodega)).toBeTrue();
-    expect(pareceCompraACredito('COMPRAS A CREDITO', null)).toBeTrue();
-    expect(pareceCompraACredito('VALE', bodega)).toBeFalse();
-    expect(pareceCompraACredito('', bodega)).toBeFalse();
+    const conCuotas = [cuota(1, 1000)];
+    expect(pareceCompraACredito('compras en la bodega', bodega, conCuotas)).toBeTrue();
+    expect(pareceCompraACredito('COMPRAS EN LA BODEGA 11/26', bodega, conCuotas)).toBeTrue();
+    expect(pareceCompraACredito('COMPRAS A CREDITO', null, conCuotas)).toBeTrue();
+    // Compras en otras empresas: no son cuotas de este convenio.
+    expect(pareceCompraACredito('COMPRAS EN LA FARMACIA', bodega, conCuotas)).toBeFalse();
+    expect(pareceCompraACredito('COMPRAS EN DON FRANCO', bodega, conCuotas)).toBeFalse();
+    expect(pareceCompraACredito('VALE', bodega, conCuotas)).toBeFalse();
+    expect(pareceCompraACredito('', bodega, conCuotas)).toBeFalse();
+    // Sin cuotas (las borraron): cargarlas a mano es lo que corresponde.
+    expect(pareceCompraACredito('COMPRAS EN LA BODEGA', bodega, [])).toBeFalse();
   });
 });

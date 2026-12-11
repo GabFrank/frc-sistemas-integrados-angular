@@ -341,7 +341,7 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
     }
     // Las compras a credito ya se descuentan solas, una por cuota: cargarlas a mano las cobra dos veces y
     // deja las ventas sin cerrar (#764).
-    if (this.editandoItemId == null && pareceCompraACredito(this.descripcionControl.value, this.agrupacion)) {
+    if (this.editandoItemId == null && pareceCompraACredito(this.descripcionControl.value, this.agrupacion, this.itemsCrudos)) {
       this.dialogosService.confirm(
         'Compras a crédito',
         'Las compras a crédito del convenio ya se descuentan solas en esta liquidación, y al pagarla se cierran las ventas.',

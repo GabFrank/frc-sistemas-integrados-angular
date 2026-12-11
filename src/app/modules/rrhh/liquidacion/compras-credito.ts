@@ -78,9 +78,14 @@ export function filasItems<T extends ItemAgrupable>(items: T[], agrupacion: Agru
   return filas;
 }
 
-/** ¿El texto de un item manual repite la fila de las compras a credito? (se descuentan solas). */
-export function pareceCompraACredito(descripcion: string, agrupacion: AgrupacionCredito | null): boolean {
+/**
+ * ¿Un item manual repite las compras a credito que ya se descuentan solas? Solo si quedan cuotas en la lista
+ * (si las borraron, cargarlas a mano es lo que corresponde) y el texto empieza con el configurado:
+ * «COMPRAS EN LA FARMACIA» o «COMPRAS EN DON FRANCO» son compras en otras empresas, no cuotas de este convenio.
+ */
+export function pareceCompraACredito(descripcion: string, agrupacion: AgrupacionCredito | null,
+                                     items: ItemAgrupable[]): boolean {
   const d = (descripcion || '').trim().toUpperCase();
-  if (!d) { return false; }
-  return d === textoComprasCredito(agrupacion).toUpperCase() || d.startsWith('COMPRAS EN');
+  if (!d || !(items || []).some(esCuotaCredito)) { return false; }
+  return d.startsWith(textoComprasCredito(agrupacion).toUpperCase());
 }
