@@ -37,6 +37,7 @@ describe('Red de convenios: lista de convenios del legajo', () => {
     ]);
     expect(a.saldo).toBe(30000);
     expect(b.saldo).toBe(0);
+    expect(unirCreditosConvenio([], [venta({ estado: 'NO_DESCONTAR' })])[0].saldo).toBe(0);
   });
 
   it('filtra por empresa y lista Propia primero', () => {
@@ -64,6 +65,7 @@ describe('Red de convenios: lista de convenios del legajo', () => {
 describe('Red de convenios: acciones por estado', () => {
   it('empleadora', () => {
     expect(accionesVentaRed(venta({ estado: 'VIGENTE' }))).toEqual(['RECLAMAR', 'NO_DESCONTAR']);
+    expect(accionesVentaRed(venta({ estado: 'VIGENTE', descontado: '1000' }))).toEqual(['RECLAMAR']);
     expect(accionesVentaRed(venta({ estado: 'EN_RECLAMO' }))).toEqual(['RETIRAR_RECLAMO']);
     expect(accionesVentaRed(venta({ estado: 'PENDIENTE_VINCULO' }))).toEqual(['VINCULAR', 'RECLAMAR']);
     expect(accionesVentaRed(venta({ estado: 'ANULADA' }))).toEqual([]);

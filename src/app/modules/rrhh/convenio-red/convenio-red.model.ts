@@ -44,11 +44,12 @@ export const MOTIVOS_RECLAMO: { valor: string; texto: string }[] = [
 export type AccionVentaRed = 'RECLAMAR' | 'RETIRAR_RECLAMO' | 'NO_DESCONTAR' | 'VINCULAR' | 'CORREGIR' | 'RECHAZAR_RECLAMO';
 
 /** Lo que se puede hacer con una venta según quién la mira y en qué estado está (el central lo vuelve a validar). */
-export function accionesVentaRed(v: Pick<VentaRed, 'rol' | 'estado'>): AccionVentaRed[] {
+export function accionesVentaRed(v: Pick<VentaRed, 'rol' | 'estado'> & Partial<Pick<VentaRed, 'descontado'>>): AccionVentaRed[] {
   if (v == null) { return []; }
   if (v.rol === 'EMPLEADORA') {
     switch (v.estado) {
-      case 'VIGENTE': return ['RECLAMAR', 'NO_DESCONTAR'];
+      // Ya descontada (aunque sea en parte), el central no acepta «no descontar».
+      case 'VIGENTE': return (+v.descontado || 0) > 0 ? ['RECLAMAR'] : ['RECLAMAR', 'NO_DESCONTAR'];
       case 'EN_RECLAMO': return ['RETIRAR_RECLAMO'];
       case 'PENDIENTE_VINCULO': return ['VINCULAR', 'RECLAMAR'];
       default: return [];
@@ -101,7 +102,7 @@ export function unirCreditosConvenio(propias: any[], red: VentaRed[]): FilaCredi
       fecha: v.fecha,
       referencia: v.numero_comprobante ? '#' + v.numero_comprobante : '',
       total: monto,
-      saldo: v.estado === 'ANULADA' ? 0 : Math.max(monto - (+v.descontado || 0), 0),
+      saldo: v.estado === 'ANULADA' || v.estado === 'NO_DESCONTAR' ? 0 : Math.max(monto - (+v.descontado || 0), 0),
       cuotas: null,
       estado: v.estado,
       fueraTermino: !!v.fuera_termino,
