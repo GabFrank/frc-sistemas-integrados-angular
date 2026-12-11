@@ -29,7 +29,7 @@ const TITULOS: Record<AccionVentaRed, string> = {
 const AYUDAS: Record<AccionVentaRed, string> = {
   RECLAMAR: 'Mientras esté en reclamo no se descuenta. La otra empresa puede corregirla, anularla o rechazar el reclamo.',
   RETIRAR_RECLAMO: 'La compra vuelve a quedar vigente y entra en el próximo descuento.',
-  NO_DESCONTAR: 'La empresa asume la compra: no se descuenta al funcionario, pero la deuda con la otra empresa se mantiene.',
+  NO_DESCONTAR: 'La empresa asume la compra: no se descuenta al funcionario, pero la deuda con la otra empresa se mantiene. ATENCIÓN: no se puede deshacer desde el sistema; si fue un error, avisá al administrador del convenio.',
   VINCULAR: 'Indicá el número de funcionario al que corresponde esta compra.',
   CORREGIR: 'El monto nuevo se avisa a la otra empresa en el momento.',
   RECHAZAR_RECLAMO: 'Indicá el respaldo (ticket firmado, comprobante). La compra vuelve a quedar vigente.',

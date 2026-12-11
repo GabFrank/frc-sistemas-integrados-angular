@@ -320,7 +320,7 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
               name: 'Red de convenios',
               icon: 'hub',
               action: 'list-convenio-red',
-              visibilityRoles: [ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, ROLES.ADMIN]
+              visibilityRoles: [ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, ROLES.CONVENIO_ADMIN, ROLES.ADMIN]
             }
           ]
         },
@@ -1324,7 +1324,7 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
         break;
       case "list-convenio-red":
         // Red de convenios (#746): el central exige RRHH VER/GESTIONAR o CONVENIO ADMIN para leerla.
-        this.openTabIfAuthorized([ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR], ListConvenioRedComponent, "Red de convenios");
+        this.openTabIfAuthorized([ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, ROLES.CONVENIO_ADMIN], ListConvenioRedComponent, "Red de convenios");
         break;
       case "list-vacacion":
         this.openTabIfAuthorized(ROLES.RRHH_VER, ListVacacionComponent, "Vacaciones");

@@ -57,9 +57,9 @@ export class ListConvenioRedComponent implements OnInit {
 
   ngOnInit(): void {
     // Datos personales (documento): solo quien también puede leerlos en el central.
-    this.puedeReporte = this.tieneRol([ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, 'CONVENIO ADMIN']);
+    this.puedeReporte = this.tieneRol([ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, ROLES.CONVENIO_ADMIN]);
     // Los mismos roles que exige el central (ConvenioVentaGraphQL.ROLES_RRHH).
-    this.puedeDescuentoManual = this.tieneRol([ROLES.RRHH_GESTIONAR, 'CONVENIO ADMIN']);
+    this.puedeDescuentoManual = this.tieneRol([ROLES.RRHH_GESTIONAR, ROLES.CONVENIO_ADMIN]);
     this.buscar();
   }
 
@@ -178,7 +178,8 @@ export class ListConvenioRedComponent implements OnInit {
     if (this.registrandoDescuento || !this.reporteValido()) { return; }
     this.dialogos.confirm('Registrar descuento manual',
       `¿Confirmás que las compras de ${this.reportePeriodo} en ${this.nombreEmpresa(this.reporteEmpresaParId)} ` +
-      'ya se descontaron en la planilla de sueldos? Quedan marcadas como descontadas.')
+      'ya se descontaron en la planilla de sueldos? Quedan marcadas como descontadas. ' +
+      'ATENCIÓN: no se puede deshacer desde el sistema; si fue un error, avisá al administrador del convenio.')
       .pipe(untilDestroyed(this)).subscribe(ok => {
         if (!ok) { return; }
         this.registrandoDescuento = true;
