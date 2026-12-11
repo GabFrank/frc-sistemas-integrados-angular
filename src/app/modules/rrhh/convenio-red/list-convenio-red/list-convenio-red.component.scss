@@ -11,9 +11,18 @@ table { width: 100%; }
 .aviso { padding: 8px 12px; margin: 8px 0; border-left: 4px solid #ff9800; background: rgba(255, 152, 0, .12); }
 .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; white-space: nowrap;
   background: rgba(158, 158, 158, .25); }
-.badge.fuera { margin-left: 6px; background: rgba(255, 152, 0, .25); }
-.vr-VIGENTE { background: rgba(76, 175, 80, .25); }
-.vr-EN_RECLAMO { background: rgba(244, 67, 54, .25); }
-.vr-NO_DESCONTAR { background: rgba(33, 150, 243, .25); }
-.vr-PENDIENTE_VINCULO { background: rgba(255, 152, 0, .25); }
-.vr-ANULADA { text-decoration: line-through; }
+.badge.fuera { margin-left: 6px; }
+.vr-VIGENTE { background: rgba(102, 187, 106, .22); color: #81c784; }
+.vr-EN_RECLAMO { background: rgba(239, 83, 80, .25); color: #ef9a9a; }
+.vr-NO_DESCONTAR { background: rgba(66, 165, 245, .22); color: #64b5f6; }
+.vr-PENDIENTE_VINCULO { background: rgba(255, 152, 0, .24); color: #ffb74d; }
+.vr-ANULADA { background: rgba(158, 158, 158, .22); color: #bdbdbd; text-decoration: line-through; }
+.badge.fuera { background: rgba(255, 152, 0, .24); color: #ffb74d; }
+:host-context(.lightMode) {
+  .vr-VIGENTE { color: #2e7d32; }
+  .vr-EN_RECLAMO { color: #c62828; }
+  .vr-NO_DESCONTAR { color: #1565c0; }
+  .vr-PENDIENTE_VINCULO, .badge.fuera { color: #e65100; }
+  .vr-ANULADA { color: #616161; }
+}
+

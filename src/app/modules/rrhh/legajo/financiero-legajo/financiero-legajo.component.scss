@@ -101,8 +101,16 @@
 /* Red de convenios (#746) */
 .filtro-empresa { width: 220px; margin-top: 4px; }
 .aviso-red { color: #ff9800; }
-.vr-VIGENTE { background: rgba(76, 175, 80, .25); }
-.vr-EN_RECLAMO { background: rgba(244, 67, 54, .25); }
-.vr-NO_DESCONTAR { background: rgba(33, 150, 243, .25); }
-.vr-PENDIENTE_VINCULO { background: rgba(255, 152, 0, .25); }
-.vr-ANULADA { text-decoration: line-through; }
+.vr-VIGENTE { background: rgba(102, 187, 106, .22); color: #81c784; }
+.vr-EN_RECLAMO { background: rgba(239, 83, 80, .25); color: #ef9a9a; }
+.vr-NO_DESCONTAR { background: rgba(66, 165, 245, .22); color: #64b5f6; }
+.vr-PENDIENTE_VINCULO { background: rgba(255, 152, 0, .24); color: #ffb74d; }
+.vr-ANULADA { background: rgba(158, 158, 158, .22); color: #bdbdbd; text-decoration: line-through; }
+.badge.fuera-termino { background: rgba(255, 152, 0, .24); color: #ffb74d; }
+:host-context(.lightMode) {
+  .vr-VIGENTE { color: #2e7d32; }
+  .vr-EN_RECLAMO { color: #c62828; }
+  .vr-NO_DESCONTAR { color: #1565c0; }
+  .vr-PENDIENTE_VINCULO, .badge.fuera-termino { color: #e65100; }
+  .vr-ANULADA { color: #616161; }
+}
