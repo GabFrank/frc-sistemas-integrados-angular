@@ -73,6 +73,7 @@ import { ListSolicitudRecuperacionComponent } from '../../../modules/rrhh/recupe
 import { ListCargoComponent } from '../../../modules/empresarial/cargo/list-cargo/list-cargo.component';
 import { ListLiquidacionConceptoComponent } from '../../../modules/rrhh/liquidacion-concepto/list-liquidacion-concepto/list-liquidacion-concepto.component';
 import { ListValeComponent } from '../../../modules/rrhh/vale/list-vale/list-vale.component';
+import { ListConvenioRedComponent } from '../../../modules/rrhh/convenio-red/list-convenio-red/list-convenio-red.component';
 import { ListPrestamoComponent } from '../../../modules/rrhh/prestamo/list-prestamo/list-prestamo.component';
 import { ListVacacionComponent } from '../../../modules/rrhh/vacacion/list-vacacion/list-vacacion.component';
 import { ListAguinaldoComponent } from '../../../modules/rrhh/aguinaldo/list-aguinaldo/list-aguinaldo.component';
@@ -313,6 +314,12 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
               name: 'Préstamos',
               icon: 'payments',
               action: 'list-prestamo',
+              visibilityRoles: [ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, ROLES.ADMIN]
+            },
+            {
+              name: 'Red de convenios',
+              icon: 'hub',
+              action: 'list-convenio-red',
               visibilityRoles: [ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, ROLES.ADMIN]
             }
           ]
@@ -1314,6 +1321,10 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
         break;
       case "list-prestamo":
         this.openTabIfAuthorized(ROLES.RRHH_VER, ListPrestamoComponent, "Préstamos");
+        break;
+      case "list-convenio-red":
+        // Red de convenios (#746): el central exige RRHH VER/GESTIONAR o CONVENIO ADMIN para leerla.
+        this.openTabIfAuthorized([ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR], ListConvenioRedComponent, "Red de convenios");
         break;
       case "list-vacacion":
         this.openTabIfAuthorized(ROLES.RRHH_VER, ListVacacionComponent, "Vacaciones");

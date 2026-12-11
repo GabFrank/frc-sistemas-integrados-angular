@@ -11,6 +11,12 @@ import { VentaCreditoService } from '../../../financiero/venta-credito/venta-cre
 import { ClienteService } from '../../../personas/clientes/cliente.service';
 import { PROPAGAR_ERROR_DE_RED } from '../../../../generics/generic-crud.service';
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../../shared/services/timeout-link';
+import { MatDialog } from '@angular/material/dialog';
+import { ConvenioRedService } from '../../convenio-red/convenio-red.service';
+import {
+  accionesVentaRed, AccionVentaRed, empresasDe, FilaCreditoConvenio, filtrarPorEmpresa, unirCreditosConvenio, VentaRed
+} from '../../convenio-red/convenio-red.model';
+import { ejecutarAccionVentaRed } from '../../convenio-red/ejecutar-accion-venta-red';
 
 /** Corte propio de la lectura del cliente por persona, un poco despues del timeout del link. */
 const CORTE_CLIENTE_MS = TIMEOUT_POR_DEFECTO_MS + 5000;
@@ -62,19 +68,27 @@ export class FinancieroLegajoComponent implements OnInit, OnChanges {
   vales = new MatTableDataSource<any>([]);
   prestamos = new MatTableDataSource<any>([]);
   penalizaciones = new MatTableDataSource<any>([]);
-  creditos = new MatTableDataSource<any>([]);
+  creditos = new MatTableDataSource<FilaCreditoConvenio>([]);
+  /** Red de convenios (#746): compras del funcionario en otras empresas, en la misma lista que las propias. */
+  private creditosPropios: any[] = [];
+  private ventasRed: VentaRed[] = [];
+  empresasCredito: string[] = [];
+  filtroEmpresaCredito: string = null;
+  redNoCargada = false;
 
   valeColumns = ['fecha', 'motivo', 'monto', 'estado', 'observacion'];
   prestamoColumns = ['fechaInicio', 'descripcion', 'montoTotal', 'montoPagado', 'saldo', 'cuotas', 'estado'];
   penalizacionColumns = ['fecha', 'tipo', 'descripcion', 'monto', 'origen'];
-  creditoColumns = ['creadoEn', 'venta', 'valorTotal', 'saldoTotal', 'cuotas', 'estado'];
+  creditoColumns = ['creadoEn', 'empresa', 'venta', 'valorTotal', 'saldoTotal', 'cuotas', 'estado', 'acciones'];
 
   constructor(
     private valeService: ValeService,
     private prestamoService: PrestamoService,
     private penalizacionService: PenalizacionService,
     private ventaCreditoService: VentaCreditoService,
-    private clienteService: ClienteService
+    private clienteService: ClienteService,
+    private convenioRedService: ConvenioRedService,
+    private dialog: MatDialog
   ) { }
 
   ngOnInit(): void {
@@ -164,8 +178,11 @@ export class FinancieroLegajoComponent implements OnInit, OnChanges {
     // Sin esto, al pasar a un funcionario sin cliente quedaba el crédito del anterior.
     this.creditoLimite = 0;
     this.creditoSaldo = 0;
-    this.creditos.data = [];
+    this.creditosPropios = [];
+    this.ventasRed = [];
+    this.refrescarCreditos();
     this.recomputarExposicion();
+    this.cargarRed();
     if (this.personaId == null) { return; }
     const id = this.cargaId;
     // Sin cliente (null) no hay crédito: es legítimo. Sin respuesta, el crédito no se conoce.
@@ -187,7 +204,8 @@ export class FinancieroLegajoComponent implements OnInit, OnChanges {
             if (id !== this.cargaId) { return; }
             this.creditoNoCargado = res == null;
             const list = res || [];
-            this.creditos.data = list;
+            this.creditosPropios = list;
+            this.refrescarCreditos();
             // Saldo vigente = lo aún adeudado (abierto / en mora / incobrable).
             this.creditoSaldo = list
               .filter(vc => vc.estado === 'ABIERTO' || vc.estado === 'EN_MORA' || vc.estado === 'INCOBRABLE')
@@ -196,6 +214,48 @@ export class FinancieroLegajoComponent implements OnInit, OnChanges {
           },
           error: () => { if (id === this.cargaId) { this.creditoNoCargado = true; this.recomputarExposicion(); } }
         });
+    });
+  }
+
+  /** Si la red está apagada o no responde, la lista sigue mostrando lo propio, con un aviso. */
+  private cargarRed(): void {
+    this.redNoCargada = false;
+    const id = this.cargaId;
+    this.convenioRedService.onGetVentas({ rol: 'EMPLEADORA', funcionarioId: this.funcionarioId, limite: 500 }, true)
+      .pipe(untilDestroyed(this)).subscribe({
+        next: (res) => {
+          if (id !== this.cargaId) { return; }
+          this.redNoCargada = res == null;
+          this.ventasRed = res || [];
+          this.refrescarCreditos();
+        },
+        error: () => { if (id === this.cargaId) { this.redNoCargada = true; } }
+      });
+  }
+
+  refrescarCreditos(): void {
+    const filas = unirCreditosConvenio(this.creditosPropios, this.ventasRed);
+    this.empresasCredito = empresasDe(filas);
+    if (this.filtroEmpresaCredito && !this.empresasCredito.includes(this.filtroEmpresaCredito)) {
+      this.filtroEmpresaCredito = null;
+    }
+    this.creditos.data = filtrarPorEmpresa(filas, this.filtroEmpresaCredito);
+  }
+
+  accionesRed(f: FilaCreditoConvenio): AccionVentaRed[] {
+    return f.origen === 'RED' ? accionesVentaRed(f.venta) : [];
+  }
+
+  textoAccionRed(a: AccionVentaRed): string {
+    return { RECLAMAR: 'Reclamar', RETIRAR_RECLAMO: 'Retirar reclamo', NO_DESCONTAR: 'No descontar al funcionario',
+      VINCULAR: 'Asignar a un funcionario', CORREGIR: 'Corregir monto', RECHAZAR_RECLAMO: 'Rechazar reclamo' }[a];
+  }
+
+  hacerAccionRed(a: AccionVentaRed, f: FilaCreditoConvenio): void {
+    ejecutarAccionVentaRed(this.dialog, this.convenioRedService, a, f.venta).pipe(untilDestroyed(this)).subscribe(nueva => {
+      if (nueva == null) { return; }
+      this.ventasRed = this.ventasRed.map(v => v.uuid === nueva.uuid ? nueva : v);
+      this.refrescarCreditos();
     });
   }
 

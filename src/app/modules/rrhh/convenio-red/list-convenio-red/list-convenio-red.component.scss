@@ -1,0 +1,19 @@
+.convenio-red { padding: 12px; }
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0 0; }
+.filtros mat-form-field { width: 200px; }
+.filtros .periodo { width: 150px; }
+.tabla-container { max-height: calc(100vh - 260px); overflow: auto; }
+table { width: 100%; }
+.num { text-align: right; }
+.sub { font-size: 11px; opacity: .7; }
+.sub-info { font-size: 12px; opacity: .8; margin-bottom: 8px; }
+.vacio, .mas { padding: 16px; text-align: center; opacity: .8; }
+.aviso { padding: 8px 12px; margin: 8px 0; border-left: 4px solid #ff9800; background: rgba(255, 152, 0, .12); }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; white-space: nowrap;
+  background: rgba(158, 158, 158, .25); }
+.badge.fuera { margin-left: 6px; background: rgba(255, 152, 0, .25); }
+.vr-VIGENTE { background: rgba(76, 175, 80, .25); }
+.vr-EN_RECLAMO { background: rgba(244, 67, 54, .25); }
+.vr-NO_DESCONTAR { background: rgba(33, 150, 243, .25); }
+.vr-PENDIENTE_VINCULO { background: rgba(255, 152, 0, .25); }
+.vr-ANULADA { text-decoration: line-through; }
