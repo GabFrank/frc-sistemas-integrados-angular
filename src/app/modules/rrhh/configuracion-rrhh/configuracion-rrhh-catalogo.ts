@@ -8,7 +8,7 @@
  * que aparezca en la pantalla; si no está, cae en la sección "Otros".
  */
 
-export type ConfigWidget = 'percent' | 'money' | 'number' | 'toggle' | 'month';
+export type ConfigWidget = 'percent' | 'money' | 'number' | 'toggle' | 'month' | 'text';
 
 export interface ConfigCampoMeta {
   widget: ConfigWidget;
@@ -56,6 +56,7 @@ export const CONFIGURACION_RRHH_CAMPO_META: { [clave: string]: ConfigCampoMeta }
   // Tardanza y penalización
   PENALIZACION_AUTO_TARDANZA: { widget: 'toggle' },
   LIQUIDACION_CONSOLIDAR_CUOTAS_CREDITO: { widget: 'toggle' },
+  LIQUIDACION_DESCRIPCION_COMPRAS_CREDITO: { widget: 'text' },
   TOLERANCIA_TARDANZA_MIN: { widget: 'number', unidad: 'min', min: 0, step: 1 },
   PENALIZACION_MONTO_POR_MINUTO_TARDANZA: { widget: 'money' },
   PENALIZACION_MONTO_TARDANZA: { widget: 'money' },

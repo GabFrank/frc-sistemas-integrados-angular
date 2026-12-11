@@ -3,6 +3,7 @@ import { AnulacionChequeInput } from '../../financiero/cheque/cheque.model';
 import { Observable } from 'rxjs';
 import { ContextoConsulta, GenericCrudService, PROPAGAR_ERROR_DE_RED } from '../../../generics/generic-crud.service';
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../shared/services/timeout-link';
+import { CONTEXTO_SONDEO, SIN_AVISO_DEL_GENERICO } from '../../../generics/generic-crud.constantes';
 import { LiquidacionByIdGQL } from './graphql/LiquidacionById';
 import { LiquidacionesPorFuncionarioGQL } from './graphql/LiquidacionesPorFuncionario';
 import { LiquidacionesPorPeriodoGQL } from './graphql/LiquidacionesPorPeriodo';
@@ -88,7 +89,7 @@ export class LiquidacionService {
    */
   onGetAgrupacionCredito(servidor = true): Observable<{ consolidar: boolean; descripcion: string } | null> {
     return this.genericService.onCustomQuery(this.liquidacionAgrupacionCreditoGQL, {}, servidor,
-      { graphError: { show: false }, networkError: { show: false } }, true, { ...CONSULTA_DETALLE, sinAviso: true });
+      SIN_AVISO_DEL_GENERICO, true, CONTEXTO_SONDEO);
   }
 
   /** Padron del SaaS: lista paginada y filtrada en el backend. */
