@@ -52,7 +52,15 @@
     <table mat-table [dataSource]="items" class="mat-elevation-z1">
       <ng-container matColumnDef="descripcion">
         <th mat-header-cell *matHeaderCellDef>Concepto</th>
-        <td mat-cell *matCellDef="let row" class="text-left">{{ row.descripcion }}</td>
+        <td mat-cell *matCellDef="let row" class="text-left">
+          <!-- Compras a credito agrupadas (#764): un clic abre las cuotas, que se editan o eliminan una por una. -->
+          <button *ngIf="row.agrupado" mat-button class="fila-compras" (click)="onToggleCuotas()"
+            [matTooltip]="cuotasAbiertas ? 'Ocultar las compras' : 'Ver las ' + row.cuotas.length + ' compras'">
+            <mat-icon>{{ cuotasAbiertas ? 'expand_less' : 'expand_more' }}</mat-icon>
+            {{ row.descripcion }}
+          </button>
+          <span *ngIf="!row.agrupado" [class.detalle-cuota]="row.detalleCuota">{{ row.descripcion }}</span>
+        </td>
       </ng-container>
       <ng-container matColumnDef="tipo">
         <th mat-header-cell *matHeaderCellDef>Tipo</th>
@@ -70,7 +78,7 @@
       <ng-container matColumnDef="origen">
         <th mat-header-cell *matHeaderCellDef>Origen</th>
         <td mat-cell *matCellDef="let row">
-          {{ row.referenciaTipo === 'ITEM_PROGRAMADO' ? 'PROGRAMADO' : (row.manual ? 'MANUAL' : 'AUTO') }}
+          {{ row.agrupado ? (row.cuotas.length + (row.cuotas.length === 1 ? ' COMPRA' : ' COMPRAS')) : (row.referenciaTipo === 'ITEM_PROGRAMADO' ? 'PROGRAMADO' : (row.manual ? 'MANUAL' : 'AUTO')) }}
           <mat-icon *ngIf="row.editado" class="editado-icon"
             [matTooltip]="'Editado' + (row.editadoPor?.nickname ? ' por ' + row.editadoPor.nickname : '') + (row.montoOriginal != null ? ' · original ' + (row.montoOriginal | number:digitos) : '')">
             edit
@@ -81,20 +89,20 @@
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let row">
           <!-- El item de un programado se anula desde "Items programados", no se edita ni elimina aca. -->
-          <button mat-icon-button color="primary" *ngIf="liq.estado === 'BORRADOR' && row.referenciaTipo !== 'ITEM_PROGRAMADO'" (click)="onEditarItemInit(row)" matTooltip="Editar">
+          <button mat-icon-button color="primary" *ngIf="!row.agrupado && liq.estado === 'BORRADOR' && row.referenciaTipo !== 'ITEM_PROGRAMADO'" (click)="onEditarItemInit(row)" matTooltip="Editar">
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-icon-button color="warn" *ngIf="liq.estado === 'BORRADOR' && row.referenciaTipo !== 'ITEM_PROGRAMADO'" (click)="onEliminarItem(row)" matTooltip="Eliminar">
+          <button mat-icon-button color="warn" *ngIf="!row.agrupado && liq.estado === 'BORRADOR' && row.referenciaTipo !== 'ITEM_PROGRAMADO'" (click)="onEliminarItem(row)" matTooltip="Eliminar">
             <mat-icon>delete</mat-icon>
           </button>
-          <button mat-icon-button color="primary" *ngIf="liq.estado !== 'ANULADA' && row.monto > 0"
+          <button mat-icon-button color="primary" *ngIf="!row.agrupado && liq.estado !== 'ANULADA' && row.monto > 0"
             (click)="onReciboItem(row)" matTooltip="Generar recibo">
             <mat-icon>receipt</mat-icon>
           </button>
         </td>
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="itemsColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: itemsColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: itemsColumns" [class.fila-detalle-cuota]="row.detalleCuota"></tr>
     </table>
   </div>
 

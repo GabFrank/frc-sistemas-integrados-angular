@@ -126,6 +126,20 @@ export const CONFIGURACION_RRHH_HELP: { [clave: string]: ConfigHelp } = {
     ejemplo: 'Con 12, el aguinaldo corresponde a diciembre.',
     impacto: 'Referencia para el cálculo y pago del aguinaldo anual.'
   },
+  LIQUIDACION_CONSOLIDAR_CUOTAS_CREDITO: {
+    titulo: 'Agrupar las compras a crédito',
+    descripcion: 'Muestra las cuotas de compras a crédito del convenio en una sola fila, en la pantalla de la '
+      + 'liquidación, en la del finiquito y en sus recibos, con el texto de «Texto de las compras a crédito».',
+    ejemplo: 'Con 5 compras en el mes se ve una fila «COMPRAS EN LA BODEGA» con la suma, que se abre para ver cada compra.',
+    impacto: 'Solo cambia cómo se ve. Cada cuota sigue guardada aparte: al pagar la liquidación se cierran sus ventas. '
+      + 'Rige también al reimprimir recibos ya pagados.'
+  },
+  LIQUIDACION_DESCRIPCION_COMPRAS_CREDITO: {
+    titulo: 'Texto de las compras a crédito',
+    descripcion: 'Texto de la fila que agrupa las compras a crédito del convenio.',
+    ejemplo: 'COMPRAS EN LA BODEGA en bodega; COMPRAS EN LA FARMACIA en farmacia. Vacío: COMPRAS A CREDITO.',
+    impacto: 'Se usa en pantalla y en los recibos cuando «Agrupar las compras a crédito» está activo.'
+  },
   PENALIZACION_AUTO_TARDANZA: {
     titulo: 'Penalización automática por tardanza',
     descripcion: 'Habilita el job diario que genera penalizaciones automáticas por llegadas tarde.',

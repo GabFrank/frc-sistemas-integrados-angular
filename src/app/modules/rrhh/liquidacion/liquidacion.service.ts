@@ -8,6 +8,7 @@ import { LiquidacionesPorFuncionarioGQL } from './graphql/LiquidacionesPorFuncio
 import { LiquidacionesPorPeriodoGQL } from './graphql/LiquidacionesPorPeriodo';
 import { LiquidacionesPageGQL } from './graphql/LiquidacionesPage';
 import { LiquidacionItemsGQL } from './graphql/LiquidacionItems';
+import { LiquidacionAgrupacionCreditoGQL } from './graphql/LiquidacionAgrupacionCredito';
 import { GenerarBorradorGQL } from './graphql/GenerarBorrador';
 import { GenerarMesGQL } from './graphql/GenerarMes';
 import { GenerarLoteGQL } from './graphql/GenerarLote';
@@ -44,6 +45,7 @@ export class LiquidacionService {
     private liquidacionesPorPeriodoGQL: LiquidacionesPorPeriodoGQL,
     private liquidacionesPageGQL: LiquidacionesPageGQL,
     private liquidacionItemsGQL: LiquidacionItemsGQL,
+    private liquidacionAgrupacionCreditoGQL: LiquidacionAgrupacionCreditoGQL,
     private generarBorradorGQL: GenerarBorradorGQL,
     private generarMesGQL: GenerarMesGQL,
     private generarLoteGQL: GenerarLoteGQL,
@@ -78,6 +80,15 @@ export class LiquidacionService {
   onGetItems(liquidacionId: number, servidor = true): Observable<any> {
     return this.genericService.onCustomQuery(this.liquidacionItemsGQL, { liquidacionId }, servidor, PROPAGAR_ERROR_DE_RED,
       undefined, CONSULTA_DETALLE);
+  }
+
+  /**
+   * Si las cuotas de compras a credito van en una fila y con que texto (#764). Lectura de fondo y sin
+   * avisos: si falla (o el central todavia no tiene la query) emite null o nada, y la lista queda desglosada.
+   */
+  onGetAgrupacionCredito(servidor = true): Observable<{ consolidar: boolean; descripcion: string } | null> {
+    return this.genericService.onCustomQuery(this.liquidacionAgrupacionCreditoGQL, {}, servidor,
+      { graphError: { show: false }, networkError: { show: false } }, true, { ...CONSULTA_DETALLE, sinAviso: true });
   }
 
   /** Padron del SaaS: lista paginada y filtrada en el backend. */

@@ -19,6 +19,7 @@ import { LiquidacionSueldo, LiquidacionItem } from '../liquidacion.model';
 import { LiquidacionService } from '../liquidacion.service';
 import { ImpresionService } from '../../../../shared/components/imprimir/impresion.service';
 import { digitosMoneda, origenMonedaTexto, simboloMoneda } from '../moneda-item';
+import { AgrupacionCredito, esCuotaCredito, FilaItem, filasItems, pareceCompraACredito } from '../compras-credito';
 
 /** "2026-11", "11/2026" o "11-2026" → "2026-11"; cualquier otra cosa (o vacío) → null. */
 export function normalizarPeriodo(texto: string): string {
@@ -57,7 +58,13 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
 
   liq: LiquidacionSueldo;
   itemsColumns = ['descripcion', 'tipo', 'monto', 'origen', 'acciones'];
-  items = new MatTableDataSource<LiquidacionItem>([]);
+  items = new MatTableDataSource<FilaItem<LiquidacionItem>>([]);
+  /** Los items como vienen del servidor; la tabla muestra lo derivado en {@link pintarMoneda}. */
+  private itemsCrudos: LiquidacionItem[] = [];
+  /** Agrupacion de las compras a credito (#764); null = desglosado (apagada, o no se pudo leer). */
+  private agrupacion: AgrupacionCredito = null;
+  /** La fila de compras a credito esta abierta (muestra cada cuota debajo). */
+  cuotasAbiertas = false;
   /** Simbolo y digitos de la moneda de la liquidacion, para los montos del template. */
   simbolo = '';
   digitos = '1.0-0';
@@ -184,6 +191,10 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
     this.cajaVirtualService.onGetActivas()
       .pipe(untilDestroyed(this))
       .subscribe((res: CajaVirtual[]) => { this.cajas = (res || []); });
+    // De fondo: la tabla se pinta sin esperarla y se reagrupa al llegar.
+    this.liquidacionService.onGetAgrupacionCredito()
+      .pipe(untilDestroyed(this))
+      .subscribe({ next: res => { this.agrupacion = res ?? null; this.pintarMoneda(); }, error: () => {} });
   }
 
   /** Trae cabecera + items desde el backend por id. */
@@ -212,7 +223,7 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
       next: res => {
         if (pedido !== this.itemsPedido) { return; }
         if (res == null) { this.itemsNoCargados(); return; }
-        this.items.data = res;
+        this.itemsCrudos = res;
         this.pintarMoneda();
         this.itemsCargados = true;
         this.itemsFallo = false;
@@ -222,14 +233,21 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
   }
 
   /**
-   * La cabecera y los items llegan por separado (y en cualquier orden): cada llegada vuelve a calcular el
-   * simbolo y el texto de origen de cada item contra la moneda de la liquidacion.
+   * La cabecera, los items y la agrupacion llegan por separado (y en cualquier orden): cada llegada vuelve a
+   * armar las filas desde los items crudos, con el simbolo y el texto de origen contra la moneda de la liquidacion.
    */
   private pintarMoneda() {
     const doc = this.liq?.moneda;
     this.simbolo = simboloMoneda(doc);
     this.digitos = digitosMoneda(doc);
-    this.items.data = (this.items.data || []).map(it => ({ ...it, origenMoneda: origenMonedaTexto(it, doc) }));
+    this.items.data = filasItems(this.itemsCrudos, this.agrupacion, this.cuotasAbiertas)
+      .map(it => ({ ...it, origenMoneda: origenMonedaTexto(it, doc) }));
+  }
+
+  /** Abre o cierra la fila de compras a credito. */
+  onToggleCuotas() {
+    this.cuotasAbiertas = !this.cuotasAbiertas;
+    this.pintarMoneda();
   }
 
   private itemsNoCargados() {
@@ -321,6 +339,21 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
       });
       return;
     }
+    // Las compras a credito ya se descuentan solas, una por cuota: cargarlas a mano las cobra dos veces y
+    // deja las ventas sin cerrar (#764).
+    if (this.editandoItemId == null && pareceCompraACredito(this.descripcionControl.value, this.agrupacion)) {
+      this.dialogosService.confirm(
+        'Compras a crédito',
+        'Las compras a crédito del convenio ya se descuentan solas en esta liquidación, y al pagarla se cierran las ventas.',
+        'Si cargás «' + (this.descripcionControl.value || '').trim().toUpperCase() + '» a mano, se descuenta dos veces. ¿Agregarlo igual?',
+        null, true, 'Sí', 'No'
+      ).pipe(untilDestroyed(this)).subscribe(r => { if (r === true) { this.guardarItem(); } });
+      return;
+    }
+    this.guardarItem();
+  }
+
+  private guardarItem() {
     const periodo = normalizarPeriodo(this.periodoControl.value) ?? this.liq.periodo;
     const programar = this.editandoItemId == null && periodo !== this.liq.periodo;
     const obs = this.editandoItemId != null
@@ -418,9 +451,11 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
     // Los items automaticos tambien se pueden eliminar (el backend nunca lo impidio,
     // solo exige BORRADOR). Ojo: "Regenerar" los vuelve a crear, porque generarBorrador
     // solo preserva los manuales — igual que ya pasa con la edicion de un automatico.
-    const aviso = it.manual
-      ? null
-      : 'Es un item automatico: si volvés a generar el borrador, se recalcula y reaparece.';
+    const aviso = esCuotaCredito(it)
+      ? 'Es una compra a crédito: si la eliminás, esta liquidación no va a cerrar esa venta al pagarse.'
+      : it.manual
+        ? null
+        : 'Es un item automatico: si volvés a generar el borrador, se recalcula y reaparece.';
     this.dialogosService.confirm(
       'Eliminar item',
       '¿Eliminar "' + (it.descripcion || '') + '" de la liquidación?',

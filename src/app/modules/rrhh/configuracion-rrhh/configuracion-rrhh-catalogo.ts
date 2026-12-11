@@ -114,7 +114,8 @@ export const CONFIGURACION_RRHH_SECCIONES: ConfigSeccion[] = [
   {
     titulo: 'Liquidación y recibo',
     icono: 'receipt_long',
-    claves: ['LIQUIDACION_CONSOLIDAR_CUOTAS_CREDITO', 'EMPRESA_DIRECCION', 'EMPRESA_TELEFONO']
+    claves: ['LIQUIDACION_CONSOLIDAR_CUOTAS_CREDITO', 'LIQUIDACION_DESCRIPCION_COMPRAS_CREDITO', 'EMPRESA_DIRECCION',
+      'EMPRESA_TELEFONO']
   },
   {
     titulo: 'General',
