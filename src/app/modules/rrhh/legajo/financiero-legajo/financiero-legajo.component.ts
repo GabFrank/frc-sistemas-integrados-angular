@@ -14,7 +14,7 @@ import { TIMEOUT_POR_DEFECTO_MS } from '../../../../shared/services/timeout-link
 import { MatDialog } from '@angular/material/dialog';
 import { ConvenioRedService } from '../../convenio-red/convenio-red.service';
 import {
-  accionesVentaRed, AccionVentaRed, empresasDe, FilaCreditoConvenio, filtrarPorEmpresa, unirCreditosConvenio, VentaRed
+  accionesVentaRed, AccionVentaRed, reemplazarVenta, empresasDe, FilaCreditoConvenio, filtrarPorEmpresa, unirCreditosConvenio, VentaRed
 } from '../../convenio-red/convenio-red.model';
 import { ejecutarAccionVentaRed } from '../../convenio-red/ejecutar-accion-venta-red';
 
@@ -254,7 +254,7 @@ export class FinancieroLegajoComponent implements OnInit, OnChanges {
   hacerAccionRed(a: AccionVentaRed, f: FilaCreditoConvenio): void {
     ejecutarAccionVentaRed(this.dialog, this.convenioRedService, a, f.venta).pipe(untilDestroyed(this)).subscribe(nueva => {
       if (nueva == null) { return; }
-      this.ventasRed = this.ventasRed.map(v => v.uuid === nueva.uuid ? nueva : v);
+      this.ventasRed = reemplazarVenta(this.ventasRed, nueva);
       this.refrescarCreditos();
     });
   }

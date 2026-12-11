@@ -131,3 +131,9 @@ export function periodoAnterior(hoy = new Date()): string {
   const d = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
+
+/** La respuesta de una acción no trae lo descontado (es un cálculo del listado): se conserva el que ya se veía. */
+export function reemplazarVenta(lista: VentaRed[], nueva: VentaRed): VentaRed[] {
+  return (lista || []).map(v => v.uuid === nueva.uuid
+    ? { ...v, ...nueva, empresa: nueva.empresa ?? v.empresa, descontado: nueva.descontado ?? v.descontado } : v);
+}

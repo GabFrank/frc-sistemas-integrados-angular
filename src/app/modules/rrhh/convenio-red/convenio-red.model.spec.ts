@@ -1,5 +1,5 @@
 import {
-  accionesVentaRed, EMPRESA_PROPIA, empresasDe, filtrarPorEmpresa, periodoAnterior, unirCreditosConvenio, VentaRed
+  accionesVentaRed, EMPRESA_PROPIA, reemplazarVenta, empresasDe, filtrarPorEmpresa, periodoAnterior, unirCreditosConvenio, VentaRed
 } from './convenio-red.model';
 import { reclamarMutation, ventasRedQuery, VENTA_RED_FIELDS } from './graphql/convenio-red-queries';
 
@@ -99,5 +99,15 @@ describe('Red de convenios: contrato con el central (convenio-venta.graphqls del
   it('período anterior en formato aaaa-mm', () => {
     expect(periodoAnterior(new Date(2026, 0, 15))).toBe('2025-12');
     expect(periodoAnterior(new Date(2026, 11, 11))).toBe('2026-11');
+  });
+});
+
+describe('Red de convenios: actualizar una venta tras una acción', () => {
+  it('conserva lo descontado y la empresa si la respuesta no los trae', () => {
+    const antes = [venta({ descontado: '20000' })];
+    const r = reemplazarVenta(antes, { ...venta({ estado: 'EN_RECLAMO' }), descontado: null, empresa: null });
+    expect(r[0].estado).toBe('EN_RECLAMO');
+    expect(r[0].descontado).toBe('20000');
+    expect(r[0].empresa).toBe('Farmacia');
   });
 });

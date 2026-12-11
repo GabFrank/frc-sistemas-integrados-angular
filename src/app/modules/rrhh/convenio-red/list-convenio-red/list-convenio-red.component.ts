@@ -9,7 +9,7 @@ import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.s
 import { DialogosService } from '../../../../shared/components/dialogos/dialogos.service';
 import { ConvenioRedService } from '../convenio-red.service';
 import {
-  accionesVentaRed, AccionVentaRed, ESTADOS_VENTA_RED, periodoAnterior, ReportePeriodoLinea, RolVentaRed, VentaRed
+  accionesVentaRed, AccionVentaRed, reemplazarVenta, ESTADOS_VENTA_RED, periodoAnterior, ReportePeriodoLinea, RolVentaRed, VentaRed
 } from '../convenio-red.model';
 import { ejecutarAccionVentaRed } from '../ejecutar-accion-venta-red';
 import { reportePeriodoPdf } from '../reporte-periodo-pdf';
@@ -123,7 +123,7 @@ export class ListConvenioRedComponent implements OnInit {
     ejecutarAccionVentaRed(this.dialog, this.service, accion, venta)
       .pipe(untilDestroyed(this)).subscribe(nueva => {
         if (nueva == null) { return; }
-        this.ventas.data = this.ventas.data.map(v => v.uuid === nueva.uuid ? nueva : v);
+        this.ventas.data = reemplazarVenta(this.ventas.data, nueva);
       });
   }
 
