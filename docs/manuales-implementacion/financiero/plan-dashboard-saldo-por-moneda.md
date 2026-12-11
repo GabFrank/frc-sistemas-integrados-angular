@@ -51,6 +51,18 @@ DOLAR 100 solo efectivo): las tres monedas con barras; leyenda «Banco» apagada
 paneles; tooltip de cada panel con su moneda; «Actualizar» sin paneles viejos; un saldo con
 decimales en el eje (ticks de 1.500) y uno negativo, simulados en memoria.
 
+## Fase 2 — el dashboard no scrollea (Franco, 2026-12-11)
+
+«Próximos vencimientos» queda cortado abajo y no se llega con la rueda. No es la lista (5 ítems en
+268 px, bajo su `maxAlto` de 300 px): es la página. El `:host` mide el alto de la pestaña (794 px)
+con contenido de 1.036 px, sin `overflow`, y el contenedor de la pestaña tiene `overflow: hidden`.
+Arreglo: `overflow: auto` en el `:host` de `financiero-dashboard.component.scss`, como ya tienen
+`dashboard-rrhh`, `cheques-dashboard` y `caja-virtual-dashboard`. Prueba: con la ventana a 920 px de
+alto, la rueda baja hasta el final de «Próximos vencimientos».
+
+Otros 11 `*dashboard*.component.scss` no tienen `overflow`; no se tocan acá (algunos pueden
+scrollear por un contenedor interno). Queda anotado para revisar aparte.
+
 ## Auditoría del plan (paso 5)
 
 - Eje A: sin propagación. `armarGrafico`/`serieOpciones` son privados; tarjeta y shell no cambian;
