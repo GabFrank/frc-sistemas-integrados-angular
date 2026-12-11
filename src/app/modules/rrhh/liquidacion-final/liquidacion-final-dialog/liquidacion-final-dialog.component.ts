@@ -21,6 +21,8 @@ import { LiquidacionFinalService } from '../liquidacion-final.service';
 import { LiquidacionFinalGenerarDialogComponent } from '../liquidacion-final-generar-dialog/liquidacion-final-generar-dialog.component';
 import { dateToString } from '../../../../commons/core/utils/dateUtils';
 import { digitosMoneda, origenMonedaTexto, simboloMoneda } from '../../liquidacion/moneda-item';
+import { AgrupacionCredito, esCuotaCredito, FilaItem, filasItems, pareceCompraACredito } from '../../liquidacion/compras-credito';
+import { LiquidacionService } from '../../liquidacion/liquidacion.service';
 
 /**
  * Liquidación final / finiquito. Se abre en una TAB (no diálogo) para tener espacio
@@ -55,7 +57,13 @@ export class LiquidacionFinalDialogComponent implements OnInit {
   puedeEliminarProgramado = false;
 
   itemsColumns = ['descripcion', 'tipo', 'monto', 'origen', 'acciones'];
-  items = new MatTableDataSource<LiquidacionFinalItem>([]);
+  items = new MatTableDataSource<FilaItem<LiquidacionFinalItem>>([]);
+  /** Los items como vienen del servidor; la tabla muestra lo derivado en {@link ponerItems}. */
+  private itemsCrudos: LiquidacionFinalItem[] = [];
+  /** Agrupacion de las compras a credito (#764); null = desglosado (apagada, o no se pudo leer). */
+  private agrupacion: AgrupacionCredito = null;
+  /** La fila de compras a credito esta abierta (muestra cada cuota debajo). */
+  cuotasAbiertas = false;
   /** Simbolo y digitos de la moneda del finiquito, para los montos del template. */
   simbolo = '';
   digitos = '1.0-0';
@@ -83,6 +91,7 @@ export class LiquidacionFinalDialogComponent implements OnInit {
   constructor(
     private tabService: TabService,
     private liquidacionFinalService: LiquidacionFinalService,
+    private liquidacionService: LiquidacionService,
     private chequeAnulacion: ChequeAnulacionService,
     private cajaVirtualService: CajaVirtualService,
     private dialogosService: DialogosService,
@@ -112,6 +121,9 @@ export class LiquidacionFinalDialogComponent implements OnInit {
     this.recargar();
     this.cajaVirtualService.onGetActivas().pipe(untilDestroyed(this))
       .subscribe((res: CajaVirtual[]) => { this.cajas = (res || []); });
+    // De fondo: la tabla se pinta sin esperarla y se reagrupa al llegar.
+    this.liquidacionService.onGetAgrupacionCredito().pipe(untilDestroyed(this))
+      .subscribe({ next: res => { this.agrupacion = res ?? null; this.ponerItems(this.itemsCrudos); }, error: () => {} });
   }
 
   private recargarItems() {
@@ -134,12 +146,23 @@ export class LiquidacionFinalDialogComponent implements OnInit {
       });
   }
 
-  /** Los items, con el simbolo del finiquito y el texto de origen de los que vinieron de otra moneda. */
+  /**
+   * Los items (agrupando las compras a credito si corresponde), con el simbolo del finiquito y el texto de
+   * origen de los que vinieron de otra moneda. Guarda los crudos: la agrupacion llega aparte y rearma desde ahi.
+   */
   private ponerItems(items: LiquidacionFinalItem[]) {
+    this.itemsCrudos = items || [];
     const doc = this.liq?.moneda;
     this.simbolo = simboloMoneda(doc);
     this.digitos = digitosMoneda(doc);
-    this.items.data = (items || []).map(it => ({ ...it, origenMoneda: origenMonedaTexto(it, doc) }));
+    this.items.data = filasItems(this.itemsCrudos, this.agrupacion, this.cuotasAbiertas)
+      .map(it => ({ ...it, origenMoneda: origenMonedaTexto(it, doc) }));
+  }
+
+  /** Abre o cierra la fila de compras a credito. */
+  onToggleCuotas() {
+    this.cuotasAbiertas = !this.cuotasAbiertas;
+    this.ponerItems(this.itemsCrudos);
   }
 
   private finiquitoNoCargado() {
@@ -196,6 +219,21 @@ export class LiquidacionFinalDialogComponent implements OnInit {
 
   onGuardarItem() {
     if (this.montoControl.value == null || this.montoControl.value < 0) { return; }
+    // Las compras a credito ya se descuentan solas, una por cuota: cargarlas a mano las cobra dos veces y
+    // deja las ventas sin cerrar (#764).
+    if (this.editandoItemId == null && pareceCompraACredito(this.descripcionControl.value, this.agrupacion, this.itemsCrudos)) {
+      this.dialogosService.confirm(
+        'Compras a crédito',
+        'Las compras a crédito del convenio ya se descuentan solas en este finiquito, y al pagarlo se cierran las ventas.',
+        'Si cargás «' + (this.descripcionControl.value || '').trim().toUpperCase() + '» a mano, se descuenta dos veces. ¿Agregarlo igual?',
+        null, true, 'Sí', 'No'
+      ).pipe(untilDestroyed(this)).subscribe(r => { if (r === true) { this.guardarItem(); } });
+      return;
+    }
+    this.guardarItem();
+  }
+
+  private guardarItem() {
     const obs = this.editandoItemId != null
       ? this.liquidacionFinalService.onEditarItem(this.editandoItemId, this.descripcionControl.value,
           this.montoControl.value, this.tipoControl.value, this.mainService.usuarioActual?.id)
@@ -216,6 +254,15 @@ export class LiquidacionFinalDialogComponent implements OnInit {
   }
 
   onEliminarItem(it: LiquidacionFinalItem) {
+    if (esCuotaCredito(it)) {
+      this.dialogosService.confirm(
+        'Eliminar compra a crédito',
+        '¿Eliminar «' + (it.descripcion || '') + '» del finiquito?',
+        'Si la eliminás, este finiquito no va a cerrar esa venta al pagarse.',
+        null, true, 'Eliminar', 'Cancelar'
+      ).pipe(untilDestroyed(this)).subscribe(r => { if (r === true) this.eliminarItem(it.id); });
+      return;
+    }
     if (it.referenciaTipo !== 'ITEM_PROGRAMADO') {
       this.eliminarItem(it.id);
       return;

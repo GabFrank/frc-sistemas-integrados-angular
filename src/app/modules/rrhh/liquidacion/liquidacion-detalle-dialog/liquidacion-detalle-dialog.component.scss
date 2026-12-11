@@ -36,6 +36,12 @@
     white-space: nowrap;
   }
 
+  /* Compras a credito agrupadas (#764): la fila se abre con un clic; sus cuotas van con sangria. */
+  .fila-agrupada { cursor: pointer; }
+  .fila-compras { display: inline-flex; align-items: center; gap: 4px; }
+  .detalle-cuota { padding-left: 32px; opacity: 0.85; }
+  tr.fila-detalle-cuota { background: rgba(255, 255, 255, 0.03); }
+
   .editado-icon {
     font-size: 15px;
     height: 15px;
