@@ -50,7 +50,7 @@
           <th mat-header-cell *matHeaderCellDef>Concepto</th>
           <td mat-cell *matCellDef="let row" class="text-left">
             <!-- Compras a credito agrupadas (#764): un clic abre las cuotas, que se editan o eliminan una por una. -->
-            <button *ngIf="row.agrupado" mat-button class="fila-compras" (click)="onToggleCuotas()"
+            <button *ngIf="row.agrupado" mat-button class="fila-compras"
               [matTooltip]="cuotasAbiertas ? 'Ocultar las compras' : 'Ver las ' + row.cuotas.length + ' compras'">
               <mat-icon>{{ cuotasAbiertas ? 'expand_less' : 'expand_more' }}</mat-icon>
               {{ row.descripcion }}
@@ -97,7 +97,9 @@
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="itemsColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: itemsColumns" [class.fila-detalle-cuota]="row.detalleCuota"></tr>
+        <!-- Toda la fila agrupada abre y cierra las compras; el clic del boton (o Enter) sube hasta aca. -->
+        <tr mat-row *matRowDef="let row; columns: itemsColumns" [class.fila-detalle-cuota]="row.detalleCuota"
+          [class.fila-agrupada]="row.agrupado" (click)="row.agrupado && onToggleCuotas()"></tr>
       </table>
     </div>
 
