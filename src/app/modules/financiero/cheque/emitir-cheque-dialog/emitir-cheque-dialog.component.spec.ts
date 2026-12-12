@@ -146,4 +146,18 @@ describe('EmitirChequeDialogComponent — sugerencias de beneficiario', () => {
     expect(c.proveedor).toBe(AGRO as any);
     tick(400);
   }));
+
+  it('la × suelta el proveedor y vacía el campo', fakeAsync(() => {
+    tipear('AGR');
+    tick(400);
+    elegir(0);
+    c.quitarProveedor();
+    expect(c.proveedor).toBeNull();
+    expect(c.beneficiarioControl.value).toBe('');
+    expect(c.sugerencias).toEqual([]);
+    tick(400);
+    const v = emitir();
+    expect(v.beneficiario).toBeNull();
+    expect(v.proveedorId).toBeNull();
+  }));
 });

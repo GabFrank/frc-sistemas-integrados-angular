@@ -183,8 +183,13 @@ export class EmitirChequeDialogComponent implements OnInit {
     });
   }
 
+  /** La × del campo: suelta el proveedor y vacía el beneficiario. */
   quitarProveedor() {
     this.proveedor = null;
+    this.beneficiarioControl.setValue('');
+    this.sugerencias = [];
+    this.avisoSugerencias = null;
+    this.tipeoBeneficiario$.next('');
   }
 
   /** Tipeo en Beneficiario: busca proveedores parecidos y suelta el vinculado si el nombre ya no es el suyo. */
