@@ -65,7 +65,8 @@ Cheques → Emitir cheque, contra el central local:
 - emitir con proveedor elegido → el cheque queda con ese proveedor y el nombre sin RUC (lista y base);
 - elegir un proveedor, reescribir otro nombre, emitir → sin proveedor en la base;
 - emitir mientras hay una búsqueda en vuelo → el panel se cierra, emite una sola vez;
-- los cheques de prueba se anulan desde la pantalla (motivo «PRUEBA LOCAL») y se dejan anotados: base local;
+- los cheques de prueba se borran por SQL al terminar (cheque, movimiento bancario, clave de idempotencia, saldo y
+  siguiente número de la chequera). *Cambio respecto del plan: se restauró en vez de anular, para dejar la base igual.*
 - tipear un nombre que no es proveedor → sin lista; emitir → beneficiario libre, sin proveedor;
 - tipeo rápido seguido → una sola consulta (red), lista de la última;
 - central caído (respuesta forzada a error) → aviso, se puede seguir escribiendo;
@@ -75,6 +76,9 @@ Cheques → Emitir cheque, contra el central local:
 
 - `buscarRapido` con texto solo numérico no tiene `porId` para proveedor: busca por texto (documento incluido).
 - El panel del autocomplete dentro del diálogo de 640 px: verificar que no tape los botones.
+- *Encontrado en la prueba:* el hint «Proveedor: …» pisaba la etiqueta del campo de abajo (ya pasaba con el
+  diálogo). El subscript mide 0 en toda la app (`styles.scss`) y el `fxLayoutGap` escribe el margin en línea: la
+  fila toma `padding-bottom` solo mientras muestra el hint o el aviso.
 - Sin cambio de contrato: un desktop nuevo funciona con cualquier central que tenga `proveedorSearchByPersonaPage`
   (existe hace tiempo).
 

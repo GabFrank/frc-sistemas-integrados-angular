@@ -42,13 +42,21 @@
       </mat-form-field>
 
       <!-- A quién: un proveedor (su nombre queda de beneficiario, editable) o un beneficiario libre. -->
-      <div class="fila-beneficiario">
+      <div class="fila-beneficiario" [class.con-aviso]="proveedor || avisoSugerencias">
         <mat-form-field appearance="outline" class="uppercase campo-beneficiario">
           <mat-label>Beneficiario</mat-label>
-          <input matInput [formControl]="beneficiarioControl" maxlength="200"
-                 placeholder="Nombre de quien recibe el cheque" />
+          <input matInput [formControl]="beneficiarioControl" maxlength="200" autocomplete="off"
+                 placeholder="Nombre de quien recibe el cheque"
+                 [matAutocomplete]="sugerenciasBeneficiario" (input)="onBeneficiarioInput()" />
           <mat-hint *ngIf="proveedor">Proveedor: {{ proveedor.persona?.nombre }}</mat-hint>
+          <mat-hint align="end" *ngIf="avisoSugerencias" class="aviso-error">{{ avisoSugerencias }}</mat-hint>
         </mat-form-field>
+        <!-- Proveedores parecidos a lo tipeado; sin elegir, el texto queda como beneficiario libre. -->
+        <mat-autocomplete #sugerenciasBeneficiario="matAutocomplete">
+          <mat-option *ngFor="let s of sugerencias" [value]="s.nombre" (onSelectionChange)="elegirSugerencia(s, $event)">
+            {{ s.texto }}
+          </mat-option>
+        </mat-autocomplete>
         <button mat-stroked-button type="button" (click)="buscarProveedor()">
           <mat-icon>search</mat-icon> Proveedor
         </button>

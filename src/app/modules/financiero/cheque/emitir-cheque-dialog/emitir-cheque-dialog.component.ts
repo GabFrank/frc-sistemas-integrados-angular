@@ -1,10 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { DateAdapter } from '@angular/material/core';
 import { FechaPyDateAdapter } from '../../../../shared/utils/fecha-py-date-adapter';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { distinctUntilChanged } from 'rxjs/operators';
+import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
+import { MatOptionSelectionChange } from '@angular/material/core';
+import { of, Subject } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, map, switchMap } from 'rxjs/operators';
+import { BuscadorService } from '../../../../shared/services/buscador.service';
 import { Chequera, EstadoChequera } from '../../chequera/chequera.model';
 import { ChequeraService } from '../../chequera/chequera.service';
 import { ChequeService } from '../cheque.service';
@@ -26,6 +30,22 @@ interface PedidoDeCheque {
   variables: PedidoEmisionCheques;
   descripcion: string;
 }
+
+/** Una sugerencia de proveedor: el nombre va al beneficiario; la etiqueta (con documento) solo se muestra. */
+interface SugerenciaProveedor {
+  item: Proveedor;
+  nombre: string;
+  texto: string;
+}
+
+/** Letras mínimas y pausa del tipeo antes de buscar proveedores parecidos. */
+const SUGERENCIAS_MIN_LETRAS = 2;
+const SUGERENCIAS_DEMORA_MS = 400;
+const SUGERENCIAS_MAX = 8;
+
+/** Nombre comparable: sin mayúsculas, acentos ni espacios de más. */
+const normalizar = (s: string | null | undefined) =>
+  (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toUpperCase();
 
 /** Un cheque de la vista previa: número proyectado, fecha de pago y monto editables. */
 interface ChequePrevio {
@@ -59,6 +79,11 @@ export class EmitirChequeDialogComponent implements OnInit {
   cuotasOpciones = CUOTAS_OPCIONES;
   intervalos = INTERVALOS_DIAS;
   proveedor: Proveedor | null = null;
+  /** Proveedores parecidos a lo tipeado en Beneficiario (sin abrir el buscador). */
+  sugerencias: SugerenciaProveedor[] = [];
+  avisoSugerencias: string | null = null;
+  private tipeoBeneficiario$ = new Subject<string>();
+  @ViewChild(MatAutocompleteTrigger) private triggerBeneficiario: MatAutocompleteTrigger;
   /** Vista previa editable de los cheques que se van a emitir. */
   previa: ChequePrevio[] = [];
   /** Suma de la vista previa y su diferencia con el monto total (debe ser 0 para emitir). */
@@ -88,6 +113,7 @@ export class EmitirChequeDialogComponent implements OnInit {
     private proveedorService: ProveedorService,
     private numeracion: NumeracionChequeraService,
     private monedaService: MonedaService,
+    private buscador: BuscadorService,
   ) {}
 
   ngOnInit(): void {
@@ -106,6 +132,15 @@ export class EmitirChequeDialogComponent implements OnInit {
     });
     // Con la máscara de moneda el input no dispara (change): la vista previa sigue al valor del control.
     this.totalControl.valueChanges.pipe(distinctUntilChanged(), untilDestroyed(this)).subscribe(() => this.armarPrevia());
+    // Sale del tipeo (input), no de valueChanges: elegir una sugerencia o volver del buscador no consulta de nuevo.
+    this.tipeoBeneficiario$.pipe(
+      debounceTime(SUGERENCIAS_DEMORA_MS),
+      switchMap(texto => texto.length < SUGERENCIAS_MIN_LETRAS ? of({ texto, filas: [] as Proveedor[], error: false })
+        : this.buscador.buscarRapido('proveedor', texto).pipe(
+          map(filas => ({ texto, filas: (filas || []) as Proveedor[], error: false })),
+          catchError(() => of({ texto, filas: [] as Proveedor[], error: true })))),
+      untilDestroyed(this),
+    ).subscribe(res => this.mostrarSugerencias(res.texto, res.filas, res.error));
 
     const sinChequeras = () => this.notificacion.openWarn('No se pudieron cargar las chequeras: cerrá y volvé a abrir para reintentar.', 6);
     this.chequeraService.onLeerChequeras(0, 200).pipe(untilDestroyed(this)).subscribe({
@@ -143,11 +178,38 @@ export class EmitirChequeDialogComponent implements OnInit {
       if (!p) return;
       this.proveedor = p;
       this.beneficiarioControl.setValue(p.persona?.nombre || '');
+      this.sugerencias = [];
+      this.avisoSugerencias = null;
     });
   }
 
   quitarProveedor() {
     this.proveedor = null;
+  }
+
+  /** Tipeo en Beneficiario: busca proveedores parecidos y suelta el vinculado si el nombre ya no es el suyo. */
+  onBeneficiarioInput() {
+    const texto = String(this.beneficiarioControl.value || '').trim();
+    this.sugerencias = [];
+    this.avisoSugerencias = null;
+    if (this.proveedor && normalizar(texto) !== normalizar(this.proveedor.persona?.nombre)) this.proveedor = null;
+    this.tipeoBeneficiario$.next(texto);
+  }
+
+  /** Elegida con flechas+Enter o click; el autocomplete ya puso el nombre en el campo. */
+  elegirSugerencia(s: SugerenciaProveedor, event: MatOptionSelectionChange) {
+    if (!event.isUserInput) return;
+    this.proveedor = s.item;
+    this.sugerencias = [];
+  }
+
+  private mostrarSugerencias(texto: string, filas: Proveedor[], error: boolean) {
+    // Una respuesta de un texto que ya no está en el campo no vale (se siguió tipeando o se emitió).
+    if (texto !== String(this.beneficiarioControl.value || '').trim()) return;
+    this.avisoSugerencias = error ? 'No se pudieron buscar proveedores' : null;
+    this.sugerencias = filas.slice(0, SUGERENCIAS_MAX).map(item => ({
+      item, nombre: item.persona?.nombre || '', texto: this.buscador.etiqueta('proveedor', item),
+    })).filter(s => s.nombre);
   }
 
   /**
@@ -245,6 +307,11 @@ export class EmitirChequeDialogComponent implements OnInit {
       },
       descripcion: this.describir(ch, Number(this.totalControl.value) || 0),
     };
+    // Lo que quede de la búsqueda no se muestra sobre la emisión.
+    this.triggerBeneficiario?.closePanel();
+    this.sugerencias = [];
+    this.avisoSugerencias = null;
+    this.tipeoBeneficiario$.next('');
     this.enviar(pedido, false);
   }
 
