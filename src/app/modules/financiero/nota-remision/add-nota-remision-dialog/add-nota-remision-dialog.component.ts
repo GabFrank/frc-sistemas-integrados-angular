@@ -25,6 +25,7 @@ import { FuncionarioSearchGQL } from '../../../personas/funcionarios/graphql/fun
 import { VehiculoSearchGQL } from '../../../activos/vehiculos/vehiculo/graphql/vehiculoSearch';
 import { LocalesDeSalidaGQL } from '../graphql/localesDeSalida';
 import { ROLES } from '../../../personas/roles/roles.enum';
+import { avisoResultadoSifen } from '../../documento-electronico/aviso-resultado-sifen';
 import {
   SearchListDialogComponent,
   SearchListtDialogData
@@ -363,9 +364,9 @@ export class AddNotaRemisionDialogComponent implements OnInit {
           .subscribe({
             next: de => {
               this.guardando = false;
-              if (de?.cdc) {
-                this.notificacionService.openSucess(
-                  `Nota ${guardada.numeroNotaRemision} enviada a SIFEN. CDC ${de.cdc}`, 6);
+              if (de) {
+                this.notificacionService.notification$.next(
+                  avisoResultadoSifen(de, `Nota de remisión ${guardada.numeroNotaRemision}`));
               }
               this.dialogRef.close(guardada);
             },
