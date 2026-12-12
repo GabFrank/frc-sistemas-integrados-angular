@@ -72,6 +72,21 @@ Seguimiento, fuera de esta fase: `detalleDePago` muestra «Imputado» 592.000 si
 suma los aumentos en vez de restarlos (anterior). Pago parcial + descuento a la vez (bajar «Monto a pagar»
 y marcar descuento) queda permitido: la solicitud termina PARCIAL con el descuento aplicado.
 
+## Resultado de las pruebas (2026-12-12, desktop web + central de develop en 8081, usuario MR, caja 1)
+
+Solicitudes de prueba 193–196 (`ZZPRUEBA-DESC-*`), canceladas al terminar; saldo de la caja igual al inicial.
+
+1. OK — 592.000 con 562.000: casilla «30.000 (5,1 % de la deuda) como descuento», faltante visible, Revisar
+   deshabilitado sin marcar; confirmación aparte; solicitud CONCLUIDA, CAJA_MAYOR 562.000 + AJUSTE 30.000 descuento.
+2. OK — pago por encima (150.000 de más): sin ajuste, Revisar deshabilitado.
+3. OK — Gastos: faltante de 12,5 % sin ajuste; de 0,25 % sigue ofreciéndolo.
+4. OK — anular los dos pagos: las 4 vuelven a SOLICITADO con monto_pagado 0, líneas anuladas, caja restaurada.
+5. OK — rol acotado (simulado en memoria): sin casilla, faltante visible, Revisar deshabilitado.
+6. OK — 3 notas 100k+100k+20k, 170k efectivo: AJUSTE 20k en la DESC-4 y 30k en la DESC-3 (+70k efectivo), las 3 CONCLUIDAS.
+7. OK — descuento de 2.000 (0,3 %): se registra sin confirmación extra.
+
+Ajuste durante la prueba: el porcentaje de la confirmación salía con punto («5.1»); se formatea con coma.
+
 ## Qué queda sin verificar
 
 - Producción: si la solicitud de 592.000 quedó PARCIAL con 30.000 por el atajo (SQL de solo lectura que
