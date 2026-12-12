@@ -128,10 +128,10 @@ export interface ChequeSaldoChequera {
     hojasDisponibles: number;
 }
 
-/** Filtro del dashboard (fechas ya como String yyyy-MM-dd). */
+/** Filtro del dashboard (fechas ya como String yyyy-MM-dd HH:mm). Sin una punta, ese lado no limita (solo la página y el resumen). */
 export interface ChequeDashboardFiltro {
-    desde: string;
-    hasta: string;
+    desde?: string | null;
+    hasta?: string | null;
     cuentaBancariaId?: number;
     chequeraId?: number;
     estado?: EstadoCheque | null;
