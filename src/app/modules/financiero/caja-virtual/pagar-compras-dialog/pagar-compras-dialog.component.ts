@@ -184,6 +184,8 @@ export class PagarComprasDialogComponent implements OnInit {
   ajusteAplicado = false;     // el usuario aceptó registrar la diferencia como ajuste
   ajusteTipo: 'DESCUENTO' | 'AUMENTO' = 'DESCUENTO';
   ajusteMonto = 0;            // magnitud de la diferencia (en moneda de la deuda)
+  ajustePct = 0;              // ajusteMonto como % de la deuda (para que un error de carga se note)
+  ajusteSobreTope = false;    // descuento comercial (más que un redondeo): pide confirmación aparte
   haySeleccion = false;
 
   // Cheque (cuando la cuenta bancaria del draft tiene chequera activa con hojas)
@@ -1184,13 +1186,21 @@ export class PagarComprasDialogComponent implements OnInit {
     const tol = this.tolerancia();
     // Solo se ofrece ajuste para diferencias pequeñas (redondeo Fx), no para errores de carga.
     const maxAjuste = Math.max(granularidad, this.totalDeuda * 0.005);
-    this.ajusteDisponible = this.lineas.length > 0 && absFalt > tol && absFalt <= maxAjuste;
+    // Compras admite un descuento comercial sin tope (el central lo acota al saldo). El rol acotado no puede
+    // registrar ajustes: el central le rechaza toda línea que no sea efectivo.
+    const descuentoLibre = this.faltantePago > 0 && !this.esGasto && !this.esVale && !this.esRrhh;
+    this.ajusteDisponible = !this.soloCaja && this.lineas.length > 0 && absFalt > tol
+      && (absFalt <= maxAjuste || descuentoLibre);
     if (this.ajusteDisponible) {
       this.ajusteMonto = absFalt;
+      // El tipo sale del signo: la combinación opuesta arma líneas que el central rechaza por inconsistentes.
       this.ajusteTipo = this.faltantePago > 0 ? 'DESCUENTO' : 'AUMENTO';
+      this.ajustePct = this.totalDeuda > 0 ? absFalt / this.totalDeuda * 100 : 0;
+      this.ajusteSobreTope = absFalt > maxAjuste;
     } else {
       this.ajusteAplicado = false;
       this.ajusteMonto = 0;
+      this.ajusteSobreTope = false;
     }
 
     this.balanceOk = this.todas.some(r => r._sel)
@@ -1199,7 +1209,6 @@ export class PagarComprasDialogComponent implements OnInit {
   }
 
   toggleAjuste() { this.ajusteAplicado = !this.ajusteAplicado; this.recalcularPago(); }
-  setAjusteTipo(t: 'DESCUENTO' | 'AUMENTO') { this.ajusteTipo = t; }
 
   private tolerancia(): number {
     // Tolerancia ESTRICTA (antes escalaba con nº de líneas, dejando faltantes silenciosos):
@@ -1217,7 +1226,7 @@ export class PagarComprasDialogComponent implements OnInit {
   }
 
   // ── Confirmar ──
-  onSave() {
+  onSave(descuentoConfirmado = false) {
     if (this.hayPendiente) return this.err('Hay un pago sin confirmar: reenviálo o descartálo antes de pagar otro');
     const sel = this.todas.filter(r => r._sel);
     if (sel.length === 0) return this.err('Seleccione al menos una nota a pagar');
@@ -1229,6 +1238,19 @@ export class PagarComprasDialogComponent implements OnInit {
       if (l.necesitaCotizacion && (!l.cotizacion || l.cotizacion <= 0)) return this.err('Falta la cotización de una forma de pago');
     }
     if (!this.balanceOk) return this.err('El total de las formas de pago debe igualar el total a pagar');
+    // Un descuento que no es redondeo salda deuda sin mover plata: un monto mal tipeado la cerraría.
+    if (this.ajusteAplicado && this.ajusteSobreTope && !descuentoConfirmado) {
+      const simbolo = this.monedaDeuda?.simbolo || '';
+      const fmt = (v: number) => v.toLocaleString('es-PY', { maximumFractionDigits: this.decimales(this.monedaDeuda) });
+      this.dialogosService.confirm(
+        'Confirmar descuento',
+        `Se registra un descuento de ${simbolo} ${fmt(this.ajusteMonto)} `
+          + `(${this.ajustePct.toLocaleString('es-PY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % de la deuda). `
+          + `Se pagan ${simbolo} ${fmt(this.totalPago)} y la deuda de ${simbolo} ${fmt(this.totalDeuda)} queda saldada.`,
+        null, null, true, 'Sí, registrar descuento', 'No'
+      ).pipe(untilDestroyed(this)).subscribe(res => { if (res === true) this.onSave(true); });
+      return;
+    }
 
     const pagos = this.distribuirFifo(sel);
     // Compras y gastos llevan clave de idempotencia: una por cada «Confirmar». El pedido se copia junto con ella
@@ -1377,11 +1399,24 @@ export class PagarComprasDialogComponent implements OnInit {
   private distribuirFifo(sel: SolicitudRow[]): SolicitudConLineas[] {
     const pagosMap = new Map<number, LineaPagoInput[]>();
     const notas = sel.map(s => ({ id: s.id, rem: s._montoAPagar }));
-    // El ajuste se imputa a la última nota: descuento reduce su parte física, aumento la incrementa.
+    // El descuento se reparte de la última nota hacia atrás, cada una hasta lo que se le paga (si excediera
+    // una nota, el central la rechaza); reduce su parte física. El aumento (con tope) va entero a la última.
+    const ajustePorNota = new Map<number, number>();
     if (this.ajusteAplicado && this.ajusteMonto > 0 && notas.length > 0) {
-      const last = notas[notas.length - 1];
-      const signed = this.ajusteTipo === 'DESCUENTO' ? this.ajusteMonto : -this.ajusteMonto;
-      last.rem = this.round(last.rem - signed, this.monedaDeuda);
+      if (this.ajusteTipo === 'DESCUENTO') {
+        let resta = this.ajusteMonto;
+        for (let i = notas.length - 1; i >= 0 && resta > 0; i--) {
+          const parte = Math.min(resta, notas[i].rem);
+          if (parte <= 0) continue;
+          notas[i].rem = this.round(notas[i].rem - parte, this.monedaDeuda);
+          ajustePorNota.set(notas[i].id, parte);
+          resta = this.round(resta - parte, this.monedaDeuda);
+        }
+      } else {
+        const last = notas[notas.length - 1];
+        last.rem = this.round(last.rem + this.ajusteMonto, this.monedaDeuda);
+        ajustePorNota.set(last.id, this.ajusteMonto);
+      }
     }
     const lns = this.lineas.map(l => ({ l, remConv: l.convertido }));
     let li = 0;
@@ -1432,21 +1467,20 @@ export class PagarComprasDialogComponent implements OnInit {
         last.montoSolicitud = this.round((last.montoSolicitud || 0) + diff, this.monedaDeuda);
       }
     }
-    // Línea de ajuste (diferencia de cambio) en la última nota: no mueve efectivo.
-    if (this.ajusteAplicado && this.ajusteMonto > 0 && notas.length > 0) {
-      const lastId = notas[notas.length - 1].id;
-      const arr = pagosMap.get(lastId) || [];
+    // Una línea de ajuste por nota que lo lleva: no mueve efectivo.
+    ajustePorNota.forEach((monto, notaId) => {
+      const arr = pagosMap.get(notaId) || [];
       arr.push({
         fuente: 'AJUSTE',
         monedaId: this.monedaDeuda!.id,
         monto: 0,
         cotizacion: 1,
-        montoSolicitud: this.round(this.ajusteMonto, this.monedaDeuda),
+        montoSolicitud: this.round(monto, this.monedaDeuda),
         descuento: this.ajusteTipo === 'DESCUENTO',
         aumento: this.ajusteTipo === 'AUMENTO',
       });
-      pagosMap.set(lastId, arr);
-    }
+      pagosMap.set(notaId, arr);
+    });
     return Array.from(pagosMap.entries()).map(([solicitudId, lineas]) => ({ solicitudId, lineas }));
   }
 
