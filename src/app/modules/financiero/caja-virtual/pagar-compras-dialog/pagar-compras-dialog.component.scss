@@ -228,13 +228,6 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   border: 1px dashed rgba(var(--frc-tinta), 0.18);
 
   &.on { border-style: solid; border-color: rgba(139, 195, 74, 0.5); background: rgba(139, 195, 74, 0.06); }
-
-  .ajuste-tipo {
-    display: flex;
-    gap: 8px;
-    button { min-width: 0; }
-    mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 2px; }
-  }
 }
 
 /* ── Paso 3 ── */

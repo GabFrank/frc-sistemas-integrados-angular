@@ -475,22 +475,15 @@
           <div class="balance-item"><span>Total a pagar</span><strong>{{ monedaDeuda?.simbolo }} {{ totalDeuda | number:'1.0-2' }}</strong></div>
           <mat-icon class="balance-eq">{{ balanceOk ? 'check_circle' : 'sync_alt' }}</mat-icon>
           <div class="balance-item"><span>Total formas de pago</span><strong [class.warn]="!balanceOk">{{ monedaDeuda?.simbolo }} {{ totalPago | number:'1.0-2' }}</strong></div>
-          <div class="balance-item" *ngIf="!balanceOk && !ajusteDisponible"><span>Saldo faltante</span><strong class="warn">{{ monedaDeuda?.simbolo }} {{ faltantePago | number:'1.0-2' }}</strong></div>
+          <div class="balance-item" *ngIf="!balanceOk"><span>Saldo faltante</span><strong class="warn">{{ monedaDeuda?.simbolo }} {{ faltantePago | number:'1.0-2' }}</strong></div>
         </div>
 
         <!-- Ajuste por diferencia de cambio/redondeo -->
         <div class="ajuste-card" *ngIf="ajusteDisponible" [class.on]="ajusteAplicado">
           <mat-checkbox [checked]="ajusteAplicado" (change)="toggleAjuste()">
-            Registrar diferencia de <strong>{{ monedaDeuda?.simbolo }} {{ ajusteMonto | number:'1.0-2' }}</strong> como ajuste
+            Registrar diferencia de <strong>{{ monedaDeuda?.simbolo }} {{ ajusteMonto | number:'1.0-2' }}</strong>
+            ({{ ajustePct | number:'1.1-1' }} % de la deuda) como {{ ajusteTipo === 'DESCUENTO' ? 'descuento' : 'aumento' }}
           </mat-checkbox>
-          <div class="ajuste-tipo" *ngIf="ajusteAplicado">
-            <button mat-stroked-button [color]="ajusteTipo === 'DESCUENTO' ? 'primary' : ''" (click)="setAjusteTipo('DESCUENTO')">
-              <mat-icon>trending_down</mat-icon> Descuento
-            </button>
-            <button mat-stroked-button [color]="ajusteTipo === 'AUMENTO' ? 'warn' : ''" (click)="setAjusteTipo('AUMENTO')">
-              <mat-icon>trending_up</mat-icon> Aumento
-            </button>
-          </div>
         </div>
       </div>
     </mat-step>
@@ -520,7 +513,7 @@
             <span class="rev-monto" *ngIf="l.necesitaCotizacion">= {{ monedaDeuda?.simbolo }} {{ l.convertido | number:'1.0-2' }}</span>
           </div>
           <div class="rev-linea" *ngIf="ajusteAplicado">
-            <span>Ajuste — {{ ajusteTipo === 'DESCUENTO' ? 'descuento' : 'aumento' }} (diferencia de cambio)</span>
+            <span>{{ ajusteTipo === 'DESCUENTO' ? 'Descuento' : 'Aumento' }} ({{ ajustePct | number:'1.1-1' }} % de la deuda, sin movimiento de caja)</span>
             <span class="rev-monto">{{ ajusteTipo === 'DESCUENTO' ? '−' : '+' }}{{ monedaDeuda?.simbolo }} {{ ajusteMonto | number:'1.0-2' }}</span>
           </div>
           <div class="rev-total"><span>Aplicado a la deuda</span><strong>{{ monedaDeuda?.simbolo }} {{ (ajusteAplicado ? totalDeuda : totalPago) | number:'1.0-2' }}</strong></div>
