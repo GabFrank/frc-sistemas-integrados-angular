@@ -126,10 +126,10 @@ h2[mat-dialog-title] { flex-shrink: 0; margin-bottom: 8px; }
   background: rgba(var(--frc-tinta), 0.03);
   border: 1px solid rgba(var(--frc-tinta), 0.08);
 
-  .f-fuente { width: 190px; }
+  .f-fuente { width: 215px; }
   .f-cuenta { flex: 1 1 240px; min-width: 200px; }
   .f-moneda { width: 150px; }
-  .f-monto { flex: 1 1 180px; min-width: 150px; }
+  .f-monto { flex: 1 1 155px; min-width: 125px; }
   .f-cotiz { width: 110px; }
   .f-convertido { font-size: 13px; opacity: 0.85; white-space: nowrap; }
   .f-add { margin-left: auto; height: 40px; }
