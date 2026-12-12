@@ -1,4 +1,4 @@
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { ChequesDashboardComponent } from './cheques-dashboard.component';
 import { EstadoCheque } from '../cheque.model';
 
@@ -105,5 +105,34 @@ describe('ChequesDashboardComponent — búsqueda, página, orden y chips', () =
     c.pag.onPage({ pageIndex: 1, pageSize: 25, length: 30 });
     expect(c.dataSource.data.length).toBe(5);
     expect(c.dataSource.data[0]._chipColor).toBe('#9e9e9e');
+  });
+
+  it('refrescar relee el filtro aplicado, no lo tipeado sin aplicar', () => {
+    c.recargar();
+    c.textoControl.setValue('otro');
+    c.recargar(false);
+    expect(lista().texto).toBeNull();
+    expect(resumen().texto).toBeNull();
+  });
+
+  it('un filtro nuevo que falla vacía la tabla; una página que falla deja lo que se veía', () => {
+    cheques.onGetChequesDashboardPage.and.returnValue(of({ getTotalElements: 30, getContent: [{ id: 1, estado: EstadoCheque.COBRADO }] }));
+    c.recargar();
+    expect(c.dataSource.data.length).toBe(1);
+    cheques.onGetChequesDashboardPage.and.returnValue(throwError(() => new Error('corte')));
+    c.pag.onPage({ pageIndex: 1, pageSize: 25, length: 30 });
+    expect(c.dataSource.data.length).toBe(1);
+    expect(c.lecturaFallo).toBeTrue();
+    c.recargar();
+    expect(c.dataSource.data.length).toBe(0);
+  });
+
+  it('los inutilizados se ordenan en la pantalla', () => {
+    numeracion.onGetInutilizados.and.returnValue(of([3, 1, 2].map(n => ({ id: n, numero: n, chequera: { id: 1 } }))));
+    c.estadoSel = 'INUTILIZADOS';
+    c.recargar();
+    c.onSortChange({ active: 'numero', direction: 'desc' });
+    expect(c.dataSource.data.map(r => r.numero)).toEqual([3, 2, 1]);
+    expect(cheques.onGetChequesDashboardPage).not.toHaveBeenCalled();
   });
 });

@@ -360,3 +360,8 @@
     flex: 0 0 6px;
   }
 }
+
+// La fila con hover se pinta del acento (verde, styles.scss): un fondo oscuro deja leer el chip, el Cobrado incluido.
+.mat-mdc-row:hover .chip-estado {
+  background-color: rgba(0, 0, 0, 0.55) !important;
+}

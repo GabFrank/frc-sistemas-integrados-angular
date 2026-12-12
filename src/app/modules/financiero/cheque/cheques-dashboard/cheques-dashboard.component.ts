@@ -141,10 +141,12 @@ export class ChequesDashboardComponent implements OnInit {
       this.chequesFull = (pagina.getContent || []) as ChequeRow[];
       this.aplicarFocoALista();
     },
-    // Queda lo que se veía, con el aviso de lectura fallida (#390).
-    alFallar: () => {
+    // Un cambio de página que falla deja lo que se veía, con el aviso (#390); un filtro nuevo, la tabla vacía: las filas
+    // serían de otro filtro.
+    alFallar: filtroNuevo => {
       this.isLoading = false;
       this.marcarLectura('lista', true);
+      if (filtroNuevo) { this.chequesFull = []; this.aplicarFocoALista(); }
     },
   });
   displayedColumns = ['numero', 'chequera', 'beneficiario', 'concepto', 'origen', 'fechaEmision', 'fechaPago', 'estado',
@@ -155,7 +157,7 @@ export class ChequesDashboardComponent implements OnInit {
    * «cargando» con los datos viejos y sin aviso (#390).
    */
   lecturaFallo = false;
-  private fallos = { lista: false, resumen: false, saldos: false };
+  fallos = { lista: false, resumen: false, saldos: false };
   /** Número de la última lectura de cada tipo: una respuesta vieja (dos recargas seguidas) no pisa a la nueva. */
   private seq = { resumen: 0, saldos: 0 };
   /** Cheques con un cobro o una anulación en curso: sin acciones hasta que termine (las filas se rearman al releer). */
@@ -217,11 +219,18 @@ export class ChequesDashboardComponent implements OnInit {
     this.aplicarFiltros();
   }
 
-  /** `primeraPagina`: un filtro nuevo vuelve a la página 1; después de cobrar o anular, queda la página a la vista. */
+  /**
+   * `primeraPagina`: un filtro nuevo, que lee los campos y vuelve a la página 1. Si no (refrescar, después de cobrar o
+   * anular), relee el filtro aplicado en la página a la vista: lo tipeado sin aplicar no cuenta.
+   */
   recargar(primeraPagina = true) {
-    this.buscandoNumero = /^\d+$/.test((this.textoControl.value || '').trim());
-    // Un foco de día escondería el cheque buscado, que puede ser de cualquier fecha.
-    if (this.buscandoNumero && this.focoDesdeControl.value) this.limpiarFoco();
+    if (primeraPagina || !this.filtroLista) {
+      this.buscandoNumero = /^\d+$/.test((this.textoControl.value || '').trim());
+      // Un foco de día escondería el cheque buscado, que puede ser de cualquier fecha.
+      if (this.buscandoNumero && this.focoDesdeControl.value) this.limpiarFoco();
+      this.filtroLista = this.filtroActual();
+      this.vistaInutilizados = this.estadoConsulta === 'INUTILIZADOS';
+    }
     this.cargarSaldos();
     this.cargarLista(primeraPagina);
     this.cargarResumen();
@@ -299,8 +308,7 @@ export class ChequesDashboardComponent implements OnInit {
 
   onChequeraChange(v: number | null) {
     this.chequeraSel = v;
-    this.cargarLista();
-    this.cargarResumen();
+    this.recargar();
   }
 
   // ── Cargas ──
@@ -330,10 +338,8 @@ export class ChequesDashboardComponent implements OnInit {
     this.lecturaFallo = this.fallos.lista || this.fallos.resumen || this.fallos.saldos;
   }
 
-  /** Lee la lista con el filtro de los campos: la página 1, o la que se ve (`primeraPagina = false`). */
-  cargarLista(primeraPagina = true) {
-    this.filtroLista = this.filtroActual();
-    this.vistaInutilizados = this.estadoConsulta === 'INUTILIZADOS';
+  /** Lee la lista con el filtro aplicado (`filtroLista`): la página 1, o la que se ve (`primeraPagina = false`). */
+  private cargarLista(primeraPagina: boolean) {
     this.isLoading = true;
     if (primeraPagina) this.pag.filtrar();
     else this.pag.recargar();
@@ -356,9 +362,9 @@ export class ChequesDashboardComponent implements OnInit {
   cargarResumen() {
     const n = ++this.seq.resumen;
     // Un número inutilizado no tiene monto: el KPI no suma nada.
-    if (this.estadoConsulta === 'INUTILIZADOS') { this.resumen = []; this.recalcularKpi(); return; }
+    if (this.vistaInutilizados) { this.resumen = []; this.recalcularKpi(); return; }
     // El KPI suma plata comprometida: con «Todos» no cuenta los anulados (sí se ven en la lista, atenuados).
-    const filtro = this.filtroActual();
+    const filtro = { ...this.filtroLista };
     if (filtro.estados.length === 0) {
       filtro.estados = [EstadoCheque.DIFERIDO, EstadoCheque.EMITIDO, EstadoCheque.COBRADO];
     }
@@ -386,8 +392,22 @@ export class ChequesDashboardComponent implements OnInit {
           _fechaEmision: i.creadoEn, _inutilizado: true, _cobrable: false, _anulable: false, _monedaSimbolo: '',
           _chipColor: CHIP_ESTADO.INUTILIZADO.color, _chipBg: CHIP_ESTADO.INUTILIZADO.bg,
         } as any as ChequeRow));
+      this.ordenarInutilizados();
       return { getTotalElements: this.inutilizadosFull.length, getContent: this.inutilizadosFull.slice(page * size, (page + 1) * size) };
     }));
+  }
+
+  /** Los inutilizados no pasan por el central: se ordenan acá (solo Nº, chequera y fecha varían entre ellos). */
+  private ordenarInutilizados() {
+    const clave: Record<string, (r: ChequeRow) => string | number> = {
+      numero: r => r.numero ?? 0,
+      chequera: r => (r._chequeraNombre || '').toLowerCase(),
+      fechaEmision: r => (r._fechaEmision ? new Date(r._fechaEmision).getTime() : 0),
+    };
+    const k = clave[this.orden.columna];
+    if (!k) return;
+    const signo = this.orden.direccion === 'desc' ? -1 : 1;
+    this.inutilizadosFull.sort((a, b) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0) * signo);
   }
 
   private toRow(c: Cheque): ChequeRow {

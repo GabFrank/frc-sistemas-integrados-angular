@@ -283,7 +283,7 @@
                 [style.opacity]="row.estado === 'ANULADO' ? 0.55 : 1"></tr>
           </table>
 
-          <div class="empty-state" *ngIf="!isLoading && dataSource.data.length === 0">
+          <div class="empty-state" *ngIf="!isLoading && !fallos.lista && dataSource.data.length === 0">
             <mat-icon>inbox</mat-icon>
             <span>Sin cheques para el filtro seleccionado</span>
           </div>
