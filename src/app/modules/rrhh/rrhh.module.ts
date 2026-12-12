@@ -24,6 +24,8 @@ import { ListValeComponent } from './vale/list-vale/list-vale.component';
 import { EditValeDialogComponent } from './vale/edit-vale-dialog/edit-vale-dialog.component';
 import { ConfirmarValeDialogComponent } from './vale/confirmar-vale-dialog/confirmar-vale-dialog.component';
 import { ValeCuotasDialogComponent } from './vale/vale-cuotas-dialog/vale-cuotas-dialog.component';
+import { ListConvenioRedComponent } from './convenio-red/list-convenio-red/list-convenio-red.component';
+import { AccionVentaRedDialogComponent } from './convenio-red/accion-venta-red-dialog/accion-venta-red-dialog.component';
 import { ListPrestamoComponent } from './prestamo/list-prestamo/list-prestamo.component';
 import { EditPrestamoDialogComponent } from './prestamo/edit-prestamo-dialog/edit-prestamo-dialog.component';
 import { PrestamoCuotasDialogComponent } from './prestamo/prestamo-cuotas-dialog/prestamo-cuotas-dialog.component';
@@ -77,6 +79,8 @@ import { ManualRrhhComponent } from './manual/manual-rrhh.component';
     ConfirmarValeDialogComponent,
     ValeCuotasDialogComponent,
     ListPrestamoComponent,
+    ListConvenioRedComponent,
+    AccionVentaRedDialogComponent,
     EditPrestamoDialogComponent,
     PrestamoCuotasDialogComponent,
     ListVacacionComponent,

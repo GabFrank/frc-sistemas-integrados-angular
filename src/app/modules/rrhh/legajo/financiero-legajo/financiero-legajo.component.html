@@ -33,31 +33,58 @@
   <mat-card class="seccion-card">
     <dash-section-header icon="shopping_cart" title="Crédito por compras en convenio"></dash-section-header>
     <div class="sub-info">Límite habilitado: <b>{{ creditoLimite | number:'1.0-0' }}</b></div>
+    <div class="sub-info aviso-red" *ngIf="redNoCargada">No se pudo leer la red de convenios: se muestran solo las compras en esta empresa.</div>
+    <mat-form-field appearance="outline" class="filtro-empresa" *ngIf="empresasCredito.length > 1">
+      <mat-label>Empresa</mat-label>
+      <mat-select [(ngModel)]="filtroEmpresaCredito" (selectionChange)="refrescarCreditos()">
+        <mat-option [value]="null">Todas</mat-option>
+        <mat-option *ngFor="let e of empresasCredito" [value]="e">{{ e }}</mat-option>
+      </mat-select>
+    </mat-form-field>
     <div class="tabla-container">
       <table mat-table [dataSource]="creditos" class="mat-elevation-z1">
         <ng-container matColumnDef="creadoEn">
           <th mat-header-cell *matHeaderCellDef>Fecha</th>
-          <td mat-cell *matCellDef="let row">{{ row.creadoEn | date:'dd/MM/yyyy' }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.fecha | date:'dd/MM/yyyy' }}
+            <span class="badge fuera-termino" *ngIf="row.fueraTermino" matTooltip="Llegó después del cierre: entra en el período siguiente">fuera de término</span></td>
+        </ng-container>
+        <ng-container matColumnDef="empresa">
+          <th mat-header-cell *matHeaderCellDef>Empresa</th>
+          <td mat-cell *matCellDef="let row">{{ row.empresa }}</td>
         </ng-container>
         <ng-container matColumnDef="venta">
           <th mat-header-cell *matHeaderCellDef>Venta</th>
-          <td mat-cell *matCellDef="let row">#{{ row.venta?.id }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.referencia }}</td>
         </ng-container>
         <ng-container matColumnDef="valorTotal">
           <th mat-header-cell *matHeaderCellDef>Total</th>
-          <td mat-cell *matCellDef="let row">{{ row.valorTotal | number:'1.0-0' }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.total | number:'1.0-0' }}</td>
         </ng-container>
         <ng-container matColumnDef="saldoTotal">
           <th mat-header-cell *matHeaderCellDef>Saldo</th>
-          <td mat-cell *matCellDef="let row">{{ row.saldoTotal | number:'1.0-0' }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.saldo | number:'1.0-0' }}</td>
         </ng-container>
         <ng-container matColumnDef="cuotas">
           <th mat-header-cell *matHeaderCellDef>Cuotas</th>
-          <td mat-cell *matCellDef="let row">{{ row.cantidadCuotas }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.cuotas }}</td>
         </ng-container>
         <ng-container matColumnDef="estado">
           <th mat-header-cell *matHeaderCellDef>Estado</th>
-          <td mat-cell *matCellDef="let row"><span class="badge" [ngClass]="'vc-' + row.estado">{{ row.estado }}</span></td>
+          <td mat-cell *matCellDef="let row"><span class="badge" [ngClass]="(row.origen === 'RED' ? 'vr-' : 'vc-') + row.estado"
+            [matTooltip]="row.venta?.motivo || ''">{{ row.estado }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container *ngIf="accionesRed(row) as acc">
+              <button mat-icon-button *ngIf="acc.length > 0" [matMenuTriggerFor]="menuRed" aria-label="Acciones de la red">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menuRed="matMenu">
+                <button mat-menu-item *ngFor="let a of acc" (click)="hacerAccionRed(a, row)">{{ textoAccionRed(a) }}</button>
+              </mat-menu>
+            </ng-container>
+          </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="creditoColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: creditoColumns"></tr>

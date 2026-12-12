@@ -1,0 +1,148 @@
+<div class="convenio-red">
+  <mat-tab-group animationDuration="0ms">
+    <mat-tab label="Compras a crédito">
+      <div class="filtros">
+        <mat-button-toggle-group [value]="rol" (change)="cambiarRol($event.value)">
+          <mat-button-toggle value="EMPLEADORA">De nuestros funcionarios en otras empresas</mat-button-toggle>
+          <mat-button-toggle value="VENDEDORA">De funcionarios de otras empresas acá</mat-button-toggle>
+        </mat-button-toggle-group>
+        <mat-form-field appearance="outline">
+          <mat-label>Empresa</mat-label>
+          <mat-select [(ngModel)]="filtroEmpresaParId" (selectionChange)="buscar()">
+            <mat-option [value]="null">Todas</mat-option>
+            <mat-option *ngFor="let e of empresas" [value]="e.id">{{ e.nombre }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Estado</mat-label>
+          <mat-select [(ngModel)]="filtroEstado" (selectionChange)="buscar()">
+            <mat-option [value]="null">Todos</mat-option>
+            <mat-option *ngFor="let e of estados" [value]="e">{{ e }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="periodo">
+          <mat-label>Período (aaaa-mm)</mat-label>
+          <input matInput [(ngModel)]="filtroPeriodo" (keyup.enter)="buscar()" placeholder="2026-12">
+        </mat-form-field>
+        <button mat-stroked-button (click)="buscar()" [disabled]="cargando"><mat-icon>search</mat-icon> Buscar</button>
+      </div>
+
+      <div class="aviso" *ngIf="error">{{ error }}</div>
+
+      <div class="tabla-container">
+        <table mat-table [dataSource]="ventas" class="mat-elevation-z1">
+          <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef>Fecha</th>
+            <td mat-cell *matCellDef="let v">
+              {{ v.fecha | date:'dd/MM/yyyy HH:mm' }}
+              <span class="badge fuera" *ngIf="v.fuera_termino" matTooltip="Llegó después del cierre: entra en el período siguiente">fuera de término</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="empresa">
+            <th mat-header-cell *matHeaderCellDef>Empresa</th>
+            <td mat-cell *matCellDef="let v">{{ v.empresa }}</td>
+          </ng-container>
+          <ng-container matColumnDef="funcionario">
+            <th mat-header-cell *matHeaderCellDef>Funcionario</th>
+            <td mat-cell *matCellDef="let v">{{ v.nombre }}<div class="sub">{{ v.documento }}</div></td>
+          </ng-container>
+          <ng-container matColumnDef="comprobante">
+            <th mat-header-cell *matHeaderCellDef>Comprobante</th>
+            <td mat-cell *matCellDef="let v">{{ v.numero_comprobante }}</td>
+          </ng-container>
+          <ng-container matColumnDef="monto">
+            <th mat-header-cell *matHeaderCellDef class="num">Monto</th>
+            <td mat-cell *matCellDef="let v" class="num">
+              {{ v.monto | number:'1.0-0' }}
+              <div class="sub" *ngIf="v.monto_original && v.monto_original !== v.monto">antes {{ v.monto_original | number:'1.0-0' }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="descontado">
+            <th mat-header-cell *matHeaderCellDef class="num">Descontado</th>
+            <td mat-cell *matCellDef="let v" class="num">
+              <ng-container *ngIf="v.estado !== 'NO_DESCONTAR'; else asume">{{ v.descontado | number:'1.0-0' }}</ng-container>
+              <ng-template #asume><span class="sub" matTooltip="No se descuenta al funcionario; la deuda con la otra empresa sigue">la asume la empresa</span></ng-template>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let v">
+              <span class="badge" [ngClass]="'vr-' + v.estado" [matTooltip]="v.motivo || ''">{{ v.estado }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let v">
+              <button mat-icon-button [matMenuTriggerFor]="menu" *ngIf="acciones(v).length > 0" aria-label="Acciones">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item *ngFor="let a of acciones(v)" (click)="hacer(a, v)">{{ textoAccion(a) }}</button>
+              </mat-menu>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnas; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+        </table>
+        <div class="vacio" *ngIf="!cargando && !error && ventas.data.length === 0">Sin compras de la red con estos filtros.</div>
+        <div class="mas" *ngIf="hayMas">
+          <button mat-button (click)="cargarMas()" [disabled]="cargando">Cargar más</button>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Reporte del período" *ngIf="puedeReporte">
+      <div class="filtros">
+        <mat-form-field appearance="outline">
+          <mat-label>Empresa donde compraron</mat-label>
+          <mat-select [(ngModel)]="reporteEmpresaParId">
+            <mat-option *ngFor="let e of empresas" [value]="e.id">{{ e.nombre }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="periodo">
+          <mat-label>Período (aaaa-mm)</mat-label>
+          <input matInput [(ngModel)]="reportePeriodo" (keyup.enter)="verReporte()">
+        </mat-form-field>
+        <button mat-stroked-button (click)="verReporte()"><mat-icon>search</mat-icon> Ver</button>
+        <button mat-stroked-button (click)="descargarExcel()" [disabled]="!reporteCargado"><mat-icon>grid_on</mat-icon> Excel</button>
+        <button mat-stroked-button (click)="descargarPdf()" [disabled]="!reporteCargado"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
+        <button mat-raised-button color="primary" *ngIf="puedeDescuentoManual" (click)="registrarDescuentoManual()"
+                [disabled]="reporteEmpresaParId == null || registrandoDescuento">Registrar descuento manual</button>
+      </div>
+      <div class="sub-info">Para la empresa que descuenta las compras en su planilla de sueldos, fuera del sistema. Antes, revisá en «Compras a crédito» las vigentes de esa empresa; al registrar el descuento manual quedan como descontadas y recién ahí salen en este reporte. Registrarlo de nuevo no duplica nada.</div>
+      <div class="tabla-container">
+        <table mat-table [dataSource]="reporte" class="mat-elevation-z1">
+          <ng-container matColumnDef="documento">
+            <th mat-header-cell *matHeaderCellDef>Documento</th>
+            <td mat-cell *matCellDef="let l">{{ l.documento }}</td>
+            <td mat-footer-cell *matFooterCellDef><b>Total</b></td>
+          </ng-container>
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Funcionario</th>
+            <td mat-cell *matCellDef="let l">{{ l.nombre }}</td>
+            <td mat-footer-cell *matFooterCellDef>{{ reporte.data.length }} funcionario(s)</td>
+          </ng-container>
+          <ng-container matColumnDef="descontado">
+            <th mat-header-cell *matHeaderCellDef class="num">Descontado</th>
+            <td mat-cell *matCellDef="let l" class="num">{{ l.descontado | number:'1.0-0' }}</td>
+            <td mat-footer-cell *matFooterCellDef></td>
+          </ng-container>
+          <ng-container matColumnDef="reintegro">
+            <th mat-header-cell *matHeaderCellDef class="num">Reintegro</th>
+            <td mat-cell *matCellDef="let l" class="num">{{ l.reintegro | number:'1.0-0' }}</td>
+            <td mat-footer-cell *matFooterCellDef></td>
+          </ng-container>
+          <ng-container matColumnDef="neto">
+            <th mat-header-cell *matHeaderCellDef class="num">Neto</th>
+            <td mat-cell *matCellDef="let l" class="num">{{ l.neto | number:'1.0-0' }}</td>
+            <td mat-footer-cell *matFooterCellDef class="num"><b>{{ reporteTotal | number:'1.0-0' }}</b></td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="reporteColumnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: reporteColumnas"></tr>
+          <tr mat-footer-row *matFooterRowDef="reporteColumnas"></tr>
+        </table>
+        <div class="vacio" *ngIf="reporteCargado && reporte.data.length === 0">Sin compras para descontar en ese período.</div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

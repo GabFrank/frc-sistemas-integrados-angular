@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+<mat-dialog-content [formGroup]="form">
+  <p class="venta-resumen">
+    {{ data.venta?.nombre }} · {{ data.venta?.empresa }} · {{ data.venta?.fecha | date:'dd/MM/yyyy HH:mm' }}
+    · <b>{{ data.venta?.monto | number:'1.0-0' }}</b>
+  </p>
+  <p class="ayuda">{{ ayuda }}</p>
+
+  <mat-form-field *ngIf="data.accion === 'RECLAMAR'" appearance="outline" style="width: 100%">
+    <mat-label>Motivo</mat-label>
+    <mat-select formControlName="motivo">
+      <mat-option *ngFor="let m of motivos" [value]="m.valor">{{ m.texto }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field *ngIf="data.accion === 'RECLAMAR'" appearance="outline" style="width: 100%">
+    <mat-label>Nota (opcional)</mat-label>
+    <textarea matInput formControlName="nota" rows="2"></textarea>
+  </mat-form-field>
+
+  <mat-form-field *ngIf="data.accion === 'CORREGIR'" appearance="outline" style="width: 100%">
+    <mat-label>Monto correcto</mat-label>
+    <input matInput formControlName="monto" inputmode="decimal" autocomplete="off">
+    <mat-hint>Sin puntos de miles; hasta 2 decimales.</mat-hint>
+  </mat-form-field>
+
+  <mat-form-field *ngIf="data.accion === 'NO_DESCONTAR' || data.accion === 'CORREGIR'" appearance="outline" style="width: 100%">
+    <mat-label>Motivo</mat-label>
+    <textarea matInput formControlName="motivo" rows="2"></textarea>
+  </mat-form-field>
+
+  <mat-form-field *ngIf="data.accion === 'RECHAZAR_RECLAMO'" appearance="outline" style="width: 100%">
+    <mat-label>Respaldo</mat-label>
+    <textarea matInput formControlName="evidencia" rows="2"></textarea>
+  </mat-form-field>
+
+  <mat-form-field *ngIf="data.accion === 'VINCULAR'" appearance="outline" style="width: 100%">
+    <mat-label>Número de funcionario</mat-label>
+    <input matInput type="number" formControlName="funcionarioId" autocomplete="off">
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+  <button mat-raised-button color="primary" type="button" (click)="confirmar()">Confirmar</button>
+</mat-dialog-actions>
