@@ -1,5 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { MatDateRangePicker } from '@angular/material/datepicker';
+import { Component, Input, OnInit } from '@angular/core';
 import { catchError, map, switchMap, take, tap } from 'rxjs/operators';
 import { Observable, of, timer } from 'rxjs';
 import { MotivoDialogComponent, MotivoDialogData } from '../../../../shared/components/motivo-dialog/motivo-dialog.component';
@@ -7,7 +6,7 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
-import { MatSort } from '@angular/material/sort';
+import { Sort } from '@angular/material/sort';
 import { Tab } from '../../../../layouts/tab/tab.model';
 import { MainService } from '../../../../main.service';
 import { ROLES } from '../../../personas/roles/roles.enum';
@@ -25,6 +24,7 @@ import { ChequeService } from '../cheque.service';
 import { Cheque, ChequeResumenDia, ChequeSaldoChequera, EstadoCheque, MOTIVOS_ANULACION_CHEQUE } from '../cheque.model';
 import { erroresDeRechazo, RECARGA_TRAS_CORTE_MS } from '../../../../commons/core/utils/graphqlErrorUtils';
 import { esTimeoutDeLink } from '../../../../shared/services/timeout-link';
+import { PaginacionLista, PaginaCentral } from '../../../../shared/components/paginacion/paginacion-lista';
 
 // Fila de la tabla con campos de display precalculados (sin funciones en el template).
 interface ChequeRow extends Cheque {
@@ -45,7 +45,22 @@ interface ChequeRow extends Cheque {
   _motivoNoAnulable?: string | null;
   /** Fila de un número inutilizado, no de un cheque: sin acciones. */
   _inutilizado?: boolean;
+  /** Chip del estado: borde y texto, y fondo tenue. */
+  _chipColor?: string;
+  _chipBg?: string;
 }
+
+/** Color del chip por estado: los cobrados (pagados) en verde, para verlos de un vistazo. */
+const CHIP_ESTADO: Record<string, { color: string; bg: string }> = {
+  COBRADO: { color: '#81c784', bg: 'rgba(102, 187, 106, 0.16)' },
+  DIFERIDO: { color: '#64b5f6', bg: 'rgba(66, 165, 245, 0.16)' },
+  EMITIDO: { color: '#ffb74d', bg: 'rgba(255, 167, 38, 0.18)' },
+  ANULADO: { color: '#e57373', bg: 'rgba(239, 83, 80, 0.14)' },
+  INUTILIZADO: { color: '#9e9e9e', bg: 'rgba(158, 158, 158, 0.16)' },
+};
+
+/** Lo más que pide «Exportar» (el tope del central). */
+const TOPE_EXPORTAR = 5000;
 
 /** Estados del filtro (desk #708): «Pendientes» son los que todavía no se debitaron. */
 type FiltroEstado = 'TODOS' | 'PENDIENTES' | 'COBRADOS' | 'ANULADOS' | 'INUTILIZADOS';
@@ -59,10 +74,6 @@ const ESTADOS_DE_FILTRO: Record<FiltroEstado, EstadoCheque[]> = {
 
 interface ChequeraOpcion { id: number; label: string; }
 
-/** Un Nº de cheque se busca en todas las fechas (desk #767): quien busca un número no sabe cuándo vence. */
-const DESDE_SIN_TOPE = '2000-01-01 00:00';
-const HASTA_SIN_TOPE = '2100-12-31 23:59';
-
 @UntilDestroy({ checkProperties: true })
 @Component({
   selector: 'app-cheques-dashboard',
@@ -70,8 +81,6 @@ const HASTA_SIN_TOPE = '2100-12-31 23:59';
   styleUrls: ['./cheques-dashboard.component.scss'],
 })
 export class ChequesDashboardComponent implements OnInit {
-  @ViewChild('rangoPicker') rangoPicker: MatDateRangePicker<Date>;
-  @ViewChild(MatSort) set sort(s: MatSort) { this.dataSource.sort = s; }
 
   @Input() data: Tab;
 
@@ -82,7 +91,7 @@ export class ChequesDashboardComponent implements OnInit {
   focoDesdeControl = new FormControl();
   focoHastaControl = new FormControl();
   chequeraSel: number | null = null;
-  /** Por defecto, «Emitidos hoy»: todos los estados por fecha de emisión (desk #708). */
+  /** Por defecto, todos los cheques (sin rango) y todos los estados, del más nuevo al más viejo. */
   estadoSel: FiltroEstado = 'TODOS';
   tipoFechaSel: 'EMISION' | 'PAGO' | 'COBRO' = 'EMISION';
   textoControl = new FormControl('');
@@ -111,8 +120,35 @@ export class ChequesDashboardComponent implements OnInit {
   // ── Datos ──
   saldos: ChequeSaldoChequera[] = [];
   resumen: ChequeResumenDia[] = [];
-  chequesFull: ChequeRow[] = [];   // lista completa del rango (la tabla puede filtrarse por día enfocado)
+  chequesFull: ChequeRow[] = [];   // la página a la vista (la tabla puede filtrarse por día enfocado)
   dataSource = new MatTableDataSource<ChequeRow>([]);
+  /** El filtro de la lista a la vista: lo repiten el cambio de página, el orden y «Exportar». */
+  private filtroLista: ReturnType<ChequesDashboardComponent['filtroActual']>;
+  /** Columna y dirección del orden; sin columna, del más nuevo al más viejo (lo ordena el central). */
+  private orden: { columna: string | null; direccion: string | null } = { columna: null, direccion: null };
+  /** Los números inutilizados de la vista (no vienen paginados del central): para cortar páginas y exportar. */
+  private inutilizadosFull: ChequeRow[] = [];
+  /** La lista a la vista es la de números inutilizados (se fija al filtrar, como `filtroLista`). */
+  private vistaInutilizados = false;
+  /** La lista se pagina en el central: página, total y respuestas viejas los maneja PaginacionLista. */
+  pag = new PaginacionLista<ChequeRow>({
+    cargar: (page, size) => this.consultarPagina(page, size),
+    pageSize: 25,
+    pageSizeOptions: [25, 50, 100],
+    alCargar: pagina => {
+      this.isLoading = false;
+      this.marcarLectura('lista', false);
+      this.chequesFull = (pagina.getContent || []) as ChequeRow[];
+      this.aplicarFocoALista();
+    },
+    // Un cambio de página que falla deja lo que se veía, con el aviso (#390); un filtro nuevo, la tabla vacía: las filas
+    // serían de otro filtro.
+    alFallar: filtroNuevo => {
+      this.isLoading = false;
+      this.marcarLectura('lista', true);
+      if (filtroNuevo) { this.chequesFull = []; this.aplicarFocoALista(); }
+    },
+  });
   displayedColumns = ['numero', 'chequera', 'beneficiario', 'concepto', 'origen', 'fechaEmision', 'fechaPago', 'estado',
     'usuario', 'monto', 'acciones'];
   isLoading = false;
@@ -121,9 +157,9 @@ export class ChequesDashboardComponent implements OnInit {
    * «cargando» con los datos viejos y sin aviso (#390).
    */
   lecturaFallo = false;
-  private fallos = { lista: false, resumen: false, saldos: false };
+  fallos = { lista: false, resumen: false, saldos: false };
   /** Número de la última lectura de cada tipo: una respuesta vieja (dos recargas seguidas) no pisa a la nueva. */
-  private seq = { lista: 0, resumen: 0, saldos: 0 };
+  private seq = { resumen: 0, saldos: 0 };
   /** Cheques con un cobro o una anulación en curso: sin acciones hasta que termine (las filas se rearman al releer). */
   private chequesEnCurso = new Set<number>();
 
@@ -157,61 +193,21 @@ export class ChequesDashboardComponent implements OnInit {
     public mainService: MainService,
     private crearExcel: CrearExcelService,
     private numeracion: NumeracionChequeraService,
-  ) {
-    this.dataSource.sortingDataAccessor = (r, col) => this.valorParaOrden(r, col);
-  }
-
-  /** Orden por el valor real: número, fecha en ms y monto como números (desk #767). */
-  private valorParaOrden(r: ChequeRow, col: string): string | number {
-    const ms = (d: any) => (d ? new Date(d).getTime() : null);
-    switch (col) {
-      case 'numero': return r.numero ?? null;
-      case 'chequera': return (r._chequeraNombre || '').toLowerCase();
-      case 'beneficiario': return (r._beneficiario || '').toLowerCase();
-      case 'fechaEmision': return ms(r._fechaEmision);
-      case 'fechaPago': return ms(r.fechaPago);
-      case 'estado': return this.estadoLabels[r.estado] || r.estado || '';
-      case 'monto': return r.total ?? null;
-      default: return (r as any)[col];
-    }
-  }
+  ) { }
 
   ngOnInit(): void {
     this.puedeGestionar = this.mainService.tieneAlgunRol([ROLES.TESORERIA_GESTIONAR]);
     this.puedeAnularPago = this.mainService.tieneAlgunRol([ROLES.TESORERIA_GESTIONAR, ROLES.TESORERIA_CPP_PAGAR]);
-    // Default: hoy por fecha de emisión, todos los estados («Emitidos hoy», desk #708).
-    const hoy = new Date();
-    this.desdeControl.setValue(hoy);
-    this.hastaControl.setValue(hoy);
+    // Default: sin rango, todos los estados por fecha de emisión: todos los cheques, del más nuevo al más viejo.
     this.recargar();
   }
 
-  // ── Rango: strings para el backend (hasta = fin de día inclusivo) ──
-  // Una punta vacía toma la otra; las dos vacías, hoy (#811): el central exige las dos fechas, y sin ellas rechazaba las
-  // tres consultas sin que el usuario viera nada.
-  private get desdeRango(): Date {
-    return this.desdeControl.value || this.hastaControl.value || new Date();
+  // ── Rango: strings para el backend (hasta = fin de día inclusivo). Una punta vacía no limita ese lado. ──
+  private get desdeStr(): string | null {
+    return this.desdeControl.value ? dateToString(this.desdeControl.value, 'yyyy-MM-dd') + ' 00:00' : null;
   }
-  private get hastaRango(): Date {
-    return this.hastaControl.value || this.desdeControl.value || new Date();
-  }
-  private get desdeStr(): string {
-    return dateToString(this.desdeRango, 'yyyy-MM-dd') + ' 00:00';
-  }
-  private get hastaStr(): string {
-    return dateToString(this.hastaRango, 'yyyy-MM-dd') + ' 23:59';
-  }
-
-  /**
-   * Deja en los campos el rango que se consulta, para que la pantalla muestre lo mismo que trae. Con el calendario
-   * abierto no se toca: sobreescribir el modelo a mitad de la selección cambiaría el clic siguiente del usuario.
-   */
-  private completarRango() {
-    if (this.rangoPicker?.opened) return;
-    const desde = this.desdeRango;
-    const hasta = this.hastaRango;
-    if (!this.desdeControl.value) this.desdeControl.setValue(desde, { emitEvent: false });
-    if (!this.hastaControl.value) this.hastaControl.setValue(hasta, { emitEvent: false });
+  private get hastaStr(): string | null {
+    return this.hastaControl.value ? dateToString(this.hastaControl.value, 'yyyy-MM-dd') + ' 23:59' : null;
   }
 
   /**
@@ -223,13 +219,20 @@ export class ChequesDashboardComponent implements OnInit {
     this.aplicarFiltros();
   }
 
-  recargar() {
-    this.buscandoNumero = /^\d+$/.test((this.textoControl.value || '').trim());
-    // Un foco de día escondería el cheque buscado, que puede ser de cualquier fecha.
-    if (this.buscandoNumero && this.focoDesdeControl.value) this.limpiarFoco();
-    this.completarRango();
+  /**
+   * `primeraPagina`: un filtro nuevo, que lee los campos y vuelve a la página 1. Si no (refrescar, después de cobrar o
+   * anular), relee el filtro aplicado en la página a la vista: lo tipeado sin aplicar no cuenta.
+   */
+  recargar(primeraPagina = true) {
+    if (primeraPagina || !this.filtroLista) {
+      this.buscandoNumero = /^\d+$/.test((this.textoControl.value || '').trim());
+      // Un foco de día escondería el cheque buscado, que puede ser de cualquier fecha.
+      if (this.buscandoNumero && this.focoDesdeControl.value) this.limpiarFoco();
+      this.filtroLista = this.filtroActual();
+      this.vistaInutilizados = this.estadoConsulta === 'INUTILIZADOS';
+    }
     this.cargarSaldos();
-    this.cargarLista();
+    this.cargarLista(primeraPagina);
     this.cargarResumen();
   }
 
@@ -260,11 +263,10 @@ export class ChequesDashboardComponent implements OnInit {
     this.recargar();
   }
 
-  /** Restablece los filtros al de por defecto («Emitidos hoy») y quita el foco del día. */
+  /** Restablece los filtros al de por defecto (todos, sin rango) y quita el foco del día. */
   limpiarFiltros() {
-    const hoy = new Date();
-    this.desdeControl.setValue(hoy);
-    this.hastaControl.setValue(hoy);
+    this.desdeControl.setValue(null);
+    this.hastaControl.setValue(null);
     this.chequeraSel = null;
     this.estadoSel = 'TODOS';
     this.tipoFechaSel = 'EMISION';
@@ -290,8 +292,8 @@ export class ChequesDashboardComponent implements OnInit {
     // Con un Nº, por emisión: nunca es nula (por pago o cobro, un cheque sin esa fecha quedaría afuera).
     this.tipoFechaConsulta = this.buscandoNumero ? 'EMISION' : this.tipoFechaSel;
     return {
-      desde: this.buscandoNumero ? DESDE_SIN_TOPE : this.desdeStr,
-      hasta: this.buscandoNumero ? HASTA_SIN_TOPE : this.hastaStr,
+      desde: this.buscandoNumero ? null : this.desdeStr,
+      hasta: this.buscandoNumero ? null : this.hastaStr,
       chequeraId: this.chequeraSel || undefined,
       tipoFecha: this.tipoFechaConsulta,
       estados: ESTADOS_DE_FILTRO[this.estadoConsulta],
@@ -306,9 +308,7 @@ export class ChequesDashboardComponent implements OnInit {
 
   onChequeraChange(v: number | null) {
     this.chequeraSel = v;
-    this.completarRango();
-    this.cargarLista();
-    this.cargarResumen();
+    this.recargar();
   }
 
   // ── Cargas ──
@@ -317,7 +317,8 @@ export class ChequesDashboardComponent implements OnInit {
     // Los cards del sidebar muestran siempre lo pendiente (diferidos y al día sin cobrar: el central lo suma sin
     // estado), independiente del estado filtrado en la tabla.
     const n = ++this.seq.saldos;
-    this.chequeService.onGetSaldosPorChequera(this.hastaStr, null)
+    // Sin «hasta», lo pendiente hasta hoy.
+    this.chequeService.onGetSaldosPorChequera(this.hastaStr || dateToString(new Date(), 'yyyy-MM-dd') + ' 23:59', null)
       .pipe(untilDestroyed(this)).subscribe({
         next: res => {
           if (n !== this.seq.saldos) return;
@@ -337,32 +338,33 @@ export class ChequesDashboardComponent implements OnInit {
     this.lecturaFallo = this.fallos.lista || this.fallos.resumen || this.fallos.saldos;
   }
 
-  cargarLista() {
+  /** Lee la lista con el filtro aplicado (`filtroLista`): la página 1, o la que se ve (`primeraPagina = false`). */
+  private cargarLista(primeraPagina: boolean) {
     this.isLoading = true;
-    const n = ++this.seq.lista;
-    if (this.estadoConsulta === 'INUTILIZADOS') { this.cargarInutilizados(n); return; }
-    this.chequeService.onGetChequesDashboard(this.filtroActual()).pipe(untilDestroyed(this)).subscribe({
-      next: res => {
-        if (n !== this.seq.lista) return;
-        this.isLoading = false;
-        this.marcarLectura('lista', false);
-        this.chequesFull = (res || []).map(c => this.toRow(c));
-        this.aplicarFocoALista();
-      },
-      error: () => {
-        if (n !== this.seq.lista) return;
-        this.isLoading = false;
-        this.marcarLectura('lista', true);
-      },
-    });
+    if (primeraPagina) this.pag.filtrar();
+    else this.pag.recargar();
+  }
+
+  /** Orden nuevo por columna (lo hace el central, sobre todo el filtro): vuelve a la página 1. */
+  onSortChange(s: Sort) {
+    this.orden = { columna: s.direction ? s.active : null, direccion: s.direction || null };
+    this.isLoading = true;
+    this.pag.filtrar();
+  }
+
+  /** Una página: del central, o de los inutilizados vigentes (que no vienen paginados). */
+  private consultarPagina(page: number, size: number): Observable<PaginaCentral<ChequeRow>> {
+    if (this.vistaInutilizados) return this.paginaDeInutilizados(page, size);
+    return this.chequeService.onGetChequesDashboardPage(this.filtroLista, page, size, this.orden.columna, this.orden.direccion)
+      .pipe(map(p => ({ getTotalElements: p?.getTotalElements ?? 0, getContent: (p?.getContent || []).map(c => this.toRow(c)) })));
   }
 
   cargarResumen() {
     const n = ++this.seq.resumen;
     // Un número inutilizado no tiene monto: el KPI no suma nada.
-    if (this.estadoConsulta === 'INUTILIZADOS') { this.resumen = []; this.recalcularKpi(); return; }
+    if (this.vistaInutilizados) { this.resumen = []; this.recalcularKpi(); return; }
     // El KPI suma plata comprometida: con «Todos» no cuenta los anulados (sí se ven en la lista, atenuados).
-    const filtro = this.filtroActual();
+    const filtro = { ...this.filtroLista };
     if (filtro.estados.length === 0) {
       filtro.estados = [EstadoCheque.DIFERIDO, EstadoCheque.EMITIDO, EstadoCheque.COBRADO];
     }
@@ -377,22 +379,35 @@ export class ChequesDashboardComponent implements OnInit {
     });
   }
 
-  /** Los inutilizados vigentes, como filas del tablero (estado «Inutilizado»), filtrados por chequera. */
-  private cargarInutilizados(n: number) {
-    this.numeracion.onGetInutilizados(null).pipe(untilDestroyed(this)).subscribe(lista => {
-      if (n !== this.seq.lista) return;
-      this.isLoading = false;
-      this.marcarLectura('lista', false);
-      this.chequesFull = lista
-        .filter(i => !this.chequeraSel || i.chequera?.id === this.chequeraSel)
+  /** Los inutilizados vigentes, como filas del tablero (estado «Inutilizado»), filtrados por chequera; una página. */
+  private paginaDeInutilizados(page: number, size: number): Observable<PaginaCentral<ChequeRow>> {
+    const chequeraId = this.filtroLista.chequeraId;
+    return this.numeracion.onGetInutilizados(null).pipe(map(lista => {
+      this.inutilizadosFull = (lista || [])
+        .filter(i => !chequeraId || i.chequera?.id === chequeraId)
         .map(i => ({
           id: -i.id, numero: i.numero, estado: 'INUTILIZADO', concepto: i.motivo, total: null,
           _chequeraNombre: i.chequera?.nombre || ('Chequera #' + i.chequera?.id), _cuentaLabel: '',
           _beneficiario: '', _origenLabel: 'Inutilizado', _usuario: i.usuario?.persona?.nombre || '',
           _fechaEmision: i.creadoEn, _inutilizado: true, _cobrable: false, _anulable: false, _monedaSimbolo: '',
+          _chipColor: CHIP_ESTADO.INUTILIZADO.color, _chipBg: CHIP_ESTADO.INUTILIZADO.bg,
         } as any as ChequeRow));
-      this.aplicarFocoALista();
-    });
+      this.ordenarInutilizados();
+      return { getTotalElements: this.inutilizadosFull.length, getContent: this.inutilizadosFull.slice(page * size, (page + 1) * size) };
+    }));
+  }
+
+  /** Los inutilizados no pasan por el central: se ordenan acá (solo Nº, chequera y fecha varían entre ellos). */
+  private ordenarInutilizados() {
+    const clave: Record<string, (r: ChequeRow) => string | number> = {
+      numero: r => r.numero ?? 0,
+      chequera: r => (r._chequeraNombre || '').toLowerCase(),
+      fechaEmision: r => (r._fechaEmision ? new Date(r._fechaEmision).getTime() : 0),
+    };
+    const k = clave[this.orden.columna];
+    if (!k) return;
+    const signo = this.orden.direccion === 'desc' ? -1 : 1;
+    this.inutilizadosFull.sort((a, b) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0) * signo);
   }
 
   private toRow(c: Cheque): ChequeRow {
@@ -417,6 +432,8 @@ export class ChequesDashboardComponent implements OnInit {
     const banco = c.cuentaBancaria?.banco?.nombre || '';
     row._cuentaLabel = banco ? (banco + ' · ' + (c.cuentaBancaria?.numero || '')) : '';
     row._chequeraNombre = c.chequera?.nombre || (c.chequera ? 'Chequera #' + c.chequera.id : '');
+    row._chipColor = CHIP_ESTADO[c.estado]?.color || '';
+    row._chipBg = CHIP_ESTADO[c.estado]?.bg || '';
     return row;
   }
 
@@ -581,12 +598,26 @@ export class ChequesDashboardComponent implements OnInit {
     this.dialog.open(DetalleMovimientoDialogComponent, { width: '520px', maxWidth: '95vw', maxHeight: '80vh', data });
   }
 
-  /** Exporta la lista filtrada (la que se ve) a Excel. */
+  /** Exporta a Excel todo el filtro a la vista (no solo la página), en el orden elegido. */
   onExportar() {
+    if (this.vistaInutilizados) { this.exportarFilas(this.inutilizadosFull); return; }
+    const total = this.pag.total;
+    if (!total) return;
+    if (total > TOPE_EXPORTAR) {
+      this.notificacion.notification$.next({
+        texto: `El filtro tiene ${total} cheques: el Excel lleva los primeros ${TOPE_EXPORTAR}.`,
+        color: NotificacionColor.warn, duracion: 6 });
+    }
+    this.chequeService.onGetChequesDashboardPage(this.filtroLista, 0, Math.min(total, TOPE_EXPORTAR), this.orden.columna,
+      this.orden.direccion).pipe(untilDestroyed(this)).subscribe({
+        next: p => this.exportarFilas((p?.getContent || []).map(c => this.toRow(c))),
+        error: () => this.notificacion.notification$.next({
+          texto: 'No se pudieron leer los cheques para exportar.', color: NotificacionColor.warn, duracion: 5 }),
+      });
+  }
+
+  private exportarFilas(visibles: ChequeRow[]) {
     const f = (d: any) => d ? dateToString(new Date(d), 'dd/MM/yyyy') : '';
-    // En el orden que se ve en la tabla.
-    const visibles = this.dataSource.sort ? this.dataSource.sortData(this.dataSource.data.slice(), this.dataSource.sort)
-      : this.dataSource.data;
     const filas = visibles.map(c => [
       c.numero, c._chequeraNombre, c._cuentaLabel, c._beneficiario, c.concepto || '', c._origenLabel,
       f(c._fechaEmision), f(c.fechaPago), f(c.fechaCobro), this.estadoLabels[c.estado] || c.estado, c._usuario,
@@ -645,7 +676,7 @@ export class ChequesDashboardComponent implements OnInit {
   }
 
   private ejecutarAnulacionPago(pagoId: number, motivo: string, motivoCheques: { anulacion: any; cheques: Cheque[] }) {
-    const terminar = () => { this.pagosEnCurso.delete(pagoId); this.recargar(); };
+    const terminar = () => { this.pagosEnCurso.delete(pagoId); this.recargar(false); };
     this.chequeAnulacion.anularPago(pagoId, motivo, motivoCheques.anulacion).pipe(untilDestroyed(this)).subscribe({
       next: r => {
         if (r != null) {
@@ -690,7 +721,7 @@ export class ChequesDashboardComponent implements OnInit {
     this.dataSource.data.forEach(r => { if (r.id === chequeId) { r._cobrable = false; r._anulable = false; } });
     const terminar = () => {
       this.chequesEnCurso.delete(chequeId);
-      this.recargar();
+      this.recargar(false);
     };
     obs.pipe(untilDestroyed(this)).subscribe({
       next: r => {
