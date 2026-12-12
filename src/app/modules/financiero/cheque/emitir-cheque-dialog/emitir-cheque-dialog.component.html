@@ -48,6 +48,10 @@
           <input matInput [formControl]="beneficiarioControl" maxlength="200" autocomplete="off"
                  placeholder="Nombre de quien recibe el cheque"
                  [matAutocomplete]="sugerenciasBeneficiario" (input)="onBeneficiarioInput()" />
+          <button mat-icon-button matSuffix type="button" *ngIf="proveedor" (click)="quitarProveedor()"
+                  matTooltip="Quitar el proveedor">
+            <mat-icon>close</mat-icon>
+          </button>
           <mat-hint *ngIf="proveedor">Proveedor: {{ proveedor.persona?.nombre }}</mat-hint>
           <mat-hint align="end" *ngIf="avisoSugerencias" class="aviso-error">{{ avisoSugerencias }}</mat-hint>
         </mat-form-field>
@@ -59,9 +63,6 @@
         </mat-autocomplete>
         <button mat-stroked-button type="button" (click)="buscarProveedor()">
           <mat-icon>search</mat-icon> Proveedor
-        </button>
-        <button mat-icon-button type="button" *ngIf="proveedor" (click)="quitarProveedor()" matTooltip="Quitar el proveedor">
-          <mat-icon>close</mat-icon>
         </button>
       </div>
 
