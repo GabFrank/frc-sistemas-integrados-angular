@@ -1244,7 +1244,8 @@ export class PagarComprasDialogComponent implements OnInit {
       const fmt = (v: number) => v.toLocaleString('es-PY', { maximumFractionDigits: this.decimales(this.monedaDeuda) });
       this.dialogosService.confirm(
         'Confirmar descuento',
-        `Se registra un descuento de ${simbolo} ${fmt(this.ajusteMonto)} (${this.ajustePct.toFixed(1)} % de la deuda). `
+        `Se registra un descuento de ${simbolo} ${fmt(this.ajusteMonto)} `
+          + `(${this.ajustePct.toLocaleString('es-PY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % de la deuda). `
           + `Se pagan ${simbolo} ${fmt(this.totalPago)} y la deuda de ${simbolo} ${fmt(this.totalDeuda)} queda saldada.`,
         null, null, true, 'Sí, registrar descuento', 'No'
       ).pipe(untilDestroyed(this)).subscribe(res => { if (res === true) this.onSave(true); });
