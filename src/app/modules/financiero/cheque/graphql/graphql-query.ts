@@ -219,8 +219,24 @@ export const chequesDashboardQuery = gql`
   }
 `;
 
+/** El tablero paginado en el central: fechas opcionales, orden por columna. */
+export const chequesDashboardPageQuery = gql`
+  query chequesDashboardPage($desde: String, $hasta: String, $cuentaBancariaId: ID, $chequeraId: ID, $tipoFecha: String,
+                             $estados: [EstadoCheque], $texto: String, $proveedorId: ID, $page: Int, $size: Int,
+                             $orden: String, $direccion: String) {
+    data: chequesDashboardPage(desde: $desde, hasta: $hasta, cuentaBancariaId: $cuentaBancariaId, chequeraId: $chequeraId,
+                               tipoFecha: $tipoFecha, estados: $estados, texto: $texto, proveedorId: $proveedorId,
+                               page: $page, size: $size, orden: $orden, direccion: $direccion) {
+      getTotalElements
+      getContent {
+        ${chequeDashboardFields}
+      }
+    }
+  }
+`;
+
 export const chequesResumenPorDiaQuery = gql`
-  query chequesResumenPorDia($desde: String!, $hasta: String!, $cuentaBancariaId: ID, $chequeraId: ID, $estado: EstadoCheque,
+  query chequesResumenPorDia($desde: String, $hasta: String, $cuentaBancariaId: ID, $chequeraId: ID, $estado: EstadoCheque,
                              $tipoFecha: String, $estados: [EstadoCheque], $texto: String, $proveedorId: ID) {
     data: chequesResumenPorDia(desde: $desde, hasta: $hasta, cuentaBancariaId: $cuentaBancariaId, chequeraId: $chequeraId,
                                estado: $estado, tipoFecha: $tipoFecha, estados: $estados, texto: $texto, proveedorId: $proveedorId) {
