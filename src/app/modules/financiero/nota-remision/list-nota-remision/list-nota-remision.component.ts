@@ -12,6 +12,7 @@ import { Sucursal } from '../../../empresarial/sucursal/sucursal.model';
 import { SucursalService } from '../../../empresarial/sucursal/sucursal.service';
 import { DialogosService } from '../../../../shared/components/dialogos/dialogos.service';
 import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.service';
+import { avisoResultadoSifen, ResultadoSifen } from '../../documento-electronico/aviso-resultado-sifen';
 import { ImpresionService } from '../../../../shared/components/imprimir/impresion.service';
 import { AddNotaRemisionDialogComponent } from '../add-nota-remision-dialog/add-nota-remision-dialog.component';
 import { dateToString } from '../../../../commons/core/utils/dateUtils';
@@ -157,16 +158,19 @@ export class ListNotaRemisionComponent implements OnInit {
   }
 
   onEnviar(nota: NotaRemision): void {
-    this.service.onGenerarYEnviar(nota.id, nota.sucursalId).pipe(untilDestroyed(this)).subscribe(de => {
-      if (de) {
-        this.notificacionService.openSucess(`Enviada a SIFEN. CDC ${de.cdc}`, 5);
-        this.buscar();
-      }
-    });
+    this.service.onGenerarYEnviar(nota.id, nota.sucursalId).pipe(untilDestroyed(this)).subscribe(de => this.avisarYBuscar(de));
   }
 
   onReenviar(nota: NotaRemision): void {
-    this.service.onReenviar(nota.id, nota.sucursalId).pipe(untilDestroyed(this)).subscribe(() => this.buscar());
+    this.service.onReenviar(nota.id, nota.sucursalId).pipe(untilDestroyed(this)).subscribe(de => this.avisarYBuscar(de));
+  }
+
+  /** Sin documento, la mutation falló y el genérico ya avisó el error. */
+  private avisarYBuscar(de: ResultadoSifen): void {
+    if (de) {
+      this.notificacionService.notification$.next(avisoResultadoSifen(de, 'Nota de remisión'));
+    }
+    this.buscar();
   }
 
   onImprimir(nota: NotaRemision): void {

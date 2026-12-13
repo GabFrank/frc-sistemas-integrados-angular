@@ -6,6 +6,7 @@ import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.s
 import { DialogosService } from '../../../../shared/components/dialogos/dialogos.service';
 import { NotaCreditoService } from '../nota-credito.service';
 import { MOTIVOS_NOTA_CREDITO, MotivoEmisionNotaCredito } from '../nota-credito.model';
+import { avisoResultadoSifen } from '../../documento-electronico/aviso-resultado-sifen';
 
 export interface AddNotaCreditoDialogData {
   facturaLegalId: number;
@@ -74,8 +75,8 @@ export class AddNotaCreditoDialogComponent implements OnInit {
         this.service.onGenerarYEnviar(nota.id, nota.sucursalId)
           .pipe(untilDestroyed(this))
           .subscribe(de => {
-            if (de?.cdc) {
-              this.notificacionService.openSucess(`Enviada a SIFEN. CDC ${de.cdc}`, 5);
+            if (de) {
+              this.notificacionService.notification$.next(avisoResultadoSifen(de, 'Nota de crédito'));
             }
             this.dialogRef.close(nota);
           });
