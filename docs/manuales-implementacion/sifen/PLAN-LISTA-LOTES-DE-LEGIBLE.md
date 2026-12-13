@@ -1,6 +1,7 @@
 # Plan: lista de Lotes DE legible
 
-Rama `fix/lote-de-lista-legible` (desktop, desde `develop` c2041cf0). Solo desktop, sin cambios en el central.
+Rama `fix/lote-de-lista-legible` (desktop, desde `develop` c2041cf0). **Depende del central**
+`fix/lote-de-documentos-por-lote` (ver «Orden de despliegue»).
 
 ## Problema
 
@@ -37,8 +38,9 @@ Formas reales de `respuesta_sifen` (base local, 12/12):
 2. **Fila desplegable con los documentos del lote.** Al hacer clic en la fila (o en el ícono de la última
    columna) se despliega el detalle, con la animación `detailExpand` que el componente ya declara y el
    patrón `multiTemplateDataRows` de `analisis-diferencia`. Los documentos se piden una sola vez por lote con
-   `documentoElectronicosPorLote(loteId, sucursalId)`, que el central ya expone igual en develop,
-   release/beta y master (`requireVerSifen`, #716; la pantalla ya exige ADMIN). La query pide solo `id`,
+   `documentoElectronicosPorLote(loteId, sucursalId)` (`requireVerSifen`, #716; la pantalla ya exige ADMIN).
+   La firma es igual en los tres canales, pero la query **falla siempre** en todos (JPQL con un nulo sin
+   tipo; visto en la prueba por pantalla del 13/12): la arregla el PR del central. La query pide solo `id`,
    `sucursalId`, `cdc`, `tipoDocumento`, `numeroDocumento`, `estado`, `codigoRespuestaSifen`,
    `mensajeRespuestaSifen` y `fechaEmision` (nunca `xmlFirmado`/`xmlOriginal`), con `silentLoad` y un
    spinner dentro de la fila, sin el diálogo «Buscando...».
@@ -78,6 +80,12 @@ Ninguno. La query nueva solo lee campos que el central ya expone. Lectura del CD
   error de la query de documentos (central apagado al desplegar: aviso, y reintento al volver a desplegar).
   `documentoElectronicosPorLote` nunca la llamó ningún cliente: la prueba por pantalla es su primera
   ejecución real (el código del resolver y del repositorio es idéntico en develop y master).
+
+## Orden de despliegue
+
+En cada canal, el central con `fix/lote-de-documentos-por-lote` antes que este desktop (develop → alpha,
+release/beta, master). Un desktop con este cambio contra un central sin el fix muestra «No se pudieron
+cargar los documentos» en todos los lotes (no rompe nada más: el resumen y el XML sí se ven).
 
 ## Sin verificar
 
