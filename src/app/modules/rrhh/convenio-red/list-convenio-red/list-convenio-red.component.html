@@ -105,7 +105,7 @@
         </mat-form-field>
         <button mat-stroked-button (click)="verReporte()"><mat-icon>search</mat-icon> Ver</button>
         <button mat-stroked-button (click)="descargarExcel()" [disabled]="!reporteCargado"><mat-icon>grid_on</mat-icon> Excel</button>
-        <button mat-stroked-button (click)="descargarPdf()" [disabled]="!reporteCargado"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
+        <button mat-stroked-button (click)="verPdf()" [disabled]="!reporteCargado"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
         <button mat-raised-button color="primary" *ngIf="puedeDescuentoManual" (click)="registrarDescuentoManual()"
                 [disabled]="reporteEmpresaParId == null || registrandoDescuento">Registrar descuento manual</button>
       </div>
