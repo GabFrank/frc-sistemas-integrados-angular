@@ -708,7 +708,8 @@ export class VentaService {
     productoIdList?: number[],
     subfamiliaId?: number,
     servidor = true,
-    familiaId?: number
+    familiaId?: number,
+    monedaSalidaId?: number
   ) {
     this.genericService
       .onCustomQuery(
@@ -721,7 +722,8 @@ export class VentaService {
           usuarioIdList,
           productoIdList,
           subfamiliaId,
-          familiaId
+          familiaId,
+          monedaSalidaId
         },
         servidor,
         REPORTE_PROPAGA
@@ -746,7 +748,8 @@ export class VentaService {
     page?: number,
     size?: number,
     familiaId?: number,
-    servidor = true
+    servidor = true,
+    monedaSalidaId?: number
   ): Observable<any> {
     return this.genericService.onCustomQuery(this.lucroPorFuncionarioList, {
       fechaInicio,
@@ -757,7 +760,8 @@ export class VentaService {
       subfamiliaId,
       page,
       size,
-      familiaId
+      familiaId,
+      monedaSalidaId
     }, servidor, REPORTE_PROPAGA);
   }
 }
