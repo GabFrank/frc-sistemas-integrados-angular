@@ -38,6 +38,7 @@ import { ClientesSearchConFiltrosGQL } from "../../../personas/clientes/graphql/
 import { VentaObservacionDashboardComponent } from "../../venta-observacion/venta-observacion-dashboard/venta-observacion-dashboard.component";
 import { SearchListDialogComponent, SearchListtDialogData, TableData } from "../../../../shared/components/search-list-dialog/search-list-dialog.component";
 import { dateToString } from "../../../../commons/core/utils/dateUtils";
+import { monedasDeSalida } from "../../../../shared/utils/moneda-salida-reporte";
 
 @UntilDestroy({ checkProperties: true })
 @Component({
@@ -83,6 +84,8 @@ export class GenericListVentaComponent implements OnInit, AfterViewInit {
   estadoControl = new FormControl();
   conObsControl = new FormControl();
   monedaControl = new FormControl();
+  /** Moneda en que sale el PDF (#745): null = Gs. No filtra la lista. */
+  monedaSalidaControl = new FormControl<Moneda | null>(null);
   idVentaControl = new FormControl();
   clienteControl = new FormControl();
   fechaFinControl = new FormControl();
@@ -95,6 +98,7 @@ export class GenericListVentaComponent implements OnInit, AfterViewInit {
   expandedVenta: Venta;
   sucursalIdList: number[];
   monedaList: Moneda[] = [];
+  monedasSalida: Moneda[] = [];
   sucursalList: Sucursal[] = [];
   formaPagoList: FormaPago[] = [];
   ventaObservacionList: VentaObservacion[];
@@ -183,6 +187,8 @@ export class GenericListVentaComponent implements OnInit, AfterViewInit {
     this.monedaService.onGetAll().subscribe((res) => {
       this.monedaList = res;
     });
+    monedasDeSalida(this.monedaService).pipe(untilDestroyed(this))
+      .subscribe((monedas) => (this.monedasSalida = monedas));
 
     this.sucursalList = [];
     this.sucursalIdList = [];
@@ -386,6 +392,7 @@ export class GenericListVentaComponent implements OnInit, AfterViewInit {
     this.modoControl.setValue(null);
     this.estadoControl.setValue(null);
     this.monedaControl.setValue(null);
+    this.monedaSalidaControl.setValue(null);
     this.idVentaControl.setValue(null);
     this.clienteControl.setValue(null);
     this.conObsControl.setValue(false);
@@ -673,7 +680,9 @@ export class GenericListVentaComponent implements OnInit, AfterViewInit {
       this.conObsControl.value,
       this.selectedCliente?.id,
       fechaInicio,
-      fechaFin
+      fechaFin,
+      true,
+      this.monedaSalidaControl.value?.id
     );
   }
 
@@ -694,7 +703,9 @@ export class GenericListVentaComponent implements OnInit, AfterViewInit {
       this.conObsControl.value,
       this.selectedCliente?.id,
       fechaInicio,
-      fechaFin
+      fechaFin,
+      true,
+      this.monedaSalidaControl.value?.id
     );
   }
 

@@ -503,7 +503,8 @@ export class VentaService {
     clienteId?: number,
     fechaInicio?: string,
     fechaFin?: string,
-    servidor = true
+    servidor = true,
+    monedaSalidaId?: number
   ) {
     this.genericService
       .onCustomQuery(
@@ -522,7 +523,8 @@ export class VentaService {
           clienteId,
           fechaInicio,
           fechaFin,
-          usuarioId: this.mainService?.usuarioActual?.id
+          usuarioId: this.mainService?.usuarioActual?.id,
+          monedaSalidaId
         },
         servidor,
         REPORTE_PROPAGA_RECHAZO
@@ -562,7 +564,8 @@ export class VentaService {
     clienteId?: number,
     fechaInicio?: string,
     fechaFin?: string,
-    servidor = true
+    servidor = true,
+    monedaSalidaId?: number
   ) {
     this.genericService
       .onCustomQuery(
@@ -581,7 +584,8 @@ export class VentaService {
           clienteId,
           fechaInicio,
           fechaFin,
-          usuarioId: this.mainService?.usuarioActual?.id
+          usuarioId: this.mainService?.usuarioActual?.id,
+          monedaSalidaId
         },
         servidor,
         REPORTE_PROPAGA

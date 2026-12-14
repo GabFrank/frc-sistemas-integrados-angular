@@ -615,6 +615,7 @@ export const reporteGenericVentasQuery = gql`
     $fechaInicio: String
     $fechaFin: String
     $usuarioId: ID
+    $monedaSalidaId: ID
   ) {
     data: reporteGenericVentas(
       idVenta: $idVenta
@@ -631,6 +632,7 @@ export const reporteGenericVentasQuery = gql`
       fechaInicio: $fechaInicio
       fechaFin: $fechaFin
       usuarioId: $usuarioId
+      monedaSalidaId: $monedaSalidaId
     )
   }
 `;
@@ -651,6 +653,7 @@ export const reporteGenericVentasDetalladoQuery = gql`
     $fechaInicio: String
     $fechaFin: String
     $usuarioId: ID
+    $monedaSalidaId: ID
   ) {
     data: reporteGenericVentasDetallado(
       idVenta: $idVenta
@@ -667,6 +670,7 @@ export const reporteGenericVentasDetalladoQuery = gql`
       fechaInicio: $fechaInicio
       fechaFin: $fechaFin
       usuarioId: $usuarioId
+      monedaSalidaId: $monedaSalidaId
     )
   }
 `;
