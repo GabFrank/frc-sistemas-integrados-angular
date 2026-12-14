@@ -81,8 +81,8 @@ Central local (8081) + desktop en Electron con «Imprimir desde esta PC» y la i
 
 ## Sin verificar
 
-- La configuración real de la 192.168.0.116 (que esté en modo PC). Si estuviera en modo servidor,
-  este cambio no la arregla: la salida sería ponerla en modo PC.
+- ~~La configuración real de la 192.168.0.116~~: Franco confirmó el 14/12 que está en «Imprimir desde
+  esta PC», así que este cambio es el que la arregla.
 - Que el `logo.png` exista en el host del central de esa PC: el ticket lo lee del servidor en los
   dos modos.
 
