@@ -141,7 +141,10 @@
           <tr mat-row *matRowDef="let row; columns: reporteColumnas"></tr>
           <tr mat-footer-row *matFooterRowDef="reporteColumnas"></tr>
         </table>
-        <div class="vacio" *ngIf="reporteCargado && reporte.data.length === 0">Sin compras para descontar en ese período.</div>
+        <div class="vacio" *ngIf="reporteCargado && reporte.data.length === 0">
+          No hay descuentos manuales registrados para esa empresa en ese período.<br>
+          Si los sueldos se liquidan en el sistema, lo descontado de cada funcionario está en su liquidación (anexo del recibo).
+        </div>
       </div>
     </mat-tab>
   </mat-tab-group>
