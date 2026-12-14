@@ -106,3 +106,55 @@ mat-chip {
     background-color: rgba(244, 67, 54, 0.2) !important;
   }
 }
+// Fila de detalle: sin alto ni borde mientras está plegada.
+tr.fila-detalle {
+  height: 0;
+}
+
+td.celda-detalle {
+  padding: 0 !important;
+  border-bottom-width: 0;
+}
+
+.detalle-lote {
+  padding: 8px 24px 16px;
+  background-color: var(--frc-superficie-elevada);
+}
+
+.detalle-centro {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+}
+
+.tabla-documentos {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    text-align: center;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--frc-borde);
+  }
+
+  td.cdc {
+    font-family: monospace;
+    white-space: nowrap;
+  }
+}
+
+.respuesta-xml {
+  margin-top: 12px;
+
+  summary {
+    cursor: pointer;
+  }
+
+  pre {
+    max-height: 240px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-size: 12px;
+  }
+}
