@@ -615,6 +615,7 @@ export const reporteGenericVentasQuery = gql`
     $fechaInicio: String
     $fechaFin: String
     $usuarioId: ID
+    $monedaSalidaId: ID
   ) {
     data: reporteGenericVentas(
       idVenta: $idVenta
@@ -631,6 +632,7 @@ export const reporteGenericVentasQuery = gql`
       fechaInicio: $fechaInicio
       fechaFin: $fechaFin
       usuarioId: $usuarioId
+      monedaSalidaId: $monedaSalidaId
     )
   }
 `;
@@ -651,6 +653,7 @@ export const reporteGenericVentasDetalladoQuery = gql`
     $fechaInicio: String
     $fechaFin: String
     $usuarioId: ID
+    $monedaSalidaId: ID
   ) {
     data: reporteGenericVentasDetallado(
       idVenta: $idVenta
@@ -667,6 +670,7 @@ export const reporteGenericVentasDetalladoQuery = gql`
       fechaInicio: $fechaInicio
       fechaFin: $fechaFin
       usuarioId: $usuarioId
+      monedaSalidaId: $monedaSalidaId
     )
   }
 `;
@@ -681,6 +685,7 @@ export const lucroPorFuncionarioQuery = gql`
     $productoIdList: [ID]
     $subfamiliaId: ID
     $familiaId: ID
+    $monedaSalidaId: ID
   ) {
     data: lucroPorFuncionario(
       fechaInicio: $fechaInicio
@@ -691,6 +696,7 @@ export const lucroPorFuncionarioQuery = gql`
       productoIdList: $productoIdList
       subfamiliaId: $subfamiliaId
       familiaId: $familiaId
+      monedaSalidaId: $monedaSalidaId
     )
   }
 `;
@@ -706,6 +712,7 @@ export const lucroPorFuncionarioListQuery = gql`
     $page: Int
     $size: Int
     $familiaId: ID
+    $monedaSalidaId: ID
   ) {
     data: lucroPorFuncionarioList(
       fechaInicio: $fechaInicio
@@ -717,6 +724,7 @@ export const lucroPorFuncionarioListQuery = gql`
       page: $page
       size: $size
       familiaId: $familiaId
+      monedaSalidaId: $monedaSalidaId
     ) {
       content {
         usuarioId

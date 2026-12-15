@@ -53,6 +53,24 @@ export const verificarRetiroMutation = gql`
   }
 `;
 
+export const corregirVerificacionRetiroMutation = gql`
+  mutation corregirVerificacionRetiro(
+    $verificacionId: ID!
+    $conteos: [ConteoRetiroMonedaInput!]!
+    $rapida: Boolean
+    $observacion: String
+  ) {
+    data: corregirVerificacionRetiro(
+      verificacionId: $verificacionId
+      conteos: $conteos
+      rapida: $rapida
+      observacion: $observacion
+    ) {
+      ${verificacionFields}
+    }
+  }
+`;
+
 export const anularVerificacionRetiroMutation = gql`
   mutation anularVerificacionRetiro($verificacionId: ID!, $motivo: String) {
     data: anularVerificacionRetiro(verificacionId: $verificacionId, motivo: $motivo) {

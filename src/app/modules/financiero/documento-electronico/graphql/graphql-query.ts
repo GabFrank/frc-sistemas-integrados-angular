@@ -42,3 +42,18 @@ export const saveDocumentoElectronicoMutation = gql`
     }
   }
 `;
+// Sin xmlFirmado/xmlOriginal: la lista de lotes solo muestra el resultado de cada documento.
+export const documentosPorLoteQuery = gql`
+  query ($loteId: ID!, $sucursalId: ID!) {
+    data: documentoElectronicosPorLote(loteId: $loteId, sucursalId: $sucursalId) {
+      id
+      cdc
+      tipoDocumento
+      numeroDocumento
+      estado
+      codigoRespuestaSifen
+      mensajeRespuestaSifen
+      fechaEmision
+    }
+  }
+`;

@@ -21,7 +21,7 @@ import { MainService } from '../../../main.service';
 import { NotificacionSnackbarService } from '../../../notificacion-snackbar.service';
 import { DashRankingItem } from '../../../shared/components/dashboard/dash-ranking-list/dash-ranking-list.component';
 import { EChartsOption } from 'echarts';
-import { GRAFICO_COLORES, formatoEjeCompacto } from '../../../shared/utils/grafico-echarts.theme';
+import { GRAFICO_COLORES } from '../../../shared/utils/grafico-echarts.theme';
 
 const NO_DISPONIBLE = 'No disponible';
 
@@ -60,6 +60,8 @@ export class FinancieroDashboardComponent implements OnInit {
   ];
 
   private fmt = new Intl.NumberFormat('es-PY', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  // No formatoEjeCompacto: redondea a entero (1.500 → «2k», ticks repetidos en ejes chicos) y no trata negativos.
+  private fmtEje = new Intl.NumberFormat('es-PY', { notation: 'compact', maximumFractionDigits: 1 });
 
   constructor(
     private tesoreriaReporteService: TesoreriaReporteService,
@@ -102,33 +104,38 @@ export class FinancieroDashboardComponent implements OnInit {
     });
   }
 
-  /** Gráfico de barras: efectivo vs banco por moneda (usa saldoConsolidado). */
+  /**
+   * Gráfico de barras: efectivo vs banco por moneda (usa saldoConsolidado). Un panel con eje propio por moneda:
+   * los montos vienen en su unidad y en un eje compartido el guaraní dejaba a las demás por debajo de un píxel.
+   */
   private armarGrafico(saldos: SaldoTesoreria[]) {
-    this.serieHayDatos = saldos.some(s => (s.efectivo || 0) !== 0 || (s.banco || 0) !== 0);
+    const conSaldo = saldos.filter(s => (s.efectivo || 0) !== 0 || (s.banco || 0) !== 0);
+    this.serieHayDatos = conSaldo.length > 0;
     if (!this.serieHayDatos) { this.serieOpciones = null; return; }
-    const monedas = saldos.map(s => s.moneda);
+    const ancho = 100 / conSaldo.length;
+    const texto = { color: GRAFICO_COLORES.textSecondary, fontSize: 13 };
+    const barra = (name: string, color: string, i: number, valor: number) => ({
+      name, type: 'bar' as const, xAxisIndex: i, yAxisIndex: i, data: [valor || 0],
+      itemStyle: { color, borderRadius: [3, 3, 0, 0] }, barMaxWidth: 32,
+    });
     this.serieOpciones = {
       backgroundColor: 'transparent',
-      grid: { top: 30, right: 20, bottom: 30, left: 55 },
       tooltip: { trigger: 'axis' },
-      legend: { data: ['Efectivo', 'Banco'], textStyle: { color: GRAFICO_COLORES.textSecondary, fontSize: 13 }, top: 0 },
-      xAxis: {
-        type: 'category',
-        data: monedas,
-        axisLabel: { color: GRAFICO_COLORES.textSecondary, fontSize: 13 },
-        axisLine: { lineStyle: { color: GRAFICO_COLORES.axisLine } },
-      },
-      yAxis: {
-        type: 'value',
-        axisLabel: { color: GRAFICO_COLORES.textSecondary, fontSize: 13, formatter: (v: number) => formatoEjeCompacto(v) },
+      legend: { data: ['Efectivo', 'Banco'], textStyle: texto, top: 0 },
+      grid: conSaldo.map((_, i) => ({ top: 30, bottom: 10, left: `${i * ancho + 1}%`, width: `${ancho - 2}%`, containLabel: true })),
+      xAxis: conSaldo.map((s, i) => ({
+        type: 'category' as const, gridIndex: i, data: [s.moneda],
+        axisLabel: texto, axisLine: { lineStyle: { color: GRAFICO_COLORES.axisLine } },
+      })),
+      yAxis: conSaldo.map((_, i) => ({
+        type: 'value' as const, gridIndex: i,
+        axisLabel: { ...texto, formatter: (v: number) => this.fmtEje.format(v) },
         splitLine: { lineStyle: { color: GRAFICO_COLORES.splitLine } },
-      },
-      series: [
-        { name: 'Efectivo', type: 'bar', data: saldos.map(s => s.efectivo || 0),
-          itemStyle: { color: GRAFICO_COLORES.primary, borderRadius: [3, 3, 0, 0] }, barMaxWidth: 32 },
-        { name: 'Banco', type: 'bar', data: saldos.map(s => s.banco || 0),
-          itemStyle: { color: GRAFICO_COLORES.accent, borderRadius: [3, 3, 0, 0] }, barMaxWidth: 32 },
-      ],
+      })),
+      series: conSaldo.flatMap((s, i) => [
+        barra('Efectivo', GRAFICO_COLORES.primary, i, s.efectivo),
+        barra('Banco', GRAFICO_COLORES.accent, i, s.banco),
+      ]),
     };
   }
 

@@ -16,6 +16,9 @@ import { terminarSiFalla } from '../../../../../commons/core/utils/rxjsUtils';
 import { Sucursal } from '../../../../empresarial/sucursal/sucursal.model';
 import { SucursalService } from '../../../../empresarial/sucursal/sucursal.service';
 import { NotificacionColor, NotificacionSnackbarService } from '../../../../../notificacion-snackbar.service';
+import { DocumentoElectronico } from '../../documento-electronico.model';
+import { DocumentoElectronicoService } from '../../documento-electronico.service';
+import { resumirRespuestaSifen } from '../resumen-respuesta-sifen';
 
 @UntilDestroy({ checkProperties: true })
 @Component({
@@ -63,17 +66,25 @@ export class ListLoteDeComponent implements OnInit {
     "fechaProcesado",
     "fechaUltimoIntento",
     "intentos",
-    "respuestaSifen",
+    "resultado",
     "creadoEn",
     "actualizadoEn",
-    "acciones",
+    "expandir",
   ]
+
+  // Todo por `${id}-${sucursalId}`: la PK de lote_de es compuesta y una página trae lotes de varias sucursales.
+  resumen: Record<string, string> = {};
+  xmlLegible: Record<string, string> = {};
+  documentos: Record<string, DocumentoElectronico[]> = {};
+  cargandoDocumentos: Record<string, boolean> = {};
+  falloDocumentos: Record<string, boolean> = {};
+  expandida: string | null = null;
 
   /** Lotes paginados en el central (#772); con un id, una página con ese lote. */
   pag: PaginacionLista<LoteDE> = new PaginacionLista<LoteDE>({
     cargar: (page, size) => this.consultar(page, size),
     pageSize: 15,
-    alCargar: (res) => this.dataSource.data = res.getContent ?? [],
+    alCargar: (res) => this.mostrar(res.getContent ?? []),
     alFallar: (filtroNuevo) => {
       if (filtroNuevo) this.dataSource.data = [];
     },
@@ -85,6 +96,7 @@ export class ListLoteDeComponent implements OnInit {
     private tabService: TabService,
     private sucursalService: SucursalService,
     private notificacionService: NotificacionSnackbarService,
+    private documentoElectronicoService: DocumentoElectronicoService,
   ) { }
 
   ngOnInit() {
@@ -145,6 +157,48 @@ export class ListLoteDeComponent implements OnInit {
       // El genérico ya avisó el error: no dejar a la vista el resultado anterior.
       catchError(() => of({ getContent: [], getTotalElements: 0 }))
     );
+  }
+
+  private mostrar(lotes: LoteDE[]) {
+    this.resumen = {};
+    this.xmlLegible = {};
+    // Una búsqueda nueva vuelve a pedir los documentos: un lote EN_PROCESO pudo cambiar de estado.
+    this.documentos = {};
+    this.falloDocumentos = {};
+    this.expandida = null;
+    lotes.forEach(l => {
+      const clave = `${l.id}-${l.sucursalId}`;
+      this.resumen[clave] = resumirRespuestaSifen(l.respuestaSifen);
+      this.xmlLegible[clave] = l.respuestaSifen?.replace(/>\s*</g, '>\n<') ?? '';
+    });
+    this.dataSource.data = lotes;
+  }
+
+  onToggleLote(lote: LoteDE) {
+    const clave = `${lote.id}-${lote.sucursalId}`;
+    this.expandida = this.expandida === clave ? null : clave;
+    if (this.expandida == null || this.documentos[clave] || this.cargandoDocumentos[clave]) return;
+    this.cargandoDocumentos[clave] = true;
+    this.falloDocumentos[clave] = false;
+    this.documentoElectronicoService.onGetDocumentosPorLote(lote.id, lote.sucursalId)
+      .pipe(untilDestroyed(this))
+      .subscribe({
+        // Un fallo no se guarda: al volver a desplegar se reintenta.
+        // null = la respuesta no se pudo leer: es un fallo, no un lote vacío.
+        next: docs => {
+          if (docs == null) this.falloDocumentos[clave] = true;
+          else this.documentos[clave] = docs;
+        },
+        error: () => {
+          this.cargandoDocumentos[clave] = false;
+          this.falloDocumentos[clave] = true;
+        },
+        complete: () => this.cargandoDocumentos[clave] = false,
+      });
+  }
+
+  onCopiado(que: string) {
+    this.notificacionService.notification$.next({ texto: `${que} copiado`, color: NotificacionColor.success, duracion: 2 });
   }
 
   private avisar(texto: string) {

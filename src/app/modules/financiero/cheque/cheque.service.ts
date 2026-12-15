@@ -13,6 +13,8 @@ import { GetCountChequeGQL } from './graphql/getCountCheque';
 import { SaveChequeGQL } from './graphql/saveCheque';
 import { DeleteChequeGQL } from './graphql/deleteCheque';
 import { GetChequesDashboardGQL } from './graphql/getChequesDashboard';
+import { GetChequesDashboardPageGQL } from './graphql/getChequesDashboardPage';
+import { PageInfo } from '../../../app.component';
 import { GetChequesResumenPorDiaGQL } from './graphql/getChequesResumenPorDia';
 import { GetChequesSaldosPorChequeraGQL } from './graphql/getChequesSaldosPorChequera';
 import { CobrarChequeGQL } from './graphql/cobrarCheque';
@@ -42,6 +44,7 @@ export class ChequeService {
     private saveChequeGQL: SaveChequeGQL,
     private deleteChequeGQL: DeleteChequeGQL,
     private getChequesDashboardGQL: GetChequesDashboardGQL,
+    private getChequesDashboardPageGQL: GetChequesDashboardPageGQL,
     private getChequesResumenPorDiaGQL: GetChequesResumenPorDiaGQL,
     private getChequesSaldosPorChequeraGQL: GetChequesSaldosPorChequeraGQL,
     private cobrarChequeGQL: CobrarChequeGQL,
@@ -131,6 +134,16 @@ export class ChequeService {
       .pipe(map(res => res?.data?.data || []));
   }
 
+  /** Una página del tablero, en el orden que pide la tabla (`orden`: columna; `direccion`: asc | desc). */
+  onGetChequesDashboardPage(f: ChequeDashboardFiltro, page: number, size: number, orden?: string | null,
+                            direccion?: string | null): Observable<PageInfo<Cheque>> {
+    const { estado, ...vars } = this.filtroVars(f);
+    return this.getChequesDashboardPageGQL
+      .fetch({ ...vars, page, size, orden: orden || null, direccion: direccion || null },
+        { fetchPolicy: 'network-only', context: AL_CENTRAL })
+      .pipe(map(res => res?.data?.data));
+  }
+
   /** Total y cantidad de cheques a pagar por día (gráfico + KPI por fecha). */
   onGetResumenPorDia(f: ChequeDashboardFiltro): Observable<ChequeResumenDia[]> {
     return this.getChequesResumenPorDiaGQL
@@ -192,8 +205,8 @@ export class ChequeService {
 
   private filtroVars(f: ChequeDashboardFiltro) {
     return {
-      desde: f.desde,
-      hasta: f.hasta,
+      desde: f.desde || null,
+      hasta: f.hasta || null,
       cuentaBancariaId: f.cuentaBancariaId || null,
       chequeraId: f.chequeraId || null,
       estado: f.estado || null,

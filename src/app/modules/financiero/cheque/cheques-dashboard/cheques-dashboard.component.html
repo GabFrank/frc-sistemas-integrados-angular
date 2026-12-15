@@ -161,7 +161,7 @@
       <mat-card-header class="lista-header">
         <mat-card-title>Cheques</mat-card-title>
         <div class="header-actions">
-          <button mat-icon-button (click)="recargar()" matTooltip="Refrescar">
+          <button mat-icon-button (click)="recargar(false)" matTooltip="Refrescar">
             <mat-icon>refresh</mat-icon>
           </button>
         </div>
@@ -171,11 +171,11 @@
         <div class="lectura-fallo" *ngIf="lecturaFallo">
           <mat-icon>warning</mat-icon>
           <span>No se pudieron leer los cheques: lo que se ve puede estar desactualizado.</span>
-          <button mat-stroked-button type="button" (click)="recargar()">Reintentar</button>
+          <button mat-stroked-button type="button" (click)="recargar(false)">Reintentar</button>
         </div>
 
         <div class="lista-scroll">
-          <table mat-table [dataSource]="dataSource" matSort class="ancho-100">
+          <table mat-table [dataSource]="dataSource" matSort (matSortChange)="onSortChange($event)" class="ancho-100">
 
             <ng-container matColumnDef="numero">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="texto-centro">Nº</th>
@@ -232,7 +232,11 @@
             <ng-container matColumnDef="estado">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="texto-centro">Estado</th>
               <td mat-cell *matCellDef="let row" class="texto-centro">
-                {{ estadoLabels[row.estado] || row.estado }}
+                <span class="chip-estado" [style.background-color]="row._chipBg" [style.border-color]="row._chipColor"
+                      [style.color]="row._chipColor">
+                  <span class="punto" [style.background-color]="row._chipColor"></span>
+                  {{ estadoLabels[row.estado] || row.estado }}
+                </span>
               </td>
             </ng-container>
 
@@ -279,11 +283,12 @@
                 [style.opacity]="row.estado === 'ANULADO' ? 0.55 : 1"></tr>
           </table>
 
-          <div class="empty-state" *ngIf="!isLoading && dataSource.data.length === 0">
+          <div class="empty-state" *ngIf="!isLoading && !fallos.lista && dataSource.data.length === 0">
             <mat-icon>inbox</mat-icon>
             <span>Sin cheques para el filtro seleccionado</span>
           </div>
         </div>
+        <mat-paginator [paginacion]="pag" class="ancho-100"></mat-paginator>
       </mat-card-content>
     </mat-card>
   </div>

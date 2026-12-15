@@ -10,7 +10,7 @@
 
     <mat-form-field fxFlex="130px">
       <mat-label>Período</mat-label>
-      <input matInput [formControl]="periodoControl" placeholder="YYYY-MM" />
+      <input matInput [formControl]="periodoControl" placeholder="YYYY-MM" (keyup.enter)="onFiltrar()" />
     </mat-form-field>
 
     <mat-form-field fxFlex="180px">

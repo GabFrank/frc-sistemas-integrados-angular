@@ -43,6 +43,13 @@ import { TabService, TabData } from "../../../../../layouts/tab/tab.service";
 import { Tab } from "../../../../../layouts/tab/tab.model";
 import { VentaFuncionarioComponent } from "../../../../grafico/venta-funcionario/venta-funcionario.component";
 import { VentaFuncionarioDesdeLucroTabData } from "../../../../grafico/venta-funcionario/interfaces/venta-funcionario-desde-lucro-tab-data.model";
+import { Moneda } from "../../../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../../../financiero/moneda/moneda.service";
+import {
+  formatoDeSalida,
+  monedasDeSalida,
+  sufijoDeSalida,
+} from "../../../../../shared/utils/moneda-salida-reporte";
 
 @UntilDestroy({ checkProperties: true })
 @Component({
@@ -76,6 +83,14 @@ export class LucroPorFuncionarioComponent implements OnInit {
   selectedSubFamilia: Subfamilia;
   selectedFamilia: Familia;
   buscarFamiliaControl = new FormControl();
+
+  /** Moneda de salida (#745 del central): null = Gs, el reporte de siempre. */
+  monedaSalidaControl = new FormControl<Moneda | null>(null);
+  monedasSalida: Moneda[] = [];
+  /** La de las filas que se ven (la del último Filtrar que respondió). */
+  monedaAplicada: Moneda | null = null;
+  formatoMonto = "1.0-0";
+  sufijoMonto = "Gs.";
 
   displayedColumns: string[] = [
     "id",
@@ -121,7 +136,8 @@ export class LucroPorFuncionarioComponent implements OnInit {
     private searchSubfamiliaFiltered: SubfamiliasSearchGQL,
     private searchFamilia: FamiliasSearchGQL,
     private matDialog: MatDialog,
-    private tabService: TabService
+    private tabService: TabService,
+    private monedaService: MonedaService
   ) {}
 
   ngOnInit(): void {
@@ -164,6 +180,10 @@ export class LucroPorFuncionarioComponent implements OnInit {
     this.sucursalList = [];
     this.sucursalIdList = [];
 
+    monedasDeSalida(this.monedaService)
+      .pipe(untilDestroyed(this))
+      .subscribe((monedas) => (this.monedasSalida = monedas));
+
     setTimeout(() => {
       this.sucursalService
         .onGetAllSucursales()
@@ -205,6 +225,7 @@ export class LucroPorFuncionarioComponent implements OnInit {
         if (productoIdList == null) productoIdList = [];
         productoIdList.push(p.id);
       });
+      const moneda: Moneda | null = this.monedaSalidaControl.value;
 
       this.resolveUsuarioIdList()
         .pipe(
@@ -219,7 +240,9 @@ export class LucroPorFuncionarioComponent implements OnInit {
               this.selectedSubFamilia?.id,
               null,
               null,
-              this.selectedFamilia?.id
+              this.selectedFamilia?.id,
+              true,
+              moneda?.id
             )
           ),
           // Dentro del pipe: sin esto quedaba a la vista el reporte anterior bajo filtros nuevos (#390)
@@ -237,6 +260,7 @@ export class LucroPorFuncionarioComponent implements OnInit {
             this.vaciarReporte(); // error GraphQL: el servicio ya avisó
           }
           if (res) {
+            this.aplicarMoneda(moneda);
             this.allRows = res.content || [];
             this.totalElements = res.totalElements || this.allRows.length;
             this.fechaInicioConsulta = fechaInicio;
@@ -248,6 +272,12 @@ export class LucroPorFuncionarioComponent implements OnInit {
           }
         });
     }
+  }
+
+  private aplicarMoneda(moneda: Moneda | null): void {
+    this.monedaAplicada = moneda;
+    this.formatoMonto = formatoDeSalida(moneda);
+    this.sufijoMonto = sufijoDeSalida(moneda);
   }
 
   private vaciarReporte(): void {
@@ -343,6 +373,8 @@ export class LucroPorFuncionarioComponent implements OnInit {
     this.selectedSubFamilia = null;
     this.selectedFamilia = null;
     this.productoList = [];
+    this.monedaSalidaControl.setValue(null);
+    this.aplicarMoneda(null);
     this.dataSource.data = [];
     this.allRows = [];
     this.totalElements = 0;
@@ -416,7 +448,8 @@ export class LucroPorFuncionarioComponent implements OnInit {
           productoIdList,
           this.selectedSubFamilia?.id,
           true,
-          this.selectedFamilia?.id
+          this.selectedFamilia?.id,
+          this.monedaSalidaControl.value?.id
         );
       } });
   }

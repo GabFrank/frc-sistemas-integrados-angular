@@ -107,3 +107,7 @@ export const programarItemMutation = gql`
 export const anularItemProgramadoMutation = gql`
   mutation anularItemProgramado($id: ID!) { data: anularItemProgramado(id: $id) { ${PROGRAMADO_FIELDS} } }
 `;
+/** Si las cuotas de compras a credito se muestran en una fila y con que texto (#764). */
+export const liquidacionAgrupacionCreditoQuery = gql`
+  query { data: liquidacionAgrupacionCredito { consolidar descripcion } }
+`;

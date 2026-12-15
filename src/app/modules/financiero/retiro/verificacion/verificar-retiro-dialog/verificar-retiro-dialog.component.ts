@@ -8,6 +8,7 @@ import { RetiroService } from '../../retiro.service';
 import { CajaVirtual } from '../../../caja-virtual/caja-virtual.model';
 import { operaAcotadoCaja } from '../../../caja-virtual/rol-tesoreria-caja';
 import { RetiroVerificacionService } from '../retiro-verificacion.service';
+import { RetiroVerificacion } from '../retiro-verificacion.model';
 import { VerificarRetiroBloqueComponent } from '../verificar-retiro-bloque/verificar-retiro-bloque.component';
 import { DialogosService } from '../../../../../shared/components/dialogos/dialogos.service';
 import { NotificacionSnackbarService, NotificacionColor } from '../../../../../notificacion-snackbar.service';
@@ -24,6 +25,11 @@ export interface VerificarRetiroDialogData {
   /** Uno, o varios de la misma caja del PDV apilados: cada uno con su propio conteo. */
   retiros: Retiro[];
   cajaVirtual: CajaVirtual;
+  /**
+   * Corrección de un retiro ya ingresado (un solo retiro): la verificación vigente, que se anula y se reemplaza por
+   * el conteo nuevo en una transacción del central. El bloque arranca con lo contado en ella.
+   */
+  correccion?: RetiroVerificacion;
 }
 
 /**
@@ -55,6 +61,8 @@ export class VerificarRetiroDialogComponent {
   sinConfirmar = false;
   titulo: string;
   subtitulo: string;
+  /** Precalculado: el HTML no llama funciones. */
+  textoConfirmar: string;
 
   private ingresados: Retiro[] = [];
   private fuera: Retiro[] = [];
@@ -71,13 +79,20 @@ export class VerificarRetiroDialogComponent {
   ) {
     this.retiros = [...(data.retiros || [])];
     const r0 = this.retiros[0];
-    this.subtitulo = `${r0?.sucursal?.nombre || 'Sucursal ' + r0?.sucursalId} · entra a ${data.cajaVirtual?.nombre}`;
+    this.subtitulo = `${r0?.sucursal?.nombre || 'Sucursal ' + r0?.sucursalId} · `
+      + (data.correccion ? `ingresado en ${data.cajaVirtual?.nombre}` : `entra a ${data.cajaVirtual?.nombre}`);
     this.actualizarTitulo();
   }
 
   /** El título sigue a los que faltan confirmar: tras un lote a medias puede quedar uno solo. */
   private actualizarTitulo() {
     const r0 = this.retiros[0];
+    this.textoConfirmar = this.data.correccion ? 'Guardar corrección'
+      : this.retiros.length > 1 ? `Confirmar e ingresar los ${this.retiros.length}` : 'Confirmar e ingresar';
+    if (this.data.correccion) {
+      this.titulo = `Corregir conteo del retiro #${r0?.id}`;
+      return;
+    }
     this.titulo = this.retiros.length > 1
       ? `Verificar ${this.retiros.length} retiros de la caja ${r0?.cajaSalida?.id}`
       : `Verificar retiro #${r0?.id}`;
@@ -130,6 +145,10 @@ export class VerificarRetiroDialogComponent {
    * (toma el lock del retiro y rechaza lo ya verificado).
    */
   private enviar(bloques: VerificarRetiroBloqueComponent[]) {
+    if (this.data.correccion) {
+      this.enviarCorreccion(bloques[0]);
+      return;
+    }
     this.guardando = true;
     const caja = this.data.cajaVirtual;
     from(bloques).pipe(
@@ -183,6 +202,49 @@ export class VerificarRetiroDialogComponent {
             color: NotificacionColor.warn, duracion: 8,
           });
         }
+      },
+      error: () => this.noSeSupoQueEntro(),
+    });
+  }
+
+  /** Una sola mutation: el central anula la previa y verifica de nuevo, todo o nada. */
+  private enviarCorreccion(b: VerificarRetiroBloqueComponent) {
+    this.guardando = true;
+    this.service.onCorregir(this.data.correccion.id, b.conteos(), b.esRapida(), b.observacion)
+      .pipe(untilDestroyed(this)).subscribe({
+        next: res => {
+          if (res == null) { this.confirmarCorreccion(b.retiro); return; }
+          this.guardando = false;
+          this.notificacion.notification$.next({
+            texto: `Conteo del retiro #${b.retiro.id} corregido`, color: NotificacionColor.success, duracion: 3,
+          });
+          this.marcarIngresado(b.retiro);
+          this.cerrar();
+        },
+        // El motivo del rechazo lo avisa onSaveCustom; acá solo se averigua si entró igual.
+        error: () => this.confirmarCorreccion(b.retiro),
+      });
+  }
+
+  /**
+   * Falló o volvió sin respuesta: la verificación vigente dice si la corrección entró (la respuesta se pudo perder
+   * después del commit). Si sigue siendo la previa no entró y se puede reintentar: es todo o nada en el central.
+   */
+  private confirmarCorreccion(retiro: Retiro) {
+    const previa = this.data.correccion;
+    this.service.onGetVerificacion(previa.retiroId, previa.sucursalId).pipe(untilDestroyed(this)).subscribe({
+      next: vigente => {
+        this.guardando = false;
+        if (vigente?.id != null && String(vigente.id) === String(previa.id)) return;
+        // Otra verificación (esta corrección u otra PC) o ninguna (se anuló desde otro lado): la previa ya no está.
+        this.notificacion.notification$.next({
+          texto: vigente?.id != null
+            ? `El conteo del retiro #${retiro.id} ya está corregido: se vuelve a leer la caja.`
+            : `La verificación del retiro #${retiro.id} se anuló desde otro lado: se vuelve a leer la caja.`,
+          color: NotificacionColor.warn, duracion: 8,
+        });
+        this.sacar(retiro, vigente?.id != null ? this.ingresados : this.fuera);
+        this.cerrar();
       },
       error: () => this.noSeSupoQueEntro(),
     });

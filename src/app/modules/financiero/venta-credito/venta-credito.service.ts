@@ -23,6 +23,7 @@ import { VentaCreditoQrSubAuthGQL } from './graphql/ventaCreditoQrSub';
 import { EstadoVentaCredito, VentaCredito, VentaCreditoCuotaInput, VentaCreditoInput } from './venta-credito.model';
 import { PageInfo } from '../../../app.component';
 import { ConfiguracionService } from '../../../shared/services/configuracion.service';
+import { ImpresionPosService } from '../../../shared/services/impresion-pos/impresion-pos.service';
 @Injectable({
   providedIn: 'root'
 })
@@ -45,7 +46,8 @@ export class VentaCreditoService {
     private cobrarConvenioPorGrupo: CobrarConvenioPorGrupoGQL,
     private reporteService: ReporteService,
     private tabService: TabService,
-    private configService: ConfiguracionService
+    private configService: ConfiguracionService,
+    private impresionPos: ImpresionPosService
   ) { }
 
   onGetPorCliente(id: number, fechaInicio: string, fechaFin: string, estado: EstadoVentaCredito, cobro: boolean,
@@ -63,6 +65,10 @@ export class VentaCreditoService {
   }
 
   onImprimirVentaCredito(id: number, sucId, errorConf?: QueryError, contexto?: ContextoConsulta): Observable<boolean> {
+    // "Imprimir desde esta PC": el central arma el pagaré y sale por la impresora de esta PC (no busca la suya).
+    if (this.impresionPos.imprimeEstaPc()) {
+      return this.impresionPos.imprimirTicketCentral("VENTA_CREDITO", id, sucId, "La venta a crédito");
+    }
     return this.genericService.onCustomQuery(this.imprimirVentaCredito,
       { id, sucId, printerName: this.configService?.getConfig()?.printers?.ticket }, true, errorConf, undefined, contexto)
   }
