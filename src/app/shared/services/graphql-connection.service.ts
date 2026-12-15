@@ -63,6 +63,8 @@ export class GraphqlConnectionService {
   private ultimoAvisoTimeout = new Map<TipoOperacion, number>();
   /** Reconexión pedida por renovarTokenWebSockets: su desconexión y su «restablecida» no se informan. */
   private renovandoToken = false;
+  // Cada cuánto se sondea el central mientras rechaza el websocket por falta de sesión (antes del login).
+  private readonly sondaSinSesionMs = 30000;
   private silenciarReconexion = new Set<SubscriptionClient>();
 
   constructor(
@@ -577,11 +579,28 @@ export class GraphqlConnectionService {
    * Set up cloud WebSocket client
    */
   private setupCloudWebSocketClient(wUri2: string): void {
+    // El central rechazó el websocket por falta de sesión: contestó, así que hay señal (#736).
+    let rechazadoSinSesion = false;
     // Central server WebSocket client
-    this.wsClient2 = new SubscriptionClient(wUri2, {
+    const cliente = this.wsClient2 = new SubscriptionClient(wUri2, {
       reconnect: true,
       connectionParams: () => parametrosDeConexion(true),
       connectionCallback: (error) => {
+        // Un error acá es siempre un connection_error del servidor: una falla de red no llega a este callback.
+        // Sin sesión es el rechazo esperado antes del login (central en EXIGIR): el dot va en verde.
+        if (error && !tokenDeSesion(true)) {
+          if (this.wsClient2 !== cliente) return;
+          rechazadoSinSesion = true;
+          if (cloudConnectionStatusSub.value !== true) cloudConnectionStatusSub.next(true);
+          // Sin ack no hay keepalive: un corte silencioso dejaría el verde para siempre. Se cierra este socket
+          // ocioso y el reintento hace de sonda (si el central no contesta, onDisconnected pone rojo).
+          setTimeout(() => {
+            if (this.wsClient2 === cliente && cliente.status === WebSocket.OPEN && !tokenDeSesion(true)) {
+              cliente.close(false, false);
+            }
+          }, this.sondaSinSesionMs);
+          return;
+        }
         if (error) {
           // console.error('Cloud WebSocket connection error:', error);
           this.cloudRetryCount++;
@@ -605,6 +624,12 @@ export class GraphqlConnectionService {
     });
 
     this.wsClient2.onDisconnected(() => {
+      // Cierre del socket rechazado (sonda o login): el central contestó, sigue en verde. Si el reintento no
+      // llega a abrir, el próximo disconnected sí pone rojo.
+      if (rechazadoSinSesion) {
+        rechazadoSinSesion = false;
+        return;
+      }
       if (this.renovandoToken) return;
       if (cloudConnectionStatusSub.value != false) {
         cloudConnectionStatusSub.next(false);
@@ -615,8 +640,10 @@ export class GraphqlConnectionService {
     this.wsClient2.onReconnected(() => {
       // Igual que el local: la reconexión por renovarTokenWebSockets no re-emite un estado que no cambió.
       const silenciada = this.silenciarReconexion.delete(this.wsClient2);
-      if (!silenciada || cloudConnectionStatusSub.value !== true) cloudConnectionStatusSub.next(true);
-      if (silenciada) return;
+      // Ya en verde (el rechazo de antes del login): no hubo corte que avisar.
+      const yaOnline = cloudConnectionStatusSub.value === true;
+      if (!silenciada || !yaOnline) cloudConnectionStatusSub.next(true);
+      if (silenciada || yaOnline) return;
       // console.log("Cloud WebSocket reconnected");
 
       // Only show notification if both connections are now established or if not using local
