@@ -89,6 +89,7 @@ export const notaRemisionPorTransferenciaQuery = gql`
     data: notaRemisionPorTransferencia(transferenciaId: $transferenciaId, sucursalId: $sucursalId) {
       id
       sucursalId
+      timbradoDetalleId
       numeroNotaRemision
       activo
     }
