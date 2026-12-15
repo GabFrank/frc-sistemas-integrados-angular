@@ -17,7 +17,8 @@
     <textarea matInput formControlName="nota" rows="2"></textarea>
   </mat-form-field>
 
-  <mat-form-field *ngIf="data.accion === 'CORREGIR'" appearance="outline" style="width: 100%">
+  <!-- El margen deja lugar a la ayuda de abajo: sin él tapaba la etiqueta «Motivo» del campo siguiente. -->
+  <mat-form-field *ngIf="data.accion === 'CORREGIR'" appearance="outline" style="width: 100%; margin-bottom: 16px">
     <mat-label>Monto correcto</mat-label>
     <input matInput formControlName="monto" inputmode="decimal" autocomplete="off">
     <mat-hint>Sin puntos de miles; hasta 2 decimales.</mat-hint>
