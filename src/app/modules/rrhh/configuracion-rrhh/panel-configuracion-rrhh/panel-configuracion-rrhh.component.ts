@@ -98,7 +98,9 @@ export class PanelConfiguracionRrhhComponent implements OnInit {
   private armarCampo(clave: string, config: ConfiguracionRrhh): CampoVM {
     if (config == null) { return null; }
     const help = CONFIGURACION_RRHH_HELP[clave];
-    const meta: ConfigCampoMeta = CONFIGURACION_RRHH_CAMPO_META[clave] || { widget: 'number' };
+    // Sin entrada en el catalogo: texto si la clave es STRING (antes caia a numero y mostraba vacio o «0»).
+    const meta: ConfigCampoMeta = CONFIGURACION_RRHH_CAMPO_META[clave]
+      || { widget: config.tipo === 'STRING' ? 'text' : 'number' };
     const control = new FormControl(this.parseValor(config.valor, meta));
     return {
       clave,
@@ -113,6 +115,7 @@ export class PanelConfiguracionRrhhComponent implements OnInit {
 
   private parseValor(valor: string, meta: ConfigCampoMeta): any {
     if (meta.widget === 'toggle') { return valor === 'true'; }
+    if (meta.widget === 'text') { return valor ?? ''; }
     const n = Number(valor);
     return isNaN(n) ? valor : n;
   }
@@ -124,9 +127,9 @@ export class PanelConfiguracionRrhhComponent implements OnInit {
 
   /** El valor del control tal como se guarda en `configuracion_rrhh.valor`. */
   private valorDelControl(campo: CampoVM): string {
-    return campo.meta.widget === 'toggle'
-      ? (campo.control.value ? 'true' : 'false')
-      : String(campo.control.value ?? '');
+    if (campo.meta.widget === 'toggle') { return campo.control.value ? 'true' : 'false'; }
+    if (campo.meta.widget === 'text') { return String(campo.control.value ?? '').trim().toUpperCase(); }
+    return String(campo.control.value ?? '');
   }
 
   onGuardar(campo: CampoVM) {
@@ -156,6 +159,8 @@ export class PanelConfiguracionRrhhComponent implements OnInit {
             return;
           }
           campo.config.valor = valor;
+          // El texto se guarda en mayusculas: que el campo muestre lo guardado.
+          if (campo.meta.widget === 'text') { campo.control.setValue(valor, { emitEvent: false }); }
           this.notificacion.openSucess('Configuración guardada');
           this.revisarImpacto(campo.clave, valor, valorAnterior);
         },

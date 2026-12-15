@@ -16,7 +16,8 @@
       <div class="th">Diferencia</div>
       <div class="th"></div>
       <app-verificar-retiro-bloque *ngFor="let r of retiros; trackBy: porId" [retiro]="r"
-                                   [conEncabezado]="retiros.length > 1"></app-verificar-retiro-bloque>
+                                   [conEncabezado]="retiros.length > 1"
+                                   [previa]="data.correccion || null"></app-verificar-retiro-bloque>
     </div>
   </mat-dialog-content>
 
@@ -25,7 +26,7 @@
     <button mat-button (click)="onCancelar()" [disabled]="guardando">Cancelar</button>
     <span class="spacer"></span>
     <button mat-raised-button color="primary" (click)="onConfirmar()" [disabled]="guardando || sinConfirmar">
-      <mat-icon>check</mat-icon> {{ retiros.length > 1 ? 'Confirmar e ingresar los ' + retiros.length : 'Confirmar e ingresar' }}
+      <mat-icon>check</mat-icon> {{ textoConfirmar }}
     </button>
   </mat-dialog-actions>
 </div>

@@ -10,6 +10,7 @@ import {
 import { VerificacionDeRetiroGQL } from './graphql/verificacionDeRetiro';
 import { VerificarRetiroGQL } from './graphql/verificarRetiro';
 import { AnularVerificacionRetiroGQL } from './graphql/anularVerificacionRetiro';
+import { CorregirVerificacionRetiroGQL } from './graphql/corregirVerificacionRetiro';
 import { RetiroCasosGQL } from './graphql/retiroCasos';
 import { AsignarRetiroCasoGQL } from './graphql/asignarRetiroCaso';
 import { ResolverRetiroCasoGQL } from './graphql/resolverRetiroCaso';
@@ -27,6 +28,7 @@ export class RetiroVerificacionService {
     private asignarCasoGQL: AsignarRetiroCasoGQL,
     private resolverCasoGQL: ResolverRetiroCasoGQL,
     private soltarCasoGQL: SoltarRetiroCasoGQL,
+    private corregirVerificacionGQL: CorregirVerificacionRetiroGQL,
   ) {}
 
   onGetVerificacion(retiroId: number, sucursalId: number): Observable<RetiroVerificacion> {
@@ -46,6 +48,15 @@ export class RetiroVerificacionService {
 
   onAnular(verificacionId: number, motivo?: string, opciones?: { avisarExito?: boolean }): Observable<RetiroVerificacion> {
     return this.genericService.onSaveCustom(this.anularVerificacionGQL, { verificacionId, motivo }, true, opciones);
+  }
+
+  /** Anula la verificación y verifica de nuevo en la misma caja, en una transacción. Devuelve la nueva. */
+  onCorregir(verificacionId: number, conteos: ConteoRetiroMonedaInput[], rapida: boolean,
+             observacion: string): Observable<RetiroVerificacion> {
+    return this.genericService.onSaveCustom(this.corregirVerificacionGQL, {
+      verificacionId, conteos, rapida,
+      observacion: observacion ? observacion.toUpperCase() : null,
+    }, true, { avisarExito: false });
   }
 
   onGetCasos(filtros: {

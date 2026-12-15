@@ -248,6 +248,19 @@
           </div>
         </div>
       </div>
+
+      <!-- Moneda de salida (#745): cada venta con su cotización -->
+      <div fxFlex="12%">
+        <mat-form-field class="ancho-100">
+          <mat-label>Moneda</mat-label>
+          <mat-select [formControl]="monedaSalidaControl">
+            <mat-option [value]="null">Gs.</mat-option>
+            <mat-option *ngFor="let moneda of monedasSalida" [value]="moneda">
+              {{ moneda.simbolo || moneda.denominacion }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
     </div>
   </div>
   <div table fxLayout="row" fxLayoutGap="10px" fxLayoutAlign="space-between start"
@@ -263,33 +276,33 @@
         <div fxLayout="row" fxLayoutAlign="space-between center">
           <div class="titulo">Venta Total:</div>
           <div>
-            {{ totalVenta | number : "1.0-0" }} Gs.
+            {{ totalVenta | number : formatoMonto }} {{ sufijoMonto }}
           </div>
         </div>
         <div fxLayout="row" fxLayoutAlign="space-between center">
           <div class="titulo">Costo Total:</div>
           <div>
-            {{ totalCosto | number : "1.0-0" }} Gs.
+            {{ totalCosto | number : formatoMonto }} {{ sufijoMonto }}
           </div>
         </div>
         <mat-divider></mat-divider>
         <div fxLayout="row" fxLayoutAlign="space-between center">
           <div class="titulo">Descuento Total:</div>
           <div>
-            {{ totalDescuento | number : "1.0-0" }} Gs.
+            {{ totalDescuento | number : formatoMonto }} {{ sufijoMonto }}
           </div>
         </div>
         <div fxLayout="row" fxLayoutAlign="space-between center">
           <div class="titulo">Aumento Total:</div>
           <div>
-            {{ totalAumento | number : "1.0-0" }} Gs.
+            {{ totalAumento | number : formatoMonto }} {{ sufijoMonto }}
           </div>
         </div>
         <mat-divider></mat-divider>
         <div fxLayout="row" fxLayoutAlign="space-between center">
           <div class="titulo">Lucro Total:</div>
           <div class="negrita" style="color: #4caf50">
-            {{ totalLucro | number : "1.0-0" }} Gs.
+            {{ totalLucro | number : formatoMonto }} {{ sufijoMonto }}
           </div>
         </div>
         <div fxLayout="row" fxLayoutAlign="space-between center">
@@ -363,7 +376,7 @@
               Costo Medio 
             </th>
             <td mat-cell *matCellDef="let producto" class="cellAlignment">
-              <app-costo-display [valor]="producto.costoUnitario"></app-costo-display>
+              <app-costo-display [valor]="producto.costoUnitario" [valorCosteo]="monedaAplicada ? producto.costoUnitario : null" [monedaCosteo]="monedaAplicada"></app-costo-display>
             </td>
           </ng-container>
 
@@ -373,7 +386,7 @@
               Venta Media 
             </th>
             <td mat-cell *matCellDef="let producto" class="cellAlignment"> 
-              {{ producto.ventaMedia | number: '1.0-0' }} Gs. 
+              {{ producto.ventaMedia | number: formatoMonto }} {{ sufijoMonto }} 
             </td>
           </ng-container>
 
@@ -383,7 +396,7 @@
               Costo Total 
             </th>
             <td mat-cell *matCellDef="let producto" class="cellAlignment">
-              <app-costo-display [valor]="producto.costoTotal"></app-costo-display>
+              <app-costo-display [valor]="producto.costoTotal" [valorCosteo]="monedaAplicada ? producto.costoTotal : null" [monedaCosteo]="monedaAplicada" [digitos]="formatoMonto"></app-costo-display>
             </td>
           </ng-container>
 
@@ -393,7 +406,7 @@
               Venta Total 
             </th>
             <td mat-cell *matCellDef="let producto" class="cellAlignment"> 
-              {{producto.totalVenta | number: '1.0-0'}} Gs. 
+              {{producto.totalVenta | number: formatoMonto }} {{ sufijoMonto }} 
             </td>
           </ng-container>
 
@@ -403,7 +416,7 @@
               Descuento 
             </th>
             <td mat-cell *matCellDef="let producto" class="cellAlignment"> 
-              {{producto.totalDescuento | number: '1.0-0'}} Gs. 
+              {{producto.totalDescuento | number: formatoMonto }} {{ sufijoMonto }} 
             </td>
           </ng-container>
 
@@ -413,7 +426,7 @@
               Aumento 
             </th>
             <td mat-cell *matCellDef="let producto" class="cellAlignment"> 
-              {{producto.totalAumento | number: '1.0-0'}} Gs. 
+              {{producto.totalAumento | number: formatoMonto }} {{ sufijoMonto }} 
             </td>
           </ng-container>
 
@@ -426,7 +439,7 @@
               [style.color]="producto.lucro >= 0 ? '#4caf50' : '#f44336'"
               style="font-weight: bold;"
             > 
-              {{producto.lucro | number: '1.0-0'}} Gs. 
+              {{producto.lucro | number: formatoMonto }} {{ sufijoMonto }} 
             </td>
           </ng-container>
 

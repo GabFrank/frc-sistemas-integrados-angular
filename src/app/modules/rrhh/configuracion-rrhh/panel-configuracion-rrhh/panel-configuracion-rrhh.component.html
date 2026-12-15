@@ -54,6 +54,11 @@
               </span>
             </mat-form-field>
 
+            <!-- Texto -->
+            <mat-form-field *ngIf="campo.meta.widget === 'text'" appearance="outline" class="input-texto">
+              <input matInput type="text" [formControl]="campo.control" (change)="onGuardar(campo)" />
+            </mat-form-field>
+
             <mat-spinner *ngIf="campo.guardando" diameter="18" class="guardando-spinner"></mat-spinner>
           </div>
         </div>

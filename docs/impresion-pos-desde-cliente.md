@@ -41,13 +41,14 @@ Todas las impresiones del POS contra la filial (`servidor === false`):
 
 ### Contra el central
 
-Solo dos flujos (desde 2026-09-29, rama `feat/impresion-central-desde-pc` + central
+Estos flujos (los dos primeros desde 2026-09-29, rama `feat/impresion-central-desde-pc` + central
 `feat/impresion-central-cliente`, ver `franco-system-backend-servidor/docs/impresion-desde-cliente.md`):
 
 | Flujo | Service | Modo PC |
 |---|---|---|
 | Lista de facturas → Reimprimir | `FacturaLegalService.onReimprimirFacturaTicket` | `ticketEscpos(FACTURA, id, sucId)` del central |
 | Editar caja → Imprimir Cierre (fuera del POS) | `CajaService.onImprimirBalance` | `ticketEscpos(BALANCE, id, sucId)` del central |
+| Lista de ventas a crédito → Imprimir (pagaré, desde 2026-12) | `VentaCreditoService.onImprimirVentaCredito` | `ticketEscpos(VENTA_CREDITO, id, sucId)` del central |
 
 Todo lo demás que va al **central** sigue imprimiendo por servidor en cualquier modo (por ejemplo
 "Imprimir ticket/PDF en sucursal", o la impresión al crear una factura desde el diálogo de alta).

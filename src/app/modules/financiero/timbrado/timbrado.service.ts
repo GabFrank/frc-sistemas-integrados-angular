@@ -15,6 +15,8 @@ import { NotificacionSnackbarService } from '../../../notificacion-snackbar.serv
 import { TimbradoDetallesByTimbradoIdGQL } from './graphql/timbradoDetallesByTimbradoId';
 import { TimbradoDetallesBySucursalIdGQL } from './graphql/timbradoDetallesBySucursalId';
 import { Timbrado, TimbradoInput, TimbradoDetalle, TimbradoDetallInput } from './timbrado.modal';
+import { TimbradoDetalleSerieGQL } from './graphql/timbradoDetalleSerie';
+import { TIMEOUT_CONSULTA_DE_FONDO_MS } from '../../../generics/generic-crud.service';
 
 @UntilDestroy({ checkProperties: true })
 @Injectable({
@@ -35,7 +37,19 @@ constructor(
   private existeTimbradoActivoGQL: ExisteTimbradoActivoGQL,
   private timbradoDetallesByTimbradoIdGQL: TimbradoDetallesByTimbradoIdGQL,
     private timbradoDetallesBySucursalIdGQL: TimbradoDetallesBySucursalIdGQL,
+  private timbradoDetalleSerieGQL: TimbradoDetalleSerieGQL,
 ) { }
+
+  /**
+   * Punto de expedición y establecimiento de un timbrado, para la serie de las notas en las listas (#875).
+   * Lectura de fondo: sin «Buscando…» ni avisos; cualquier falla llega como error para que la lista no la
+   * confunda con «sin timbrado».
+   */
+  onGetSerie(id: number, sucursalId: number): Observable<TimbradoDetalle> {
+    return this.genericService.onCustomQuery(this.timbradoDetalleSerieGQL, { id, sucId: sucursalId }, true,
+      { graphError: { show: false, propagate: true }, networkError: { show: false, propagate: true } },
+      true, { timeoutMs: TIMEOUT_CONSULTA_DE_FONDO_MS, silenciarAvisoTimeout: true, sinAviso: true });
+  }
 
   onGetTimbrado(id, servidor: boolean = true): Observable<Timbrado> {
     return this.genericService.onCustomQuery(this.timbradoById, {id}, servidor);

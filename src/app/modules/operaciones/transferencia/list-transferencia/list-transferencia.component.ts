@@ -36,6 +36,8 @@ import { TransferenciaService } from "./../transferencia.service";
 import { MatDialog } from "@angular/material/dialog";
 import { interval, Observable, of } from "rxjs";
 import { catchError, map } from "rxjs/operators";
+import { numerosConSerie, claveNota } from "../../../../commons/core/utils/serieSifenUtils";
+import { TimbradoService } from "../../../financiero/timbrado/timbrado.service";
 import { PaginaCentral, PaginacionLista } from "../../../../shared/components/paginacion/paginacion-lista";
 import { PROPAGAR_ERROR_DE_RED } from "../../../../generics/generic-crud.service";
 import { TIMEOUT_POR_DEFECTO_MS } from "../../../../shared/services/timeout-link";
@@ -147,7 +149,8 @@ export class ListTransferenciaComponent implements OnInit {
     private usuarioSearch: UsuarioSearchGQL,
     private notaRemisionService: NotaRemisionService,
     private impresionService: ImpresionService,
-    private dialogosService: DialogosService
+    private dialogosService: DialogosService,
+    private timbradoService: TimbradoService
   ) { }
 
   /** Rol para emitir la nota de remisión del traslado; se calcula una vez, no en el HTML. */
@@ -176,14 +179,19 @@ export class ListTransferenciaComponent implements OnInit {
       });
   }
 
+  /** El nombre del PDF lleva la serie real de la nota (#875), la misma del KuDE. */
   private imprimirNotaRemision(nota: any): void {
-    const numero = nota?.numeroNotaRemision
-      ? `001-001-${String(nota.numeroNotaRemision).padStart(7, '0')}` : '';
-    this.impresionService.imprimir(
-      numero ? `KuDE-NR-${numero}` : 'KuDE-NR',
-      () => this.notaRemisionService.onImprimir(nota.id, nota.sucursalId),
-      true
-    );
+    numerosConSerie([nota], n => n?.numeroNotaRemision,
+      (id, sucursalId) => this.timbradoService.onGetSerie(id, sucursalId))
+      .pipe(untilDestroyed(this))
+      .subscribe(numeros => {
+        const numero = numeros[claveNota(nota)];
+        this.impresionService.imprimir(
+          numero ? `KuDE-NR-${numero}` : 'KuDE-NR',
+          () => this.notaRemisionService.onImprimir(nota.id, nota.sucursalId),
+          true
+        );
+      });
   }
 
   ngOnInit(): void {

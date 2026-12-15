@@ -96,6 +96,10 @@ mat-dialog-actions {
   gap: 8px;
 
   .campo-beneficiario { flex: 1; }
+  .aviso-error { color: #ff8a80; }
+  // El subscript mide 0 en toda la app (styles.scss): con hint, la fila deja su lugar para no pisar el campo de
+  // abajo. Padding y no margin: el fxLayoutGap del contenedor escribe el margin en línea.
+  &.con-aviso { padding-bottom: 16px; }
 }
 
 .fila-dos {
