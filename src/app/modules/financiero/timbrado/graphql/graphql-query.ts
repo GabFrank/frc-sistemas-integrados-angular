@@ -334,3 +334,17 @@ export const deleteTimbradoDetalleQuery = gql`
   }
 `;
 
+
+/** Lo justo para la serie de una nota (est-pexp): la misma fuente que el KuDE del central (#875). */
+export const timbradoDetalleSerieQuery = gql`
+  query timbradoDetalleSerie($id: ID!, $sucId: ID!) {
+    data: timbradoDetalle(id: $id, sucId: $sucId) {
+      id
+      puntoExpedicion
+      sucursal {
+        id
+        codigoEstablecimientoFactura
+      }
+    }
+  }
+`;

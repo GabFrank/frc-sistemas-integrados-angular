@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { claveNota, numerosConSerie } from '../../../../commons/core/utils/serieSifenUtils';
+import { TimbradoService } from '../../timbrado/timbrado.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { FormControl } from '@angular/forms';
 import { MatTableDataSource } from '@angular/material/table';
@@ -59,6 +61,7 @@ export class ListNotaRemisionComponent implements OnInit {
     alCargar: (res) => {
       this.dataSource.data = res.getContent ?? [];
       this.cargarEstados();
+      this.cargarNumeros();
     },
     alFallar: (filtroNuevo) => {
       if (filtroNuevo) this.dataSource.data = [];
@@ -68,6 +71,9 @@ export class ListNotaRemisionComponent implements OnInit {
   /** Estado del documento electrónico por nota, para el chip y los botones. */
   estadoDePorNota: { [notaId: number]: string } = {};
   cdcPorNota: { [notaId: number]: string } = {};
+  /** Número con la serie real (#875), por {@link claveNota}: el id de la nota se repite entre sucursales. */
+  numeroPorNota: { [clave: string]: string } = {};
+  private cargaNumeros = 0;
 
   puedeEmitir = false;
   puedeAnular = false;
@@ -80,7 +86,8 @@ export class ListNotaRemisionComponent implements OnInit {
     private notificacionService: NotificacionSnackbarService,
     private impresionService: ImpresionService,
     private dialog: MatDialog,
-    private localesDeSalidaGQL: LocalesDeSalidaGQL
+    private localesDeSalidaGQL: LocalesDeSalidaGQL,
+    private timbradoService: TimbradoService
   ) {}
 
   ngOnInit(): void {
@@ -185,14 +192,14 @@ export class ListNotaRemisionComponent implements OnInit {
   }
 
   private nombreArchivo(nota: NotaRemision): string {
-    const numero = this.numeroFormateado(nota);
+    const numero = this.numeroPorNota[claveNota(nota)];
     return numero ? `KuDE-NR-${numero}` : 'KuDE-NR';
   }
 
   onAnular(nota: NotaRemision): void {
     this.dialogosService.confirm(
       'Anular nota de remisión',
-      `Se va a cancelar ante SIFEN la nota ${this.numeroFormateado(nota)}.`,
+      `Se va a cancelar ante SIFEN la nota ${this.numeroPorNota[claveNota(nota)] || nota.numeroNotaRemision}.`,
       '¿Confirmás?'
     ).pipe(untilDestroyed(this)).subscribe(confirmado => {
       if (confirmado) {
@@ -201,9 +208,17 @@ export class ListNotaRemisionComponent implements OnInit {
     });
   }
 
-  numeroFormateado(nota: NotaRemision): string {
-    if (!nota?.numeroNotaRemision) return '';
-    return `001-001-${String(nota.numeroNotaRemision).padStart(7, '0')}`;
+  /** Serie real de cada nota (#875), una vez por página: el template no llama funciones. */
+  private cargarNumeros(): void {
+    const carga = ++this.cargaNumeros;
+    this.numeroPorNota = {};
+    numerosConSerie(this.dataSource.data ?? [], n => n.numeroNotaRemision,
+      (id, sucursalId) => this.timbradoService.onGetSerie(id, sucursalId))
+      .pipe(untilDestroyed(this))
+      .subscribe(numeros => {
+        // La respuesta de una página o un filtro anterior no pisa la actual.
+        if (carga === this.cargaNumeros) this.numeroPorNota = numeros;
+      });
   }
 
   /**
