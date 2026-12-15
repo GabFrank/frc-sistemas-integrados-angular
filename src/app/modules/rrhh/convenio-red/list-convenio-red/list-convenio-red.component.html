@@ -105,7 +105,7 @@
         </mat-form-field>
         <button mat-stroked-button (click)="verReporte()"><mat-icon>search</mat-icon> Ver</button>
         <button mat-stroked-button (click)="descargarExcel()" [disabled]="!reporteCargado"><mat-icon>grid_on</mat-icon> Excel</button>
-        <button mat-stroked-button (click)="descargarPdf()" [disabled]="!reporteCargado"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
+        <button mat-stroked-button (click)="verPdf()" [disabled]="!reporteCargado"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
         <button mat-raised-button color="primary" *ngIf="puedeDescuentoManual" (click)="registrarDescuentoManual()"
                 [disabled]="reporteEmpresaParId == null || registrandoDescuento">Registrar descuento manual</button>
       </div>
@@ -141,7 +141,10 @@
           <tr mat-row *matRowDef="let row; columns: reporteColumnas"></tr>
           <tr mat-footer-row *matFooterRowDef="reporteColumnas"></tr>
         </table>
-        <div class="vacio" *ngIf="reporteCargado && reporte.data.length === 0">Sin compras para descontar en ese período.</div>
+        <div class="vacio" *ngIf="reporteCargado && reporte.data.length === 0">
+          No hay descuentos manuales registrados para esa empresa en ese período.<br>
+          Si los sueldos se liquidan en el sistema, lo descontado de cada funcionario está en su liquidación (anexo del recibo).
+        </div>
       </div>
     </mat-tab>
   </mat-tab-group>
