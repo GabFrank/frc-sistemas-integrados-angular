@@ -13,6 +13,10 @@ import {
 } from '../convenio-red.model';
 import { ejecutarAccionVentaRed } from '../ejecutar-accion-venta-red';
 import { reportePeriodoPdf } from '../reporte-periodo-pdf';
+import { ReporteService } from '../../../reportes/reporte.service';
+import { ReportesComponent } from '../../../reportes/reportes/reportes.component';
+import { TabService } from '../../../../layouts/tab/tab.service';
+import { Tab } from '../../../../layouts/tab/tab.model';
 
 const PAGINA = 100;
 
@@ -52,7 +56,9 @@ export class ListConvenioRedComponent implements OnInit {
     private dialog: MatDialog,
     private dialogos: DialogosService,
     private notificacion: NotificacionSnackbarService,
-    private mainService: MainService
+    private mainService: MainService,
+    private reporteService: ReporteService,
+    private tabService: TabService
   ) { }
 
   ngOnInit(): void {
@@ -168,9 +174,13 @@ export class ListConvenioRedComponent implements OnInit {
       });
   }
 
-  descargarPdf(): void {
-    const doc = reportePeriodoPdf(this.nombreEmpresa(this.reporteEmpresaParId), this.reportePeriodo, this.reporte.data);
-    descargar(doc.output('blob'), this.nombreArchivo('pdf'));
+  /** Abre el PDF en el visor de reportes (desde ahí se descarga o se imprime), como los demás reportes del sistema. */
+  verPdf(): void {
+    const empresa = this.nombreEmpresa(this.reporteEmpresaParId);
+    const doc = reportePeriodoPdf(empresa, this.reportePeriodo, this.reporte.data);
+    const base64 = doc.output('datauristring').split(',')[1];
+    this.reporteService.onAdd(`Red de convenios - ${empresa} - ${this.reportePeriodo}`, base64);
+    this.tabService.addTab(new Tab(ReportesComponent, 'Reportes', null, ListConvenioRedComponent));
   }
 
   /** Una sola vez: el botón queda bloqueado mientras se envía y el central no vuelve a marcar lo ya marcado. */

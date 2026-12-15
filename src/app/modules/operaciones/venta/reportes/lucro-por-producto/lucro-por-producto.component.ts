@@ -39,6 +39,13 @@ import { FamiliasSearchGQL } from "../../../../productos/familia/graphql/familia
 import { Observable, of } from "rxjs";
 import { catchError, map } from "rxjs/operators";
 import { PaginaCentral, PaginacionLista } from "../../../../../shared/components/paginacion/paginacion-lista";
+import { Moneda } from "../../../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../../../financiero/moneda/moneda.service";
+import {
+  formatoDeSalida,
+  monedasDeSalida,
+  sufijoDeSalida,
+} from "../../../../../shared/utils/moneda-salida-reporte";
 
 /** La página del reporte trae además el resumen de todo el período. */
 type PaginaLucro = PaginaCentral<LucroPorProducto> & { summary?: any };
@@ -79,6 +86,14 @@ export class LucroPorProductoComponent implements OnInit {
   buscarFamiliaControl = new FormControl();
   cajeroIdList: number[];
 
+  /** Moneda de salida (#745 del central): null = Gs, el reporte de siempre. */
+  monedaSalidaControl = new FormControl<Moneda | null>(null);
+  monedasSalida: Moneda[] = [];
+  /** La del último Filtrar: con ella vienen las filas que se ven. */
+  monedaAplicada: Moneda | null = null;
+  formatoMonto = "1.0-0";
+  sufijoMonto = "Gs.";
+
   displayedColumns: string[] = [
     "id",
     "descripcion",
@@ -103,7 +118,7 @@ export class LucroPorProductoComponent implements OnInit {
   /** Filtros del último Filtrar: los cambios de página los repiten aunque el formulario haya cambiado. */
   private filtrosAplicados: {
     fechaInicio: string; fechaFin: string; sucursalIdList: number[]; usuarioIdList: number[];
-    productoIdList: number[]; subfamiliaId: number; familiaId: number;
+    productoIdList: number[]; subfamiliaId: number; familiaId: number; monedaSalidaId: number;
   };
 
   /** Lucro paginado en el central (#772): gana la última página pedida; si falla, vuelve a la anterior. */
@@ -135,7 +150,8 @@ export class LucroPorProductoComponent implements OnInit {
     private searchSubfamilia: SearchSubfamiliaByDescripcionGQL,
     private searchSubfamiliaFiltered: SubfamiliasSearchGQL,
     private searchFamilia: FamiliasSearchGQL,
-    private matDialog: MatDialog
+    private matDialog: MatDialog,
+    private monedaService: MonedaService
   ) {}
 
   ngOnInit(): void {
@@ -177,6 +193,10 @@ export class LucroPorProductoComponent implements OnInit {
 
     this.sucursalList = [];
     this.sucursalIdList = [];
+
+    monedasDeSalida(this.monedaService)
+      .pipe(untilDestroyed(this))
+      .subscribe((monedas) => (this.monedasSalida = monedas));
 
     setTimeout(() => {
       this.sucursalService
@@ -226,7 +246,9 @@ export class LucroPorProductoComponent implements OnInit {
         productoIdList,
         subfamiliaId: this.selectedSubFamilia?.id,
         familiaId: this.selectedFamilia?.id,
+        monedaSalidaId: this.monedaSalidaControl.value?.id,
       };
+      this.aplicarMoneda(this.monedaSalidaControl.value);
       this.pag.filtrar();
     }
   }
@@ -236,12 +258,18 @@ export class LucroPorProductoComponent implements OnInit {
     return this.productoService
       .onGetLucroPorProducto(
         f.fechaInicio, f.fechaFin, f.sucursalIdList, f.usuarioIdList, f.productoIdList, f.subfamiliaId,
-        page, size, f.familiaId
+        page, size, f.familiaId, true, f.monedaSalidaId
       )
       .pipe(
         map((res) => res ? { getContent: res.content || [], getTotalElements: res.totalElements || 0, summary: res.summary } : null),
         catchError(() => of(null))
       );
+  }
+
+  private aplicarMoneda(moneda: Moneda | null): void {
+    this.monedaAplicada = moneda;
+    this.formatoMonto = formatoDeSalida(moneda);
+    this.sufijoMonto = sufijoDeSalida(moneda);
   }
 
   private vaciarReporte(): void {
@@ -281,6 +309,8 @@ export class LucroPorProductoComponent implements OnInit {
     this.selectedSubFamilia = null;
     this.selectedFamilia = null;
     this.productoList = [];
+    this.monedaSalidaControl.setValue(null);
+    this.aplicarMoneda(null);
     this.pag.limpiar();
     this.vaciarReporte();
   }
@@ -320,7 +350,8 @@ export class LucroPorProductoComponent implements OnInit {
       productoIdList,
       this.selectedSubFamilia?.id,
       true,
-      this.selectedFamilia?.id
+      this.selectedFamilia?.id,
+      this.monedaSalidaControl.value?.id
     );
   }
 

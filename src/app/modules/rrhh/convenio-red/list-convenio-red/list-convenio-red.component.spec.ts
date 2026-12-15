@@ -10,10 +10,12 @@ function crear(roles: string[], service: any = {}) {
   };
   const dialogos = { confirm: jasmine.createSpy('confirm').and.returnValue(of(true)) };
   const notif = { openWarn: jasmine.createSpy('openWarn'), openSucess: jasmine.createSpy('openSucess') };
+  const reportes = { onAdd: jasmine.createSpy('onAdd') };
+  const tabs = { addTab: jasmine.createSpy('addTab') };
   const c = new ListConvenioRedComponent(svc as any, {} as any, dialogos as any, notif as any,
-    { usuarioActual: { roles } } as any);
+    { usuarioActual: { roles } } as any, reportes as any, tabs as any);
   c.ngOnInit();
-  return { c, svc, dialogos, notif };
+  return { c, svc, dialogos, notif, reportes, tabs };
 }
 
 describe('ListConvenioRedComponent', () => {
@@ -68,5 +70,14 @@ describe('ListConvenioRedComponent', () => {
     c.verReporte();
     expect(svc.onGetReportePeriodo).not.toHaveBeenCalled();
     expect(notif.openWarn).toHaveBeenCalled();
+  });
+  it('el PDF se abre en el visor de reportes, no se descarga directo', () => {
+    const { c, reportes, tabs } = crear(['RRHH VER']);
+    c.reportePeriodo = '2026-12';
+    c.reporte.data = [{ documento: '123', nombre: 'ZARA', descontado: 100, reintegro: 0, neto: 100 } as any];
+    c.verPdf();
+    expect(reportes.onAdd).toHaveBeenCalledWith(jasmine.stringMatching(/2026-12$/), jasmine.any(String));
+    expect(atob(reportes.onAdd.calls.mostRecent().args[1]).startsWith('%PDF')).toBeTrue();
+    expect(tabs.addTab).toHaveBeenCalled();
   });
 });
