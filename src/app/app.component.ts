@@ -83,7 +83,6 @@ export class AppComponent implements OnInit, OnDestroy {
   snackBarRef: any;
   private pendingNotifications: NotificacionSnackbarData[] = [];
   private isShowingNotification = false;
-  keyPressed: any;
   dialogRef;
   dialogCount = 0;
   cursorStyle = 'auto';
@@ -300,37 +299,23 @@ export class AppComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * Ctrl+Espacio abre el buscador global. Se mira el Ctrl del propio evento (`ctrlKey`) y la tecla física
+   * (`code`): antes se recordaba el keydown de Control por separado, que fallaba si Ctrl se apretó con el foco
+   * fuera de la página y, si se perdía su keyup (Alt+Tab con Ctrl apretado), abría el buscador con un Espacio solo.
+   */
   @HostListener("document:keydown", ["$event"]) onKeydownHandler(
     event: KeyboardEvent
   ) {
-    switch (event.key) {
-      case "Control":
-        this.keyPressed = "Control";
-        break;
-      case " ":
-        if (this.keyPressed == "Control" && this.matDialog.openDialogs.length === 0)
-          this.matDialog.open(SearchBarDialogComponent, {
-            data: null,
-            width: "50%",
-          });
-        break;
-      default:
-        break;
-    }
-  }
-
-  @HostListener("document:keyup", ["$event"]) onKeyupHandler(
-    event: KeyboardEvent
-  ) {
-    switch (event.key) {
-      case "Control":
-        this.keyPressed = null;
-        break;
-      case "Enter":
-        break;
-      default:
-        break;
-    }
+    const esCtrlEspacio = event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey
+      && (event.code === "Space" || event.key === " ");
+    if (!esCtrlEspacio) return;
+    event.preventDefault();
+    if (event.repeat || this.matDialog.openDialogs.length > 0) return;
+    this.matDialog.open(SearchBarDialogComponent, {
+      data: null,
+      width: "50%",
+    });
   }
 
   ngOnDestroy(): void {
