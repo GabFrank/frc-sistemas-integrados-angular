@@ -374,6 +374,10 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       this.setFocusToValorInput();
       this.cargandoDialog.closeDialog(requestId);
     }, 500);
+    // El autoFocus del diálogo corre al terminar la animación de apertura y, en una caja lenta, después del
+    // timer de arriba: dejaba el foco en un botón y el monto sin seleccionar. Al abrirse se vuelve a seleccionar
+    // (y `cdkFocusInitial` en el input hace que ese autoFocus caiga en el valor y no en el primer botón).
+    this.dialogRef.afterOpened().pipe(untilDestroyed(this)).subscribe(() => this.setFocusToValorInput());
 
     this.formGroup.controls.moneda.valueChanges
       .pipe(untilDestroyed(this))
@@ -425,6 +429,8 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
             this.saldoBase()
           );
           this.cobroDetalleList.push(item);
+          // Reescribir el valor con el input enfocado le saca la selección.
+          this.setFocusToValorInput();
           this.avisarDescuentoPrecargadoSobreTope();
         }
         if (this.data.delivery != null) {
@@ -654,7 +660,10 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           this.selectedMoneda = this.monedaBase;
           this.actualizarOpciones();
           const saldoBase = redondearEnMoneda(this.saldoBase(), this.monedaBase);
-          setTimeout(() => this.formGroup.controls.valor.setValue(saldoBase), 0);
+          setTimeout(() => {
+            this.formGroup.controls.valor.setValue(saldoBase);
+            this.setFocusToValorInput();
+          }, 0);
         }
         this.saldoEnCero = this.saldoCero();
       });
@@ -997,9 +1006,11 @@ export class PagoTouchComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   setFocusToValorInput() {
+    // Puede llamarse antes de que exista la vista (respuestas que llegan rápido) o ya cerrado el diálogo.
+    if (this.valorInput?.nativeElement == null) return;
     this.valorInput.nativeElement.focus();
     setTimeout(() => {
-      this.valorInput.nativeElement.select();
+      this.valorInput?.nativeElement?.select();
     }, 100);
   }
 
