@@ -207,6 +207,7 @@ const chequeDashboardFields = `
   usuario { id persona { nombre } }
   proveedor { id persona { id nombre } }
   pagoId
+  numeroLiberado
 `;
 
 export const chequesDashboardQuery = gql`
@@ -319,6 +320,38 @@ export const emitirChequesMutation = gql`
                         concepto: $concepto, claveIdempotencia: $claveIdempotencia) {
       ${chequeDashboardFields}
       avisoFondos
+    }
+  }
+`;
+
+/** Corrige un cheque mal cargado (central #786). */
+export const editarChequeMutation = gql`
+  mutation editarCheque($edicion: EdicionChequeInput!) {
+    data: editarCheque(edicion: $edicion) {
+      ${chequeDashboardFields}
+    }
+  }
+`;
+
+/** El cheque que ya tiene ese número en la chequera (null = libre), para avisar antes de guardar la edición. */
+export const chequeEnNumeroQuery = gql`
+  query chequeEnNumero($chequeId: ID!, $numero: Float!) {
+    data: chequeEnNumero(chequeId: $chequeId, numero: $numero) {
+      ${chequeDashboardFields}
+    }
+  }
+`;
+
+/** El historial de ediciones de un cheque, lo más nuevo primero. */
+export const chequeEdicionesQuery = gql`
+  query chequeEdiciones($chequeId: ID!) {
+    data: chequeEdiciones(chequeId: $chequeId) {
+      id
+      campo
+      valorAnterior
+      valorNuevo
+      creadoEn
+      usuario { id persona { nombre } }
     }
   }
 `;

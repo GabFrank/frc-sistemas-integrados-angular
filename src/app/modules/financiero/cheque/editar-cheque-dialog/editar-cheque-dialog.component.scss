@@ -1,0 +1,117 @@
+.editar-cheque-dialog {
+  min-width: 460px;
+  max-width: 600px;
+}
+
+.campos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.fila-dos {
+  display: flex;
+  gap: 12px;
+
+  > * {
+    flex: 1;
+  }
+}
+
+.fila-beneficiario {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  // El hint (proveedor / sin proveedor) va debajo del campo: sin este margen
+  // se encima con la etiqueta de la fecha de emisión.
+  margin-bottom: 20px;
+
+  .campo-beneficiario {
+    flex: 1;
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}
+
+.uppercase input {
+  text-transform: uppercase;
+}
+
+.moneda-suffix {
+  margin-right: 10px;
+  margin-left: 5px;
+  opacity: 0.8;
+}
+
+.nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  opacity: 0.75;
+  margin: 0;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.conflicto {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.conflicto-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  margin: 0;
+
+  mat-icon {
+    color: #ffb74d;
+  }
+}
+
+.otro {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: center;
+    padding: 4px 8px;
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
+  }
+
+  th {
+    opacity: 0.7;
+    font-weight: 500;
+  }
+}
+
+.conflicto-pregunta {
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+
+.opciones {
+  margin: 0;
+  padding-left: 18px;
+  opacity: 0.85;
+}
+
+.aviso-otro {
+  margin: 0;
+  opacity: 0.75;
+}
