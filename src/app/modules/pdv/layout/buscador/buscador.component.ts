@@ -375,7 +375,10 @@ export class BuscadorComponent implements OnInit {
 
   setFocusToInput() {
     setTimeout(() => {
-      this.buscadorInput.nativeElement.focus();
+      // El buscador queda detrás de cualquier diálogo: tomar el foco ahí se lo saca al diálogo. Pasaba con el
+      // cobro: el clic en «Pago» pedía este foco y, un segundo después, el monto quedaba sin seleccionar.
+      if (this.dialog.openDialogs.length > 0) return;
+      this.buscadorInput?.nativeElement?.focus();
     }, 1000);
   }
 }
