@@ -9,6 +9,11 @@ export interface AnularChequeDialogData {
   cheques: Cheque[];
   /** Qué más se anula con ellos: «Se anula el pago #12…». */
   detalle?: string;
+  /**
+   * Preguntar si la hoja se puede volver a usar (central #786): «Sí» deja libre el número para la próxima emisión.
+   * Sin el flag no se pregunta y el número queda ocupado, como antes.
+   */
+  preguntarHoja?: boolean;
 }
 
 interface FilaCheque {
@@ -32,6 +37,8 @@ export class AnularChequeDialogComponent {
   form = new FormGroup({
     motivo: new FormControl<MotivoAnulacionCheque | null>(null, Validators.required),
     observacion: new FormControl(''),
+    // Sin valor de entrada: se contesta a propósito. Requerido solo si se pregunta.
+    hojaReutilizable: new FormControl<boolean | null>(null),
   });
   filas: FilaCheque[];
   titulo: string;
@@ -49,6 +56,7 @@ export class AnularChequeDialogComponent {
       // Sin la lectura del cheque (inutilizar con NO_LEIDO) solo se sabe el número.
       monto: c.total != null ? (c.moneda?.simbolo || '') + ' ' + c.total.toLocaleString('es-PY') : '—',
     }));
+    if (data?.preguntarHoja) this.form.controls.hojaReutilizable.setValidators(Validators.required);
     // Con OTRO la observación es obligatoria: la exige también el central.
     this.form.controls.motivo.valueChanges.pipe(untilDestroyed(this)).subscribe(m => {
       this.obsObligatoria = m === MotivoAnulacionCheque.OTRO;
@@ -60,7 +68,9 @@ export class AnularChequeDialogComponent {
   onConfirmar(): void {
     if (this.form.invalid) return;
     const obs = (this.form.controls.observacion.value || '').trim().toUpperCase();
-    this.dialogRef.close({ motivo: this.form.controls.motivo.value, observacion: obs || null });
+    const anulacion: AnulacionChequeInput = { motivo: this.form.controls.motivo.value, observacion: obs || null };
+    if (this.data?.preguntarHoja) anulacion.hojaReutilizable = this.form.controls.hojaReutilizable.value === true;
+    this.dialogRef.close(anulacion);
   }
 
   onVolver(): void {

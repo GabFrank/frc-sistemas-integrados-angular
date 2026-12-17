@@ -40,7 +40,48 @@ export const MOTIVOS_ANULACION_CHEQUE: { value: MotivoAnulacionCheque; label: st
 export interface AnulacionChequeInput {
     motivo: MotivoAnulacionCheque;
     observacion?: string | null;
+    /** La hoja no se usó (central #786): el número queda libre y lo toma la próxima emisión. */
+    hojaReutilizable?: boolean | null;
 }
+
+/** Qué hacer si el número nuevo de un cheque editado ya lo tiene otro (central #786). */
+export type ConflictoNumeroCheque = 'ANULAR_OTRO' | 'INTERCAMBIAR';
+
+/** Los datos a corregir de un cheque (central #786). Un campo null no se toca; fechas como texto. */
+export interface EdicionChequeInput {
+    chequeId: number;
+    numero?: number | null;
+    total?: number | null;
+    beneficiario?: string | null;
+    proveedorId?: number | null;
+    quitarProveedor?: boolean | null;
+    concepto?: string | null;
+    fechaEmision?: string | null;
+    fechaPago?: string | null;
+    conflicto?: ConflictoNumeroCheque | null;
+    anulacionOtro?: AnulacionChequeInput | null;
+}
+
+/** Un dato cambiado por una edición del cheque. */
+export interface ChequeEdicion {
+    id: number;
+    campo: string;
+    valorAnterior?: string | null;
+    valorNuevo?: string | null;
+    usuario?: { id: number; persona?: { nombre?: string } };
+    creadoEn?: string;
+}
+
+/** Cómo se llama cada campo del historial de ediciones. */
+export const CAMPOS_EDICION_CHEQUE: Record<string, string> = {
+    NUMERO: 'Número',
+    MONTO: 'Monto',
+    BENEFICIARIO: 'Beneficiario',
+    PROVEEDOR: 'Proveedor',
+    CONCEPTO: 'Concepto',
+    FECHA_EMISION: 'Fecha de emisión',
+    FECHA_PAGO: 'Fecha de pago',
+};
 
 export class Cheque {
     id: number;
@@ -75,6 +116,8 @@ export class Cheque {
     origen?: string;
     /** Aviso de la emisión (fondos insuficientes en un EMITIDO). Solo en la respuesta de emitir. */
     avisoFondos?: string;
+    /** Anulado con la hoja sin usar: muestra su número pero ya no lo ocupa (central #786). */
+    numeroLiberado?: boolean;
 
     toInput(): ChequeInput {
         let input = new ChequeInput();
