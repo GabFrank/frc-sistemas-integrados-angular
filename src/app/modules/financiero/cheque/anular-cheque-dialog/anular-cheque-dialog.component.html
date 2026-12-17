@@ -29,6 +29,14 @@
                 (keydown.control.enter)="onConfirmar()"></textarea>
       <mat-error>La observación es obligatoria</mat-error>
     </mat-form-field>
+
+    <div class="hoja" *ngIf="data.preguntarHoja">
+      <span class="hoja-pregunta">¿La hoja de este cheque se puede volver a usar?</span>
+      <mat-radio-group formControlName="hojaReutilizable" class="hoja-opciones">
+        <mat-radio-button color="primary" [value]="true">Sí, no se usó: el número queda para el próximo cheque</mat-radio-button>
+        <mat-radio-button color="primary" [value]="false">No, la hoja se usó o se rompió: el número se saltea</mat-radio-button>
+      </mat-radio-group>
+    </div>
   </form>
 
   <p class="aviso">Al anular se imprime el comprobante para presillar al cheque.</p>

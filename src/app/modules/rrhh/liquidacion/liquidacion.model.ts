@@ -37,5 +37,9 @@ export class LiquidacionSueldo {
   moneda: Moneda;
   estado: LiquidacionSueldoEstado;
   observacion: string;
+  // La aprobó el sistema el día 1: sin la marca Revisado de RRHH no se paga.
+  aprobacionAutomatica?: boolean;
+  revisadoEn?: string;
+  revisadoPor?: { id: number; nickname: string };
   items: LiquidacionItem[];
 }

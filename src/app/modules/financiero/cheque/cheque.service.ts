@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { GenericCrudService } from '../../../generics/generic-crud.service';
 import { limpiarErroresGraphQL, limpiarMensajeGraphQL } from '../../../commons/core/utils/graphqlErrorUtils';
-import { AnulacionChequeInput, Cheque, ChequeInput, ChequeResumenDia, ChequeSaldoChequera, ChequeDashboardFiltro, PedidoEmisionCheques } from './cheque.model';
+import { AnulacionChequeInput, Cheque, ChequeEdicion, EdicionChequeInput, ChequeInput, ChequeResumenDia, ChequeSaldoChequera, ChequeDashboardFiltro, PedidoEmisionCheques } from './cheque.model';
 import { GetChequeGQL } from './graphql/getCheque';
 import { GetChequesGQL } from './graphql/getCheques';
 import { GetChequesSearchGQL } from './graphql/getChequesSearch';
@@ -21,6 +21,9 @@ import { CobrarChequeGQL } from './graphql/cobrarCheque';
 import { AnularChequeGQL } from './graphql/anularCheque';
 import { EmitirChequeGQL } from './graphql/emitirCheque';
 import { EmitirChequesGQL } from './graphql/emitirCheques';
+import { EditarChequeGQL } from './graphql/editarCheque';
+import { GetChequeEnNumeroGQL } from './graphql/getChequeEnNumero';
+import { GetChequeEdicionesGQL } from './graphql/getChequeEdiciones';
 
 /**
  * Los cheques son del central. Sin esto, con «Usar servidor local» tildado el dashboard y sus acciones iban al
@@ -51,6 +54,9 @@ export class ChequeService {
     private anularChequeGQL: AnularChequeGQL,
     private emitirChequeGQL: EmitirChequeGQL,
     private emitirChequesGQL: EmitirChequesGQL,
+    private editarChequeGQL: EditarChequeGQL,
+    private getChequeEnNumeroGQL: GetChequeEnNumeroGQL,
+    private getChequeEdicionesGQL: GetChequeEdicionesGQL,
   ) { }
 
   /**
@@ -166,6 +172,28 @@ export class ChequeService {
   /** Anula un cheque (libera reserva o revierte el débito), con el motivo de la lista (#807). */
   onAnular(chequeId: number, motivo: string | null, anulacionCheque?: AnulacionChequeInput | null): Observable<Cheque> {
     return this.mutar(this.anularChequeGQL, { chequeId, motivo, anulacionCheque: anulacionCheque || null });
+  }
+
+  /** Corrige un cheque mal cargado (central #786). Mismo contrato de error que el resto: el rechazo lleva `graphQLErrors`. */
+  onEditar(edicion: EdicionChequeInput): Observable<Cheque> {
+    return this.mutar(this.editarChequeGQL, { edicion });
+  }
+
+  /** El cheque que ya tiene ese número en la chequera, o null si está libre. Rechaza el número fuera de rango o inutilizado. */
+  onChequeEnNumero(chequeId: number, numero: number): Observable<Cheque | null> {
+    return this.getChequeEnNumeroGQL
+      .fetch({ chequeId, numero }, { fetchPolicy: 'no-cache', errorPolicy: 'all', context: AL_CENTRAL })
+      .pipe(map((res: any) => {
+        if (res?.errors?.length) throw new Error(limpiarMensajeGraphQL(res.errors[0].message) || 'No se pudo verificar el número');
+        return res?.data?.data || null;
+      }));
+  }
+
+  /** El historial de ediciones del cheque, lo más nuevo primero. */
+  onGetEdiciones(chequeId: number): Observable<ChequeEdicion[]> {
+    return this.getChequeEdicionesGQL
+      .fetch({ chequeId }, { fetchPolicy: 'no-cache', context: AL_CENTRAL })
+      .pipe(map((res: any) => res?.data?.data || []));
   }
 
   /**

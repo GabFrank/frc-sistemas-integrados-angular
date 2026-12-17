@@ -175,6 +175,7 @@ export const pagarValesMixtoMutation = gql`
 const pagoRrhhPendienteFields = `
   concepto
   id
+  requiereRevision
   fecha
   periodo
   monto

@@ -129,6 +129,7 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
   puedeProgramar = false;
   puedeAprobar = false;
   puedePagar = false;
+  puedeRevisar = false;
 
   /**
    * Neto negativo = los descuentos superan a los haberes, o sea que el funcionario le debe a
@@ -183,6 +184,8 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
     this.puedeLiquidar = this.puedeProgramar || roles.includes('RRHH SUCURSAL');
     this.puedeAprobar = esAdmin || roles.includes('RRHH APROBAR');
     this.puedePagar = esAdmin || roles.includes('RRHH PAGAR');
+    // La marca Revisado es de RRHH GESTIONAR (igual que el servidor).
+    this.puedeRevisar = esAdmin || roles.includes('RRHH GESTIONAR');
     this.operacionControl.valueChanges.pipe(untilDestroyed(this)).subscribe(v => this.filtrarOperaciones(v));
     const id = this.data?.tabData?.id ?? this.data?.tabData?.data?.id;
     if (id != null) {
@@ -476,6 +479,16 @@ export class LiquidacionDetalleDialogComponent implements OnInit {
 
   onVolverBorrador() {
     this.liquidacionService.onVolverBorrador(this.liq.id)
+      .pipe(untilDestroyed(this)).subscribe({ next: res => this.aplicar(res), error: () => {} });
+  }
+
+  /** Aprobada por el sistema el día 1 y sin la marca de RRHH: no se puede pagar todavía. */
+  get requiereRevision(): boolean {
+    return this.liq?.estado === 'APROBADA' && this.liq?.aprobacionAutomatica === true && !this.liq?.revisadoEn;
+  }
+
+  onMarcarRevisada(revisada: boolean) {
+    this.liquidacionService.onMarcarRevisada(this.liq.id, revisada)
       .pipe(untilDestroyed(this)).subscribe({ next: res => this.aplicar(res), error: () => {} });
   }
 
