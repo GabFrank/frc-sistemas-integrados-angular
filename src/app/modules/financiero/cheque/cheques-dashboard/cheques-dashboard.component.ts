@@ -21,7 +21,8 @@ import { NumeracionChequeraService } from '../../chequera/numeracion-chequera.se
 import { DetalleMovimientoDialogComponent, DetalleMovimientoDialogData } from '../../caja-virtual/detalle-movimiento-dialog/detalle-movimiento-dialog.component';
 import { DetallePagoDialogComponent, DetallePagoDialogData } from '../../caja-virtual/detalle-pago-dialog/detalle-pago-dialog.component';
 import { ChequeService } from '../cheque.service';
-import { Cheque, ChequeResumenDia, ChequeSaldoChequera, EstadoCheque, MOTIVOS_ANULACION_CHEQUE } from '../cheque.model';
+import { CAMPOS_EDICION_CHEQUE, Cheque, ChequeEdicion, ChequeResumenDia, ChequeSaldoChequera, EstadoCheque, MOTIVOS_ANULACION_CHEQUE } from '../cheque.model';
+import { EditarChequeDialogComponent, EditarChequeDialogData } from '../editar-cheque-dialog/editar-cheque-dialog.component';
 import { erroresDeRechazo, RECARGA_TRAS_CORTE_MS } from '../../../../commons/core/utils/graphqlErrorUtils';
 import { esTimeoutDeLink } from '../../../../shared/services/timeout-link';
 import { PaginacionLista, PaginaCentral } from '../../../../shared/components/paginacion/paginacion-lista';
@@ -30,6 +31,8 @@ import { PaginacionLista, PaginaCentral } from '../../../../shared/components/pa
 interface ChequeRow extends Cheque {
   _cobrable?: boolean;
   _anulable?: boolean;
+  /** Se puede corregir sin anularlo (central #786): todo cheque no anulado. */
+  _editable?: boolean;
   /** Cheque de un pago: se puede anular el pago completo desde acá (#809). */
   _anularPago?: boolean;
   /** Anulado: se puede reimprimir su comprobante (#807). */
@@ -424,6 +427,7 @@ export class ChequesDashboardComponent implements OnInit {
     row._motivoNoAnulable = c.pagoId && !row._anularPago && libre && c.estado !== EstadoCheque.ANULADO
       ? `Es del pago #${c.pagoId}: lo anula tesorería.` : null;
     row._comprobanteAnulacion = c.estado === EstadoCheque.ANULADO && !!c.id;
+    row._editable = libre && this.puedeGestionar && c.estado !== EstadoCheque.ANULADO && !!c.id;
     row._beneficiario = c.beneficiario || c.proveedor?.persona?.nombre || '';
     row._origenLabel = c.pagoId ? `Pago #${c.pagoId}` : 'Manual';
     row._usuario = c.usuario?.persona?.nombre || '';
@@ -554,12 +558,20 @@ export class ChequesDashboardComponent implements OnInit {
   onAnular(cheque: ChequeRow) {
     if (!cheque?.id) return;
     const fila = { ...cheque, beneficiario: cheque._beneficiario || cheque.beneficiario } as Cheque;
-    this.chequeAnulacion.pedirMotivo([fila], 'Se libera lo reservado en la cuenta: el cheque deja de estar pendiente.')
+    this.chequeAnulacion.pedirMotivo([fila], 'Se libera lo reservado en la cuenta: el cheque deja de estar pendiente.', true)
       .pipe(untilDestroyed(this)).subscribe(anulacion => {
         if (!anulacion) return;
         this.ejecutar(cheque.id, this.chequeService.onAnular(cheque.id, null, anulacion).pipe(
           tap(r => { if (r) this.chequeAnulacion.imprimirComprobantes([r]); })), 'Cheque anulado');
       });
+  }
+
+  /** Corrige el cheque sin anularlo (central #786). Al guardar se vuelve a leer la lista. */
+  onEditar(cheque: ChequeRow) {
+    if (!cheque?.id || this.chequesEnCurso.has(cheque.id)) return;
+    const data: EditarChequeDialogData = { cheque };
+    this.dialog.open(EditarChequeDialogComponent, { data, width: '600px', maxWidth: '95vw', maxHeight: '92vh', autoFocus: 'dialog' })
+      .afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res) this.recargar(false); });
   }
 
   /** Reimprime el comprobante térmico de un cheque anulado (#807). */
@@ -574,7 +586,18 @@ export class ChequesDashboardComponent implements OnInit {
       this.dialog.open(DetallePagoDialogComponent, { width: '65vw', maxWidth: '95vw', height: '70vh', data });
       return;
     }
+    // El historial de ediciones (central #786) va al final; si no se puede leer, el detalle se abre igual.
+    this.chequeService.onGetEdiciones(cheque.id).pipe(catchError(() => of([] as ChequeEdicion[])), untilDestroyed(this))
+      .subscribe(ediciones => this.abrirDetalle(cheque, ediciones));
+  }
+
+  private abrirDetalle(cheque: ChequeRow, ediciones: ChequeEdicion[]) {
     const f = (d: any) => d ? dateToString(new Date(d), 'dd/MM/yyyy') : '—';
+    const historial = (ediciones || []).map(e => ({
+      etiqueta: 'Editado ' + (e.creadoEn ? dateToString(new Date(e.creadoEn), 'dd/MM/yyyy HH:mm') : '')
+        + (e.usuario?.persona?.nombre ? ' · ' + e.usuario.persona.nombre : ''),
+      valor: (CAMPOS_EDICION_CHEQUE[e.campo] || e.campo) + ': ' + (e.valorAnterior || '—') + ' → ' + (e.valorNuevo || '—'),
+    }));
     const data: DetalleMovimientoDialogData = {
       titulo: 'Cheque Nº ' + (cheque.numero || ''),
       subtitulo: cheque._chequeraNombre + (cheque._cuentaLabel ? ' · ' + cheque._cuentaLabel : ''),
@@ -593,6 +616,8 @@ export class ChequesDashboardComponent implements OnInit {
           valor: MOTIVOS_ANULACION_CHEQUE.find(m => m.value === cheque.motivoAnulacionTipo)?.label || cheque.motivoAnulacion }] : []),
         ...(cheque.observacionAnulacion ? [{ etiqueta: 'Observación de la anulación', valor: cheque.observacionAnulacion }] : []),
         ...(cheque.fechaAnulacion ? [{ etiqueta: 'Anulado el', valor: dateToString(new Date(cheque.fechaAnulacion), 'dd/MM/yyyy HH:mm') }] : []),
+        ...(cheque.numeroLiberado ? [{ etiqueta: 'Número', valor: 'Liberado: lo puede usar otro cheque' }] : []),
+        ...historial,
       ],
     };
     this.dialog.open(DetalleMovimientoDialogComponent, { width: '520px', maxWidth: '95vw', maxHeight: '80vh', data });

@@ -46,3 +46,21 @@ textarea {
   text-transform: uppercase;
   resize: none;
 }
+
+// Pregunta de la hoja (central #786).
+.hoja {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.hoja-pregunta {
+  font-weight: 500;
+}
+
+.hoja-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

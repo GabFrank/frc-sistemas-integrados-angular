@@ -108,6 +108,7 @@ import { SucursalesDeCajaDialogComponent } from './caja-virtual/sucursales-de-ca
 import { AjustarSaldoCuentaDialogComponent } from './cuenta-bancaria/ajustar-saldo-cuenta-dialog/ajustar-saldo-cuenta-dialog.component';
 import { ChequesDashboardComponent } from './cheque/cheques-dashboard/cheques-dashboard.component';
 import { AnularChequeDialogComponent } from './cheque/anular-cheque-dialog/anular-cheque-dialog.component';
+import { EditarChequeDialogComponent } from './cheque/editar-cheque-dialog/editar-cheque-dialog.component';
 import { EmitirChequeDialogComponent } from './cheque/emitir-cheque-dialog/emitir-cheque-dialog.component';
 import { EditChequeraDialogComponent } from './chequera/edit-chequera-dialog/edit-chequera-dialog.component';
 import { GestionarChequerasDialogComponent } from './chequera/gestionar-chequeras-dialog/gestionar-chequeras-dialog.component';
@@ -218,6 +219,7 @@ import { LectorTecladoDirective } from '../../shared/lector-teclado/lector-tecla
     AjustarSaldoCuentaDialogComponent,
     ChequesDashboardComponent,
     AnularChequeDialogComponent,
+    EditarChequeDialogComponent,
     EmitirChequeDialogComponent,
     EditChequeraDialogComponent,
     GestionarChequerasDialogComponent,
