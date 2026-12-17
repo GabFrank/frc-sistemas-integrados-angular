@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ContextoConsulta, GenericCrudService, PROPAGAR_ERROR_DE_RED } from '../../../generics/generic-crud.service';
+import { ContextoConsulta, GenericCrudService, LECTURA_ESTRICTA, PROPAGAR_ERROR_DE_RED } from '../../../generics/generic-crud.service';
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../shared/services/timeout-link';
 import { CargoHistoricosGQL } from './graphql/CargoHistoricos';
 import { SalarioHistoricosGQL } from './graphql/SalarioHistoricos';
 import { DocumentosGQL } from './graphql/Documentos';
 import { DocumentoContenidoGQL } from './graphql/DocumentoContenido';
+import { UbicacionUrlGQL } from './graphql/UbicacionUrl';
 import { CambiarCargoGQL } from './graphql/CambiarCargo';
 import { CambiarSalarioGQL } from './graphql/CambiarSalario';
 import { EgresarFuncionarioGQL } from './graphql/EgresarFuncionario';
@@ -31,7 +32,8 @@ export class LegajoService {
     private egresoVigenteGQL: EgresoVigenteGQL,
     private saveDocumentoGQL: SaveDocumentoGQL,
     private anularDocumentoGQL: AnularDocumentoGQL,
-    private asistenciaFuncionarioGQL: AsistenciaFuncionarioGQL
+    private asistenciaFuncionarioGQL: AsistenciaFuncionarioGQL,
+    private ubicacionUrlGQL: UbicacionUrlGQL
   ) { }
 
   onGetCargoHistoricos(funcionarioId: number, servidor = true): Observable<any> {
@@ -53,6 +55,15 @@ export class LegajoService {
 
   onGetDocumentoContenido(id: number, servidor = true): Observable<any> {
     return this.genericService.onCustomQuery(this.documentoContenidoGQL, { id }, servidor);
+  }
+
+  /**
+   * Domicilio en Google Maps que cargó el funcionario en la app, o null. Un error llega siempre a quien
+   * llama: no es lo mismo que «sin cargar».
+   */
+  onGetUbicacionUrl(funcionarioId: number, servidor = true): Observable<string | null> {
+    return this.genericService.onCustomQuery(this.ubicacionUrlGQL, { funcionarioId }, servidor, LECTURA_ESTRICTA,
+      true, { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true });
   }
 
   onCambiarCargo(input: any, servidor = true): Observable<any> {

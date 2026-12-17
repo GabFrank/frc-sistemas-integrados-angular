@@ -64,6 +64,16 @@
           <input matInput [formControl]="emailControl" />
         </mat-form-field>
       </div>
+
+      <div *ngIf="esEdicion && ubicacionConsultada" class="ubicacion" fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px">
+        <span>Domicilio en el mapa:</span>
+        <a *ngIf="ubicacionUrl; else sinUbicacion" mat-stroked-button [href]="ubicacionUrl" target="_blank" rel="noopener">
+          <mat-icon>place</mat-icon> Ver en Google Maps
+        </a>
+        <ng-template #sinUbicacion>
+          <span class="foto-hint">Sin cargar. Lo carga el funcionario desde la app.</span>
+        </ng-template>
+      </div>
     </mat-card>
 
     <!-- Foto de perfil -->

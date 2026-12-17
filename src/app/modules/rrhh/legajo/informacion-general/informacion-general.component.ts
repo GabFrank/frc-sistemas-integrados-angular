@@ -121,6 +121,11 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
   private fotoInicial: string = AVATAR_DEFAULT;
   hoy = new Date();
 
+  /** Domicilio en el mapa que cargó el funcionario en la app. Solo lectura. */
+  ubicacionUrl: string | null = null;
+  /** Falso mientras carga o si no se pudo consultar: ahí no se dice «Sin cargar». */
+  ubicacionConsultada = false;
+
   // Estado interno de guardado
   private personaActual: Persona = null;
   private personaId: number = null;
@@ -217,6 +222,7 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
           if (f == null) { return; }
           this.precargar(f);
           this.cargarFoto();
+          this.cargarUbicacion();
         },
         // El aviso del error lo da el genérico.
         error: () => {
@@ -357,6 +363,21 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
           this.fotoCambiada.emit(this.fotoPerfilSrc);
         }
       });
+    });
+  }
+
+  private cargarUbicacion(): void {
+    const funcionarioId = this.funcionarioId;
+    this.ubicacionUrl = null;
+    this.ubicacionConsultada = false;
+    this.legajoService.onGetUbicacionUrl(funcionarioId).pipe(untilDestroyed(this)).subscribe({
+      next: url => {
+        if (this.funcionarioId !== funcionarioId) { return; }
+        this.ubicacionUrl = url;
+        this.ubicacionConsultada = true;
+      },
+      // Un central sin actualizar o un rol sin permiso: el legajo queda sin el dato.
+      error: () => undefined,
     });
   }
 
