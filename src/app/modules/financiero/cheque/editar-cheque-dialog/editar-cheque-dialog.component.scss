@@ -6,16 +6,24 @@
 .campos {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
   padding-top: 6px;
 }
 
 mat-form-field {
   width: 100%;
+
+  // styles.scss deja en 0 el alto del renglón de avisos: sin esto el aviso se dibuja encima del campo de abajo.
+  // Con subscriptSizing="dynamic" ocupa lugar solo cuando hay un aviso.
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    height: auto !important;
+  }
 }
 
 .fila-dos {
   display: flex;
+  // Que el campo sin aviso no se estire hasta el alto del que sí lo tiene.
+  align-items: flex-start;
   gap: 12px;
 
   > * {
@@ -27,9 +35,6 @@ mat-form-field {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  // El hint (proveedor / sin proveedor) va debajo del campo: sin este margen
-  // se encima con la etiqueta de la fecha de emisión.
-  margin-bottom: 20px;
 
   .campo-beneficiario {
     flex: 1;
@@ -59,6 +64,7 @@ mat-form-field {
   margin: 0;
 
   mat-icon {
+    flex-shrink: 0;
     font-size: 18px;
     width: 18px;
     height: 18px;
