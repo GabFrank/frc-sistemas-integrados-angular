@@ -1,0 +1,123 @@
+.editar-cheque-dialog {
+  min-width: 460px;
+  max-width: 600px;
+}
+
+.campos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 6px;
+}
+
+mat-form-field {
+  width: 100%;
+
+  // styles.scss deja en 0 el alto del renglón de avisos: sin esto el aviso se dibuja encima del campo de abajo.
+  // Con subscriptSizing="dynamic" ocupa lugar solo cuando hay un aviso.
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    height: auto !important;
+  }
+}
+
+.fila-dos {
+  display: flex;
+  // Que el campo sin aviso no se estire hasta el alto del que sí lo tiene.
+  align-items: flex-start;
+  gap: 12px;
+
+  > * {
+    flex: 1;
+  }
+}
+
+.fila-beneficiario {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  .campo-beneficiario {
+    flex: 1;
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}
+
+.uppercase input {
+  text-transform: uppercase;
+}
+
+.moneda-suffix {
+  margin-right: 10px;
+  margin-left: 5px;
+  opacity: 0.8;
+}
+
+.nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  opacity: 0.75;
+  margin: 0;
+
+  mat-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.conflicto {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.conflicto-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  margin: 0;
+
+  mat-icon {
+    color: #ffb74d;
+  }
+}
+
+.otro {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: center;
+    padding: 4px 8px;
+    border-bottom: 1px solid rgba(var(--frc-tinta), 0.12);
+  }
+
+  th {
+    opacity: 0.7;
+    font-weight: 500;
+  }
+}
+
+.conflicto-pregunta {
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+
+.opciones {
+  margin: 0;
+  padding-left: 18px;
+  opacity: 0.85;
+}
+
+.aviso-otro {
+  margin: 0;
+  opacity: 0.75;
+}

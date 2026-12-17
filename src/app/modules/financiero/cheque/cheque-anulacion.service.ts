@@ -68,9 +68,12 @@ export class ChequeAnulacionService {
     }
   }
 
-  /** Pide el motivo para estos cheques. null = el usuario volvió atrás. */
-  pedirMotivo(cheques: Cheque[], detalle?: string): Observable<AnulacionChequeInput | null> {
-    const data: AnularChequeDialogData = { cheques, detalle };
+  /**
+   * Pide el motivo para estos cheques. null = el usuario volvió atrás. Con `preguntarHoja` pregunta además si la hoja
+   * se puede volver a usar (central #786).
+   */
+  pedirMotivo(cheques: Cheque[], detalle?: string, preguntarHoja = false): Observable<AnulacionChequeInput | null> {
+    const data: AnularChequeDialogData = { cheques, detalle, preguntarHoja };
     // Foco en el diálogo, no en el select: un mat-select cerrado con foco elige opción con cualquier tecla (una «p»
     // suelta deja «Proveedor incorrecto» sin que se vea). El motivo se elige a propósito.
     return this.dialog.open(AnularChequeDialogComponent, { data, width: '560px', maxWidth: '95vw', autoFocus: 'dialog' }).afterClosed()

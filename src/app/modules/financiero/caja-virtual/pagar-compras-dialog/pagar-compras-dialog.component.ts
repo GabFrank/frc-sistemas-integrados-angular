@@ -530,10 +530,12 @@ export class PagarComprasDialogComponent implements OnInit {
       _descripcion: p.descripcion || '',
       _categoria: p.periodo || '',
       // Sin moneda no se sabe en que moneda sale la plata; saldo 0 no tiene nada que pagar.
-      _bloqueado: sinMoneda || saldo <= 0,
+      // La liquidacion que aprobo el sistema el dia 1 espera la marca Revisado de RRHH.
+      _bloqueado: sinMoneda || saldo <= 0 || p.requiereRevision === true,
       _bloqueoMotivo: sinMoneda
         ? 'Sin moneda: falta configurar la moneda principal'
-        : (saldo <= 0 ? 'Sin saldo pendiente' : undefined),
+        : (saldo <= 0 ? 'Sin saldo pendiente'
+          : (p.requiereRevision === true ? 'Aprobada por el sistema: falta la marca Revisado de RRHH' : undefined)),
     };
   }
 

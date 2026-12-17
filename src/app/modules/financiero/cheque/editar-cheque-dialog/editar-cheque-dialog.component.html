@@ -1,0 +1,112 @@
+<app-dialogo-base class="editar-cheque-dialog" [titulo]="titulo">
+  <form [formGroup]="form" class="campos" *ngIf="!otro">
+    <div class="fila-dos">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Número del cheque</mat-label>
+        <input matInput type="number" formControlName="numero" min="1" step="1" />
+        <mat-error>Ingresá un número entero mayor a 0</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Monto</mat-label>
+        <input matInput type="text" currencyMask [options]="currencyOpts" formControlName="total" placeholder="0" />
+        <span matSuffix class="moneda-suffix">{{ monedaSimbolo }}</span>
+        <mat-hint *ngIf="avisoMonto">{{ avisoMonto }}</mat-hint>
+        <mat-error>Ingresá un monto mayor a 0</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="fila-beneficiario">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="uppercase campo-beneficiario">
+        <mat-label>Beneficiario</mat-label>
+        <input matInput formControlName="beneficiario" maxlength="200" autocomplete="off" />
+        <button mat-icon-button matSuffix type="button" *ngIf="proveedor && !avisoProveedor" (click)="quitarProveedor()"
+                matTooltip="Quitar el proveedor">
+          <mat-icon>close</mat-icon>
+        </button>
+        <mat-hint *ngIf="proveedor">Proveedor: {{ proveedor.persona?.nombre }}</mat-hint>
+        <mat-hint *ngIf="!proveedor">Sin proveedor</mat-hint>
+      </mat-form-field>
+      <button mat-stroked-button type="button" (click)="buscarProveedor()" [disabled]="!!avisoProveedor"
+              [matTooltip]="avisoProveedor || ''">
+        <mat-icon>search</mat-icon> Proveedor
+      </button>
+    </div>
+
+    <div class="fila-dos">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Fecha de emisión</mat-label>
+        <input matInput frcMascaraFecha [matDatepicker]="dpEmision" formControlName="fechaEmision" />
+        <mat-datepicker-toggle matSuffix [for]="dpEmision"></mat-datepicker-toggle>
+        <mat-datepicker #dpEmision></mat-datepicker>
+        <mat-hint *ngIf="avisoFechas">{{ avisoFechas }}</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" *ngIf="diferido">
+        <mat-label>Fecha de pago</mat-label>
+        <input matInput frcMascaraFecha [matDatepicker]="dpPago" formControlName="fechaPago" />
+        <mat-datepicker-toggle matSuffix [for]="dpPago"></mat-datepicker-toggle>
+        <mat-datepicker #dpPago></mat-datepicker>
+        <mat-error>La fecha de pago es obligatoria</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="uppercase">
+      <mat-label>Concepto (opcional)</mat-label>
+      <input matInput formControlName="concepto" maxlength="120" />
+    </mat-form-field>
+
+    <p class="nota">
+      <mat-icon>info</mat-icon>
+      <span>Si cambiás el número, el anterior queda libre y lo toma el próximo cheque que se emita.
+        Cada cambio queda en el historial del cheque.</span>
+    </p>
+  </form>
+
+  <!-- El número elegido ya lo tiene otro cheque. -->
+  <div class="conflicto" *ngIf="otro">
+    <p class="conflicto-titulo">
+      <mat-icon>warning</mat-icon>
+      El número {{ otro.numero }} ya lo tiene otro cheque:
+    </p>
+    <table class="otro">
+      <thead>
+        <tr><th>Nº</th><th>Beneficiario</th><th>Monto</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ otro.numero }}</td>
+          <td>{{ otroBeneficiario }}</td>
+          <td>{{ otroMonto }}</td>
+          <td>{{ otroEstado }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="conflicto-pregunta">¿Qué querés hacer?</p>
+    <ul class="opciones">
+      <li *ngIf="otroAnulado"><b>Liberar su número:</b> el cheque anulado lo suelta y este cheque se queda con él.</li>
+      <li *ngIf="!otroAnulado && otroAnulable"><b>Anular ese cheque:</b> se pide el motivo, se imprime su comprobante y este cheque se queda con su número.</li>
+      <li *ngIf="!otroAnulado"><b>Intercambiar los números:</b> cada cheque se queda con el número del otro.</li>
+      <li><b>Elegir otro número:</b> volvés al formulario sin cambiar nada.</li>
+    </ul>
+    <p class="aviso-otro" *ngIf="otroMotivoNoAnulable">{{ otroMotivoNoAnulable }}</p>
+  </div>
+
+  <div acciones>
+    <ng-container *ngIf="!otro">
+      <button mat-flat-button class="frc-btn-cancelar" type="button" (click)="onCancelar()" [disabled]="guardando">Cancelar</button>
+      <button mat-flat-button class="frc-btn-confirmar" type="button" (click)="onGuardar()" [disabled]="form.invalid || guardando">
+        {{ guardando ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </ng-container>
+    <ng-container *ngIf="otro">
+      <button mat-flat-button class="frc-btn-cancelar" type="button" (click)="onOtroNumero()" [disabled]="guardando">Elegir otro número</button>
+      <button mat-stroked-button type="button" *ngIf="!otroAnulado" (click)="onIntercambiar()" [disabled]="guardando">
+        <mat-icon>swap_vert</mat-icon> Intercambiar
+      </button>
+      <button mat-flat-button class="frc-btn-confirmar" type="button" *ngIf="otroAnulable" (click)="onAnularOtro()" [disabled]="guardando">
+        {{ otroAnulado ? 'Liberar su número' : 'Anular ese cheque' }}
+      </button>
+    </ng-container>
+  </div>
+</app-dialogo-base>

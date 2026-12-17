@@ -21,6 +21,7 @@ import { AnularItemProgramadoGQL } from './graphql/AnularItemProgramado';
 import { EditarItemGQL } from './graphql/EditarItem';
 import { EliminarItemGQL } from './graphql/EliminarItem';
 import { AprobarLiquidacionGQL } from './graphql/AprobarLiquidacion';
+import { DesmarcarRevisadaGQL, MarcarRevisadaGQL } from './graphql/MarcarRevisada';
 import { VolverBorradorGQL } from './graphql/VolverBorrador';
 import { PagarLiquidacionGQL } from './graphql/PagarLiquidacion';
 import { AnularLiquidacionGQL } from './graphql/AnularLiquidacion';
@@ -59,6 +60,8 @@ export class LiquidacionService {
     private eliminarItemGQL: EliminarItemGQL,
     private aprobarLiquidacionGQL: AprobarLiquidacionGQL,
     private volverBorradorGQL: VolverBorradorGQL,
+    private marcarRevisadaGQL: MarcarRevisadaGQL,
+    private desmarcarRevisadaGQL: DesmarcarRevisadaGQL,
     private pagarLiquidacionGQL: PagarLiquidacionGQL,
     private anularLiquidacionGQL: AnularLiquidacionGQL,
     private imprimirReciboGQL: ImprimirReciboLiquidacionGQL,
@@ -167,6 +170,10 @@ export class LiquidacionService {
 
   onVolverBorrador(id: number, servidor = true): Observable<any> {
     return this.genericService.onSaveCustom<any>(this.volverBorradorGQL, { id }, servidor);
+  }
+
+  onMarcarRevisada(id: number, revisada: boolean, servidor = true): Observable<any> {
+    return this.genericService.onSaveCustom<any>(revisada ? this.marcarRevisadaGQL : this.desmarcarRevisadaGQL, { id }, servidor);
   }
 
   onPagar(id: number, cajaVirtualId: number, servidor = true): Observable<any> {
