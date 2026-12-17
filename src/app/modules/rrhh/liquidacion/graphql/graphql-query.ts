@@ -6,6 +6,7 @@ const LIQ_FIELDS = `
   id funcionario { id persona { id nombre } } periodo fechaInicio fechaFin
   salarioBase totalHaberes totalDescuentos totalNeto
   moneda { id denominacion simbolo decimales } estado observacion
+  aprobacionAutomatica revisadoEn revisadoPor { id nickname }
 `;
 
 export const liquidacionByIdQuery = gql`
@@ -67,6 +68,12 @@ export const aprobarLiquidacionMutation = gql`
 `;
 export const volverBorradorMutation = gql`
   mutation volverBorradorLiquidacion($id: ID!) { data: volverBorradorLiquidacion(id: $id) { ${LIQ_FIELDS} } }
+`;
+export const marcarLiquidacionRevisadaMutation = gql`
+  mutation marcarLiquidacionRevisada($id: ID!) { data: marcarLiquidacionRevisada(id: $id) { ${LIQ_FIELDS} } }
+`;
+export const desmarcarLiquidacionRevisadaMutation = gql`
+  mutation desmarcarLiquidacionRevisada($id: ID!) { data: desmarcarLiquidacionRevisada(id: $id) { ${LIQ_FIELDS} } }
 `;
 export const pagarLiquidacionMutation = gql`
   mutation pagarLiquidacion($id: ID!, $cajaVirtualId: ID!) { data: pagarLiquidacion(id: $id, cajaVirtualId: $cajaVirtualId) { ${LIQ_FIELDS} } }

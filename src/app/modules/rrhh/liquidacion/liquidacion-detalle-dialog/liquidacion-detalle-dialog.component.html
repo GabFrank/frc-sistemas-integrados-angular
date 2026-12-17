@@ -178,6 +178,13 @@
       los ítems o pase el saldo al mes siguiente con un ítem programado.</span>
   </div>
 
+  <div class="aviso-revision" *ngIf="liq.estado === 'APROBADA' && (liq.aprobacionAutomatica || liq.revisadoEn)"
+    fxLayout="row" fxLayoutGap="8px" fxLayoutAlign="start center">
+    <mat-icon [color]="requiereRevision ? 'warn' : 'primary'">{{ requiereRevision ? 'pending_actions' : 'verified' }}</mat-icon>
+    <span *ngIf="requiereRevision">La aprobó el sistema el día 1: RRHH tiene que marcarla como revisada antes de pagarla.</span>
+    <span *ngIf="!requiereRevision">Revisada por {{ liq.revisadoPor?.nickname || '—' }} el {{ liq.revisadoEn | date:'dd/MM/yyyy HH:mm' }}.</span>
+  </div>
+
   <div *ngIf="itemsFallo" fxLayout="row" fxLayoutGap="8px" fxLayoutAlign="start center">
     <mat-icon color="warn">error_outline</mat-icon>
     <span>No se pudieron cargar los ítems: la liquidación no se puede aprobar hasta que carguen.</span>
@@ -195,13 +202,19 @@
         matTooltip="Neto negativo: los descuentos superan a los haberes, no se puede aprobar"
         [matTooltipDisabled]="!netoNegativo" (click)="onAprobar()">Aprobar</button>
       <button mat-stroked-button *ngIf="liq.estado === 'APROBADA' && (puedeProgramar || puedeAprobar)" (click)="onVolverBorrador()">Volver a borrador</button>
+      <button mat-raised-button color="accent" *ngIf="requiereRevision && puedeRevisar" (click)="onMarcarRevisada(true)">
+        <mat-icon>verified</mat-icon> Revisado
+      </button>
+      <button mat-stroked-button *ngIf="liq.estado === 'APROBADA' && liq.revisadoEn && puedeRevisar" (click)="onMarcarRevisada(false)">
+        Quitar revisado
+      </button>
       <button mat-stroked-button *ngIf="liq.estado === 'APROBADA' || liq.estado === 'PAGADA'" (click)="onImprimirRecibo()">
         <mat-icon>visibility</mat-icon> Ver Recibo
       </button>
       <button mat-raised-button color="primary" *ngIf="liq.estado === 'APROBADA' && puedePagar"
-        [disabled]="netoNegativo"
-        matTooltip="Neto negativo: los descuentos superan a los haberes, no hay nada que pagar"
-        [matTooltipDisabled]="!netoNegativo" (click)="onPagar()">Pagar</button>
+        [disabled]="netoNegativo || requiereRevision"
+        [matTooltip]="netoNegativo ? 'Neto negativo: los descuentos superan a los haberes, no hay nada que pagar' : 'Falta la marca Revisado de RRHH'"
+        [matTooltipDisabled]="!netoNegativo && !requiereRevision" (click)="onPagar()">Pagar</button>
       <button mat-stroked-button color="warn" *ngIf="liq.estado === 'PAGADA' && puedePagar" (click)="onAnular()">Anular</button>
     </div>
   </div>
