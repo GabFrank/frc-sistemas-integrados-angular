@@ -22,7 +22,7 @@ import { Ciudad } from '../../../general/ciudad/ciudad.model';
 import { Sucursal } from '../../../empresarial/sucursal/sucursal.model';
 import { SucursalService } from '../../../empresarial/sucursal/sucursal.service';
 
-import { LegajoService } from '../legajo.service';
+import { LegajoService, UbicacionFuncionario } from '../legajo.service';
 import { FuncionarioDocumento } from '../legajo.model';
 
 /**
@@ -121,6 +121,11 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
   private fotoInicial: string = AVATAR_DEFAULT;
   hoy = new Date();
 
+  /** Domicilio en el mapa que cargó el funcionario en la app. Solo lectura. */
+  ubicacion: UbicacionFuncionario | null = null;
+  /** Falso mientras carga o si no se pudo consultar: ahí no se dice «Sin cargar». */
+  ubicacionConsultada = false;
+
   // Estado interno de guardado
   private personaActual: Persona = null;
   private personaId: number = null;
@@ -217,6 +222,7 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
           if (f == null) { return; }
           this.precargar(f);
           this.cargarFoto();
+          this.cargarUbicacion();
         },
         // El aviso del error lo da el genérico.
         error: () => {
@@ -357,6 +363,21 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
           this.fotoCambiada.emit(this.fotoPerfilSrc);
         }
       });
+    });
+  }
+
+  private cargarUbicacion(): void {
+    const funcionarioId = this.funcionarioId;
+    this.ubicacion = null;
+    this.ubicacionConsultada = false;
+    this.legajoService.onGetUbicacion(funcionarioId).pipe(untilDestroyed(this)).subscribe({
+      next: ubicacion => {
+        if (this.funcionarioId !== funcionarioId) { return; }
+        this.ubicacion = ubicacion?.url ? ubicacion : null;
+        this.ubicacionConsultada = true;
+      },
+      // Un central sin actualizar o un rol sin permiso: el legajo queda sin el dato.
+      error: () => undefined,
     });
   }
 

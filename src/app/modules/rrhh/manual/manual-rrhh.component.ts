@@ -127,7 +127,7 @@ export class ManualRrhhComponent {
             'Ese vale se descuenta solo en la próxima liquidación de sueldo.',
             'Podés imprimir un recibo del vale para que el empleado lo firme (PDF o Ticket).'
           ],
-          tip: 'El empleado también puede pedir un vale desde la app del celular; te llega como "solicitado" para que lo confirmes.'
+          tip: 'El empleado también puede pedir un vale desde la app del celular; te llega como "solicitado" para que lo confirmes. Para pedirlo tiene que tener completos cédula, nacimiento, sexo, teléfono, dirección, ciudad, contacto de emergencia, foto de perfil y la ubicación de su casa (el correo es opcional). Cédula, y teléfono, nacimiento, correo y foto ya cargados, los corrige RRHH.'
         },
         {
           icon: 'account_balance_wallet',
@@ -246,7 +246,7 @@ export class ManualRrhhComponent {
             'Elegí el período (mes) arriba y tocá "Aplicar": los indicadores del mes se recalculan.',
             'Arriba ves 4 indicadores clave: funcionarios activos, nómina del mes, liquidaciones pendientes y vacaciones por vencer.',
             'El gráfico muestra la nómina de los últimos 12 meses. A la derecha, rankings: top de deuda (vales + préstamos), top de horas extra y cumpleaños del mes.',
-            'La lista "Legajos por completar" muestra a los empleados con datos faltantes, de peor a mejor. Tocá una fila para abrir su legajo y completarlo.',
+            'La lista "Legajos por completar" muestra a los empleados con datos faltantes, de peor a mejor. Tocá una fila para abrir su legajo y completarlo. Ubicación del domicilio, foto de perfil y contacto de emergencia los carga el propio empleado desde la app (Mi cuenta); en el legajo se ve si la ubicación se tomó con el GPS en la casa o se marcó a mano en el mapa. Si el empleado no tiene foto de perfil, el legajo muestra la del registro facial, pero la lista igual dice que falta.',
             'Con los accesos rápidos entrás a Liquidaciones, Vales, Préstamos y al menú de Reportes.'
           ],
           tip: 'El gráfico de nómina de 12 meses no depende del período que elijas: es histórico. El filtro de período afecta solo a los indicadores y rankings del mes.'
