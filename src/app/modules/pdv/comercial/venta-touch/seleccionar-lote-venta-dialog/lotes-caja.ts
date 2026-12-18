@@ -43,30 +43,59 @@ export function loteMasProximoAVencer(lotes: StockLotePresentacion[]): StockLote
   return vendibles.reduce((a, b) => (fecha(b) < fecha(a) ? b : a));
 }
 
-/** Texto bajo el ítem antes de cobrar: "Lote X · Vto dd/mm/aa" (sin fecha, solo el número). */
-export function etiquetaLote(numeroLote: string, vencimiento?: Date | string | null): string {
-  const numero = numeroLote || '-';
-  let vto = '';
+/** Vencimiento corto «dd/mm/aa». Acepta Date, ISO («2027-06-30…») o «dd/mm/yyyy». Vacío si no hay fecha. */
+export function vencimientoCorto(vencimiento?: Date | string | null): string {
   if (vencimiento instanceof Date || (typeof vencimiento === 'string' && /^\d{4}-\d{2}-\d{2}/.test(vencimiento))) {
     const d = new Date(vencimiento);
     if (!isNaN(d.getTime())) {
       const dd = String(d.getUTCDate()).padStart(2, '0');
       const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-      vto = `${dd}/${mm}/${String(d.getUTCFullYear()).slice(-2)}`;
+      return `${dd}/${mm}/${String(d.getUTCFullYear()).slice(-2)}`;
     }
   } else if (typeof vencimiento === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(vencimiento)) {
-    vto = vencimiento.slice(0, 6) + vencimiento.slice(-2);
+    return vencimiento.slice(0, 6) + vencimiento.slice(-2);
   }
+  return '';
+}
+
+/** Texto bajo el ítem antes de cobrar: "Lote X · Vto dd/mm/aa" (sin fecha, solo el número). */
+export function etiquetaLote(numeroLote: string, vencimiento?: Date | string | null): string {
+  const numero = numeroLote || '-';
+  const vto = vencimientoCorto(vencimiento);
   return vto ? `Lote ${numero} · Vto ${vto}` : `Lote ${numero}`;
 }
 
-/** Texto de cada lote elegido, por loteId («Lote X · Vto dd/mm/aa»): con él se rearma el texto de la línea. */
-export type EtiquetasPorLote = Record<number, string>;
+/** Lo que hace falta para mostrar un lote elegido bajo el ítem y ordenarlo (#892). */
+export interface InfoLote {
+  numeroLote: string;
+  /** «dd/mm/aa» o vacío. */
+  vencimiento: string;
+  /** Retiro o, si no tiene, vencimiento, en ms. Sin fecha va al final. Es el orden de FEFO. */
+  orden: number;
+}
+
+/** Info de cada lote elegido, por loteId EN TEXTO: GraphQL manda el ID como texto y así 106 y "106" son el mismo lote. */
+export type InfoPorLote = Record<string, InfoLote>;
+
+/** Arma la info de un lote a partir de sus fechas (retiro primero, como el premarcado y FEFO). */
+export function infoLote(
+  numeroLote: string,
+  fechaVencimiento?: Date | string | null,
+  fechaRetiro?: Date | string | null
+): InfoLote {
+  const referencia = fechaRetiro || fechaVencimiento;
+  const ms = referencia ? new Date(referencia as any).getTime() : NaN;
+  return {
+    numeroLote: numeroLote || '-',
+    vencimiento: vencimientoCorto(fechaVencimiento),
+    orden: isNaN(ms) ? Number.MAX_SAFE_INTEGER : ms
+  };
+}
 
 /** Lo que una línea de la venta sabe de sus lotes. `unidades` es la cantidad de la línea EN UNIDADES. */
 export interface LotesDeLinea {
   lotes: VentaItemLoteInput[] | null;
-  etiquetas?: EtiquetasPorLote | null;
+  info?: InfoPorLote | null;
   /** Texto bajo el ítem: «Lote automático» o vacío cuando no hay lotes elegidos. */
   etiqueta?: string | null;
   unidades: number;
@@ -75,11 +104,19 @@ export interface LotesDeLinea {
 /** Lo que queda en la línea después de juntar o partir. */
 export interface LotesResultado {
   lotes: VentaItemLoteInput[] | null;
-  etiquetas: EtiquetasPorLote | null;
+  info: InfoPorLote | null;
+  /** Texto corto bajo el ítem: como mucho MAX_LOTES_VISIBLES lotes. */
   etiqueta: string | null;
+  /** Todos los lotes, uno por renglón, para el tooltip. Null si el texto corto ya los muestra a todos. */
+  etiquetaCompleta: string | null;
 }
 
-const ETIQUETA_AUTOMATICO = 'Lote automático';
+export const ETIQUETA_AUTOMATICO = 'Lote automático';
+
+/** Cuántos lotes se muestran bajo el ítem; el resto va al tooltip (#892). */
+export const MAX_LOTES_VISIBLES = 3;
+
+const clave = (loteId: number | string): string => String(loteId);
 
 function totalDeLotes(lotes: VentaItemLoteInput[] | null): number {
   return (lotes || []).reduce((t, l) => t + (l?.cantidad || 0), 0);
@@ -89,22 +126,25 @@ function totalDeLotes(lotes: VentaItemLoteInput[] | null): number {
  * Suma dos listas de lotes por loteId: A:1 + B:1 queda A:1 y B:1; A:1 + A:1 queda A:2.
  *
  * Tiene que quedar una sola entrada por lote: la filial ignora un lote repetido en las preferencias
- * del ítem, así que A:1 + A:1 sin sumar registraría 1 de A y la otra unidad por FEFO (#892).
+ * del ítem, así que A:1 + A:1 sin sumar registraría 1 de A y la otra unidad por FEFO (#892). Se
+ * compara como texto porque GraphQL manda el ID como texto.
  */
 export function sumarLotes(
   a: VentaItemLoteInput[] | null,
   b: VentaItemLoteInput[] | null
 ): VentaItemLoteInput[] | null {
-  const total = new Map<number, number>();
+  const total = new Map<string, VentaItemLoteInput>();
   [...(a || []), ...(b || [])].forEach((l) => {
     if (l?.loteId == null || !((l.cantidad || 0) > EPSILON)) {
       return;
     }
-    total.set(l.loteId, (total.get(l.loteId) || 0) + l.cantidad);
+    const previo = total.get(clave(l.loteId));
+    total.set(clave(l.loteId), {
+      loteId: previo ? previo.loteId : l.loteId,
+      cantidad: (previo ? previo.cantidad : 0) + l.cantidad
+    });
   });
-  return total.size > 0
-    ? Array.from(total, ([loteId, cantidad]) => ({ loteId, cantidad }))
-    : null;
+  return total.size > 0 ? Array.from(total.values()) : null;
 }
 
 /**
@@ -140,37 +180,72 @@ export function repartirLotes(
 }
 
 /**
- * Texto bajo el ítem para una línea con lotes elegidos: los lotes unidos con « + » y, si no cubren
- * todas las unidades, «Lote automático» al final, porque eso lo asigna la filial.
+ * Textos de una línea con lotes elegidos (#892).
+ *
+ * Una línea puede juntar muchas cargas, así que bajo el ítem van como mucho MAX_LOTES_VISIBLES
+ * lotes, los que salen primero (retiro o vencimiento más próximo, el orden de FEFO), y «… y N
+ * lotes más»; la lista completa queda para el tooltip. Con más de un lote se muestra cuánto sale de
+ * cada uno. Si los lotes no cubren todas las unidades, «Lote automático» va al final, porque eso lo
+ * asigna la filial.
  */
 export function etiquetaDeLotes(
   lotes: VentaItemLoteInput[] | null,
-  etiquetas: EtiquetasPorLote | null,
+  info: InfoPorLote | null,
   unidades: number
-): string | null {
-  const partes = (lotes || [])
-    .filter((l) => (l?.cantidad || 0) > EPSILON)
-    .map((l) => etiquetas?.[l.loteId] || 'Lote elegido');
-  if (partes.length === 0) {
-    return null;
+): { etiqueta: string | null; etiquetaCompleta: string | null } {
+  const conCantidad = (lotes || []).filter((l) => (l?.cantidad || 0) > EPSILON);
+  if (conCantidad.length === 0) {
+    return { etiqueta: null, etiquetaCompleta: null };
   }
-  if (totalDeLotes(lotes) < (unidades || 0) - EPSILON) {
+  const variosLotes = conCantidad.length > 1;
+  const textos = conCantidad
+    .map((l) => ({ l, i: info?.[clave(l.loteId)] }))
+    .sort((x, y) => (x.i?.orden ?? Number.MAX_SAFE_INTEGER) - (y.i?.orden ?? Number.MAX_SAFE_INTEGER))
+    .map(({ l, i }) => {
+      const numero = i ? `Lote ${i.numeroLote}` : 'Lote elegido';
+      const cantidad = variosLotes ? ` ×${+l.cantidad.toFixed(4)}` : '';
+      const vto = i?.vencimiento ? ` · Vto ${i.vencimiento}` : '';
+      return `${numero}${cantidad}${vto}`;
+    });
+  const automatico = totalDeLotes(conCantidad) < (unidades || 0) - EPSILON;
+  const visibles = textos.slice(0, MAX_LOTES_VISIBLES);
+  const ocultos = textos.length - visibles.length;
+  const partes = [...visibles];
+  if (automatico) {
     partes.push(ETIQUETA_AUTOMATICO);
   }
-  return partes.join(' + ');
+  let etiqueta = partes.join(' + ');
+  if (ocultos > 0) {
+    etiqueta += ` … y ${ocultos} ${ocultos === 1 ? 'lote' : 'lotes'} más`;
+  }
+  const etiquetaCompleta = ocultos > 0
+    ? [...textos, ...(automatico ? [ETIQUETA_AUTOMATICO] : [])].join('\n')
+    : null;
+  return { etiqueta, etiquetaCompleta };
 }
 
-function soloEtiquetasDe(lotes: VentaItemLoteInput[] | null, etiquetas: EtiquetasPorLote | null): EtiquetasPorLote | null {
-  if (!lotes?.length || etiquetas == null) {
+function soloInfoDe(lotes: VentaItemLoteInput[] | null, info: InfoPorLote | null): InfoPorLote | null {
+  if (!lotes?.length || info == null) {
     return null;
   }
-  const res: EtiquetasPorLote = {};
+  const res: InfoPorLote = {};
   lotes.forEach((l) => {
-    if (etiquetas[l.loteId] != null) {
-      res[l.loteId] = etiquetas[l.loteId];
+    const i = info[clave(l.loteId)];
+    if (i != null) {
+      res[clave(l.loteId)] = i;
     }
   });
   return res;
+}
+
+/** Resultado de una línea con lotes elegidos: lotes, su info y los dos textos. */
+export function lotesDeLineaConTextos(
+  lotes: VentaItemLoteInput[] | null,
+  info: InfoPorLote | null,
+  unidades: number
+): LotesResultado {
+  const propia = soloInfoDe(lotes, info);
+  return { lotes, info: propia, ...etiquetaDeLotes(lotes, propia, unidades) };
 }
 
 /**
@@ -187,10 +262,9 @@ export function juntarLotesDeLinea(linea: LotesDeLinea, nueva: LotesDeLinea): Lo
     repartirLotes(nueva.lotes, nueva.unidades).tomados
   );
   if (lotes == null) {
-    return { lotes: null, etiquetas: null, etiqueta: linea.etiqueta || nueva.etiqueta || null };
+    return { lotes: null, info: null, etiqueta: linea.etiqueta || nueva.etiqueta || null, etiquetaCompleta: null };
   }
-  const etiquetas = soloEtiquetasDe(lotes, { ...(linea.etiquetas || {}), ...(nueva.etiquetas || {}) });
-  return { lotes, etiquetas, etiqueta: etiquetaDeLotes(lotes, etiquetas, unidades) };
+  return lotesDeLineaConTextos(lotes, { ...(linea.info || {}), ...(nueva.info || {}) }, unidades);
 }
 
 /**
@@ -206,19 +280,14 @@ export function partirLotesDeLinea(
   unidadesCaja: number
 ): { caja: LotesResultado; sueltas: LotesResultado } {
   if (!linea.lotes?.length) {
-    const igual = { lotes: null, etiquetas: null, etiqueta: linea.etiqueta || null };
+    const igual: LotesResultado = { lotes: null, info: null, etiqueta: linea.etiqueta || null, etiquetaCompleta: null };
     return { caja: { ...igual }, sueltas: { ...igual } };
   }
   const unidadesSueltas = Math.max(0, (linea.unidades || 0) - (unidadesCaja || 0));
   const { tomados, resto } = repartirLotes(linea.lotes, unidadesCaja);
   const sueltas = repartirLotes(resto, unidadesSueltas).tomados;
-  const parte = (lotes: VentaItemLoteInput[] | null, unidades: number): LotesResultado => {
-    const etiquetas = soloEtiquetasDe(lotes, linea.etiquetas || null);
-    return {
-      lotes,
-      etiquetas,
-      etiqueta: lotes ? etiquetaDeLotes(lotes, etiquetas, unidades) : ETIQUETA_AUTOMATICO
-    };
-  };
+  const parte = (lotes: VentaItemLoteInput[] | null, unidades: number): LotesResultado => lotes
+    ? lotesDeLineaConTextos(lotes, linea.info || null, unidades)
+    : { lotes: null, info: null, etiqueta: ETIQUETA_AUTOMATICO, etiquetaCompleta: null };
   return { caja: parte(tomados, unidadesCaja), sueltas: parte(sueltas, unidadesSueltas) };
 }

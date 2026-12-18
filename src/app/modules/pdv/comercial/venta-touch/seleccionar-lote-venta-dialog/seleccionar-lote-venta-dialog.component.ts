@@ -13,10 +13,10 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { PaginacionLista } from '../../../../../shared/components/paginacion/paginacion-lista';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { catchError, debounceTime, distinctUntilChanged, tap } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, take, tap } from 'rxjs/operators';
 
 import { PageInfo } from '../../../../../app.component';
-import { EtiquetasPorLote, etiquetaLote } from './lotes-caja';
+import { InfoLote, infoLote, InfoPorLote } from './lotes-caja';
 import { dateToString } from '../../../../../commons/core/utils/dateUtils';
 import { NotificacionSnackbarService } from '../../../../../notificacion-snackbar.service';
 import { StockLotePresentacion } from '../../../../operaciones/lote/lote.model';
@@ -53,10 +53,11 @@ export interface SeleccionarLoteVentaDialogData {
 /** Lo que devuelve el diálogo. Lista vacía = FEFO automático. Las cantidades van EN UNIDADES. */
 export interface SeleccionarLoteVentaDialogResult {
   lotes: VentaItemLoteInput[];
-  /** Texto para mostrar bajo el ítem en la venta (#429). */
-  etiqueta?: string;
-  /** Texto de cada lote elegido, para rearmar el de la línea al juntarla con otra carga (#892). */
-  etiquetas?: EtiquetasPorLote;
+  /**
+   * Número y fechas de cada lote elegido, por loteId. La venta arma con esto el texto bajo el ítem
+   * y lo rearma al juntar la línea con otra carga (#892).
+   */
+  info?: InfoPorLote;
 }
 
 /**
@@ -72,6 +73,7 @@ interface LoteElegido {
   vencimientoLabel?: string;
   cantidad: number;
   cantidadLabel: string;
+  info: InfoLote;
 }
 
 /**
@@ -102,6 +104,7 @@ interface LoteRow {
   deshabilitado: boolean;
   /** Precalculado para resaltar lo que hay que sacar antes, sin lógica en el template. */
   clase: string;
+  info: InfoLote;
 }
 
 /**
@@ -238,6 +241,14 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   puedeConfirmar = true;
   mensajeSinLotes = '';
 
+  /**
+   * El diálogo terminó de abrirse. Material pone su foco inicial (el `cdkFocusInitial` de
+   * Confirmar) al terminar la animación: un foco pedido antes se pisaba y el cajero quedaba en
+   * Confirmar, donde lo que tipeaba no entraba al buscador y un Enter vendía el premarcado (#892).
+   */
+  private dialogoAbierto = false;
+  private focoPendiente: 'busqueda' | 'confirmar' | null = null;
+
   constructor(
     private dialogRef: MatDialogRef<SeleccionarLoteVentaDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: SeleccionarLoteVentaDialogData,
@@ -247,6 +258,10 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   ) {
     this.productoDescripcion = data?.productoDescripcion || '';
     this.calcularCantidadRequerida();
+    this.dialogRef.afterOpened().pipe(take(1)).subscribe(() => {
+      this.dialogoAbierto = true;
+      this.aplicarFoco();
+    });
   }
 
   /**
@@ -337,7 +352,8 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       numeroLote: lote.numeroLote || '-',
       vencimientoLabel: this.fechaCorta(lote.fechaVencimiento),
       cantidad,
-      cantidadLabel: `${cantidad}`
+      cantidadLabel: `${cantidad}`,
+      info: infoLote(lote.numeroLote, lote.fechaVencimiento, lote.fechaRetiro)
     });
     this.filas = this.filas.map((f) => f.loteId === lote.loteId
       ? { ...f, seleccionado: true, cantidad, cantidadLabel: `${cantidad}` }
@@ -454,7 +470,8 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       seleccionado: elegido != null,
       // La resuelve recalcular(), que corre siempre después de mapear la página.
       deshabilitado: false,
-      clase: this.claseSegunFecha(lote)
+      clase: this.claseSegunFecha(lote),
+      info: infoLote(lote.numeroLote, lote.fechaVencimiento, lote.fechaRetiro)
     };
   }
 
@@ -548,7 +565,8 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       numeroLote: fila.numeroLote,
       vencimientoLabel: fila.vencimientoLabel,
       cantidad: fila.cantidad,
-      cantidadLabel: `${fila.cantidad}`
+      cantidadLabel: `${fila.cantidad}`,
+      info: fila.info
     });
   }
 
@@ -632,12 +650,32 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   }
 
   private enfocarBusqueda(): void {
-    // El input recién existe después de que Angular pinta la lista.
-    setTimeout(() => this.inputBusqueda?.nativeElement?.focus());
+    this.pedirFoco('busqueda');
   }
 
   private enfocarConfirmar(): void {
-    setTimeout(() => this.botonConfirmar?.nativeElement?.focus());
+    this.pedirFoco('confirmar');
+  }
+
+  /** Antes de que el diálogo termine de abrirse el foco queda pendiente; después se aplica enseguida. */
+  private pedirFoco(destino: 'busqueda' | 'confirmar'): void {
+    this.focoPendiente = destino;
+    if (this.dialogoAbierto) {
+      this.aplicarFoco();
+    }
+  }
+
+  private aplicarFoco(): void {
+    const destino = this.focoPendiente;
+    this.focoPendiente = null;
+    if (destino == null) {
+      return;
+    }
+    // El input recién existe después de que Angular pinta la lista.
+    setTimeout(() => {
+      const elemento = destino === 'busqueda' ? this.inputBusqueda : this.botonConfirmar;
+      elemento?.nativeElement?.focus();
+    });
   }
 
   /** Totales sobre la selección completa, no sobre la página visible. */
@@ -703,14 +741,13 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
     const lotes: VentaItemLoteInput[] = this.lotesElegidos
       .filter((elegido) => elegido.cantidad > EPSILON)
       .map((elegido) => ({ loteId: elegido.loteId, cantidad: elegido.cantidad }));
-    const etiquetas: EtiquetasPorLote = {};
+    const info: InfoPorLote = {};
     this.lotesElegidos
       .filter((elegido) => elegido.cantidad > EPSILON)
       .forEach((elegido) => {
-        etiquetas[elegido.loteId] = etiquetaLote(elegido.numeroLote, elegido.vencimientoLabel);
+        info[String(elegido.loteId)] = elegido.info;
       });
-    const etiqueta = lotes.map((lote) => etiquetas[lote.loteId]).join(' + ');
-    this.dialogRef.close({ lotes, etiqueta, etiquetas } as SeleccionarLoteVentaDialogResult);
+    this.dialogRef.close({ lotes, info } as SeleccionarLoteVentaDialogResult);
   }
 
   cancelar(): void {

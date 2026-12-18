@@ -151,8 +151,10 @@ import { ClienteParaFacturaDialogComponent } from './cliente-para-factura-dialog
 import { LoteService } from '../../../operaciones/lote/lote.service';
 import { StockLotePresentacion } from '../../../operaciones/lote/lote.model';
 import {
-  etiquetaLote,
+  ETIQUETA_AUTOMATICO,
+  infoLote,
   juntarLotesDeLinea,
+  lotesDeLineaConTextos,
   LotesDeLinea,
   LotesResultado,
   lotesVendibles,
@@ -1089,8 +1091,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
    * la venta nunca se traba por el lote; el servidor asigna por FEFO y lo que no cubre queda SIN LOTE.
    */
   private avisarLoteSinComprobar(item: VentaItem, alTerminar?: () => void): void {
-    item.lotes = null;
-    item.lotesEtiquetas = null;
+    this.aplicarLotes(item, { lotes: null, info: null, etiqueta: null, etiquetaCompleta: null });
     this.addItem(item, undefined, alTerminar);
     this.notificacionSnackbar.openWarn(
       `No se pudo comprobar el lote de ${item.producto?.descripcion ?? 'el producto'}. Se agregó igual: el lote lo asigna el sistema.`,
@@ -1124,14 +1125,12 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
             this.abrirDialogoDeLote(item, alTerminar);
             return;
           }
-          item.lotes = decision.tipo === 'unico' ? [decision.lote] : null;
           if (decision.tipo === 'unico') {
             const l = lotesVendibles(lotes)[0];
-            item.lotesEtiqueta = etiquetaLote(l.numeroLote, l.fechaVencimiento);
-            item.lotesEtiquetas = { [l.loteId]: item.lotesEtiqueta };
+            const info = { [String(l.loteId)]: infoLote(l.numeroLote, l.fechaVencimiento, l.fechaRetiro) };
+            this.aplicarLotes(item, lotesDeLineaConTextos([decision.lote], info, unidades));
           } else {
-            item.lotesEtiqueta = null;
-            item.lotesEtiquetas = null;
+            this.aplicarLotes(item, { lotes: null, info: null, etiqueta: null, etiquetaCompleta: null });
           }
           this.addItem(item, undefined, alTerminar);
           this.buscadorFocusSub.next();
@@ -1163,16 +1162,15 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         this.isDialogOpen = false;
         if (res == null) {
           // Lotes flexibles (#429): cancelar no frena la venta; el servidor asigna por FEFO.
-          item.lotes = null;
-          item.lotesEtiqueta = 'Lote automático';
-          item.lotesEtiquetas = null;
+          this.aplicarLotes(item, { lotes: null, info: null, etiqueta: ETIQUETA_AUTOMATICO, etiquetaCompleta: null });
           this.addItem(item, undefined, alTerminar);
           this.buscadorFocusSub.next();
           return;
         }
-        item.lotes = res.lotes;
-        item.lotesEtiqueta = res.etiqueta || null;
-        item.lotesEtiquetas = res.etiquetas || null;
+        this.aplicarLotes(
+          item,
+          lotesDeLineaConTextos(res.lotes?.length ? res.lotes : null, res.info || null, this.lotesDeLinea(item, item.cantidad).unidades)
+        );
         this.addItem(item, undefined, alTerminar);
         this.buscadorFocusSub.next();
       });
@@ -1400,7 +1398,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     const porPresentacion = item.presentacion?.cantidad > 0 ? item.presentacion.cantidad : 1;
     return {
       lotes: item.lotes,
-      etiquetas: item.lotesEtiquetas,
+      info: item.lotesInfo,
       etiqueta: item.lotesEtiqueta,
       unidades: (+cantidad || 0) * porPresentacion
     };
@@ -1408,8 +1406,9 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private aplicarLotes(item: VentaItem, res: LotesResultado): void {
     item.lotes = res.lotes;
-    item.lotesEtiquetas = res.etiquetas;
+    item.lotesInfo = res.info;
     item.lotesEtiqueta = res.etiqueta;
+    item.lotesEtiquetaCompleta = res.etiquetaCompleta;
   }
 
   /**
