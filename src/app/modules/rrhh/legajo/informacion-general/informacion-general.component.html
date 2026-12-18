@@ -67,9 +67,16 @@
 
       <div *ngIf="esEdicion && ubicacionConsultada" class="ubicacion" fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px">
         <span>Domicilio en el mapa:</span>
-        <a *ngIf="ubicacionUrl; else sinUbicacion" mat-stroked-button [href]="ubicacionUrl" target="_blank" rel="noopener">
-          <mat-icon>place</mat-icon> Ver en Google Maps
-        </a>
+        <ng-container *ngIf="ubicacion; else sinUbicacion">
+          <a mat-stroked-button [href]="ubicacion.url" target="_blank" rel="noopener">
+            <mat-icon>place</mat-icon> Ver en Google Maps
+          </a>
+          <span class="foto-hint">
+            {{ ubicacion.origen === 'MAPA' ? 'Marcada a mano en el mapa' : 'Tomada con el GPS en la casa' }}<ng-container
+              *ngIf="ubicacion.origen === 'GPS' && ubicacion.precisionM != null"> (±{{ ubicacion.precisionM | number:'1.0-0' }} m)</ng-container><ng-container
+              *ngIf="ubicacion.actualizadoEn"> el {{ ubicacion.actualizadoEn | date:'dd/MM/yyyy' }}</ng-container>
+          </span>
+        </ng-container>
         <ng-template #sinUbicacion>
           <span class="foto-hint">Sin cargar. Lo carga el funcionario desde la app.</span>
         </ng-template>

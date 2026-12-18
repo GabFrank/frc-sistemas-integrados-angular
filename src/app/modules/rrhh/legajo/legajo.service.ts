@@ -16,6 +16,14 @@ import { SaveDocumentoGQL } from './graphql/SaveDocumento';
 import { AnularDocumentoGQL } from './graphql/AnularDocumento';
 import { AsistenciaFuncionarioGQL } from './graphql/AsistenciaFuncionario';
 
+/** origen: GPS (tomada en la casa) o MAPA (marcada a mano en la app). */
+export interface UbicacionFuncionario {
+  url: string;
+  origen?: 'GPS' | 'MAPA' | null;
+  precisionM?: number | null;
+  actualizadoEn?: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class LegajoService {
 
@@ -58,10 +66,10 @@ export class LegajoService {
   }
 
   /**
-   * Domicilio en Google Maps que cargó el funcionario en la app, o null. Un error llega siempre a quien
+   * Domicilio que cargó el funcionario en la app, o null. Un error llega siempre a quien
    * llama: no es lo mismo que «sin cargar».
    */
-  onGetUbicacionUrl(funcionarioId: number, servidor = true): Observable<string | null> {
+  onGetUbicacion(funcionarioId: number, servidor = true): Observable<UbicacionFuncionario | null> {
     return this.genericService.onCustomQuery(this.ubicacionUrlGQL, { funcionarioId }, servidor, LECTURA_ESTRICTA,
       true, { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true });
   }

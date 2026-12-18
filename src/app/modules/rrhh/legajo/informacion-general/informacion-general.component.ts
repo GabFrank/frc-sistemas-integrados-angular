@@ -22,7 +22,7 @@ import { Ciudad } from '../../../general/ciudad/ciudad.model';
 import { Sucursal } from '../../../empresarial/sucursal/sucursal.model';
 import { SucursalService } from '../../../empresarial/sucursal/sucursal.service';
 
-import { LegajoService } from '../legajo.service';
+import { LegajoService, UbicacionFuncionario } from '../legajo.service';
 import { FuncionarioDocumento } from '../legajo.model';
 
 /**
@@ -122,7 +122,7 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
   hoy = new Date();
 
   /** Domicilio en el mapa que cargó el funcionario en la app. Solo lectura. */
-  ubicacionUrl: string | null = null;
+  ubicacion: UbicacionFuncionario | null = null;
   /** Falso mientras carga o si no se pudo consultar: ahí no se dice «Sin cargar». */
   ubicacionConsultada = false;
 
@@ -368,12 +368,12 @@ export class InformacionGeneralComponent implements OnInit, OnChanges {
 
   private cargarUbicacion(): void {
     const funcionarioId = this.funcionarioId;
-    this.ubicacionUrl = null;
+    this.ubicacion = null;
     this.ubicacionConsultada = false;
-    this.legajoService.onGetUbicacionUrl(funcionarioId).pipe(untilDestroyed(this)).subscribe({
-      next: url => {
+    this.legajoService.onGetUbicacion(funcionarioId).pipe(untilDestroyed(this)).subscribe({
+      next: ubicacion => {
         if (this.funcionarioId !== funcionarioId) { return; }
-        this.ubicacionUrl = url;
+        this.ubicacion = ubicacion?.url ? ubicacion : null;
         this.ubicacionConsultada = true;
       },
       // Un central sin actualizar o un rol sin permiso: el legajo queda sin el dato.
