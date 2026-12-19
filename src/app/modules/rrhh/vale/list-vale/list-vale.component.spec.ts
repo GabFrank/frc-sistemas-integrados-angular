@@ -59,6 +59,7 @@ describe('ListValeComponent (gating por rol)', () => {
 
   it('con solo RRHH VER no habilita confirmar (caso reportado en la issue #230)', () => {
     const c = crear(['RRHH VER']);
+    expect(c.puedeRechazar).toBeFalse();
     expect(c.puedeAprobar).toBeFalse();
     expect(c.puedeGestionar).toBeFalse();
   });
@@ -67,11 +68,13 @@ describe('ListValeComponent (gating por rol)', () => {
     const c = crear(['RRHH APROBAR']);
     expect(c.puedeAprobar).toBeTrue();
     expect(c.puedeGestionar).toBeFalse();
+    expect(c.puedeRechazar).toBeTrue();
   });
 
   it('con RRHH GESTIONAR habilita crear/anular pero no confirmar', () => {
     const c = crear(['RRHH GESTIONAR']);
     expect(c.puedeAprobar).toBeFalse();
     expect(c.puedeGestionar).toBeTrue();
+    expect(c.puedeRechazar).toBeTrue();
   });
 });

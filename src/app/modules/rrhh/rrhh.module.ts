@@ -23,6 +23,7 @@ import { ListSolicitudRecuperacionComponent } from './recuperacion-contrasena/li
 import { ListValeComponent } from './vale/list-vale/list-vale.component';
 import { EditValeDialogComponent } from './vale/edit-vale-dialog/edit-vale-dialog.component';
 import { ConfirmarValeDialogComponent } from './vale/confirmar-vale-dialog/confirmar-vale-dialog.component';
+import { RechazarValeDialogComponent } from './vale/rechazar-vale-dialog/rechazar-vale-dialog.component';
 import { ValeCuotasDialogComponent } from './vale/vale-cuotas-dialog/vale-cuotas-dialog.component';
 import { ListConvenioRedComponent } from './convenio-red/list-convenio-red/list-convenio-red.component';
 import { AccionVentaRedDialogComponent } from './convenio-red/accion-venta-red-dialog/accion-venta-red-dialog.component';
@@ -77,6 +78,7 @@ import { ManualRrhhComponent } from './manual/manual-rrhh.component';
     ListValeComponent,
     EditValeDialogComponent,
     ConfirmarValeDialogComponent,
+    RechazarValeDialogComponent,
     ValeCuotasDialogComponent,
     ListPrestamoComponent,
     ListConvenioRedComponent,

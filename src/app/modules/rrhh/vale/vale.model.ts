@@ -37,6 +37,8 @@ export class Vale {
   cajaVirtualId: number;
   autorizadoPor: Usuario;
   observacion: string;
+  /** Por qué se rechazó; nulo si no se rechazó. */
+  motivoRechazo?: string;
   usuario: Usuario;
 
   toInput(): any {
