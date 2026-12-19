@@ -9,6 +9,8 @@ import {
   repartirLotes,
   sumarLotes
 } from './lotes-caja';
+import { SeleccionarLoteVentaDialogComponent } from './seleccionar-lote-venta-dialog.component';
+import { VentaItem } from '../../../../operaciones/venta/venta-item.model';
 
 const lote = (loteId: number, disp: number, venc?: string): any => ({
   loteId, numeroLote: 'L' + loteId, cantidadDisponible: disp,
@@ -18,11 +20,11 @@ const lote = (loteId: number, disp: number, venc?: string): any => ({
 describe('lotes-caja (lotes flexibles #429)', () => {
   it('un solo lote con saldo se asigna sin selector, acotado al saldo', () => {
     const d = loteUnicoParaAsignar([lote(1, 3, '2027-01-01')], 5);
-    expect(d).toEqual({ tipo: 'unico', lote: { loteId: 1, cantidad: 3 } });
+    expect(d).toEqual({ tipo: 'unico', lote: { loteId: 1, cantidad: 3, origen: 'UNICO' } });
   });
   it('ignora la fila SIN LOTE y los lotes en 0', () => {
     const d = loteUnicoParaAsignar([lote(null, 9), lote(2, 0), lote(3, 10)], 2);
-    expect(d).toEqual({ tipo: 'unico', lote: { loteId: 3, cantidad: 2 } });
+    expect(d).toEqual({ tipo: 'unico', lote: { loteId: 3, cantidad: 2, origen: 'UNICO' } });
   });
   it('sin stock por lote agrega automático', () => {
     expect(loteUnicoParaAsignar([], 2).tipo).toBe('automatico');
@@ -134,7 +136,7 @@ describe('lotes-caja: juntar y partir líneas (#892)', () => {
 
   it('sin lotes elegidos (sin control de lote) queda igual que antes', () => {
     const res = juntarLotesDeLinea({ lotes: null, unidades: 1 }, { lotes: null, unidades: 2 });
-    expect(res).toEqual({ lotes: null, info: null, etiqueta: null, etiquetaCompleta: null });
+    expect(res).toEqual({ lotes: null, info: null, etiqueta: null, etiquetaCompleta: null, automatico: null });
   });
 
   it('recorta lotes de más antes de sumar', () => {
@@ -172,5 +174,96 @@ describe('lotes-caja: juntar y partir líneas (#892)', () => {
     const { caja, sueltas } = partirLotesDeLinea({ lotes: null, etiqueta: 'Lote automático', unidades: 14 }, 12);
     expect(caja.etiqueta).toBe('Lote automático');
     expect(sueltas.etiqueta).toBe('Lote automático');
+  });
+});
+
+describe('origen de la asignación (#895)', () => {
+  const linea = (lotes: any, automatico: any, unidades = 1): any => ({ lotes, automatico, unidades });
+
+  it('conserva el origen de cada lote al juntar', () => {
+    const res = juntarLotesDeLinea(
+      linea([{ loteId: 1, cantidad: 1, origen: 'ELEGIDO' }], false),
+      linea([{ loteId: 2, cantidad: 1, origen: 'SUGERIDO' }], false)
+    );
+    expect(res.lotes.map((l) => l.origen)).toEqual(['ELEGIDO', 'SUGERIDO']);
+    expect(res.automatico).toBe(false);
+  });
+
+  it('el mismo lote con dos orígenes queda con el más dudoso, en cualquier orden', () => {
+    const a = [{ loteId: 1, cantidad: 1, origen: 'ELEGIDO' }] as any;
+    const b = [{ loteId: 1, cantidad: 1, origen: 'SUGERIDO' }] as any;
+    const c = [{ loteId: 1, cantidad: 1, origen: 'UNICO' }] as any;
+    expect(sumarLotes(a, b)).toEqual([{ loteId: 1, cantidad: 2, origen: 'SUGERIDO' }]);
+    expect(sumarLotes(b, a)).toEqual([{ loteId: 1, cantidad: 2, origen: 'SUGERIDO' }]);
+    expect(sumarLotes(a, c)).toEqual([{ loteId: 1, cantidad: 2, origen: 'UNICO' }]);
+  });
+
+  it('una carga automática marca la línea, sin perder lo elegido', () => {
+    const res = juntarLotesDeLinea(linea(null, true), linea([{ loteId: 2, cantidad: 1, origen: 'ELEGIDO' }], false));
+    expect(res.automatico).toBe(true);
+    expect(res.lotes[0].origen).toBe('ELEGIDO');
+  });
+
+  it('un producto sin control de lote no lleva marca', () => {
+    expect(juntarLotesDeLinea(linea(null, undefined), linea(null, undefined)).automatico).toBeNull();
+    expect(partirLotesDeLinea(linea(null, undefined, 14), 12).caja.automatico).toBeNull();
+  });
+
+  it('al pasar unidades a una caja las dos partes conservan origen y marca', () => {
+    const { caja, sueltas } = partirLotesDeLinea(linea([{ loteId: 1, cantidad: 13, origen: 'ELEGIDO' }], true, 14), 12);
+    expect(caja.lotes).toEqual([{ loteId: 1, cantidad: 12, origen: 'ELEGIDO' }]);
+    expect(sueltas.lotes).toEqual([{ loteId: 1, cantidad: 1, origen: 'ELEGIDO' }]);
+    expect([caja.automatico, sueltas.automatico]).toEqual([true, true]);
+  });
+
+  it('toInput manda la marca solo si el producto lleva lote', () => {
+    const item = new VentaItem();
+    expect('loteAutomatico' in item.toInput()).toBe(false);
+    item.loteAutomatico = false;
+    expect(item.toInput().loteAutomatico).toBe(false);
+  });
+});
+
+describe('SeleccionarLoteVentaDialogComponent - origen (#895)', () => {
+  const proto: any = SeleccionarLoteVentaDialogComponent.prototype;
+  const fila = (loteId: number): any => ({ loteId, numeroLote: 'L' + loteId, disponible: 10, cantidad: 0, seleccionado: false });
+
+  function ctx(): any {
+    const c = Object.assign(Object.create(proto), {
+      seleccion: new Map(), universo: [], cantidadRequerida: 2, pendiente: 2, lotesElegidos: [],
+      filas: [fila(1), fila(2)], totalElementos: 2, dialogoAbierto: false,
+      cdr: { markForCheck: () => {} }, dialogRef: { close: jasmine.createSpy() }
+    });
+    proto.premarcarMasProximo.call(c, [lote(1, 10, '2027-01-01'), lote(2, 10, '2027-02-01')]);
+    proto.recalcular.call(c);
+    return c;
+  }
+  const confirmado = (c: any) => {
+    proto.confirmar.call(c);
+    return c.dialogRef.close.calls.mostRecent().args[0].lotes;
+  };
+
+  it('confirmar el premarcado sin tocarlo es SUGERIDO', () => {
+    expect(confirmado(ctx())).toEqual([{ loteId: 1, cantidad: 2, origen: 'SUGERIDO' }]);
+  });
+
+  it('marcar otro lote es ELEGIDO', () => {
+    const c = ctx();
+    proto.alternarLote.call(c, c.filas[1]);
+    expect(confirmado(c)).toEqual([{ loteId: 2, cantidad: 2, origen: 'ELEGIDO' }]);
+  });
+
+  it('tipear el mismo lote que venía marcado es ELEGIDO', () => {
+    const c = ctx();
+    c.filas = [c.filas[0]];
+    proto.elegirUnicoResultado.call(c);
+    expect(confirmado(c)).toEqual([{ loteId: 1, cantidad: 2, origen: 'ELEGIDO' }]);
+  });
+
+  it('destildar y volver a tildar el premarcado es ELEGIDO', () => {
+    const c = ctx();
+    proto.alternarLote.call(c, c.filas[0]);
+    proto.alternarLote.call(c, c.filas[0]);
+    expect(confirmado(c)).toEqual([{ loteId: 1, cantidad: 2, origen: 'ELEGIDO' }]);
   });
 });

@@ -478,7 +478,7 @@
                             }}
                           </div>
                         </div>
-                        <div fxFlex fxLayout="row" *ngIf="textoLotes(ventaItem?.id) as lotes">
+                        <div fxFlex fxLayout="row" *ngIf="textoLotes(ventaItem?.id, venta?.usuario?.nickname) as lotes">
                           <div fxFlex="5%"></div>
                           <div fxFlex="35%" class="lote-de-item texto-centro" style="font-size: 12px; opacity: 0.75">
                             {{ lotes }}

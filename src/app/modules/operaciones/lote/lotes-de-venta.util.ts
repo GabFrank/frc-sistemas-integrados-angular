@@ -23,8 +23,17 @@ export function agruparLotesPorItem(filas: LoteVentaItem[]): { [ventaItemId: str
   return mapa;
 }
 
+/**
+ * Quién decidió el lote (#895): el usuario del cajero si lo eligió él; «sistema» en todo lo que
+ * salió por FEFO, incluido el premarcado que solo confirmó. Nulo si la venta no tiene el dato.
+ */
+function quienDecidioElLote(origen: string, cajero: string): string {
+  if (!origen) return null;
+  return origen === 'ELEGIDO' ? (cajero || 'cajero') : 'sistema';
+}
+
 /** «Lote X · Vto dd/mm/aa»; con varios lotes, cada uno con sus unidades. Nulo si no hay filas. */
-export function textoLotesDeItem(filas: LoteVentaItem[]): string {
+export function textoLotesDeItem(filas: LoteVentaItem[], cajero?: string): string {
   if (!filas?.length) return null;
   const una = filas.length === 1;
   return filas.map(f => {
@@ -34,6 +43,8 @@ export function textoLotesDeItem(filas: LoteVentaItem[]): string {
       t += ' · Vto ' + d + '/' + m + '/' + a.substring(2);
     }
     if (!una) t += ' (' + (Math.round(f.cantidad * 100) / 100) + ' u.)';
+    const quien = quienDecidioElLote(f.origenAsignacion, cajero);
+    if (quien) t += ' (seleccionado por: ' + quien + ')';
     if (f.anulado) t += ' (anulado)';
     return t;
   }).join(' · ');
