@@ -1,5 +1,5 @@
 import { StockLotePresentacion } from '../../../../operaciones/lote/lote.model';
-import { VentaItemLoteInput } from '../../../../operaciones/venta/venta-item.model';
+import { OrigenLoteElegido, VentaItemLoteInput } from '../../../../operaciones/venta/venta-item.model';
 
 /** Qué hacer al agregar a la venta un producto con control de lote (lotes flexibles, #429). */
 export type DecisionLoteCaja =
@@ -25,7 +25,7 @@ export function loteUnicoParaAsignar(lotes: StockLotePresentacion[], unidades: n
   }
   if (vendibles.length === 1) {
     const l = vendibles[0];
-    return { tipo: 'unico', lote: { loteId: l.loteId, cantidad: Math.min(l.cantidadDisponible, unidades) } };
+    return { tipo: 'unico', lote: { loteId: l.loteId, cantidad: Math.min(l.cantidadDisponible, unidades), origen: 'UNICO' } };
   }
   return { tipo: 'selector' };
 }
@@ -98,6 +98,8 @@ export interface LotesDeLinea {
   info?: InfoPorLote | null;
   /** Texto bajo el ítem: «Lote automático» o vacío cuando no hay lotes elegidos. */
   etiqueta?: string | null;
+  /** El cajero cerró el selector sin elegir. Null o sin definir: producto sin control de lote. */
+  automatico?: boolean | null;
   unidades: number;
 }
 
@@ -109,6 +111,8 @@ export interface LotesResultado {
   etiqueta: string | null;
   /** Todos los lotes, uno por renglón, para el tooltip. Null si el texto corto ya los muestra a todos. */
   etiquetaCompleta: string | null;
+  /** Ver LotesDeLinea. */
+  automatico: boolean | null;
 }
 
 export const ETIQUETA_AUTOMATICO = 'Lote automático';
@@ -120,6 +124,19 @@ const clave = (loteId: number | string): string => String(loteId);
 
 function totalDeLotes(lotes: VentaItemLoteInput[] | null): number {
   return (lotes || []).reduce((t, l) => t + (l?.cantidad || 0), 0);
+}
+
+/** Del más dudoso al menos dudoso. */
+const ORIGENES_POR_DUDA: OrigenLoteElegido[] = ['SUGERIDO', 'UNICO', 'ELEGIDO'];
+
+/** Un mismo lote cargado dos veces viaja como uno solo: queda el origen más dudoso, que es el que se controla. */
+function origenMasDudoso(a?: OrigenLoteElegido, b?: OrigenLoteElegido): OrigenLoteElegido | undefined {
+  return ORIGENES_POR_DUDA.find((o) => o === a || o === b);
+}
+
+/** Con una sola carga en «Lote automático» alcanza para que lo no elegido de la línea sea automático. */
+function juntarAutomatico(a?: boolean | null, b?: boolean | null): boolean | null {
+  return a == null && b == null ? null : a === true || b === true;
 }
 
 /**
@@ -139,9 +156,11 @@ export function sumarLotes(
       return;
     }
     const previo = total.get(clave(l.loteId));
+    const origen = origenMasDudoso(previo?.origen, l.origen);
     total.set(clave(l.loteId), {
       loteId: previo ? previo.loteId : l.loteId,
-      cantidad: (previo ? previo.cantidad : 0) + l.cantidad
+      cantidad: (previo ? previo.cantidad : 0) + l.cantidad,
+      ...(origen ? { origen } : {})
     });
   });
   return total.size > 0 ? Array.from(total.values()) : null;
@@ -165,12 +184,12 @@ export function repartirLotes(
     }
     const toma = Math.min(l.cantidad, falta);
     if (toma > EPSILON) {
-      tomados.push({ loteId: l.loteId, cantidad: toma });
+      tomados.push({ ...l, cantidad: toma });
       falta -= toma;
     }
     const sobra = l.cantidad - toma;
     if (sobra > EPSILON) {
-      resto.push({ loteId: l.loteId, cantidad: sobra });
+      resto.push({ ...l, cantidad: sobra });
     }
   });
   return {
@@ -241,10 +260,11 @@ function soloInfoDe(lotes: VentaItemLoteInput[] | null, info: InfoPorLote | null
 export function lotesDeLineaConTextos(
   lotes: VentaItemLoteInput[] | null,
   info: InfoPorLote | null,
-  unidades: number
+  unidades: number,
+  automatico: boolean | null
 ): LotesResultado {
   const propia = soloInfoDe(lotes, info);
-  return { lotes, info: propia, ...etiquetaDeLotes(lotes, propia, unidades) };
+  return { lotes, info: propia, ...etiquetaDeLotes(lotes, propia, unidades), automatico };
 }
 
 /**
@@ -256,14 +276,15 @@ export function lotesDeLineaConTextos(
  */
 export function juntarLotesDeLinea(linea: LotesDeLinea, nueva: LotesDeLinea): LotesResultado {
   const unidades = (linea.unidades || 0) + (nueva.unidades || 0);
+  const automatico = juntarAutomatico(linea.automatico, nueva.automatico);
   const lotes = sumarLotes(
     repartirLotes(linea.lotes, linea.unidades).tomados,
     repartirLotes(nueva.lotes, nueva.unidades).tomados
   );
   if (lotes == null) {
-    return { lotes: null, info: null, etiqueta: linea.etiqueta || nueva.etiqueta || null, etiquetaCompleta: null };
+    return { lotes: null, info: null, etiqueta: linea.etiqueta || nueva.etiqueta || null, etiquetaCompleta: null, automatico };
   }
-  return lotesDeLineaConTextos(lotes, { ...(linea.info || {}), ...(nueva.info || {}) }, unidades);
+  return lotesDeLineaConTextos(lotes, { ...(linea.info || {}), ...(nueva.info || {}) }, unidades, automatico);
 }
 
 /**
@@ -278,15 +299,16 @@ export function partirLotesDeLinea(
   linea: LotesDeLinea,
   unidadesCaja: number
 ): { caja: LotesResultado; sueltas: LotesResultado } {
+  const automatico = linea.automatico ?? null;
   if (!linea.lotes?.length) {
-    const igual: LotesResultado = { lotes: null, info: null, etiqueta: linea.etiqueta || null, etiquetaCompleta: null };
+    const igual: LotesResultado = { lotes: null, info: null, etiqueta: linea.etiqueta || null, etiquetaCompleta: null, automatico };
     return { caja: { ...igual }, sueltas: { ...igual } };
   }
   const unidadesSueltas = Math.max(0, (linea.unidades || 0) - (unidadesCaja || 0));
   const { tomados, resto } = repartirLotes(linea.lotes, unidadesCaja);
   const sueltas = repartirLotes(resto, unidadesSueltas).tomados;
   const parte = (lotes: VentaItemLoteInput[] | null, unidades: number): LotesResultado => lotes
-    ? lotesDeLineaConTextos(lotes, linea.info || null, unidades)
-    : { lotes: null, info: null, etiqueta: ETIQUETA_AUTOMATICO, etiquetaCompleta: null };
+    ? lotesDeLineaConTextos(lotes, linea.info || null, unidades, automatico)
+    : { lotes: null, info: null, etiqueta: ETIQUETA_AUTOMATICO, etiquetaCompleta: null, automatico };
   return { caja: parte(tomados, unidadesCaja), sueltas: parte(sueltas, unidadesSueltas) };
 }

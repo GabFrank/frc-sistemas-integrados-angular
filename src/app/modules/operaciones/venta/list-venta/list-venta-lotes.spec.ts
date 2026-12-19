@@ -22,6 +22,11 @@ describe('ListVentaComponent - lotes de la venta', () => {
     expect(proto.textoLotes.call(c, 7)).toBe('Lote A · Vto 15/01/27 (3 u.) · SIN LOTE (1 u.) (anulado)');
   });
 
+  it('muestra quién decidió el lote si el dato está', () => {
+    const c = ctx({ lotesPorItem: { '7': [{ ventaItemId: 7, loteId: 1, numeroLote: 'A', cantidad: 2, origenAsignacion: 'AUTOMATICO' }] } });
+    expect(proto.textoLotes.call(c, 7)).toBe('Lote A (automático)');
+  });
+
   it('ítem sin filas: no muestra nada', () => {
     expect(proto.textoLotes.call(ctx(), 9)).toBeNull();
   });

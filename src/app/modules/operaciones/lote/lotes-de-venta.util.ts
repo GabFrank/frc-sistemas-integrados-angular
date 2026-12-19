@@ -23,6 +23,15 @@ export function agruparLotesPorItem(filas: LoteVentaItem[]): { [ventaItemId: str
   return mapa;
 }
 
+/** Quién decidió el lote, para mostrar junto al número (#895). */
+const ORIGEN_ASIGNACION: { [origen: string]: string } = {
+  ELEGIDO: 'elegido',
+  SUGERIDO: 'sugerido',
+  UNICO: 'único lote',
+  AUTOMATICO: 'automático',
+  COMPLETADO: 'completado por el sistema'
+};
+
 /** «Lote X · Vto dd/mm/aa»; con varios lotes, cada uno con sus unidades. Nulo si no hay filas. */
 export function textoLotesDeItem(filas: LoteVentaItem[]): string {
   if (!filas?.length) return null;
@@ -34,6 +43,8 @@ export function textoLotesDeItem(filas: LoteVentaItem[]): string {
       t += ' · Vto ' + d + '/' + m + '/' + a.substring(2);
     }
     if (!una) t += ' (' + (Math.round(f.cantidad * 100) / 100) + ' u.)';
+    const origen = ORIGEN_ASIGNACION[f.origenAsignacion];
+    if (origen) t += ' (' + origen + ')';
     if (f.anulado) t += ' (anulado)';
     return t;
   }).join(' · ');
