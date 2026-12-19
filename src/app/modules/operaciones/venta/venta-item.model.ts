@@ -51,6 +51,14 @@ export class VentaItem {
     monedaPrecioVista?: string | null;
     /** Solo pantalla (no viaja al servidor): "Lote X · Vto dd/mm/aa" bajo el ítem antes de cobrar (#429). */
     lotesEtiqueta?: string;
+    /**
+     * Solo pantalla (no viaja): número, vencimiento y orden (retiro o vencimiento) de cada lote de `lotes`, por
+     * loteId en texto. Con esto el PDV arma `lotesEtiqueta` y la rearma al juntar dos cargas del mismo producto o
+     * al pasar parte de la cantidad a una caja (#892).
+     */
+    lotesInfo?: Record<string, { numeroLote: string; vencimiento: string; orden: number }> | null;
+    /** Solo pantalla (no viaja): todos los lotes, uno por renglón, cuando `lotesEtiqueta` muestra solo algunos. */
+    lotesEtiquetaCompleta?: string | null;
     /** Combo con el que el PDV cargó el ítem; sin definir = suelto. Viaja solo si tiene valor. */
     comboId?: number;
     /** Cuántos combos de comboId tiene la venta: igual en cada línea del combo. Viaja solo con comboId. */
