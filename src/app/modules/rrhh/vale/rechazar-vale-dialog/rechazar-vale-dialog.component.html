@@ -1,0 +1,21 @@
+<div class="dialog-container" fxLayout="column" fxLayoutGap="12px">
+  <h2 mat-dialog-title>Rechazar vale</h2>
+
+  <div fxLayout="column" fxLayoutGap="4px">
+    <div><b>Funcionario:</b> {{ vale.funcionario?.persona?.nombre }}</div>
+    <div><b>Monto:</b> {{ vale.monto | number:digitos }} {{ vale.moneda?.denominacion }}</div>
+    <div class="advertencia">El funcionario recibe un aviso y lee el motivo en su teléfono.</div>
+  </div>
+
+  <mat-form-field class="ancho-100">
+    <mat-label>Motivo del rechazo</mat-label>
+    <textarea matInput rows="3" maxlength="200" [formControl]="motivoControl" required cdkFocusInitial></textarea>
+    <mat-error *ngIf="motivoControl.invalid">Escribí el motivo</mat-error>
+  </mat-form-field>
+
+  <div mat-dialog-actions fxLayout="row" fxLayoutAlign="end center" fxLayoutGap="10px">
+    <button mat-stroked-button (click)="onCancelar()">Cancelar</button>
+    <button mat-raised-button color="warn" [disabled]="motivoControl.invalid || enviando"
+      (click)="onRechazar()">Rechazar</button>
+  </div>
+</div>

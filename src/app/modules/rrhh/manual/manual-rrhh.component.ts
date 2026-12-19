@@ -124,6 +124,7 @@ export class ManualRrhhComponent {
             'Entrá a R.R.H.H. → Anticipos → Vales.',
             'Creá un vale para el empleado, con el monto y el motivo. Queda como "solicitado".',
             'Cuando lo confirmás, el sistema saca la plata de la Caja Mayor.',
+            'Si no corresponde, usá "Rechazar" y escribí el motivo: el empleado lo lee en la app. También le llega un aviso cuando el vale se paga.',
             'Ese vale se descuenta solo en la próxima liquidación de sueldo.',
             'Podés imprimir un recibo del vale para que el empleado lo firme (PDF o Ticket).'
           ],

@@ -15,6 +15,7 @@ import { Vale } from '../vale.model';
 import { ValeService } from '../vale.service';
 import { EditValeDialogComponent } from '../edit-vale-dialog/edit-vale-dialog.component';
 import { ConfirmarValeDialogComponent } from '../confirmar-vale-dialog/confirmar-vale-dialog.component';
+import { RechazarValeDialogComponent } from '../rechazar-vale-dialog/rechazar-vale-dialog.component';
 import { ValeCuotasDialogComponent } from '../vale-cuotas-dialog/vale-cuotas-dialog.component';
 
 
@@ -55,6 +56,7 @@ export class ListValeComponent implements OnInit {
   // para crear/anular. Se calculan una sola vez para no llamar funciones desde el HTML.
   puedeAprobar = false;
   puedeGestionar = false;
+  puedeRechazar = false;
 
   constructor(
     private valeService: ValeService,
@@ -74,6 +76,7 @@ export class ListValeComponent implements OnInit {
   ngOnInit(): void {
     this.puedeAprobar = this.mainService.tieneAlgunRol(['RRHH APROBAR']);
     this.puedeGestionar = this.mainService.tieneAlgunRol(['RRHH GESTIONAR']);
+    this.puedeRechazar = this.puedeAprobar || this.puedeGestionar;
     this.buscar();
   }
 
@@ -110,6 +113,11 @@ export class ListValeComponent implements OnInit {
 
   onConfirmar(vale: Vale) {
     this.dialog.open(ConfirmarValeDialogComponent, { data: { vale }, width: '480px', disableClose: true })
+      .afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res != null) this.buscar(); });
+  }
+
+  onRechazar(vale: Vale) {
+    this.dialog.open(RechazarValeDialogComponent, { data: { vale }, width: '480px', disableClose: true })
       .afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res != null) this.buscar(); });
   }
 

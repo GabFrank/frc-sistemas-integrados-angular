@@ -8,6 +8,7 @@ import { ValesPageGQL } from './graphql/ValesPage';
 import { SaveValeGQL } from './graphql/SaveVale';
 import { ConfirmarValeGQL } from './graphql/ConfirmarVale';
 import { AnularValeGQL } from './graphql/AnularVale';
+import { RechazarValeGQL } from './graphql/RechazarVale';
 import { CrearValeConfirmadoGQL } from './graphql/CrearValeConfirmado';
 import { CrearValeEnEspecieGQL } from './graphql/CrearValeEnEspecie';
 import { ValeCuotasGQL } from './graphql/ValeCuotas';
@@ -24,6 +25,7 @@ export class ValeService {
     private saveValeGQL: SaveValeGQL,
     private confirmarValeGQL: ConfirmarValeGQL,
     private anularValeGQL: AnularValeGQL,
+    private rechazarValeGQL: RechazarValeGQL,
     private crearValeConfirmadoGQL: CrearValeConfirmadoGQL,
     private crearValeEnEspecieGQL: CrearValeEnEspecieGQL,
     private valeCuotasGQL: ValeCuotasGQL
@@ -72,5 +74,9 @@ export class ValeService {
 
   onAnular(id: number, servidor = true): Observable<Vale> {
     return this.genericService.onSaveCustom<Vale>(this.anularValeGQL, { id }, servidor);
+  }
+
+  onRechazar(id: number, motivo: string, servidor = true): Observable<Vale> {
+    return this.genericService.onSaveCustom<Vale>(this.rechazarValeGQL, { id, motivo }, servidor);
   }
 }

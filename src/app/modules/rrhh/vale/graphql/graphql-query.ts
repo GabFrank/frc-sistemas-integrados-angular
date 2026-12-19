@@ -14,6 +14,7 @@ const VALE_FIELDS = `
   saldoPendiente
   cajaVirtualId
   observacion
+  motivoRechazo
   autorizadoPor { id nickname }
 `;
 
@@ -59,6 +60,12 @@ export const confirmarValeMutation = gql`
 export const anularValeMutation = gql`
   mutation anularVale($id: ID!) {
     data: anularVale(id: $id) { ${VALE_FIELDS} }
+  }
+`;
+
+export const rechazarValeMutation = gql`
+  mutation rechazarVale($id: ID!, $motivo: String!) {
+    data: rechazarVale(id: $id, motivo: $motivo) { ${VALE_FIELDS} }
   }
 `;
 

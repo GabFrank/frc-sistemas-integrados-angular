@@ -72,7 +72,8 @@
       <ng-container matColumnDef="estado">
         <th mat-header-cell *matHeaderCellDef>Estado</th>
         <td mat-cell *matCellDef="let row">
-          <span class="chip" [ngClass]="'chip-' + row.estado">{{ row.estado }}</span>
+          <span class="chip" [ngClass]="'chip-' + row.estado" [matTooltip]="row.motivoRechazo"
+            >{{ row.motivoRechazo ? 'RECHAZADO' : row.estado }}</span>
         </td>
       </ng-container>
       <ng-container matColumnDef="acciones">
@@ -85,6 +86,10 @@
             <button mat-menu-item *ngIf="puedeAprobar && !row.enEspecie" (click)="onConfirmar(row)"
               [disabled]="row.estado !== 'SOLICITADO'">
               <mat-icon>check_circle</mat-icon><span>Confirmar</span>
+            </button>
+            <button mat-menu-item *ngIf="puedeRechazar && !row.enEspecie" (click)="onRechazar(row)"
+              [disabled]="row.estado !== 'SOLICITADO'">
+              <mat-icon>thumb_down</mat-icon><span>Rechazar</span>
             </button>
             <button mat-menu-item *ngIf="puedeGestionar" (click)="onAnular(row)"
               [disabled]="row.estado !== 'SOLICITADO' && row.estado !== 'CONFIRMADO'">
