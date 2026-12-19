@@ -1495,7 +1495,7 @@
                         <table
                           mat-table
                           [dataSource]="precioDataSource"
-                          class="mat-elevation-z8"
+                          class="mat-elevation-z8 tabla-precios"
                           style="background-color: var(--frc-superficie)"
                         >
                           <!--- Note that these columns can be defined in any order.
@@ -1546,13 +1546,17 @@
                           <ng-container matColumnDef="clientes">
                             <th mat-header-cell *matHeaderCellDef></th>
                             <td mat-cell *matCellDef="let element">
-                              <span class="precio-reservado" *ngIf="element?.clientesReservadosIds?.length > 0"
-                                matTooltip="Solo por convenio o con factura a estos clientes">
-                                Reservado ({{ element.clientesReservadosIds.length }})
+                              <span class="precio-clientes"
+                                *ngIf="puedeGestionarPrecios || element?.clientesReservadosIds?.length > 0"
+                                [class.reservado]="element?.clientesReservadosIds?.length > 0"
+                                [class.puntero]="puedeGestionarPrecios"
+                                [matTooltip]="element?.clientesReservadosIds?.length > 0
+                                  ? 'Reservado: solo por convenio o con factura a ' + element.clientesReservadosIds.length + ' cliente(s)'
+                                  : 'Clientes para los que está reservado este precio'"
+                                (click)="puedeGestionarPrecios && onPrecioClientes(element, presentacionIndex); puedeGestionarPrecios && $event.stopPropagation()">
+                                <mat-icon>group</mat-icon>
+                                <span *ngIf="element?.clientesReservadosIds?.length > 0">{{ element.clientesReservadosIds.length }}</span>
                               </span>
-                              <mat-icon *ngIf="puedeGestionarPrecios" class="puntero"
-                                matTooltip="Clientes para los que está reservado este precio"
-                                (click)="onPrecioClientes(element, presentacionIndex); $event.stopPropagation()">group</mat-icon>
                             </td>
                           </ng-container>
 
