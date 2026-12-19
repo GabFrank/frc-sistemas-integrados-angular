@@ -21,6 +21,11 @@ export const documentosQuery = gql`
 export const documentoContenidoQuery = gql`
   query ($id: ID!) { data: funcionarioDocumentoContenido(id: $id) }
 `;
+export const ubicacionUrlQuery = gql`
+  query ($funcionarioId: ID!) {
+    data: funcionarioUbicacion(funcionarioId: $funcionarioId) { url origen precisionM actualizadoEn }
+  }
+`;
 export const cambiarCargoMutation = gql`
   mutation cambiarCargoFuncionario($input: CambioCargoInput!) {
     data: cambiarCargoFuncionario(input: $input) { ${FUNC_FULL} }
