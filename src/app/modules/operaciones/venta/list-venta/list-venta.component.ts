@@ -435,6 +435,7 @@ export class ListVentaComponent implements OnInit {
           if (res != null) {
             let selectedVenta = this.ventaDataSource.data[index];
             selectedVenta.cobro = res.cobro;
+            selectedVenta.usuario = res.usuario; // la lista por caja no lo trae
             selectedVenta.isDelivery = res.isDelivery;
             selectedVenta.delivery = res.delivery;
             selectedVenta.ventaItemList = res.ventaItemList;
@@ -490,8 +491,8 @@ export class ListVentaComponent implements OnInit {
     });
   }
 
-  textoLotes(ventaItemId: number): string {
-    return textoLotesDeItem(this.lotesPorItem[String(ventaItemId)]);
+  textoLotes(ventaItemId: number, cajero?: string): string {
+    return textoLotesDeItem(this.lotesPorItem[String(ventaItemId)], cajero);
   }
 
   getTotales(venta: Venta) {

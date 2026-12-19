@@ -331,8 +331,8 @@ export class GenericListVentaComponent implements OnInit, AfterViewInit {
   }
 
   /** «Lote X · Vto dd/mm/aa» de un ítem; con varios lotes, cada uno con sus unidades. */
-  textoLotes(ventaItemId: number): string {
-    return textoLotesDeItem(this.lotesPorItem[String(ventaItemId)]);
+  textoLotes(ventaItemId: number, cajero?: string): string {
+    return textoLotesDeItem(this.lotesPorItem[String(ventaItemId)], cajero);
   }
 
   /**
