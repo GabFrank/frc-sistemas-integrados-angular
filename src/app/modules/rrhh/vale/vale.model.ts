@@ -22,6 +22,8 @@ export class Vale {
   funcionario: Funcionario;
   motivo: MotivoVale;
   monto: number;
+  /** Lo que pidió el funcionario desde la app; nulo si no se pidió por ahí. */
+  montoSolicitado?: number;
   moneda: Moneda;
   fecha: string;
   estado: ValeEstado;
@@ -34,6 +36,8 @@ export class Vale {
   saldoPendiente: number;
   /** Calculado al cargar la lista: digitsInfo del pipe number segun la moneda (Gs sin decimales). */
   digitos?: string;
+  /** Calculado al cargar la lista: RRHH aprobó menos de lo pedido. */
+  bajado?: boolean;
   cajaVirtualId: number;
   autorizadoPor: Usuario;
   observacion: string;

@@ -15,6 +15,7 @@ import { Vale } from '../vale.model';
 import { ValeService } from '../vale.service';
 import { EditValeDialogComponent } from '../edit-vale-dialog/edit-vale-dialog.component';
 import { ConfirmarValeDialogComponent } from '../confirmar-vale-dialog/confirmar-vale-dialog.component';
+import { CambiarMontoValeDialogComponent } from '../cambiar-monto-vale-dialog/cambiar-monto-vale-dialog.component';
 import { RechazarValeDialogComponent } from '../rechazar-vale-dialog/rechazar-vale-dialog.component';
 import { ValeCuotasDialogComponent } from '../vale-cuotas-dialog/vale-cuotas-dialog.component';
 
@@ -47,7 +48,9 @@ export class ListValeComponent implements OnInit {
       dateToString(this.desdeControl.value, 'yyyy-MM-dd'),
       dateToString(this.hastaControl.value, 'yyyy-MM-dd')
     ).pipe(
-      map(res => res && { getTotalElements: res.getTotalElements, getContent: (res.getContent || []).map(v => ({ ...v, digitos: digitosMoneda(v.moneda) })) })
+      map(res => res && { getTotalElements: res.getTotalElements, getContent: (res.getContent || []).map(v => ({
+        ...v, digitos: digitosMoneda(v.moneda), bajado: v.montoSolicitado > v.monto
+      })) })
     ),
     pageSize: 25,
   });
@@ -113,6 +116,11 @@ export class ListValeComponent implements OnInit {
 
   onConfirmar(vale: Vale) {
     this.dialog.open(ConfirmarValeDialogComponent, { data: { vale }, width: '480px', disableClose: true })
+      .afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res != null) this.buscar(); });
+  }
+
+  onCambiarMonto(vale: Vale) {
+    this.dialog.open(CambiarMontoValeDialogComponent, { data: { vale }, width: '480px', disableClose: true })
       .afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res != null) this.buscar(); });
   }
 
