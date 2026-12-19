@@ -96,6 +96,15 @@ describe('lotes-caja: juntar y partir líneas (#892)', () => {
     ]);
   });
 
+  it('con lotes ocultos, «Lote automático» va al final, después de «… y N lotes más»', () => {
+    const lotes = [1, 2, 3, 4].map((loteId) => ({ loteId, cantidad: 1 }));
+    const r = etiquetaDeLotes(lotes, info, 5);
+    expect(r.etiqueta).toBe(
+      'Lote C ×1 · Vto 15/01/27 + Lote A ×1 · Vto 30/06/27 + Lote B ×1 · Vto 31/08/27 … y 1 lote más + Lote automático'
+    );
+    expect(r.etiquetaCompleta.endsWith('\nLote automático')).toBe(true);
+  });
+
   it('1 del lote A y después 1 del B: una línea con los dos', () => {
     const res = juntarLotesDeLinea(
       { lotes: [{ loteId: 1, cantidad: 1 }], info: { '1': info['1'] }, etiqueta: A, unidades: 1 },

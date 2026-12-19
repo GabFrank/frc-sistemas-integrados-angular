@@ -210,13 +210,12 @@ export function etiquetaDeLotes(
   const automatico = totalDeLotes(conCantidad) < (unidades || 0) - EPSILON;
   const visibles = textos.slice(0, MAX_LOTES_VISIBLES);
   const ocultos = textos.length - visibles.length;
-  const partes = [...visibles];
-  if (automatico) {
-    partes.push(ETIQUETA_AUTOMATICO);
-  }
-  let etiqueta = partes.join(' + ');
+  let etiqueta = visibles.join(' + ');
   if (ocultos > 0) {
     etiqueta += ` … y ${ocultos} ${ocultos === 1 ? 'lote' : 'lotes'} más`;
+  }
+  if (automatico) {
+    etiqueta += ` + ${ETIQUETA_AUTOMATICO}`;
   }
   const etiquetaCompleta = ocultos > 0
     ? [...textos, ...(automatico ? [ETIQUETA_AUTOMATICO] : [])].join('\n')
