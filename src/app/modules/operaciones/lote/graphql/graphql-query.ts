@@ -444,6 +444,7 @@ export const lotesDeVentaQuery = gql`
       fechaVencimiento
       cantidad
       anulado
+      origenAsignacion
     }
   }
 `;

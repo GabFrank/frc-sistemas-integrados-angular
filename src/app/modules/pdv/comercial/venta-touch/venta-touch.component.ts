@@ -1091,7 +1091,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
    * la venta nunca se traba por el lote; el servidor asigna por FEFO y lo que no cubre queda SIN LOTE.
    */
   private avisarLoteSinComprobar(item: VentaItem, alTerminar?: () => void): void {
-    this.aplicarLotes(item, { lotes: null, info: null, etiqueta: null, etiquetaCompleta: null });
+    this.aplicarLotes(item, { lotes: null, info: null, etiqueta: null, etiquetaCompleta: null, automatico: false });
     this.addItem(item, undefined, alTerminar);
     this.notificacionSnackbar.openWarn(
       `No se pudo comprobar el lote de ${item.producto?.descripcion ?? 'el producto'}. Se agregó igual: el lote lo asigna el sistema.`,
@@ -1128,9 +1128,9 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
           if (decision.tipo === 'unico') {
             const l = lotesVendibles(lotes)[0];
             const info = { [String(l.loteId)]: infoLote(l.numeroLote, l.fechaVencimiento, l.fechaRetiro) };
-            this.aplicarLotes(item, lotesDeLineaConTextos([decision.lote], info, unidades));
+            this.aplicarLotes(item, lotesDeLineaConTextos([decision.lote], info, unidades, false));
           } else {
-            this.aplicarLotes(item, { lotes: null, info: null, etiqueta: null, etiquetaCompleta: null });
+            this.aplicarLotes(item, { lotes: null, info: null, etiqueta: null, etiquetaCompleta: null, automatico: false });
           }
           this.addItem(item, undefined, alTerminar);
           this.buscadorFocusSub.next();
@@ -1162,14 +1162,18 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         this.isDialogOpen = false;
         if (res == null) {
           // Lotes flexibles (#429): cancelar no frena la venta; el servidor asigna por FEFO.
-          this.aplicarLotes(item, { lotes: null, info: null, etiqueta: ETIQUETA_AUTOMATICO, etiquetaCompleta: null });
+          this.aplicarLotes(item, { lotes: null, info: null, etiqueta: ETIQUETA_AUTOMATICO, etiquetaCompleta: null, automatico: true });
           this.addItem(item, undefined, alTerminar);
           this.buscadorFocusSub.next();
           return;
         }
         this.aplicarLotes(
           item,
-          lotesDeLineaConTextos(res.lotes?.length ? res.lotes : null, res.info || null, this.lotesDeLinea(item, item.cantidad).unidades)
+          // Confirmar sin ningún lote marcado es lo mismo que «Lote automático».
+          lotesDeLineaConTextos(
+            res.lotes?.length ? res.lotes : null, res.info || null,
+            this.lotesDeLinea(item, item.cantidad).unidades, !res.lotes?.length
+          )
         );
         this.addItem(item, undefined, alTerminar);
         this.buscadorFocusSub.next();
@@ -1400,6 +1404,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       lotes: item.lotes,
       info: item.lotesInfo,
       etiqueta: item.lotesEtiqueta,
+      automatico: item.loteAutomatico,
       unidades: (+cantidad || 0) * porPresentacion
     };
   }
@@ -1409,6 +1414,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     item.lotesInfo = res.info;
     item.lotesEtiqueta = res.etiqueta;
     item.lotesEtiquetaCompleta = res.etiquetaCompleta;
+    item.loteAutomatico = res.automatico;
   }
 
   /**

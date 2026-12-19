@@ -21,7 +21,7 @@ import { dateToString } from '../../../../../commons/core/utils/dateUtils';
 import { NotificacionSnackbarService } from '../../../../../notificacion-snackbar.service';
 import { StockLotePresentacion } from '../../../../operaciones/lote/lote.model';
 import { LoteService } from '../../../../operaciones/lote/lote.service';
-import { VentaItemLoteInput } from '../../../../operaciones/venta/venta-item.model';
+import { OrigenLoteElegido, VentaItemLoteInput } from '../../../../operaciones/venta/venta-item.model';
 import { loteMasProximoAVencer } from './lotes-caja';
 
 /** Tolerancia al comparar cantidades en punto flotante. */
@@ -74,6 +74,8 @@ interface LoteElegido {
   cantidad: number;
   cantidadLabel: string;
   info: InfoLote;
+  /** SUGERIDO mientras sea el premarcado y el cajero no lo haya tocado (#895). */
+  origen: OrigenLoteElegido;
 }
 
 /**
@@ -353,7 +355,8 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       vencimientoLabel: this.fechaCorta(lote.fechaVencimiento),
       cantidad,
       cantidadLabel: `${cantidad}`,
-      info: infoLote(lote.numeroLote, lote.fechaVencimiento, lote.fechaRetiro)
+      info: infoLote(lote.numeroLote, lote.fechaVencimiento, lote.fechaRetiro),
+      origen: 'SUGERIDO'
     });
     this.filas = this.filas.map((f) => f.loteId === lote.loteId
       ? { ...f, seleccionado: true, cantidad, cantidadLabel: `${cantidad}` }
@@ -566,7 +569,8 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       vencimientoLabel: fila.vencimientoLabel,
       cantidad: fila.cantidad,
       cantidadLabel: `${fila.cantidad}`,
-      info: fila.info
+      info: fila.info,
+      origen: 'ELEGIDO'
     });
   }
 
@@ -637,7 +641,10 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
     }
     // Confirmar solo recibe el foco si el lote buscado quedó elegido: si no, otro Enter vendería
     // con un lote que el cajero no eligió, sin ningún aviso (#892).
-    if (this.seleccion.has(fila.loteId)) {
+    const elegido = this.seleccion.get(fila.loteId);
+    if (elegido != null) {
+      // Tipeó el lote: aunque sea el que ya venía marcado, lo eligió el cajero.
+      elegido.origen = 'ELEGIDO';
       this.enfocarConfirmar();
       return;
     }
@@ -740,7 +747,7 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   confirmar(): void {
     const lotes: VentaItemLoteInput[] = this.lotesElegidos
       .filter((elegido) => elegido.cantidad > EPSILON)
-      .map((elegido) => ({ loteId: elegido.loteId, cantidad: elegido.cantidad }));
+      .map((elegido) => ({ loteId: elegido.loteId, cantidad: elegido.cantidad, origen: elegido.origen }));
     const info: InfoPorLote = {};
     this.lotesElegidos
       .filter((elegido) => elegido.cantidad > EPSILON)
