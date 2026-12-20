@@ -1,5 +1,4 @@
 import { Funcionario } from '../../personas/funcionarios/funcionario.model';
-import { Usuario } from '../../personas/usuarios/usuario.model';
 
 export type TipoSolicitudFuncionario =
   'UNIFORME' | 'CONSTANCIA_TRABAJO' | 'PERMISO' | 'CAMBIO_HORARIO' | 'RECLAMO_MARCACION' | 'OTRO';
@@ -16,10 +15,17 @@ export class SolicitudFuncionario {
   fechaHasta: string;
   estado: EstadoSolicitudFuncionario;
   respuesta: string;
-  resueltoPor: Usuario;
+  /** Nickname de quien respondió. */
+  resueltoPorNombre: string;
   resueltoEn: Date;
   creadoEn: Date;
 }
+
+export const ESTADOS_SOLICITUD: Record<EstadoSolicitudFuncionario, string> = {
+  PENDIENTE: 'Pendiente',
+  APROBADA: 'Aprobado',
+  RECHAZADA: 'Rechazado',
+};
 
 /** Cómo se llama cada pedido y qué tiene que hacer RRHH aparte, si hace falta. */
 export const TIPOS_SOLICITUD: { valor: TipoSolicitudFuncionario; nombre: string; aparte?: string }[] = [

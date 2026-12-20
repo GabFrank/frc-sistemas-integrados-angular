@@ -9,7 +9,7 @@ import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.s
 import { MotivoDialogComponent, MotivoDialogData } from '../../../../shared/components/motivo-dialog/motivo-dialog.component';
 import { PaginacionLista } from '../../../../shared/components/paginacion/paginacion-lista';
 import { ROLES } from '../../../personas/roles/roles.enum';
-import { SolicitudFuncionario, TIPOS_SOLICITUD } from '../solicitud-funcionario.model';
+import { ESTADOS_SOLICITUD, SolicitudFuncionario, TIPOS_SOLICITUD } from '../solicitud-funcionario.model';
 import { SolicitudFuncionarioService } from '../solicitud-funcionario.service';
 
 /** Fila con lo que muestra la tabla ya calculado (nada de funciones en el template). */
@@ -17,6 +17,7 @@ interface FilaSolicitud {
   solicitud: SolicitudFuncionario;
   funcionario: string;
   tipo: string;
+  estado: string;
   aparte?: string;
   pendiente: boolean;
 }
@@ -127,6 +128,7 @@ export class ListSolicitudFuncionarioComponent implements OnInit {
       solicitud: s,
       funcionario: s.funcionario?.persona?.nombre || '—',
       tipo: tipo?.nombre || s.tipo,
+      estado: ESTADOS_SOLICITUD[s.estado] || s.estado,
       aparte: tipo?.aparte,
       pendiente: s.estado === 'PENDIENTE',
     };

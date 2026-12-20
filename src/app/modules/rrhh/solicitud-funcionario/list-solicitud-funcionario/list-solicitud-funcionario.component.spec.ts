@@ -43,6 +43,13 @@ describe('ListSolicitudFuncionarioComponent', () => {
     expect(onGetPage.calls.mostRecent().args).toEqual([null, 'PERMISO', 0, 25]);
   });
 
+  it('muestra el estado con su nombre', () => {
+    const { c } = montar();
+    let fila: any;
+    c.pag.items$.subscribe((f) => (fila = f[0]));
+    expect(fila.estado).toBe('Pendiente');
+  });
+
   it('quien solo mira no ve las acciones', () => {
     expect(montar({ gestiona: false }).c.displayedColumns).not.toContain('acciones');
   });

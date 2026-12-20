@@ -2,7 +2,7 @@ import gql from 'graphql-tag';
 
 const FIELDS = `id tipo detalle fechaDesde fechaHasta estado respuesta resueltoEn creadoEn
   funcionario { id persona { id nombre documento } }
-  resueltoPor { id nickname }`;
+  resueltoPorNombre`;
 
 export const solicitudesFuncionarioQuery = gql`
   query ($estado: SolicitudFuncionarioEstado, $tipo: SolicitudFuncionarioTipo, $page: Int, $size: Int) {
