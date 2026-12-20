@@ -9,6 +9,7 @@ import { SaveValeGQL } from './graphql/SaveVale';
 import { ConfirmarValeGQL } from './graphql/ConfirmarVale';
 import { AnularValeGQL } from './graphql/AnularVale';
 import { RechazarValeGQL } from './graphql/RechazarVale';
+import { CambiarMontoValeGQL } from './graphql/CambiarMontoVale';
 import { CrearValeConfirmadoGQL } from './graphql/CrearValeConfirmado';
 import { CrearValeEnEspecieGQL } from './graphql/CrearValeEnEspecie';
 import { ValeCuotasGQL } from './graphql/ValeCuotas';
@@ -26,6 +27,7 @@ export class ValeService {
     private confirmarValeGQL: ConfirmarValeGQL,
     private anularValeGQL: AnularValeGQL,
     private rechazarValeGQL: RechazarValeGQL,
+    private cambiarMontoValeGQL: CambiarMontoValeGQL,
     private crearValeConfirmadoGQL: CrearValeConfirmadoGQL,
     private crearValeEnEspecieGQL: CrearValeEnEspecieGQL,
     private valeCuotasGQL: ValeCuotasGQL
@@ -68,12 +70,17 @@ export class ValeService {
     return this.genericService.onSave<Vale>(this.saveValeGQL, input, null, null, servidor);
   }
 
-  onConfirmar(id: number, cajaVirtualId: number, autorizadoPorId: number, servidor = true): Observable<Vale> {
-    return this.genericService.onSaveCustom<Vale>(this.confirmarValeGQL, { id, cajaVirtualId, autorizadoPorId }, servidor);
+  /** `monto`: el que se ve en pantalla. Si RRHH lo cambió mientras tanto, el central no confirma. */
+  onConfirmar(id: number, cajaVirtualId: number, autorizadoPorId: number, monto: number, servidor = true): Observable<Vale> {
+    return this.genericService.onSaveCustom<Vale>(this.confirmarValeGQL, { id, cajaVirtualId, autorizadoPorId, monto }, servidor);
   }
 
   onAnular(id: number, servidor = true): Observable<Vale> {
     return this.genericService.onSaveCustom<Vale>(this.anularValeGQL, { id }, servidor);
+  }
+
+  onCambiarMonto(id: number, monto: number, servidor = true): Observable<Vale> {
+    return this.genericService.onSaveCustom<Vale>(this.cambiarMontoValeGQL, { id, monto }, servidor);
   }
 
   onRechazar(id: number, motivo: string, servidor = true): Observable<Vale> {

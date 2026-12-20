@@ -40,7 +40,10 @@
       </ng-container>
       <ng-container matColumnDef="funcionario">
         <th mat-header-cell *matHeaderCellDef>Funcionario</th>
-        <td mat-cell *matCellDef="let row">{{ row.funcionario?.persona?.nombre }}</td>
+        <td mat-cell *matCellDef="let row">
+          {{ row.funcionario?.persona?.nombre }}
+          <span class="chip chip-app" *ngIf="row.montoSolicitado != null" matTooltip="Pedido desde la app">APP</span>
+        </td>
       </ng-container>
       <ng-container matColumnDef="motivo">
         <th mat-header-cell *matHeaderCellDef>Motivo</th>
@@ -48,7 +51,10 @@
       </ng-container>
       <ng-container matColumnDef="monto">
         <th mat-header-cell *matHeaderCellDef>Monto</th>
-        <td mat-cell *matCellDef="let row">{{ row.monto | number:row.digitos }}</td>
+        <td mat-cell *matCellDef="let row">
+          {{ row.monto | number:row.digitos }}
+          <div class="pidio" *ngIf="row.bajado">Pidió {{ row.montoSolicitado | number:row.digitos }}</div>
+        </td>
       </ng-container>
       <ng-container matColumnDef="cuotas">
         <th mat-header-cell *matHeaderCellDef>Cuotas</th>
@@ -87,6 +93,10 @@
               [disabled]="row.estado !== 'SOLICITADO'">
               <mat-icon>check_circle</mat-icon><span>Confirmar</span>
             </button>
+            <button mat-menu-item *ngIf="puedeAprobar && row.montoSolicitado != null" (click)="onCambiarMonto(row)"
+              [disabled]="row.estado !== 'SOLICITADO'">
+              <mat-icon>edit</mat-icon><span>Cambiar monto</span>
+            </button>
             <button mat-menu-item *ngIf="puedeRechazar && !row.enEspecie" (click)="onRechazar(row)"
               [disabled]="row.estado !== 'SOLICITADO'">
               <mat-icon>thumb_down</mat-icon><span>Rechazar</span>
@@ -98,7 +108,8 @@
             <button mat-menu-item *ngIf="row.cantidadCuotas > 1" (click)="onVerCuotas(row)">
               <mat-icon>view_list</mat-icon><span>Ver cuotas</span>
             </button>
-            <button mat-menu-item (click)="onVerRecibo(row)">
+            <button mat-menu-item (click)="onVerRecibo(row)"
+              [disabled]="row.estado !== 'CONFIRMADO' && row.estado !== 'DESCONTADO'">
               <mat-icon>print</mat-icon><span>Imprimir recibo</span>
             </button>
           </mat-menu>

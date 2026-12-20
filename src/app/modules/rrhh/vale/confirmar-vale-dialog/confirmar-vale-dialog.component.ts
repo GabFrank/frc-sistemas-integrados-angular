@@ -70,7 +70,7 @@ export class ConfirmarValeDialogComponent implements OnInit {
   onConfirmar() {
     if (this.cajaControl.invalid) { return; }
     // El aviso de error (negocio o red) ya lo muestra GenericCrudService.onSaveCustom.
-    this.valeService.onConfirmar(this.vale.id, this.cajaControl.value, this.mainService.usuarioActual?.id)
+    this.valeService.onConfirmar(this.vale.id, this.cajaControl.value, this.mainService.usuarioActual?.id, this.vale.monto)
       .pipe(untilDestroyed(this))
       .subscribe({ next: res => { if (res != null) this.dialogRef.close(res); }, error: () => {} });
   }
