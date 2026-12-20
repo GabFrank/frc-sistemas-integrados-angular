@@ -285,12 +285,23 @@ export class ManualRrhhComponent {
         {
           icon: 'phone_android',
           titulo: 'Mis RRHH (en el celular)',
-          paraQue: 'Es lo que el empleado ve en su celular: su saldo de vacaciones, sus vales, sus recibos y sus marcaciones. También puede pedir un vale o pedir vacaciones.',
+          paraQue: 'Es lo que el empleado ve en su celular: su saldo de vacaciones, sus vales, sus recibos y sus marcaciones. También puede pedir un vale, vacaciones u otra cosa, como un permiso o una constancia.',
           pasos: [
             'El empleado abre la app "Bodega Franco" y entra a "Mis RRHH".',
             'Ve su resumen y puede tocar cada sección (recibos, vales, vacaciones, marcaciones).',
             'Puede ver el recibo de sueldo en PDF.',
             'Puede solicitar un vale o vacaciones; quedan pendientes de aprobación.'
+          ]
+        },
+        {
+          icon: 'inbox',
+          titulo: 'Pedidos de funcionarios',
+          paraQue: 'Acá llegan los pedidos que el empleado hace desde la app y no son vales ni vacaciones: uniforme, constancia de trabajo, permiso, cambio de horario, reclamo de marcación u otro.',
+          pasos: [
+            'Entrá a RRHH > Pedidos de funcionarios. Abre con los pendientes, primero el que más espera.',
+            'Leé el detalle y tocá "Aprobar" o "Rechazar". Al rechazar, el motivo es obligatorio.',
+            'El empleado recibe un aviso y lee la respuesta en la app.',
+            'Aprobar no cambia nada más: el permiso se carga en Asistencia > Justificativos, la marcación se revisa en Asistencia > Historial de marcaciones y el horario se cambia en Personal > Funcionarios.'
           ]
         },
         {
