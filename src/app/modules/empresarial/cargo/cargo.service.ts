@@ -7,6 +7,12 @@ import { CargosSearchGQL } from './graphql/CargosSearch';
 import { CargosWithPageGQL } from './graphql/CargosWithPage';
 import { SaveCargoGQL } from './graphql/SaveCargo';
 import { DeleteCargoGQL } from './graphql/DeleteCargo';
+import {
+  AgregarNotificacionCargoGQL,
+  NotificacionesPorCargoGQL,
+  QuitarNotificacionCargoGQL,
+  TiposNotificacionAsignablesGQL
+} from './graphql/notificacion-cargo';
 import { GenericCrudService } from '../../../generics/generic-crud.service';
 import { Cargo } from './cargo.model';
 import { PageInfo } from '../../../app.component';
@@ -24,6 +30,10 @@ export class CargoService {
     private cargosWithPage: CargosWithPageGQL,
     private saveCargoGQL: SaveCargoGQL,
     private deleteCargoGQL: DeleteCargoGQL,
+    private tiposNotificacionAsignablesGQL: TiposNotificacionAsignablesGQL,
+    private notificacionesPorCargoGQL: NotificacionesPorCargoGQL,
+    private agregarNotificacionCargoGQL: AgregarNotificacionCargoGQL,
+    private quitarNotificacionCargoGQL: QuitarNotificacionCargoGQL,
     private matDialog: MatDialog
   ) { }
 
@@ -75,4 +85,34 @@ export class CargoService {
   onDelete(id: number, servidor = true): Observable<any> {
     return this.genericService.onDelete(this.deleteCargoGQL, id, null, null, false, servidor);
   }
+
+  /** Avisos push que RRHH puede asignar a un cargo (las notificaciones personales no figuran). */
+  onGetTiposNotificacionAsignables(): Observable<TipoNotificacionAsignable[]> {
+    return this.genericService.onCustomQuery(this.tiposNotificacionAsignablesGQL, {});
+  }
+
+  onGetNotificacionesCargo(cargoId: number): Observable<NotificacionCargo[]> {
+    return this.genericService.onCustomQuery(this.notificacionesPorCargoGQL, { cargoId });
+  }
+
+  /** roleId null = le llega a todos los que tengan el cargo. El central rechaza duplicados. */
+  onAgregarNotificacionCargo(cargoId: number, tipoNotificacion: string, roleId: number | null): Observable<NotificacionCargo> {
+    return this.genericService.onCustomMutation(this.agregarNotificacionCargoGQL, { cargoId, tipoNotificacion, roleId });
+  }
+
+  onQuitarNotificacionCargo(id: number): Observable<boolean> {
+    return this.genericService.onCustomMutation(this.quitarNotificacionCargoGQL, { id });
+  }
+}
+
+export interface TipoNotificacionAsignable {
+  tipo: string;
+  nombre: string;
+}
+
+export interface NotificacionCargo {
+  id: number;
+  tipoNotificacion: string;
+  nombre: string;
+  role: { id: number; nombre: string } | null;
 }

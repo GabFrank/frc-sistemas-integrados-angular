@@ -7,6 +7,7 @@ import { DialogosService } from '../../../../shared/components/dialogos/dialogos
 import { Cargo } from '../cargo.model';
 import { CargoService } from '../cargo.service';
 import { EditCargoDialogComponent } from '../edit-cargo-dialog/edit-cargo-dialog.component';
+import { NotificacionesCargoDialogComponent } from '../notificaciones-cargo-dialog/notificaciones-cargo-dialog.component';
 import { PaginacionLista } from '../../../../shared/components/paginacion/paginacion-lista';
 
 /**
@@ -52,6 +53,11 @@ export class ListCargoComponent implements OnInit {
   onNuevo() {
     this.dialog.open(EditCargoDialogComponent, { width: '520px', disableClose: true })
       .afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res != null) this.pag.recargar(); });
+  }
+
+  /** Avisos push que recibe quien tenga este cargo (con rol opcional). */
+  onNotificaciones(cargo: Cargo) {
+    this.dialog.open(NotificacionesCargoDialogComponent, { data: { cargo }, width: '60%' });
   }
 
   onEditar(cargo: Cargo) {
