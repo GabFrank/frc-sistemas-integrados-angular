@@ -18,6 +18,18 @@ export function puedeLiquidarRrhh(mainService: MainService): boolean {
   return mainService.tieneAlgunRol([ROLES.RRHH_LIQUIDAR, ROLES.RRHH_SUCURSAL]);
 }
 
+/**
+ * Paga RRHH en modo acotado: no tiene RRHH PAGAR. Es la regla de `RrhhAlcanceService.pagaAcotado()`, que es la
+ * que aplica el central al pagar (no la de los roles de tesorería): en efectivo exacto, con un redondeo de hasta
+ * `TOPE_REDONDEO_RRHH_ACOTADO` guaraníes por pago.
+ */
+export function pagaAcotadoRrhh(mainService: MainService): boolean {
+  return !mainService.tieneAlgunRol([ROLES.RRHH_PAGAR]);
+}
+
+/** Espejo de `PagoRrhhTesoreriaService.TOPE_REDONDEO_ACOTADO` del central, que es quien lo exige. */
+export const TOPE_REDONDEO_RRHH_ACOTADO = 1000;
+
 /** Paga liquidaciones y finiquitos aprobados desde el egreso de la caja: RRHH PAGAR o el rol acotado. */
 export function puedePagarRrhhDesdeCaja(mainService: MainService): boolean {
   return mainService.tieneAlgunRol([ROLES.RRHH_PAGAR, ROLES.RRHH_SUCURSAL]);
