@@ -60,6 +60,10 @@ export interface OpcionesBuscador {
   soloACargo?: boolean;
   /** Solo funcionario: deja afuera a los dados de baja. */
   soloActivos?: boolean;
+  /** Seleccion con casillas (se mantiene al paginar y al buscar): el dialogo devuelve un array. */
+  multiple?: boolean;
+  /** Texto del boton de confirmacion en modo multiple. */
+  labelAceptar?: string;
 }
 
 /** Lo que el dialogo recibe ademas de las opciones: el texto escrito y lo que ya se encontro. */
@@ -384,6 +388,8 @@ export class BuscadorService {
     if (opciones.filtro) data.filtro = opciones.filtro;
     if (opciones.queryData) data.queryData = { ...(data.queryData || {}), ...opciones.queryData };
     data.isAdicionar = opciones.adicionar === true && this.presets[tipo].adicionar != null;
+    if (opciones.multiple) data.multiple = true;
+    if (opciones.labelAceptar) data.labelAceptar = opciones.labelAceptar;
     return data;
   }
 }

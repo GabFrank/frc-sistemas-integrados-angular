@@ -15,6 +15,7 @@ import {
 } from './graphql/notificacion-cargo';
 import { GenericCrudService } from '../../../generics/generic-crud.service';
 import { Cargo } from './cargo.model';
+import { AsignarCargoFuncionariosGQL } from './graphql/asignar-cargo';
 import { PageInfo } from '../../../app.component';
 import { SearchListDialogComponent, SearchListtDialogData } from '../../../shared/components/search-list-dialog/search-list-dialog.component';
 
@@ -34,6 +35,7 @@ export class CargoService {
     private notificacionesPorCargoGQL: NotificacionesPorCargoGQL,
     private agregarNotificacionCargoGQL: AgregarNotificacionCargoGQL,
     private quitarNotificacionCargoGQL: QuitarNotificacionCargoGQL,
+    private asignarCargoFuncionariosGQL: AsignarCargoFuncionariosGQL,
     private matDialog: MatDialog
   ) { }
 
@@ -102,6 +104,11 @@ export class CargoService {
 
   onQuitarNotificacionCargo(id: number): Observable<boolean> {
     return this.genericService.onCustomMutation(this.quitarNotificacionCargoGQL, { id });
+  }
+
+  /** Asigna el cargo a todos los funcionarios elegidos (todos o ninguno). Emite cuantos cambiaron. */
+  onAsignarCargoFuncionarios(cargoId: number, funcionarioIds: number[]): Observable<number> {
+    return this.genericService.onCustomMutation(this.asignarCargoFuncionariosGQL, { cargoId, funcionarioIds });
   }
 }
 
