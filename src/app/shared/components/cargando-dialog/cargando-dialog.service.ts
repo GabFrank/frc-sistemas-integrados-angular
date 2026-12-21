@@ -2,7 +2,6 @@ import { Injectable } from "@angular/core";
 import { MatDialog, MatDialogRef } from "@angular/material/dialog";
 import { NgxSpinnerService } from "ngx-spinner";
 import { BehaviorSubject, map, Observable, Subject, timer } from "rxjs";
-import { CargandoDialogComponent } from "./cargando-dialog.component";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { TIMEOUT_POR_DEFECTO_MS } from "../../services/timeout-link";
 
