@@ -4,8 +4,6 @@ import { TabService } from '../../../layouts/tab/tab.service';
 import { DialogosService } from '../../../shared/components/dialogos/dialogos.service';
 import { GenericListService } from '../../../shared/components/generic-list/generic-list.service';
 import { ciudadQuery, deleteCiudadQuery, saveCiudad, ciudadesSearch, ciudadesQuery } from './graphql/graphql-query';
-import { ListCiudadComponent } from './list-ciudad/list-ciudad.component';
-import { CiudadComponent } from './ciudad/ciudad.component';
 import { Observable } from 'rxjs';
 import { Ciudad } from './ciudad.model';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';

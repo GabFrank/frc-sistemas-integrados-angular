@@ -1,7 +1,14 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { TimelineData } from '../../../shared/timeline/timeline.component';
+import { Usuario } from '../../personas/usuarios/usuario.model';
 import { EtapaTransferencia, Transferencia } from '../../operaciones/transferencia/transferencia.model';
+
+export interface TimelineData {
+  texto: string;
+  fecha: Date;
+  usuario: Usuario;
+  terminado: boolean;
+}
 
 export interface TransferenciaTimelineData {
   transferencia: Transferencia;
