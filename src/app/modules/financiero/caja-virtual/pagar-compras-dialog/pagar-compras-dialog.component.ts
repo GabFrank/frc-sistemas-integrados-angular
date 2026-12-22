@@ -1,6 +1,7 @@
 import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { MainService } from '../../../../main.service';
 import { pagaAcotadoCaja } from '../rol-tesoreria-caja';
+import { pagaAcotadoRrhh, TOPE_REDONDEO_RRHH_ACOTADO } from '../../../rrhh/rol-rrhh-sucursal';
 import { ROLES } from '../../../personas/roles/roles.enum';
 import { FormControl } from '@angular/forms';
 import { Observable, of } from 'rxjs';
@@ -314,6 +315,9 @@ export class PagarComprasDialogComponent implements OnInit {
   /** Rol acotado (TESORERIA CAJA): paga solo en efectivo desde esta caja; sin cuentas ni cheques. */
   soloCaja = false;
 
+  /** Paga RRHH sin RRHH PAGAR: el central le admite solo un redondeo chico en guaraníes. */
+  pagaAcotadoRrhh = false;
+
   /** Cancelar un gasto que ya no corresponde es de TESORERIA GESTIONAR (el central lo vuelve a exigir). */
   puedeGestionar = false;
 
@@ -336,6 +340,7 @@ export class PagarComprasDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.soloCaja = pagaAcotadoCaja(this.mainService);
+    this.pagaAcotadoRrhh = pagaAcotadoRrhh(this.mainService);
     this.puedeGestionar = this.mainService.tieneAlgunRol([ROLES.TESORERIA_GESTIONAR]);
     this.esGasto = this.data?.modo === 'GASTOS';
     this.esVale = this.data?.modo === 'VALES';
@@ -1188,17 +1193,20 @@ export class PagarComprasDialogComponent implements OnInit {
     const tol = this.tolerancia();
     // Solo se ofrece ajuste para diferencias pequeñas (redondeo Fx), no para errores de carga.
     const maxAjuste = Math.max(granularidad, this.totalDeuda * 0.005);
-    // Compras admite un descuento comercial sin tope (el central lo acota al saldo). El rol acotado no puede
-    // registrar ajustes: el central le rechaza toda línea que no sea efectivo.
+    // Compras admite un descuento comercial sin tope (el central lo acota al saldo). El rol acotado de caja no
+    // registra ajustes: el central le rechaza toda línea que no sea efectivo. En RRHH, quien paga acotado (sin
+    // RRHH PAGAR) solo redondea en guaraníes hasta el tope que exige el central.
     const descuentoLibre = this.faltantePago > 0 && !this.esGasto && !this.esVale && !this.esRrhh;
-    this.ajusteDisponible = !this.soloCaja && this.lineas.length > 0 && absFalt > tol
-      && (absFalt <= maxAjuste || descuentoLibre);
+    const redondeoAcotado = this.esRrhh && this.pagaAcotadoRrhh;
+    this.ajusteDisponible = this.lineas.length > 0 && absFalt > tol && (redondeoAcotado
+      ? !!this.monedaDeuda?.principal && absFalt <= TOPE_REDONDEO_RRHH_ACOTADO
+      : !this.soloCaja && (absFalt <= maxAjuste || descuentoLibre));
     if (this.ajusteDisponible) {
       this.ajusteMonto = absFalt;
       // El tipo sale del signo: la combinación opuesta arma líneas que el central rechaza por inconsistentes.
       this.ajusteTipo = this.faltantePago > 0 ? 'DESCUENTO' : 'AUMENTO';
       this.ajustePct = this.totalDeuda > 0 ? absFalt / this.totalDeuda * 100 : 0;
-      this.ajusteSobreTope = absFalt > maxAjuste;
+      this.ajusteSobreTope = !redondeoAcotado && absFalt > maxAjuste;
     } else {
       this.ajusteAplicado = false;
       this.ajusteMonto = 0;
