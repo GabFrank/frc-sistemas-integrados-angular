@@ -291,13 +291,15 @@ export class GraficoService {
 
   obtenerGastosPorCategoriaMulti(
     periodos: PeriodoGraficoInput[],
-    sucIds?: number[]
+    sucIds?: number[],
+    monedaSalidaId?: number
   ): Observable<GastoCategoriaItem[]> {
     return this.genericService.onCustomQuery(
       this.gastosPorCategoriaMultiGQL,
       {
         periodos,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -387,13 +389,15 @@ export class GraficoService {
 
   obtenerIngresosGastosPorMesMulti(
     anios: number[],
-    sucIds?: number[]
+    sucIds?: number[],
+    monedaSalidaId?: number
   ): Observable<IngresoGastoSerieGrafico[]> {
     return this.genericService.onCustomQuery(
       this.ingresosGastosPorMesMultiGQL,
       {
         anios,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -423,7 +427,8 @@ export class GraficoService {
     periodos: PeriodoGraficoInput[],
     sucIds?: number[],
     limit?: number,
-    proveedorId?: number | null
+    proveedorId?: number | null,
+    monedaSalidaId?: number
   ): Observable<CompraPorProveedor[]> {
     return this.genericService.onCustomQuery(
       this.comprasPorProveedorMultiGQL,
@@ -432,6 +437,7 @@ export class GraficoService {
         sucIds: sucIds?.length ? sucIds.map(String) : null,
         limit: limit ?? null,
         proveedorId: proveedorId != null ? String(proveedorId) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -444,7 +450,8 @@ export class GraficoService {
     proveedorId: number,
     mes: string,
     sucIds?: number[],
-    limit?: number
+    limit?: number,
+    monedaSalidaId?: number
   ): Observable<CompraProveedorDetalle> {
     return this.genericService.onCustomQuery(
       this.compraProveedorDetalleGQL,
@@ -453,6 +460,7 @@ export class GraficoService {
         mes,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
         limit: limit ?? null,
+        monedaSalidaId,
       },
       true,
       null,

@@ -22,6 +22,10 @@ import {
 } from "rxjs";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { GraficoService } from "../grafico.service";
+import { GraficoFiltroMoneda } from "../utils/grafico-filtro-moneda.helper";
+import { Moneda } from "../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../financiero/moneda/moneda.service";
+import { formatoMontoDeSalida } from "../../../shared/utils/moneda-salida-reporte";
 import { SucursalService } from "../../empresarial/sucursal/sucursal.service";
 import { Sucursal } from "../../empresarial/sucursal/sucursal.model";
 import { sucursalesConServidor } from "../../empresarial/sucursal/sucursal-servidor.util";
@@ -29,7 +33,6 @@ import { VistaGraficoShell } from "../../../shared/models/grafico-vista.model";
 import {
   GRAFICO_COLORES,
   formatoEjeCompacto,
-  formatoMonedaPy,
   tituloGraficoCentrado,
 } from "../../../shared/utils/grafico-echarts.theme";
 import { GastoCategoriaItem } from "./interfaces/gasto-categoria-item.model";
@@ -76,6 +79,9 @@ export class GastoCategoriaComponent implements OnInit {
 
   readonly filtroSucursales = new GraficoFiltroSucursalesMulti();
   readonly filtroPeriodo = new GraficoFiltrosPeriodo();
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
 
   sucursales$: Observable<Sucursal[]>;
 
@@ -120,6 +126,7 @@ export class GastoCategoriaComponent implements OnInit {
   limpiarFiltros(): void {
     this.filtroSucursales.limpiar();
     this.filtroPeriodo.limpiar();
+    this.filtroMoneda.limpiar();
     this.filtrar();
     this.cdr.markForCheck();
   }
@@ -140,6 +147,7 @@ export class GastoCategoriaComponent implements OnInit {
         periodos: periodosDesdeFiltro(this.filtroPeriodo),
         sucIds,
         ...filtros,
+        monedaSalidaId: this.filtroMoneda.moneda?.id,
         filtroSucursales: etiquetaSucursalesSeleccionadas(
           this.sucursalesLista,
           sucIds
@@ -179,12 +187,21 @@ export class GastoCategoriaComponent implements OnInit {
   private consultarDatos(
     sucIds: number[]
   ): Observable<GastoCategoriaItem[]> {
+    const moneda = this.filtroMoneda.moneda;
     return this.graficoService
       .obtenerGastosPorCategoriaMulti(
         periodosDesdeFiltro(this.filtroPeriodo),
-        this.filtroSucursales.normalizarIds(sucIds)
+        this.filtroSucursales.normalizarIds(sucIds),
+        moneda?.id
       )
-      .pipe(finalize(() => this.cargandoSubject.next(false)));
+      .pipe(
+        tap(() => (this.monedaAplicada = moneda)),
+        finalize(() => this.cargandoSubject.next(false))
+      );
+  }
+
+  private monto(valor: number): string {
+    return formatoMontoDeSalida(this.monedaAplicada, valor);
   }
 
   private configurarGrafico(data: GastoCategoriaItem[]): void {
@@ -211,6 +228,7 @@ export class GastoCategoriaComponent implements OnInit {
             total: Number(p.value),
             desglosePeriodos: item?.desglosePeriodos,
             desgloseAnhos: item?.desgloseAnhos,
+            formatearMonto: (valor) => this.monto(valor),
           });
         },
       },
@@ -263,6 +281,10 @@ export class GastoCategoriaComponent implements OnInit {
             position: "right",
             formatter: (p) => {
               const val = Number(p.value);
+              // En US$ los montos son chicos: en miles quedarían en «0k».
+              if (this.monedaAplicada) {
+                return formatoEjeCompacto(val);
+              }
               if (val >= 1_000_000) {
                 return (val / 1_000_000).toFixed(1) + "M";
               }
