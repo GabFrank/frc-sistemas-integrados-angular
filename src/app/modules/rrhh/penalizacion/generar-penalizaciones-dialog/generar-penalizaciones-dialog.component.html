@@ -31,7 +31,7 @@
   <div mat-dialog-actions fxLayout="row" fxLayoutAlign="end center" fxLayoutGap="10px">
     <button mat-stroked-button (click)="onCancelar()">Cancelar</button>
     <button mat-raised-button color="primary"
-      [disabled]="desdeControl.invalid || hastaControl.invalid || error" (click)="onGenerar()">
+      [disabled]="desdeControl.invalid || hastaControl.invalid || !!error" (click)="onGenerar()">
       Generar
     </button>
   </div>
