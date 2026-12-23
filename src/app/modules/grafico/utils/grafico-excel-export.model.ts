@@ -26,7 +26,7 @@ export interface GraficoExcelExportInput {
   subfamiliaId?: number | null;
   ascendente?: boolean;
   productoIds?: number[] | null;
-  /** Solo en los gráficos de ventas; sin valor, guaraníes. */
+  /** Moneda de salida; sin valor, guaraníes. */
   monedaSalidaId?: number;
 }
 

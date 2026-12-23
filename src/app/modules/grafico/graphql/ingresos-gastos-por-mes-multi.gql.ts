@@ -5,8 +5,8 @@ import gql from "graphql-tag";
 @Injectable({ providedIn: "root" })
 export class IngresosGastosPorMesMultiGQL extends Query<any> {
   override document = gql`
-    query ingresosGastosPorMesMulti($anios: [Int!]!, $sucIds: [ID]) {
-      data: ingresosGastosPorMesMulti(anios: $anios, sucIds: $sucIds) {
+    query ingresosGastosPorMesMulti($anios: [Int!]!, $sucIds: [ID], $monedaSalidaId: ID) {
+      data: ingresosGastosPorMesMulti(anios: $anios, sucIds: $sucIds, monedaSalidaId: $monedaSalidaId) {
         anio
         sucId
         sucursalNombre

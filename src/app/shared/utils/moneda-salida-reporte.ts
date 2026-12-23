@@ -58,3 +58,17 @@ export function formatoMontoDeSalida(moneda: Moneda | null, valor: number): stri
   });
   return `${sufijoDeSalida(moneda)} ${monto}`;
 }
+
+/**
+ * Un costo unitario de un gráfico: en Gs sin decimales, como siempre; en otra moneda, los suyos y hasta 4,
+ * que es como lo guarda el costeo (US$ 0,4014, no US$ 0,40).
+ */
+export function formatoCostoDeSalida(moneda: Moneda | null, valor: number): string {
+  if (!moneda) return formatoMonedaPy(Math.round(valor));
+  const d = decimalesDeSalida(moneda);
+  const costo = Number(valor).toLocaleString("es-PY", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: Math.max(d, 4),
+  });
+  return `${sufijoDeSalida(moneda)} ${costo}`;
+}

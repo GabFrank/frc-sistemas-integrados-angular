@@ -8,8 +8,8 @@ export interface Response {
 }
 
 const rankingInflacionCostoQuery = gql`
-  query rankingInflacionCosto($inicio: String, $fin: String, $sucursalId: ID, $familiaId: ID, $limit: Int, $orden: String) {
-    data: rankingInflacionCosto(inicio: $inicio, fin: $fin, sucursalId: $sucursalId, familiaId: $familiaId, limit: $limit, orden: $orden) {
+  query rankingInflacionCosto($inicio: String, $fin: String, $sucursalId: ID, $familiaId: ID, $limit: Int, $orden: String, $monedaSalidaId: ID) {
+    data: rankingInflacionCosto(inicio: $inicio, fin: $fin, sucursalId: $sucursalId, familiaId: $familiaId, limit: $limit, orden: $orden, monedaSalidaId: $monedaSalidaId) {
       productoId
       descripcion
       costoInicial

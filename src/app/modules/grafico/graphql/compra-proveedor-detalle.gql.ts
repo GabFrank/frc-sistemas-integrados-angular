@@ -20,12 +20,14 @@ export class CompraProveedorDetalleGQL extends Query<any> {
       $mes: String!
       $sucIds: [ID]
       $limit: Int
+      $monedaSalidaId: ID
     ) {
       data: compraProveedorDetalle(
         proveedorId: $proveedorId
         mes: $mes
         sucIds: $sucIds
         limit: $limit
+        monedaSalidaId: $monedaSalidaId
       ) {
         proveedorId
         nombre

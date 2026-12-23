@@ -87,6 +87,23 @@
       <mat-date-range-picker #pickerRango></mat-date-range-picker>
     </mat-form-field>
 
+    <mat-form-field
+      appearance="outline"
+      class="grafico-filtros__campo grafico-filtros__campo--moneda"
+      floatLabel="always"
+    >
+      <mat-label>Moneda</mat-label>
+      <mat-select [formControl]="filtroMoneda.control" placeholder="Gs.">
+        <mat-option [value]="null">Gs.</mat-option>
+        <mat-option
+          *ngFor="let m of filtroMoneda.monedas$ | async"
+          [value]="m"
+        >
+          {{ m.simbolo || m.denominacion }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
     <div class="grafico-filtros__acciones">
       <button
         mat-raised-button
