@@ -13,6 +13,10 @@ import { Sucursal } from '../../empresarial/sucursal/sucursal.model';
 import { Familia } from '../../productos/familia/familia.model';
 import { MatDialog } from '@angular/material/dialog';
 import { GraficoService } from '../grafico.service';
+import { GraficoFiltroMoneda } from '../utils/grafico-filtro-moneda.helper';
+import { Moneda } from '../../financiero/moneda/moneda.model';
+import { MonedaService } from '../../financiero/moneda/moneda.service';
+import { formatoMontoDeSalida } from '../../../shared/utils/moneda-salida-reporte';
 import { Producto } from '../../productos/producto/producto.model';
 import {
   PdvSearchProductoData,
@@ -54,10 +58,15 @@ export class AnalisisProductoComponent implements OnInit {
 
   private productoSeleccionadoId: string | null = null;
   private ultimoRango: AnalisisProductoRangoFechas | null = null;
+  /** Número de la última consulta: una respuesta anterior que llega tarde no pisa a la nueva. */
+  private consultaActual = 0;
 
   sucursalControl = new FormControl<number | null>(null);
   familiaControl = new FormControl<number | null>(null);
   limitControl = new FormControl<number>(15);
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
   modoControl = new FormControl<AnalisisProductoModoRanking>('mas');
   vistaTemporalControl = new FormControl<AnalisisProductoVistaTemporal>('dia');
   anhoControl = new FormControl<number[]>([new Date().getFullYear()]);
@@ -266,7 +275,8 @@ export class AnalisisProductoComponent implements OnInit {
       this.limitControl.valueChanges.pipe(startWith(this.limitControl.value)),
       this.modoControl.valueChanges.pipe(startWith(this.modoControl.value)),
       this.fechaRangoGroup.valueChanges.pipe(startWith(this.fechaRangoGroup.value)),
-      this.vistaTemporalControl.valueChanges.pipe(startWith(this.vistaTemporalControl.value))
+      this.vistaTemporalControl.valueChanges.pipe(startWith(this.vistaTemporalControl.value)),
+      this.filtroMoneda.control.valueChanges.pipe(startWith(this.filtroMoneda.moneda))
     ]).pipe(
       debounceTime(400),
       untilDestroyed(this)
@@ -327,14 +337,17 @@ export class AnalisisProductoComponent implements OnInit {
     const modo = this.modoControl.value || 'mas';
     const productoIdsFiltro = this.productosFiltro.map(p => p.id);
     const ascendente = modo === 'menos';
+    const moneda = this.filtroMoneda.moneda;
+    const consulta = ++this.consultaActual;
 
     this.graficoService.obtenerProductosMasVendidos(
       rango.inicio, rango.fin, sucId, famId, undefined, limit, ascendente, undefined,
-      productoIdsFiltro.length > 0 ? productoIdsFiltro : undefined
+      productoIdsFiltro.length > 0 ? productoIdsFiltro : undefined, moneda?.id
     ).pipe(
       catchError(() => of([])),
       untilDestroyed(this)
     ).subscribe(productos => {
+      if (consulta !== this.consultaActual) return;
       const lista = productos || [];
       const idValido = this.productoSeleccionadoId
         && lista.some(p => String(p.productoId) === this.productoSeleccionadoId);
@@ -345,11 +358,11 @@ export class AnalisisProductoComponent implements OnInit {
       this.productoSeleccionadoId = idTemporal;
 
       if (!idTemporal) {
-        this.finalizarCarga(lista, [], [], modo, null, rango);
+        this.finalizarCarga(lista, [], [], modo, null, rango, moneda);
         return;
       }
 
-      this.cargarVentasPeriodo(idTemporal, rango, lista, modo);
+      this.cargarVentasPeriodo(idTemporal, rango, lista, modo, moneda);
     });
   }
 
@@ -373,7 +386,8 @@ export class AnalisisProductoComponent implements OnInit {
       this.productoSeleccionadoId,
       rango,
       productosRaw,
-      this.modoControl.value || 'mas'
+      this.modoControl.value || 'mas',
+      this.monedaAplicada // los productos que se ven ya están en esta
     );
   }
 
@@ -381,13 +395,15 @@ export class AnalisisProductoComponent implements OnInit {
     productoId: string,
     rango: AnalisisProductoRangoFechas,
     productos: ProductoVendidoEstadistica[],
-    modo: AnalisisProductoModoRanking
+    modo: AnalisisProductoModoRanking,
+    moneda: Moneda | null
   ): void {
+    const consulta = ++this.consultaActual;
     const sucId = this.sucursalControl.value || undefined;
     const vista = this.vistaTemporalControl.value || 'dia';
     const ventasReq = vista === 'mes'
-      ? this.graficoService.obtenerVentasProductoPorMes(rango.inicio, rango.fin, Number(productoId), sucId)
-      : this.graficoService.obtenerVentasProductoPorDia(rango.inicio, rango.fin, Number(productoId), sucId);
+      ? this.graficoService.obtenerVentasProductoPorMes(rango.inicio, rango.fin, Number(productoId), sucId, moneda?.id)
+      : this.graficoService.obtenerVentasProductoPorDia(rango.inicio, rango.fin, Number(productoId), sucId, moneda?.id);
     const comprasReq = vista === 'mes'
       ? this.graficoService.obtenerComprasProductoPorMes(rango.inicio, rango.fin, Number(productoId), sucId)
       : this.graficoService.obtenerComprasProductoPorDia(rango.inicio, rango.fin, Number(productoId), sucId);
@@ -396,7 +412,8 @@ export class AnalisisProductoComponent implements OnInit {
       ventas: ventasReq.pipe(catchError(() => of([] as ProductoVentaPorPeriodo[]))),
       compras: comprasReq.pipe(catchError(() => of([] as ProductoCompraPorPeriodo[])))
     }).pipe(untilDestroyed(this)).subscribe(({ ventas, compras }) => {
-      this.finalizarCarga(productos, ventas || [], compras || [], modo, productoId, rango);
+      if (consulta !== this.consultaActual) return;
+      this.finalizarCarga(productos, ventas || [], compras || [], modo, productoId, rango, moneda);
     });
   }
 
@@ -406,9 +423,11 @@ export class AnalisisProductoComponent implements OnInit {
     comprasPeriodo: ProductoCompraPorPeriodo[],
     modo: AnalisisProductoModoRanking,
     productoId: string | null,
-    rango: AnalisisProductoRangoFechas
+    rango: AnalisisProductoRangoFechas,
+    moneda: Moneda | null
   ): void {
     this.cargando = false;
+    this.monedaAplicada = moneda;
     const vista = this.vistaTemporalControl.value || 'dia';
     this.actualizarVista(productos, ventasPeriodo, comprasPeriodo, modo, productoId, vista, rango);
   }
@@ -425,6 +444,10 @@ export class AnalisisProductoComponent implements OnInit {
     const vista = this.construirVista(estadisticas, ventasPeriodo, comprasPeriodo, modo, productoId, vistaTemporal, rango);
     this.datosSubject.next(vista);
     this.cdr.markForCheck();
+  }
+
+  private monto(valor: number): string {
+    return formatoMontoDeSalida(this.monedaAplicada, valor);
   }
 
   private construirVista(
@@ -446,7 +469,7 @@ export class AnalisisProductoComponent implements OnInit {
         cantidad: e.cantidad,
         totalMonto: e.totalMonto,
         cantidadFormateada: `${e.cantidad.toLocaleString('es-PY')} unidades`,
-        montoFormateado: `₲ ${e.totalMonto.toLocaleString('es-PY')}`,
+        montoFormateado: this.monto(e.totalMonto),
         porcentaje: e.porcentaje,
         nivel,
         nivelLabel: nivel === 'alto' ? 'Alta rotación' : nivel === 'medio' ? 'Rotación media' : 'Baja rotación',
@@ -546,7 +569,7 @@ export class AnalisisProductoComponent implements OnInit {
           const nCompras = comprasCount[idx] || 0;
           let html = `<strong>${tooltips[idx]}</strong><br/>
             Ventas: ${ventas.toLocaleString('es-PY')} uds<br/>
-            Monto ventas: ₲ ${(montos[idx] || 0).toLocaleString('es-PY')}`;
+            Monto ventas: ${this.monto(montos[idx] || 0)}`;
           if (compras > 0 || nCompras > 0) {
             html += `<br/>Entradas (compra + transf.): ${compras.toLocaleString('es-PY')} uds`;
             html += `<br/>Movimientos de entrada: ${nCompras}`;
@@ -718,6 +741,7 @@ export class AnalisisProductoComponent implements OnInit {
     this.limitControl.setValue(15);
     this.modoControl.setValue('mas');
     this.vistaTemporalControl.setValue('dia');
+    this.filtroMoneda.limpiar();
     this.limpiarProductosFiltro();
     this.inicializarRangoPorDefecto();
     this.cargarTodo();
