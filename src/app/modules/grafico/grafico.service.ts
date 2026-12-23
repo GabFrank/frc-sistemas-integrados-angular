@@ -188,7 +188,8 @@ export class GraficoService {
     fin: string,
     productoId: number,
     agrupacion: 'dia' | 'mes',
-    sucId?: number
+    sucId?: number,
+    monedaSalidaId?: number
   ): Observable<EvolucionCostoResponse> {
     return this.genericService.onCustomQuery(
       this.evolucionCostoProductoGQL,
@@ -196,7 +197,8 @@ export class GraficoService {
         inicio, fin,
         productoId: String(productoId),
         sucursalId: sucId ? String(sucId) : null,
-        agrupacion
+        agrupacion,
+        monedaSalidaId: monedaSalidaId ?? null
       },
       true,
       null,
@@ -210,7 +212,8 @@ export class GraficoService {
     limit: number,
     orden: 'suba' | 'baja',
     sucId?: number,
-    familiaId?: number
+    familiaId?: number,
+    monedaSalidaId?: number
   ): Observable<RankingInflacionItem[]> {
     return this.genericService.onCustomQuery(
       this.rankingInflacionCostoGQL,
@@ -219,7 +222,8 @@ export class GraficoService {
         sucursalId: sucId ? String(sucId) : null,
         familiaId: familiaId ? String(familiaId) : null,
         limit,
-        orden
+        orden,
+        monedaSalidaId: monedaSalidaId ?? null
       },
       true,
       null,
