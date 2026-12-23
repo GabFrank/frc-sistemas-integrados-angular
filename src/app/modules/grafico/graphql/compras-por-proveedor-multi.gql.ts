@@ -10,12 +10,14 @@ export class ComprasPorProveedorMultiGQL extends Query<any> {
       $sucIds: [ID]
       $limit: Int
       $proveedorId: ID
+      $monedaSalidaId: ID
     ) {
       data: comprasPorProveedorMulti(
         periodos: $periodos
         sucIds: $sucIds
         limit: $limit
         proveedorId: $proveedorId
+        monedaSalidaId: $monedaSalidaId
       ) {
         proveedorId
         nombre

@@ -7,7 +7,11 @@ import { DialogosService } from '../../../../shared/components/dialogos/dialogos
 import { Cargo } from '../cargo.model';
 import { CargoService } from '../cargo.service';
 import { EditCargoDialogComponent } from '../edit-cargo-dialog/edit-cargo-dialog.component';
+import { NotificacionesCargoDialogComponent } from '../notificaciones-cargo-dialog/notificaciones-cargo-dialog.component';
 import { PaginacionLista } from '../../../../shared/components/paginacion/paginacion-lista';
+import { BuscadorService } from '../../../../shared/services/buscador.service';
+import { NotificacionSnackbarService } from '../../../../notificacion-snackbar.service';
+import { filter, switchMap } from 'rxjs/operators';
 
 /**
  * ABM de cargos. El backend ya existia entero (CargoGraphQL); lo que faltaba era esta
@@ -32,7 +36,9 @@ export class ListCargoComponent implements OnInit {
     private cargoService: CargoService,
     public mainService: MainService,
     private dialog: MatDialog,
-    private dialogosService: DialogosService
+    private dialogosService: DialogosService,
+    private buscadorService: BuscadorService,
+    private notificacionSnackbar: NotificacionSnackbarService
   ) { }
 
   ngOnInit(): void {
@@ -52,6 +58,45 @@ export class ListCargoComponent implements OnInit {
   onNuevo() {
     this.dialog.open(EditCargoDialogComponent, { width: '520px', disableClose: true })
       .afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res != null) this.pag.recargar(); });
+  }
+
+  /**
+   * El mismo cargo a varios funcionarios: buscador generico con casillas (la seleccion se mantiene al
+   * buscar y paginar) y confirmacion, que avisa cuantos ya tienen otro cargo y lo van a perder.
+   */
+  onAsignarCargo(cargo: Cargo) {
+    this.buscadorService.abrir('funcionario', {
+      titulo: 'Asignar el cargo ' + cargo.nombre,
+      soloActivos: true,
+      multiple: true,
+      labelAceptar: 'Asignar'
+    }).pipe(
+      filter((elegidos: any[]) => Array.isArray(elegidos) && elegidos.length > 0),
+      switchMap((elegidos: any[]) => {
+        const conOtroCargo = elegidos.filter(f => f?.cargo?.id != null && f.cargo.id !== cargo.id).length;
+        const mensaje = 'Se asigna el cargo ' + cargo.nombre + ' a ' + elegidos.length
+          + (elegidos.length === 1 ? ' funcionario.' : ' funcionarios.');
+        const detalle = conOtroCargo > 0
+          ? conOtroCargo + (conOtroCargo === 1 ? ' ya tiene otro cargo, que se reemplaza.' : ' ya tienen otro cargo, que se reemplaza.')
+          : null;
+        return this.dialogosService.confirm('Asignar cargo', mensaje, detalle, null, true, 'Asignar', 'Cancelar').pipe(
+          filter(res => res === true),
+          switchMap(() => this.cargoService.onAsignarCargoFuncionarios(cargo.id, elegidos.map(f => f.id)))
+        );
+      }),
+      untilDestroyed(this)
+    ).subscribe(cambiados => {
+      if (cambiados != null) {
+        this.notificacionSnackbar.openSucess(cambiados === 0
+          ? 'Todos ya tenían el cargo ' + cargo.nombre
+          : 'Cargo asignado a ' + cambiados + (cambiados === 1 ? ' funcionario' : ' funcionarios'));
+      }
+    });
+  }
+
+  /** Avisos push que recibe quien tenga este cargo (con rol opcional). */
+  onNotificaciones(cargo: Cargo) {
+    this.dialog.open(NotificacionesCargoDialogComponent, { data: { cargo }, width: '60%' });
   }
 
   onEditar(cargo: Cargo) {

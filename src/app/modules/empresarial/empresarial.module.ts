@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ListSectorComponent } from './sector/list-sector/list-sector.component';
 import { ListCargoComponent } from './cargo/list-cargo/list-cargo.component';
 import { EditCargoDialogComponent } from './cargo/edit-cargo-dialog/edit-cargo-dialog.component';
+import { NotificacionesCargoDialogComponent } from './cargo/notificaciones-cargo-dialog/notificaciones-cargo-dialog.component';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MaterialModule } from '../../commons/core/material.module';
 import { SharedModule } from '../../shared/shared.module';
@@ -19,6 +20,7 @@ import { EditSucursalDialogComponent } from './sucursal/edit-sucursal-dialog/edi
     ListSectorComponent,
     ListCargoComponent,
     EditCargoDialogComponent,
+    NotificacionesCargoDialogComponent,
     AdicionarZonaDialogComponent,
     AdicionarSectorDialogComponent,
     ListSucursalComponent,

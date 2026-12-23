@@ -6,8 +6,14 @@ import { GRAFICO_MULTI_FRAGMENTS } from "./grafico-multi.fragments";
 @Injectable({ providedIn: "root" })
 export class VentasPorSucursalMultiGQL extends Query<any> {
   override document = gql`
-    query ventasPorSucursalMulti($periodos: [PeriodoGraficoInput!]!) {
-      data: ventasPorSucursalMulti(periodos: $periodos) {
+    query ventasPorSucursalMulti(
+      $periodos: [PeriodoGraficoInput!]!
+      $monedaSalidaId: ID
+    ) {
+      data: ventasPorSucursalMulti(
+        periodos: $periodos
+        monedaSalidaId: $monedaSalidaId
+      ) {
         sucId
         nombre
         total

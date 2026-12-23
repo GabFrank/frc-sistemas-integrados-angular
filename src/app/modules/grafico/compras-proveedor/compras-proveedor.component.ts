@@ -22,6 +22,10 @@ import {
 } from "rxjs";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { GraficoService } from "../grafico.service";
+import { GraficoFiltroMoneda } from "../utils/grafico-filtro-moneda.helper";
+import { Moneda } from "../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../financiero/moneda/moneda.service";
+import { formatoMontoDeSalida } from "../../../shared/utils/moneda-salida-reporte";
 import { SucursalService } from "../../empresarial/sucursal/sucursal.service";
 import { Sucursal } from "../../empresarial/sucursal/sucursal.model";
 import { VistaGraficoShell } from "../../../shared/models/grafico-vista.model";
@@ -95,6 +99,9 @@ export class ComprasProveedorComponent implements OnInit {
 
   readonly filtroSucursales = new GraficoFiltroSucursalesMulti();
   readonly filtroPeriodo = new GraficoFiltrosPeriodo();
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
   readonly limiteControl = new FormControl<number>(LIMITES_TOP[0]);
   /** Proveedor elegido en el buscador (objeto Proveedor) o null = todos. */
   readonly proveedorControl = new FormControl<{ id: number | string } | null>(null);
@@ -143,6 +150,7 @@ export class ComprasProveedorComponent implements OnInit {
   limpiarFiltros(): void {
     this.filtroSucursales.limpiar();
     this.filtroPeriodo.limpiar();
+    this.filtroMoneda.limpiar();
     this.limiteControl.setValue(LIMITES_TOP[0]);
     this.proveedorControl.setValue(null);
     this.cerrarDetalle();
@@ -179,14 +187,19 @@ export class ComprasProveedorComponent implements OnInit {
         switchMapSinCortar(() => {
           const periodos = periodosDesdeFiltro(this.filtroPeriodo);
           this.mesDetalle = mesParaDetalle(periodos);
+          const moneda = this.filtroMoneda.moneda;
           return this.graficoService
             .obtenerComprasPorProveedorMulti(
               periodos,
               this.filtroSucursales.normalizarIds(),
               this.limiteControl.value ?? LIMITES_TOP[0],
-              this.proveedorFiltroId()
+              this.proveedorFiltroId(),
+              moneda?.id
             )
-            .pipe(finalize(() => this.cargandoSubject.next(false)));
+            .pipe(
+              tap(() => (this.monedaAplicada = moneda)),
+              finalize(() => this.cargandoSubject.next(false))
+            );
         }),
         untilDestroyed(this)
       )
@@ -212,20 +225,26 @@ export class ComprasProveedorComponent implements OnInit {
     this.pedirDetalleSubject
       .pipe(
         tap(() => this.cargandoDetalleSubject.next(true)),
-        switchMapSinCortar(() =>
-          this.graficoService
+        switchMapSinCortar(() => {
+          // La del gráfico en el que se hizo clic, no la que se esté eligiendo.
+          const moneda = this.monedaAplicada;
+          return this.graficoService
             .obtenerCompraProveedorDetalle(
               this.proveedorSeleccionadoId,
               this.mesDetalle,
               this.filtroSucursales.normalizarIds(),
-              this.limiteControl.value ?? LIMITES_TOP[0]
+              this.limiteControl.value ?? LIMITES_TOP[0],
+              moneda?.id
             )
-            .pipe(finalize(() => this.cargandoDetalleSubject.next(false)))
-        ),
+            .pipe(
+              map((detalle) => (detalle ? construirDetalleVista(detalle, moneda) : null)),
+              finalize(() => this.cargandoDetalleSubject.next(false))
+            );
+        }),
         untilDestroyed(this)
       )
       .subscribe((detalle) => {
-        this.detalleSubject.next(detalle ? construirDetalleVista(detalle) : null);
+        this.detalleSubject.next(detalle);
         this.cdr.markForCheck();
       });
   }
@@ -244,7 +263,11 @@ export class ComprasProveedorComponent implements OnInit {
     const hayDatos = this.datos.some((d) => d.total > 0);
     this.hayDatosSubject.next(hayDatos);
     this.opcionesSubject.next(
-      opcionesComprasPorProveedor(this.datosOrdenadosAsc(), "Clic en un proveedor para ver su detalle")
+      opcionesComprasPorProveedor(
+        this.datosOrdenadosAsc(),
+        "Clic en un proveedor para ver su detalle",
+        this.monedaAplicada
+      )
     );
   }
 }
@@ -255,7 +278,8 @@ export class ComprasProveedorComponent implements OnInit {
  */
 export function opcionesComprasPorProveedor(
   datosAsc: CompraPorProveedor[],
-  subtitulo?: string
+  subtitulo?: string,
+  moneda: Moneda | null = null
 ): EChartsOption {
   return {
     title: tituloGraficoCentrado("Compras por Proveedor", subtitulo),
@@ -270,12 +294,13 @@ export function opcionesComprasPorProveedor(
         }
         return formatearTooltipGraficoPeriodo({
           titulo: item.nombre,
-          total: Math.round(item.total),
+          total: item.total,
           // Sin cantidad: el tooltip compartido la rotula como "ventas".
           desglosePeriodos: (item.desglosePeriodos ?? []).map((d) => ({
             etiqueta: d.etiqueta,
-            total: Math.round(d.total),
+            total: d.total,
           })),
+          formatearMonto: (valor) => monto(valor, moneda),
           lineasExtra: [
             `${formatoNumero(item.cantidadNotas)} ${item.cantidadNotas === 1 ? "factura recibida" : "facturas recibidas"}`,
             `Es el ${formatoPorcentaje(item.porcentaje)} de lo comprado a todos los proveedores`,
@@ -334,19 +359,22 @@ export function mesParaDetalle(periodos: PeriodoGraficoInput[], hoy = new Date()
   return ultimo > actual ? actual : ultimo;
 }
 
-export function construirDetalleVista(d: CompraProveedorDetalle): DetalleVista {
+export function construirDetalleVista(
+  d: CompraProveedorDetalle,
+  moneda: Moneda | null = null
+): DetalleVista {
   const indicadores: IndicadorVista[] = [
     {
       etiqueta: "Comprado en el mes",
-      valor: guaranies(d.total ?? 0),
+      valor: monto(d.total ?? 0, moneda),
       detalle: `en ${formatoNumero(d.cantidadNotas)} ${d.cantidadNotas === 1 ? "factura recibida" : "facturas recibidas"}`,
     },
-    indicadorVariacion("Contra el mes anterior", d.variacionMesAnterior, d.totalMesAnterior),
-    indicadorVariacion("Contra el mismo mes del año pasado", d.variacionAnioAnterior, d.totalMismoMesAnioAnterior),
+    indicadorVariacion("Contra el mes anterior", d.variacionMesAnterior, d.totalMesAnterior, moneda),
+    indicadorVariacion("Contra el mismo mes del año pasado", d.variacionAnioAnterior, d.totalMismoMesAnioAnterior, moneda),
     {
       etiqueta: "Participación",
       valor: formatoPorcentaje(d.participacion),
-      detalle: `de ${guaranies(d.totalComprasMes ?? 0)} comprados a todos los proveedores`,
+      detalle: `de ${monto(d.totalComprasMes ?? 0, moneda)} comprados a todos los proveedores`,
     },
     {
       etiqueta: "A crédito / contado",
@@ -366,7 +394,7 @@ export function construirDetalleVista(d: CompraProveedorDetalle): DetalleVista {
     {
       etiqueta: "Devoluciones al proveedor",
       valor: formatoNumero(d.devoluciones),
-      detalle: guaranies(d.montoDevoluciones ?? 0),
+      detalle: monto(d.montoDevoluciones ?? 0, moneda),
     },
   ];
 
@@ -377,14 +405,19 @@ export function construirDetalleVista(d: CompraProveedorDetalle): DetalleVista {
     avisoProductos:
       `Productos que se le compraron alguna vez a este proveedor: ${formatoNumero(d.productosDelProveedor)}. ` +
       "La venta es la de todo el mes, sin repartirla entre proveedores.",
-    evolucion: opcionesEvolucion(evolucion),
+    evolucion: opcionesEvolucion(evolucion, moneda),
     hayEvolucion: evolucion.some((e) => e.total > 0),
-    comprados: (d.productosComprados ?? []).map(filaProducto),
-    vendidos: (d.productosVendidos ?? []).map(filaProducto),
+    comprados: (d.productosComprados ?? []).map((p) => filaProducto(p, moneda)),
+    vendidos: (d.productosVendidos ?? []).map((p) => filaProducto(p, moneda)),
   };
 }
 
-function indicadorVariacion(etiqueta: string, variacion: number | null, anterior: number): IndicadorVista {
+function indicadorVariacion(
+  etiqueta: string,
+  variacion: number | null,
+  anterior: number,
+  moneda: Moneda | null
+): IndicadorVista {
   if (variacion == null) {
     return { etiqueta, valor: "—", detalle: "Sin compras para comparar" };
   }
@@ -392,21 +425,21 @@ function indicadorVariacion(etiqueta: string, variacion: number | null, anterior
   return {
     etiqueta,
     valor: `${signo} ${formatoPorcentaje(Math.abs(variacion))}`.trim(),
-    detalle: `antes ${guaranies(anterior ?? 0)}`,
+    detalle: `antes ${monto(anterior ?? 0, moneda)}`,
     tendencia: variacion > 0 ? "sube" : variacion < 0 ? "baja" : undefined,
   };
 }
 
-function filaProducto(p: CompraProveedorProducto): FilaProductoVista {
+function filaProducto(p: CompraProveedorProducto, moneda: Moneda | null): FilaProductoVista {
   const comprado = p.cantidadComprada ?? 0;
   const vendido = p.cantidadVendida ?? 0;
   const rotacion = comprado > 0 ? vendido / comprado : null;
   return {
     descripcion: p.descripcion,
     comprado: formatoNumero(comprado),
-    montoComprado: guaranies(p.totalComprado ?? 0),
+    montoComprado: monto(p.totalComprado ?? 0, moneda),
     vendido: formatoNumero(vendido),
-    montoVendido: guaranies(p.totalVendido ?? 0),
+    montoVendido: monto(p.totalVendido ?? 0, moneda),
     rotacion: rotacion == null ? "—" : `${rotacion.toLocaleString("es-PY", { maximumFractionDigits: 1 })}×`,
     // Se vendió menos de la mitad de lo que entró: posible sobrestock.
     rotacionBaja: rotacion != null && rotacion < 0.5,
@@ -415,7 +448,10 @@ function filaProducto(p: CompraProveedorProducto): FilaProductoVista {
   };
 }
 
-function opcionesEvolucion(evolucion: { etiqueta: string; total: number; cantidad?: number }[]): EChartsOption {
+function opcionesEvolucion(
+  evolucion: { etiqueta: string; total: number; cantidad?: number }[],
+  moneda: Moneda | null
+): EChartsOption {
   return {
     tooltip: {
       trigger: "axis",
@@ -425,7 +461,7 @@ function opcionesEvolucion(evolucion: { etiqueta: string; total: number; cantida
         if (!item) {
           return "";
         }
-        return `<strong>${nombreMes(item.etiqueta)}</strong><br/>${guaranies(item.total)}<br/>${formatoNumero(item.cantidad ?? 0)} facturas`;
+        return `<strong>${nombreMes(item.etiqueta)}</strong><br/>${monto(item.total, moneda)}<br/>${formatoNumero(item.cantidad ?? 0)} facturas`;
       },
     },
     grid: { left: "3%", right: "3%", top: 20, bottom: 10, containLabel: true },
@@ -473,9 +509,10 @@ function nombreMesCorto(mes: string): string {
   return nombre ? `${nombre.substring(0, 3)} ${String(anho).slice(2)}` : mes;
 }
 
-/** ₲ sin decimales: los montos salen de cantidades × precio × cotización. */
-function guaranies(valor: number | null | undefined): string {
-  return formatoMonedaPy(Math.round(Number(valor ?? 0)));
+/** ₲ sin decimales, porque los montos salen de cantidades × precio × cotización; o la moneda de salida con los suyos. */
+function monto(valor: number | null | undefined, moneda: Moneda | null): string {
+  const numero = Number(valor ?? 0);
+  return moneda ? formatoMontoDeSalida(moneda, numero) : formatoMonedaPy(Math.round(numero));
 }
 
 function formatoNumero(valor: number | null | undefined): string {
