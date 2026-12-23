@@ -26,6 +26,8 @@ export interface GraficoExcelExportInput {
   subfamiliaId?: number | null;
   ascendente?: boolean;
   productoIds?: number[] | null;
+  /** Solo en los gráficos de ventas; sin valor, guaraníes. */
+  monedaSalidaId?: number;
 }
 
 export interface EtiquetasFiltroGraficoExcel {
