@@ -24,6 +24,10 @@ import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { MatDialog } from "@angular/material/dialog";
 import { Sucursal } from "../../empresarial/sucursal/sucursal.model";
 import { GraficoService } from "../grafico.service";
+import { GraficoFiltroMoneda } from "../utils/grafico-filtro-moneda.helper";
+import { Moneda } from "../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../financiero/moneda/moneda.service";
+import { formatoMontoDeSalida } from "../../../shared/utils/moneda-salida-reporte";
 import {
   SearchListDialogComponent,
   SearchListtDialogData,
@@ -35,7 +39,7 @@ import { VistaGraficoShell } from "../../../shared/models/grafico-vista.model";
 import {
   GRAFICO_COLORES,
   GRAFICO_PALETA_BARRAS,
-  formatoMonedaPy,
+  formatoEjeCompacto,
   tituloGraficoCentrado,
 } from "../../../shared/utils/grafico-echarts.theme";
 import { VentaFuncionarioDesdeLucroTabData } from "./interfaces/venta-funcionario-desde-lucro-tab-data.model";
@@ -72,6 +76,9 @@ export class VentaFuncionarioComponent implements OnInit {
 
   readonly filtroSucursales = new GraficoFiltroSucursalesMulti();
   readonly filtroPeriodo = new GraficoFiltrosPeriodo();
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
 
   sucursales$: Observable<Sucursal[]>;
 
@@ -133,6 +140,7 @@ export class VentaFuncionarioComponent implements OnInit {
     ) {
       this.modoExterno = true;
       this.datosCrudos = tabPayload.datos;
+      this.monedaAplicada = tabPayload.moneda ?? null;
       this.tituloExterno = tabPayload.titulo ?? null;
       this.subtituloExterno = tabPayload.subtitulo ?? null;
       this.mostrarTodosExterno = tabPayload.mostrarTodos ?? true;
@@ -198,6 +206,7 @@ export class VentaFuncionarioComponent implements OnInit {
   limpiarFiltros(): void {
     this.filtroSucursales.limpiar();
     this.filtroPeriodo.limpiar();
+    this.filtroMoneda.limpiar();
     this.funcionariosSeleccionadosSubject.next([]);
     this.filtrar();
     this.cdr.markForCheck();
@@ -230,6 +239,7 @@ export class VentaFuncionarioComponent implements OnInit {
           sucIds
         ),
         filtroExtra,
+        monedaSalidaId: this.filtroMoneda.moneda?.id,
       })
       .pipe(
         finalize(() => {
@@ -296,13 +306,18 @@ export class VentaFuncionarioComponent implements OnInit {
     sucIds: number[],
     funcionarios: Usuario[]
   ): Observable<VentaFuncionarioItem[]> {
+    const moneda = this.filtroMoneda.moneda;
     return this.graficoService
       .obtenerVentasPorFuncionarioMulti(
         periodosDesdeFiltro(this.filtroPeriodo),
         this.filtroSucursales.normalizarIds(sucIds),
-        funcionarios.map((f) => f.id)
+        funcionarios.map((f) => f.id),
+        moneda?.id
       )
-      .pipe(finalize(() => this.cargandoSubject.next(false)));
+      .pipe(
+        tap(() => (this.monedaAplicada = moneda)),
+        finalize(() => this.cargandoSubject.next(false))
+      );
   }
 
   private procesarDatos(data: VentaFuncionarioItem[]): VentaFuncionarioDatosGraficoProcesados {
@@ -338,8 +353,8 @@ export class VentaFuncionarioComponent implements OnInit {
     const titulo =
       this.tituloExterno ?? this.resolverTituloGrafico();
     const subtext = this.subtituloExterno
-      ? `${this.subtituloExterno} · Total: ${formatoMonedaPy(totalGeneral)}`
-      : `Total Mostrado: ${formatoMonedaPy(totalGeneral)}`;
+      ? `${this.subtituloExterno} · Total: ${this.monto(totalGeneral)}`
+      : `Total Mostrado: ${this.monto(totalGeneral)}`;
 
     const opciones: EChartsOption = {
       title: tituloGraficoCentrado(titulo, subtext),
@@ -362,6 +377,7 @@ export class VentaFuncionarioComponent implements OnInit {
             total: Number(el.value),
             desglosePeriodos: item?.desglosePeriodos,
             desgloseAnhos: item?.desgloseAnhos,
+            formatearMonto: (valor) => this.monto(valor),
             lineasExtra: [
               `Cantidad de Ventas: ${(item?.cantidad ?? 0).toLocaleString("es-PY")}`,
               `<span style="font-size: 0.9em; color: #aaa">Producto Top:</span> ${item?.productoMasVendido || "N/A"}`,
@@ -380,7 +396,10 @@ export class VentaFuncionarioComponent implements OnInit {
         type: "value",
         axisLabel: {
           color: GRAFICO_COLORES.textSecondary,
-          formatter: (val: number) => (val / 1000000).toFixed(0) + "M",
+          formatter: (val: number) =>
+            this.monedaAplicada
+              ? formatoEjeCompacto(val)
+              : (val / 1000000).toFixed(0) + "M",
         },
         splitLine: { lineStyle: { color: GRAFICO_COLORES.splitLine } },
       },
@@ -406,7 +425,9 @@ export class VentaFuncionarioComponent implements OnInit {
             show: true,
             position: "right",
             formatter: (p) =>
-              `₲ ${(Number(p.value) / 1000000).toFixed(1)}M`,
+              this.monedaAplicada
+                ? this.monto(Number(p.value))
+                : `₲ ${(Number(p.value) / 1000000).toFixed(1)}M`,
             color: GRAFICO_COLORES.text,
           },
         },
@@ -414,6 +435,10 @@ export class VentaFuncionarioComponent implements OnInit {
     };
 
     return { opciones, hayDatos: validas.length > 0 };
+  }
+
+  private monto(valor: number): string {
+    return formatoMontoDeSalida(this.monedaAplicada, valor);
   }
 
   private resolverTituloGrafico(): string {

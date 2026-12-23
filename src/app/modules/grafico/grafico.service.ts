@@ -226,7 +226,8 @@ export class GraficoService {
   obtenerVentasPorFuncionarioMulti(
     periodos: PeriodoGraficoInput[],
     sucIds?: number[],
-    usuarioIds?: number[]
+    usuarioIds?: number[],
+    monedaSalidaId?: number
   ): Observable<VentaFuncionarioItem[]> {
     return this.genericService.onCustomQuery(
       this.ventasPorFuncionarioMultiGQL,
@@ -234,6 +235,7 @@ export class GraficoService {
         periodos,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
         usuarioIds: usuarioIds?.length ? usuarioIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -298,11 +300,12 @@ export class GraficoService {
   }
 
   obtenerVentasPorSucursalMulti(
-    periodos: PeriodoGraficoInput[]
+    periodos: PeriodoGraficoInput[],
+    monedaSalidaId?: number
   ): Observable<VentaSucursalItem[]> {
     return this.genericService.onCustomQuery(
       this.ventasPorSucursalMultiGQL,
-      { periodos },
+      { periodos, monedaSalidaId },
       true,
       null,
       true
@@ -322,11 +325,12 @@ export class GraficoService {
   }
 
   obtenerVentasPorCiudadMulti(
-    periodos: PeriodoGraficoInput[]
+    periodos: PeriodoGraficoInput[],
+    monedaSalidaId?: number
   ): Observable<VentaCiudadItem[]> {
     return this.genericService.onCustomQuery(
       this.ventasPorCiudadMultiGQL,
-      { periodos },
+      { periodos, monedaSalidaId },
       true,
       null,
       true
@@ -390,13 +394,15 @@ export class GraficoService {
 
   obtenerVentasPorHoraMulti(
     periodos: PeriodoGraficoInput[],
-    sucIds?: number[]
+    sucIds?: number[],
+    monedaSalidaId?: number
   ): Observable<VentasPorHoraSerieGrafico[]> {
     return this.genericService.onCustomQuery(
       this.ventasPorHoraMultiGQL,
       {
         periodos,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,

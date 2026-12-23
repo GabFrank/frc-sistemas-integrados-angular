@@ -39,12 +39,17 @@ export function formatoEjeCompacto(valor: number): string {
     return (valor / 1_000_000_000).toFixed(1) + "KM";
   }
   if (valor >= 1_000_000) {
-    return (valor / 1_000_000).toFixed(0) + "M";
+    return sinCerosDeMas(valor / 1_000_000) + "M";
   }
   if (valor >= 1_000) {
-    return (valor / 1_000).toFixed(0) + "k";
+    return sinCerosDeMas(valor / 1_000) + "k";
   }
   return valor.toString();
+}
+
+/** Entero si lo es; si no, un decimal: 1.200 y 1.500 no pueden rotularse «1k» y «2k». */
+function sinCerosDeMas(valor: number): string {
+  return valor.toFixed(1).replace(/\.0$/, "");
 }
 
 export function tituloGraficoCentrado(
