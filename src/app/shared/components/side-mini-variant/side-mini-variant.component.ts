@@ -69,6 +69,7 @@ import { ListHoraExtraComponent } from '../../../modules/rrhh/hora-extra/list-ho
 import { ListJustificativoComponent } from '../../../modules/rrhh/justificativo/list-justificativo/list-justificativo.component';
 import { ListTipoJustificativoComponent } from '../../../modules/rrhh/tipo-justificativo/list-tipo-justificativo/list-tipo-justificativo.component';
 import { ListMotivoValeComponent } from '../../../modules/rrhh/motivo-vale/list-motivo-vale/list-motivo-vale.component';
+import { ListSolicitudFuncionarioComponent } from '../../../modules/rrhh/solicitud-funcionario/list-solicitud-funcionario/list-solicitud-funcionario.component';
 import { ListSolicitudRecuperacionComponent } from '../../../modules/rrhh/recuperacion-contrasena/list-solicitud-recuperacion/list-solicitud-recuperacion.component';
 import { ListCargoComponent } from '../../../modules/empresarial/cargo/list-cargo/list-cargo.component';
 import { ListLiquidacionConceptoComponent } from '../../../modules/rrhh/liquidacion-concepto/list-liquidacion-concepto/list-liquidacion-concepto.component';
@@ -329,6 +330,12 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
           icon: 'receipt_long',
           action: 'list-liquidacion',
           visibilityRoles: [ROLES.RRHH_LIQUIDAR, ROLES.RRHH_VER, ROLES.RRHH_SUCURSAL, ROLES.ADMIN]
+        },
+        {
+          name: 'Pedidos de funcionarios',
+          icon: 'inbox',
+          action: 'list-solicitud-funcionario',
+          visibilityRoles: [ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, ROLES.RRHH_APROBAR, ROLES.ADMIN]
         },
         {
           name: 'Recuperación de contraseñas',
@@ -1302,6 +1309,9 @@ export class SideMiniVariantComponent implements OnInit, OnDestroy {
         break;
       case "list-motivo-vale":
         this.openTabIfAuthorized(ROLES.RRHH_GESTIONAR, ListMotivoValeComponent, "Motivos de vale");
+        break;
+      case "list-solicitud-funcionario":
+        this.openTabIfAuthorized([ROLES.RRHH_VER, ROLES.RRHH_GESTIONAR, ROLES.RRHH_APROBAR], ListSolicitudFuncionarioComponent, "Pedidos de funcionarios");
         break;
       case "list-solicitud-recuperacion":
         this.openTabIfAuthorized(ROLES.RRHH_APROBAR, ListSolicitudRecuperacionComponent, "Recuperación de contraseñas");

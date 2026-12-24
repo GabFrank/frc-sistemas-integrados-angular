@@ -32,7 +32,14 @@
           (click)="editItem(item, i)"
         >
           {{ item?.producto?.descripcion }}
-          <div *ngIf="item?.lotesEtiqueta" style="font-size: 0.8em; opacity: 0.75">{{ item.lotesEtiqueta }}</div>
+          <!-- Bajo el ítem van como mucho 3 lotes; si hay más, el tooltip los muestra todos (#892). -->
+          <div
+            *ngIf="item?.lotesEtiqueta"
+            style="font-size: 0.8em; opacity: 0.75"
+            [matTooltip]="item.lotesEtiquetaCompleta"
+            [matTooltipDisabled]="!item.lotesEtiquetaCompleta"
+            matTooltipClass="multiline-tooltip"
+          >{{ item.lotesEtiqueta }}</div>
         </td>
         <td style="padding-bottom: 5px; padding-top: 5px; text-align: center">
           {{ item.precioVenta?.tipoPrecio?.descripcion?.substring(0, 4) }}({{

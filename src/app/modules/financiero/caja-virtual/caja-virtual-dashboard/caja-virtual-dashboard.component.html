@@ -93,6 +93,10 @@
                   matTooltip="Conteo de efectivo">
             <mat-icon>calculate</mat-icon>
           </button>
+          <button mat-icon-button class="saldo-card-historial" *ngIf="!soloCaja" (click)="onHistorialConteos(c, $event)"
+                  matTooltip="Conteos guardados">
+            <mat-icon>history</mat-icon>
+          </button>
         </div>
       </div>
 

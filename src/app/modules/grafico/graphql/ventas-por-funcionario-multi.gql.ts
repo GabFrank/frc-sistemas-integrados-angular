@@ -10,11 +10,13 @@ export class VentasPorFuncionarioMultiGQL extends Query<any> {
       $periodos: [PeriodoGraficoInput!]!
       $sucIds: [ID]
       $usuarioIds: [ID]
+      $monedaSalidaId: ID
     ) {
       data: ventasPorFuncionarioMulti(
         periodos: $periodos
         sucIds: $sucIds
         usuarioIds: $usuarioIds
+        monedaSalidaId: $monedaSalidaId
       ) {
         id
         funcionario

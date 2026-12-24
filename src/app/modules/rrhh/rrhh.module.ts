@@ -19,10 +19,13 @@ import { ListTipoJustificativoComponent } from './tipo-justificativo/list-tipo-j
 import { EditTipoJustificativoDialogComponent } from './tipo-justificativo/edit-tipo-justificativo-dialog/edit-tipo-justificativo-dialog.component';
 import { ListMotivoValeComponent } from './motivo-vale/list-motivo-vale/list-motivo-vale.component';
 import { EditMotivoValeDialogComponent } from './motivo-vale/edit-motivo-vale-dialog/edit-motivo-vale-dialog.component';
+import { ListSolicitudFuncionarioComponent } from './solicitud-funcionario/list-solicitud-funcionario/list-solicitud-funcionario.component';
 import { ListSolicitudRecuperacionComponent } from './recuperacion-contrasena/list-solicitud-recuperacion/list-solicitud-recuperacion.component';
 import { ListValeComponent } from './vale/list-vale/list-vale.component';
 import { EditValeDialogComponent } from './vale/edit-vale-dialog/edit-vale-dialog.component';
 import { ConfirmarValeDialogComponent } from './vale/confirmar-vale-dialog/confirmar-vale-dialog.component';
+import { CambiarMontoValeDialogComponent } from './vale/cambiar-monto-vale-dialog/cambiar-monto-vale-dialog.component';
+import { RechazarValeDialogComponent } from './vale/rechazar-vale-dialog/rechazar-vale-dialog.component';
 import { ValeCuotasDialogComponent } from './vale/vale-cuotas-dialog/vale-cuotas-dialog.component';
 import { ListConvenioRedComponent } from './convenio-red/list-convenio-red/list-convenio-red.component';
 import { AccionVentaRedDialogComponent } from './convenio-red/accion-venta-red-dialog/accion-venta-red-dialog.component';
@@ -73,10 +76,13 @@ import { ManualRrhhComponent } from './manual/manual-rrhh.component';
     EditTipoJustificativoDialogComponent,
     ListMotivoValeComponent,
     EditMotivoValeDialogComponent,
+    ListSolicitudFuncionarioComponent,
     ListSolicitudRecuperacionComponent,
     ListValeComponent,
     EditValeDialogComponent,
     ConfirmarValeDialogComponent,
+    CambiarMontoValeDialogComponent,
+    RechazarValeDialogComponent,
     ValeCuotasDialogComponent,
     ListPrestamoComponent,
     ListConvenioRedComponent,

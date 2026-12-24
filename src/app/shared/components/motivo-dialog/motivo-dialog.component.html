@@ -6,6 +6,8 @@
     <textarea
       matInput
       rows="3"
+      [class.sin-mayusculas]="data.sinMayusculas"
+      [attr.maxlength]="data.maximo"
       cdkFocusInitial
       [formControl]="motivoControl"
       (keydown.control.enter)="onConfirmar()"

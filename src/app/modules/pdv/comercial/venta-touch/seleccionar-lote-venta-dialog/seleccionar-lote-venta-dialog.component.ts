@@ -13,15 +13,15 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { PaginacionLista } from '../../../../../shared/components/paginacion/paginacion-lista';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { catchError, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, take, tap } from 'rxjs/operators';
 
 import { PageInfo } from '../../../../../app.component';
-import { etiquetaLote } from './lotes-caja';
+import { InfoLote, infoLote, InfoPorLote } from './lotes-caja';
 import { dateToString } from '../../../../../commons/core/utils/dateUtils';
 import { NotificacionSnackbarService } from '../../../../../notificacion-snackbar.service';
 import { StockLotePresentacion } from '../../../../operaciones/lote/lote.model';
 import { LoteService } from '../../../../operaciones/lote/lote.service';
-import { VentaItemLoteInput } from '../../../../operaciones/venta/venta-item.model';
+import { OrigenLoteElegido, VentaItemLoteInput } from '../../../../operaciones/venta/venta-item.model';
 import { loteMasProximoAVencer } from './lotes-caja';
 
 /** Tolerancia al comparar cantidades en punto flotante. */
@@ -53,8 +53,11 @@ export interface SeleccionarLoteVentaDialogData {
 /** Lo que devuelve el diálogo. Lista vacía = FEFO automático. Las cantidades van EN UNIDADES. */
 export interface SeleccionarLoteVentaDialogResult {
   lotes: VentaItemLoteInput[];
-  /** Texto para mostrar bajo el ítem en la venta (#429). */
-  etiqueta?: string;
+  /**
+   * Número y fechas de cada lote elegido, por loteId. La venta arma con esto el texto bajo el ítem
+   * y lo rearma al juntar la línea con otra carga (#892).
+   */
+  info?: InfoPorLote;
 }
 
 /**
@@ -70,6 +73,9 @@ interface LoteElegido {
   vencimientoLabel?: string;
   cantidad: number;
   cantidadLabel: string;
+  info: InfoLote;
+  /** SUGERIDO mientras sea el premarcado y el cajero no lo haya tocado (#895). */
+  origen: OrigenLoteElegido;
 }
 
 /**
@@ -93,12 +99,14 @@ interface LoteRow {
   cantidadLabel: string;
   seleccionado: boolean;
   /**
-   * Precalculado para el template: un lote que no puede llevar nada no se puede marcar. Es lo que
-   * impide tildar un segundo lote cuando lo pedido ya sale entero del primero.
+   * Precalculado para el template: un lote sin saldo no se puede marcar. Con lo pedido ya cubierto
+   * por UN lote, marcar otro lo reemplaza (#892); con dos o más, marcar un tercero no llevaría
+   * nada, así que se deshabilita hasta que se destilde alguno.
    */
   deshabilitado: boolean;
   /** Precalculado para resaltar lo que hay que sacar antes, sin lógica en el template. */
   clase: string;
+  info: InfoLote;
 }
 
 /**
@@ -158,6 +166,12 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   sinCoincidencias = false;
   /** Enter pendiente de resolverse contra el resultado de la consulta que está en camino. */
   private seleccionarUnicoAlCargar = false;
+  /**
+   * Texto del buscador con el que se pidió la página que está en pantalla. La búsqueda espera
+   * 300 ms: un Enter que llega antes ve las filas de la búsqueda anterior, y elegir sobre ellas
+   * reemplazaría el lote por uno que el cajero no tipeó (#892).
+   */
+  private filtroCargado: string | null = null;
   /** Error de una recarga posterior. No bloquea: el buscador sigue en pantalla para reintentar. */
   mensajeError = '';
 
@@ -169,19 +183,27 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
    * muestra su propio estado de carga y el spinner global taparía el mostrador en cada tecla del buscador.
    */
   pag: PaginacionLista<any> = new PaginacionLista<any>({
-    cargar: (page, size) => this.loteService
-      .onGetStockPorLoteEnPresentacion(
-        this.data.productoId,
-        this.data.sucursalId,
-        this.data.presentacionId,
-        this.busquedaControl.value,
-        page,
-        size,
-        false,
-        true,
-        TIMEOUT_CONSULTA_MOSTRADOR_MS
-      )
-      .pipe(catchError(() => of(null))),
+    cargar: (page, size) => {
+      const filtro = this.busquedaControl.value ?? '';
+      return this.loteService
+        .onGetStockPorLoteEnPresentacion(
+          this.data.productoId,
+          this.data.sucursalId,
+          this.data.presentacionId,
+          filtro,
+          page,
+          size,
+          false,
+          true,
+          TIMEOUT_CONSULTA_MOSTRADOR_MS
+        )
+        // PaginacionLista descarta las respuestas viejas (switchMap): este tap solo corre para la
+        // consulta que va a quedar en pantalla.
+        .pipe(
+          tap(() => (this.filtroCargado = filtro)),
+          catchError(() => of(null))
+        );
+    },
     pageSize: 5,
     pageSizeOptions: [5, 10, 25],
     alCargar: (res: PageInfo<StockLotePresentacion> | any) => this.mostrarLotes(res),
@@ -202,6 +224,8 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   todoCubierto = false;
   /** El aviso de "ya está cubierto" solo tiene sentido después de marcar algo. */
   mostrarCubierto = false;
+  /** Texto del aviso de cubierto: cambia según se pueda reemplazar el lote o haya que destildar. */
+  cubiertoLabel = '';
   /**
    * Todos los lotes vendibles del producto, sin el filtro del buscador ni la página visible.
    *
@@ -219,6 +243,14 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   puedeConfirmar = true;
   mensajeSinLotes = '';
 
+  /**
+   * El diálogo terminó de abrirse. Material pone su foco inicial (el `cdkFocusInitial` de
+   * Confirmar) al terminar la animación: un foco pedido antes se pisaba y el cajero quedaba en
+   * Confirmar, donde lo que tipeaba no entraba al buscador y un Enter vendía el premarcado (#892).
+   */
+  private dialogoAbierto = false;
+  private focoPendiente: 'busqueda' | 'confirmar' | null = null;
+
   constructor(
     private dialogRef: MatDialogRef<SeleccionarLoteVentaDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: SeleccionarLoteVentaDialogData,
@@ -228,6 +260,10 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   ) {
     this.productoDescripcion = data?.productoDescripcion || '';
     this.calcularCantidadRequerida();
+    this.dialogRef.afterOpened().pipe(take(1)).subscribe(() => {
+      this.dialogoAbierto = true;
+      this.aplicarFoco();
+    });
   }
 
   /**
@@ -318,7 +354,9 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       numeroLote: lote.numeroLote || '-',
       vencimientoLabel: this.fechaCorta(lote.fechaVencimiento),
       cantidad,
-      cantidadLabel: `${cantidad}`
+      cantidadLabel: `${cantidad}`,
+      info: infoLote(lote.numeroLote, lote.fechaVencimiento, lote.fechaRetiro),
+      origen: 'SUGERIDO'
     });
     this.filas = this.filas.map((f) => f.loteId === lote.loteId
       ? { ...f, seleccionado: true, cantidad, cantidadLabel: `${cantidad}` }
@@ -435,7 +473,8 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       seleccionado: elegido != null,
       // La resuelve recalcular(), que corre siempre después de mapear la página.
       deshabilitado: false,
-      clase: this.claseSegunFecha(lote)
+      clase: this.claseSegunFecha(lote),
+      info: infoLote(lote.numeroLote, lote.fechaVencimiento, lote.fechaRetiro)
     };
   }
 
@@ -460,11 +499,15 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
    * Es lo que el backend hace de todos modos —la elección es una preferencia que FEFO recorta al
    * saldo real y completa con otros lotes—, así que un campo editable prometía un control que no
    * existía. Si un lote no alcanza, se marca otro y se lleva el resto.
+   *
+   * Si lo pedido ya sale entero de UN lote (el premarcado, casi siempre), marcar otro lo reemplaza:
+   * el cajero está diciendo que la mercadería que tiene en la mano es de ese lote (#892).
    */
   alternarLote(fila: LoteRow): void {
     if (fila.seleccionado) {
       this.desmarcar(fila);
     } else {
+      this.liberarParaReemplazar(fila);
       // `pendiente` lo mantiene al día recalcular(), que corre al final de cada cambio.
       const asignada = Math.max(0, Math.min(fila.disponible, this.pendiente));
       // Con lo pedido ya cubierto no queda nada para este lote: marcarlo no diría nada. Con la
@@ -480,6 +523,25 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       fila.cantidadLabel = `${asignada}`;
       this.registrarSeleccion(fila);
     }
+    this.recalcular();
+  }
+
+  /**
+   * Quita el único lote elegido cuando ya cubre todo y se marca otro con saldo, para que el nuevo
+   * se lleve la cantidad. Va contra la selección y no contra la fila: el lote anterior puede estar
+   * en otra página. Con dos o más lotes elegidos no hay uno obvio para reemplazar y no se toca.
+   */
+  private liberarParaReemplazar(fila: LoteRow): void {
+    if (!this.todoCubierto || this.seleccion.size !== 1 || fila.disponible <= EPSILON) {
+      return;
+    }
+    const anterior: LoteElegido = this.seleccion.values().next().value;
+    this.seleccion.delete(anterior.loteId);
+    const filaAnterior = this.filas.find((f) => f.loteId === anterior.loteId);
+    if (filaAnterior != null) {
+      this.desmarcar(filaAnterior);
+    }
+    // Deja `pendiente` en la cantidad completa para que el lote nuevo la tome.
     this.recalcular();
   }
 
@@ -506,7 +568,9 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
       numeroLote: fila.numeroLote,
       vencimientoLabel: fila.vencimientoLabel,
       cantidad: fila.cantidad,
-      cantidadLabel: `${fila.cantidad}`
+      cantidadLabel: `${fila.cantidad}`,
+      info: fila.info,
+      origen: 'ELEGIDO'
     });
   }
 
@@ -531,12 +595,15 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
    * saldo— marcarlo no asignaría nada, y un tilde sin cantidad hace creer que la venta salió de
    * dos lotes cuando salió de uno: es justo lo que después no coincide con el ticket.
    *
-   * Lo ya marcado nunca se deshabilita: destildarlo es la forma de cambiar de dónde sale.
+   * Lo ya marcado nunca se deshabilita. Con un solo lote elegido, marcar otro lo reemplaza
+   * (#892), así que solo quedan afuera los lotes sin saldo; con dos o más, se destilda uno para
+   * cambiar de dónde sale.
    */
   private actualizarHabilitacion(): void {
+    const reemplazable = this.seleccion.size <= 1;
     this.filas.forEach((fila) => {
       fila.deshabilitado = !fila.seleccionado
-        && (this.todoCubierto || fila.disponible <= EPSILON);
+        && (fila.disponible <= EPSILON || (this.todoCubierto && !reemplazable));
     });
   }
 
@@ -547,10 +614,12 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
    *
    * Si lo que hay en pantalla todavía es de antes de la última tecla (la búsqueda espera 300 ms),
    * se fuerza la consulta y se decide con lo que devuelva: esperar el debounce haría que la tecla
-   * pareciera no responder justo cuando el cajero va rápido.
+   * pareciera no responder justo cuando el cajero va rápido. Por lo mismo, las filas solo valen si
+   * son de la búsqueda con el texto actual: si no, se vuelve a consultar.
    */
   onEnterBusqueda(): void {
-    if (this.hayUnSoloResultado()) {
+    const textoActual = this.busquedaControl.value ?? '';
+    if (textoActual === this.filtroCargado && this.hayUnSoloResultado()) {
       this.elegirUnicoResultado();
       return;
     }
@@ -570,16 +639,50 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
     if (!fila.seleccionado) {
       this.alternarLote(fila);
     }
-    this.enfocarConfirmar();
+    // Confirmar solo recibe el foco si el lote buscado quedó elegido: si no, otro Enter vendería
+    // con un lote que el cajero no eligió, sin ningún aviso (#892).
+    const elegido = this.seleccion.get(fila.loteId);
+    if (elegido != null) {
+      // Tipeó el lote: aunque sea el que ya venía marcado, lo eligió el cajero.
+      elegido.origen = 'ELEGIDO';
+      this.enfocarConfirmar();
+      return;
+    }
+    const motivo = fila.disponible <= EPSILON
+      ? `El lote ${fila.numeroLote} no tiene saldo.`
+      : `Ya cubriste las ${this.cantidadRequerida} unid. con varios lotes: destildá uno para `
+        + `elegir el lote ${fila.numeroLote}.`;
+    this.notificacionService.openWarn(motivo, 4);
+    this.enfocarBusqueda();
   }
 
   private enfocarBusqueda(): void {
-    // El input recién existe después de que Angular pinta la lista.
-    setTimeout(() => this.inputBusqueda?.nativeElement?.focus());
+    this.pedirFoco('busqueda');
   }
 
   private enfocarConfirmar(): void {
-    setTimeout(() => this.botonConfirmar?.nativeElement?.focus());
+    this.pedirFoco('confirmar');
+  }
+
+  /** Antes de que el diálogo termine de abrirse el foco queda pendiente; después se aplica enseguida. */
+  private pedirFoco(destino: 'busqueda' | 'confirmar'): void {
+    this.focoPendiente = destino;
+    if (this.dialogoAbierto) {
+      this.aplicarFoco();
+    }
+  }
+
+  private aplicarFoco(): void {
+    const destino = this.focoPendiente;
+    this.focoPendiente = null;
+    if (destino == null) {
+      return;
+    }
+    // El input recién existe después de que Angular pinta la lista.
+    setTimeout(() => {
+      const elemento = destino === 'busqueda' ? this.inputBusqueda : this.botonConfirmar;
+      elemento?.nativeElement?.focus();
+    });
   }
 
   /** Totales sobre la selección completa, no sobre la página visible. */
@@ -596,6 +699,9 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
     this.hayFaltante = this.pendiente > EPSILON;
     this.todoCubierto = !this.hayFaltante;
     this.mostrarCubierto = this.todoCubierto && this.hayLotesElegidos;
+    this.cubiertoLabel = this.lotesElegidos.length === 1
+      ? `Ya cubriste las ${this.cantidadRequerida} unid. Marcá otro lote para cambiar de dónde sale.`
+      : `Ya cubriste las ${this.cantidadRequerida} unid. Destildá un lote para cambiar de dónde sale.`;
     // Bloquear exige las dos cosas: saber que queda un lote sin marcar Y que la tabla esté en
     // condiciones de marcarlo. Con la lista caída o vacía, pedirle al cajero que elija otro lote
     // sería trabarlo sin salida.
@@ -641,12 +747,14 @@ export class SeleccionarLoteVentaDialogComponent implements OnInit {
   confirmar(): void {
     const lotes: VentaItemLoteInput[] = this.lotesElegidos
       .filter((elegido) => elegido.cantidad > EPSILON)
-      .map((elegido) => ({ loteId: elegido.loteId, cantidad: elegido.cantidad }));
-    const etiqueta = this.lotesElegidos
+      .map((elegido) => ({ loteId: elegido.loteId, cantidad: elegido.cantidad, origen: elegido.origen }));
+    const info: InfoPorLote = {};
+    this.lotesElegidos
       .filter((elegido) => elegido.cantidad > EPSILON)
-      .map((elegido) => etiquetaLote(elegido.numeroLote, elegido.vencimientoLabel))
-      .join(' + ');
-    this.dialogRef.close({ lotes, etiqueta } as SeleccionarLoteVentaDialogResult);
+      .forEach((elegido) => {
+        info[String(elegido.loteId)] = elegido.info;
+      });
+    this.dialogRef.close({ lotes, info } as SeleccionarLoteVentaDialogResult);
   }
 
   cancelar(): void {

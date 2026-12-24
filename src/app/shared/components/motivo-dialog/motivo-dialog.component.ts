@@ -11,11 +11,17 @@ export interface MotivoDialogData {
   botonConfirmar: string;
   /** Cabecera roja. Default: true (cancelar/devolver deshacen un documento). */
   peligro?: boolean;
+  /** Deja confirmar sin escribir: cierra con ''. */
+  opcional?: boolean;
+  /** Letras como máximo. Default: sin límite. */
+  maximo?: number;
+  /** Para un texto que lee otra persona: cierra como se escribió. */
+  sinMayusculas?: boolean;
 }
 
 /**
- * Pide un motivo obligatorio antes de una acción que cambia el estado de un documento
- * (cancelar, devolver). Cierra con el motivo en mayúsculas, o con null si el usuario vuelve atrás.
+ * Pide un motivo (obligatorio, salvo `opcional`) antes de una acción que cambia el estado de un documento
+ * (cancelar, devolver). Cierra con el motivo en mayúsculas (salvo `sinMayusculas`), o con null si el usuario vuelve atrás.
  */
 @Component({
   selector: 'app-motivo-dialog',
@@ -32,6 +38,9 @@ export class MotivoDialogComponent {
     @Inject(MAT_DIALOG_DATA) public data: MotivoDialogData,
   ) {
     this.etiqueta = data.etiqueta || 'Motivo';
+    if (data.opcional) this.motivoControl.clearValidators();
+    if (data.maximo) this.motivoControl.addValidators(Validators.maxLength(data.maximo));
+    this.motivoControl.updateValueAndValidity();
     this.tono = data.peligro === false ? 'normal' : 'peligro';
   }
 
@@ -39,7 +48,8 @@ export class MotivoDialogComponent {
 
   onConfirmar(): void {
     if (this.motivoControl.invalid) return;
-    this.dialogRef.close((this.motivoControl.value || '').trim().toUpperCase());
+    const texto = (this.motivoControl.value || '').trim();
+    this.dialogRef.close(this.data.sinMayusculas ? texto : texto.toUpperCase());
   }
 
   onVolver(): void {

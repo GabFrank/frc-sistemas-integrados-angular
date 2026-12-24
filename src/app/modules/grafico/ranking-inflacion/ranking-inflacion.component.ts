@@ -6,7 +6,10 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { Familia } from '../../productos/familia/familia.model';
 import { GraficoService } from '../grafico.service';
 import { dateToString } from '../../../commons/core/utils/dateUtils';
-import { formatoMonedaPy } from '../../../shared/utils/grafico-echarts.theme';
+import { formatoCostoDeSalida, sufijoDeSalida } from '../../../shared/utils/moneda-salida-reporte';
+import { GraficoFiltroMoneda } from '../utils/grafico-filtro-moneda.helper';
+import { Moneda } from '../../financiero/moneda/moneda.model';
+import { MonedaService } from '../../financiero/moneda/moneda.service';
 import { RankingInflacionItem } from './interfaces/ranking-inflacion-item.model';
 import {
   RankingInflacionFilaVista,
@@ -45,6 +48,7 @@ export class RankingInflacionComponent implements OnInit {
   familiaControl = new FormControl<number | null>(null);
   limitControl = new FormControl<number>(20);
   ordenControl = new FormControl<OrdenInflacion>('suba');
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
 
   fechaRangoGroup = new FormGroup({
     inicio: new FormControl<Date | null>(null),
@@ -118,23 +122,24 @@ export class RankingInflacionComponent implements OnInit {
     const famId = this.familiaControl.value || undefined;
     const limit = this.limitControl.value || 20;
     const orden = this.ordenControl.value || 'suba';
+    const moneda = this.filtroMoneda.moneda;
 
-    this.graficoService.obtenerRankingInflacionCosto(rango.inicio, rango.fin, limit, orden, undefined, famId).pipe(
+    this.graficoService.obtenerRankingInflacionCosto(rango.inicio, rango.fin, limit, orden, undefined, famId, moneda?.id).pipe(
       catchError(() => of([] as RankingInflacionItem[])),
       untilDestroyed(this)
     ).subscribe(items => {
       this.cargando = false;
-      this.datosSubject.next(this.construirVista(items || [], orden));
+      this.datosSubject.next(this.construirVista(items || [], orden, moneda));
       this.cdr.markForCheck();
     });
   }
 
-  private construirVista(items: RankingInflacionItem[], orden: OrdenInflacion): RankingInflacionVista {
+  private construirVista(items: RankingInflacionItem[], orden: OrdenInflacion, moneda: Moneda | null): RankingInflacionVista {
     const filas: RankingInflacionFilaVista[] = items.map((item, i) => ({
       productoId: item.productoId,
       descripcion: item.descripcion,
-      costoInicial: formatoMonedaPy(Math.round(item.costoInicial)),
-      costoFinal: formatoMonedaPy(Math.round(item.costoFinal)),
+      costoInicial: formatoCostoDeSalida(moneda, item.costoInicial),
+      costoFinal: formatoCostoDeSalida(moneda, item.costoFinal),
       variacion: `${item.variacionPorcentual >= 0 ? '+' : ''}${item.variacionPorcentual.toFixed(1)}%`,
       variacionPositiva: item.variacionPorcentual > 0,
       totalCompras: item.totalCompras,
@@ -146,14 +151,14 @@ export class RankingInflacionComponent implements OnInit {
       : 'Productos con mayor baja de costo';
 
     return {
-      chartOptions: this.construirChart(items, titulo),
+      chartOptions: this.construirChart(items, titulo, moneda),
       filas,
       hayDatos: filas.length > 0,
       titulo
     };
   }
 
-  private construirChart(items: RankingInflacionItem[], titulo: string): EChartsOption {
+  private construirChart(items: RankingInflacionItem[], titulo: string, moneda: Moneda | null): EChartsOption {
     // Barras horizontales: el ítem con mayor variación arriba (ECharts dibuja de abajo hacia arriba).
     const invertidos = [...items].reverse();
     const nombres = invertidos.map(i => this.truncar(i.descripcion, 45));
@@ -162,7 +167,8 @@ export class RankingInflacionComponent implements OnInit {
     return {
       title: {
         text: titulo,
-        subtext: 'Variación % entre el primer y último mes con compras',
+        subtext: 'Variación % entre el primer y último mes con compras' +
+          (moneda ? `, en ${sufijoDeSalida(moneda)}` : ''),
         left: 'center',
         textStyle: { color: this.colores.text, fontSize: 15, fontWeight: 'bold' },
         subtextStyle: { color: this.colores.textSecondary, fontSize: 11 }
@@ -174,8 +180,8 @@ export class RankingInflacionComponent implements OnInit {
           const idx = params[0]?.dataIndex ?? 0;
           const item = invertidos[idx];
           return `<strong>${item.descripcion}</strong><br/>
-            Costo inicial: ${formatoMonedaPy(Math.round(item.costoInicial))}<br/>
-            Costo final: ${formatoMonedaPy(Math.round(item.costoFinal))}<br/>
+            Costo inicial: ${formatoCostoDeSalida(moneda, item.costoInicial)}<br/>
+            Costo final: ${formatoCostoDeSalida(moneda, item.costoFinal)}<br/>
             Variación: ${item.variacionPorcentual >= 0 ? '+' : ''}${item.variacionPorcentual.toFixed(1)}%<br/>
             Compras: ${item.totalCompras}`;
         }
@@ -230,6 +236,7 @@ export class RankingInflacionComponent implements OnInit {
     this.familiaControl.setValue(null);
     this.limitControl.setValue(20);
     this.ordenControl.setValue('suba');
+    this.filtroMoneda.limpiar();
     this.inicializarRangoPorDefecto();
     this.cargarDatos();
   }

@@ -25,7 +25,6 @@ import { AppComponent } from "./app.component";
 import { BootstrapModule } from "./commons/core/bootstrap.module";
 import { MaterialModule } from "./commons/core/material.module";
 import { DefaultModule } from "./layouts/default/default.module";
-import { DetailPopupComponent } from "./layouts/detail-popup/detail-popup.component";
 import { MainService } from "./main.service";
 import { ModulesModule } from "./modules/modules.module";
 import { FormatNumberPipe } from "./pipes/format-number.pipe";
@@ -57,7 +56,6 @@ export function appInit(appConfigService: MainService) {
 @NgModule({
   declarations: [
     AppComponent,
-    DetailPopupComponent,
     FormatNumberPipe
   ],
   imports: [
