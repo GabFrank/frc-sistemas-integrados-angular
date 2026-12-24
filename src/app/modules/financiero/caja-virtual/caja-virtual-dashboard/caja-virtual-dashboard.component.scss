@@ -135,10 +135,16 @@
   }
 }
 
-.saldo-card-conteo {
+.saldo-card-historial { right: 44px; }
+.saldo-card-conteo { right: 4px; }
+
+.saldo-card-conteo,
+.saldo-card-historial {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
+  top: 5px; /* en la línea del nombre: abajo taparían un saldo de nueve cifras o más */
+  width: 32px;
+  height: 32px;
+  padding: 4px;
   opacity: 0.6;
 
   &:hover { opacity: 1; }

@@ -1,0 +1,70 @@
+.historial-conteos {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 4px;
+  box-sizing: border-box;
+}
+
+.titulo-dialog {
+  text-align: center;
+  margin: 4px 0 2px;
+  font-weight: 500;
+  font-size: 20px;
+}
+
+.subtitulo-dialog {
+  text-align: center;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #ff9800;
+}
+
+.hc-content {
+  overflow: auto;
+  max-height: 50vh;
+  padding: 0;
+}
+
+.hc-vacio {
+  padding: 24px 4px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.hc-tabla {
+  width: 100%;
+  background: transparent;
+
+  th,
+  td { text-align: center; }
+
+  td { font-variant-numeric: tabular-nums; }
+
+  .abierta { background: rgba(var(--frc-tinta), 0.07); }
+}
+
+.hc-billetes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  background: rgba(var(--frc-tinta), 0.05);
+
+  .hc-billetes-titulo {
+    flex: 1 0 100%;
+    font-size: 12px;
+    opacity: 0.7;
+  }
+}
+
+.hc-chip {
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--frc-superficie-elevada);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hc-sin-detalle { opacity: 0.7; }

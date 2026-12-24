@@ -1,7 +1,7 @@
 import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
-import { CajaVirtual } from '../caja-virtual.model';
+import { BilleteContado, CajaVirtual, PedidoDeConteo } from '../caja-virtual.model';
 import { CajaVirtualService } from '../caja-virtual.service';
 import { Moneda } from '../../moneda/moneda.model';
 import { MonedaBillete } from '../../moneda/moneda-billetes/moneda-billetes.model';
@@ -12,6 +12,7 @@ import { NotificacionSnackbarService, NotificacionColor } from '../../../../noti
 import { ROLES } from '../../../personas/roles/roles.enum';
 import { erroresDeRechazo } from '../../../../commons/core/utils/graphqlErrorUtils';
 import { esRechazoPorSaldo } from '../../rechazo-por-saldo';
+import { nuevaClaveIdempotencia } from '../../../../commons/core/utils/claveIdempotencia';
 import { esTimeoutDeLink } from '../../../../shared/services/timeout-link';
 import { GrillaConteoComponent } from '../../../../shared/components/grilla-conteo/grilla-conteo.component';
 
@@ -27,7 +28,7 @@ export interface ConteoCajaDialogData {
   color?: string;
 }
 
-/** Lo que se guarda en localStorage. Se indexa por VALOR y no por id de billete:
+/** Borrador del conteo en localStorage, hasta que se guarda en el central. Se indexa por VALOR y no por id de billete:
  *  el id puede cambiar si se recrea la denominación, el valor no. */
 interface ConteoGuardado {
   cantidades: { [valor: string]: number };
@@ -56,6 +57,8 @@ export class ConteoCajaDialogComponent implements OnInit {
   sinSaldoSistema = false;
   /** La grilla no cargó las denominaciones: su total 0 no es un conteo, no se ajusta contra eso (#390). */
   grillaNoCargo = false;
+  /** Hay billetes para contar: falso mientras cargan o si la moneda no tiene ninguno activo. */
+  hayDenominaciones = false;
 
   /** Decimales de la moneda: define el redondeo de la diferencia y el formato mostrado. */
   private decimales = 2;
@@ -64,6 +67,12 @@ export class ConteoCajaDialogComponent implements OnInit {
   guardando = false;
   puedeGestionar = false;
   actualizadoEn: string = null;
+
+  /** El pedido que quedó sin respuesta. Mientras exista solo se puede reenviarlo o cerrar. */
+  private pedidoPendiente: PedidoDeConteo | null = null;
+  /** Espejos de `pedidoPendiente` para el template (campos, no getters). */
+  hayPendiente = false;
+  pendienteDescripcion = '';
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: ConteoCajaDialogData,
@@ -101,6 +110,7 @@ export class ConteoCajaDialogComponent implements OnInit {
   /** La grilla avisa cuánto sumó; acá se compara contra el saldo del sistema. */
   onTotalChange(total: number) {
     this.total = total;
+    this.hayDenominaciones = this.grilla?.filas.length > 0;
     this.recalcular();
   }
 
@@ -119,7 +129,6 @@ export class ConteoCajaDialogComponent implements OnInit {
     }
   }
 
-  /** Persiste el conteo en cada cambio: cerrar el diálogo (o la app) no debe perderlo. */
   /** Persiste el conteo en cada cambio: cerrar el diálogo no debe perderlo. */
   private guardarLocal() {
     const payload: ConteoGuardado = {
@@ -200,66 +209,133 @@ export class ConteoCajaDialogComponent implements OnInit {
     }
   }
 
+  /** Guarda el conteo, haya o no diferencia, si se cargó algún billete. No toca el saldo de la caja. */
+  onGuardarConteo() {
+    if (!this.total || !this.puedeEnviar()) return;
+    this.enviar(this.armarPedido(false), false);
+  }
+
   /**
-   * Pide el ajuste por conteo. Se manda el saldo que se veía y lo contado: la diferencia la calcula el central
-   * contra el saldo real, y deja el saldo exactamente en lo contado (franco-system-backend-servidor#376). Antes la
-   * calculaba este diálogo, y si el saldo había cambiado se aplicaba una diferencia que ya no era la real.
+   * Guarda el conteo y pide el ajuste. Se manda el saldo que se veía y lo contado: la diferencia la calcula el central
+   * contra el saldo real, y deja el saldo exactamente en lo contado (franco-system-backend-servidor#376).
    */
   onCrearAjuste() {
-    if (!this.hayDiferencia || this.sinSaldoSistema || this.grillaNoCargo || this.guardando) return;
+    if (!this.hayDiferencia || !this.puedeEnviar()) return;
     const simbolo = this.data.moneda?.simbolo || '';
     const signo = this.diferencia > 0 ? '+' : '';
-    const saldoEsperado = this.data.saldoSistema;
-    const contado = this.total;
+    const pedido = this.armarPedido(true);
     this.dialogosService.confirm(
       'Crear ajuste por conteo',
       `Se registrará un AJUSTE de ${signo}${this.fmt(this.diferencia)} ${simbolo} para dejar el saldo del sistema igual al conteo.`,
-      `Sistema: ${this.fmt(saldoEsperado)} ${simbolo} · Contado: ${this.fmt(contado)} ${simbolo}`,
+      `Sistema: ${this.fmt(pedido.saldoEsperado)} ${simbolo} · Contado: ${this.fmt(pedido.contado)} ${simbolo}`,
       null, true, 'Sí, ajustar', 'No'
     ).pipe(untilDestroyed(this)).subscribe(res => {
-      if (res !== true) return;
-      this.guardando = true;
-      // Mientras se guarda no se cierra (ni Esc ni clic afuera): la caja no se refrescaría.
-      this.dialogRef.disableClose = true;
-      this.cajaVirtualService.onAjustarPorConteo(this.data.cajaVirtual.id, this.data.moneda.id, saldoEsperado, contado)
-        .pipe(untilDestroyed(this))
-        .subscribe({
-          next: r => {
-            this.guardando = false;
-            this.dialogRef.disableClose = false;
-            if (r == null) { this.ajusteSinConfirmar(true); return; }
-            // El snackbar de éxito lo emite GenericCrudService.onSaveCustom; no duplicarlo acá.
-            this.dialogRef.close(true);
-          },
-          error: err => {
-            this.guardando = false;
-            this.dialogRef.disableClose = false;
-            const rechazo = erroresDeRechazo(err);
-            if (rechazo) {
-              // No se registró nada y el motivo ya lo mostró onSaveCustom. Si el rechazo es por el saldo (cambió, o
-              // ya coincide con lo contado), el que se ve acá quedó viejo y otro intento volvería a rechazarse: se
-              // cierra para que la caja relea. El conteo sigue guardado. Los demás rechazos dejan corregir.
-              if (esRechazoPorSaldo(rechazo)) this.dialogRef.close(true);
-              return;
-            }
-            // El corte del link ya avisó que pudo haberse aplicado.
-            this.ajusteSinConfirmar(!esTimeoutDeLink(err));
-          }
+      if (res !== true || this.guardando) return;
+      this.enviar(pedido, false);
+    });
+  }
+
+  private puedeEnviar(): boolean {
+    return this.puedeGestionar && !this.sinSaldoSistema && !this.grillaNoCargo && this.hayDenominaciones
+      && !!this.grilla && !this.grilla.cargando && !this.guardando && !this.hayPendiente;
+  }
+
+  private armarPedido(ajustar: boolean): PedidoDeConteo {
+    return {
+      cajaVirtualId: this.data.cajaVirtual.id,
+      monedaId: this.data.moneda.id,
+      saldoEsperado: this.data.saldoSistema,
+      billetes: this.billetesVisibles(),
+      contado: this.total,
+      ajustar,
+      claveIdempotencia: nuevaClaveIdempotencia(),
+    };
+  }
+
+  /**
+   * Salen de las filas de la grilla y no de `cantidadesGuardadas`: el borrador puede traer una denominación ya
+   * desactivada, que no se ve ni suma. Agrupados por valor, por si la moneda tiene dos denominaciones iguales.
+   */
+  private billetesVisibles(): BilleteContado[] {
+    const porValor = new Map<number, number>();
+    this.grilla.filas.filter(f => f.cantidad > 0)
+      .forEach(f => porValor.set(f.valor, (porValor.get(f.valor) || 0) + f.cantidad));
+    return Array.from(porValor, ([valor, cantidad]) => ({ valor, cantidad }));
+  }
+
+  /**
+   * Reenvía el pedido que quedó sin respuesta, idéntico y con su misma clave: si el central ya lo había guardado
+   * devuelve ese conteo, y si no, lo guarda ahora. Nunca dos.
+   */
+  reenviar() {
+    if (!this.pedidoPendiente || this.guardando) return;
+    this.enviar(this.pedidoPendiente, true);
+  }
+
+  private enviar(pedido: PedidoDeConteo, esReenvio: boolean) {
+    this.guardando = true;
+    // Mientras se guarda no se cierra (ni Esc ni clic afuera): la caja no se refrescaría.
+    this.dialogRef.disableClose = true;
+    // El aviso de éxito es propio (más específico); el de error lo da onSaveCustom.
+    this.cajaVirtualService.onGuardarConteo(pedido, { avisarExito: false }).pipe(untilDestroyed(this)).subscribe({
+      next: r => {
+        this.guardando = false;
+        if (r == null) { this.quedoSinConfirmar(pedido, true); return; }
+        this.dialogRef.disableClose = false;
+        this.borrarLocal();
+        this.notificacion.notification$.next({
+          texto: pedido.ajustar ? 'Conteo guardado y saldo ajustado' : 'Conteo guardado',
+          color: NotificacionColor.success, duracion: 3,
         });
+        this.dialogRef.close(true);
+      },
+      error: err => {
+        this.guardando = false;
+        const rechazo = erroresDeRechazo(err);
+        if (rechazo) {
+          // El motivo ya lo mostró onSaveCustom. Si el rechazo es por el saldo (cambió, o ya coincide con lo contado), el
+          // que se ve acá quedó viejo y otro intento volvería a rechazarse: se cierra para que la caja relea. También
+          // si era un reenvío: el primer envío pudo haberse aplicado. El borrador sigue guardado. Los demás dejan corregir.
+          this.pedidoPendiente = null;
+          this.hayPendiente = false;
+          this.dialogRef.disableClose = false;
+          if (esReenvio || esRechazoPorSaldo(rechazo)) this.dialogRef.close(true);
+          return;
+        }
+        // El corte del link ya avisó que pudo haberse aplicado.
+        this.quedoSinConfirmar(pedido, !esTimeoutDeLink(err) || esReenvio);
+      }
     });
   }
 
   /**
-   * El ajuste pudo haberse registrado. Se cierra para que la caja relea el saldo; el conteo no se pierde (la
-   * grilla se guarda por caja y moneda), así que al reabrirlo se ve la diferencia real. Repetirlo ya no puede
-   * ajustar dos veces: si había entrado, el central responde que el saldo ya coincide con lo contado.
+   * El conteo pudo haberse guardado. El diálogo queda abierto solo para reenviarlo (seguro, por la clave) o cerrar:
+   * no se vuelve a la grilla, porque un pedido nuevo saldría con otra clave. `disableClose` sigue en true: Esc y el
+   * clic afuera cerrarían sin que la caja se relea.
    */
-  private ajusteSinConfirmar(avisar: boolean) {
+  private quedoSinConfirmar(pedido: PedidoDeConteo, avisar: boolean) {
+    this.pedidoPendiente = pedido;
+    this.hayPendiente = true;
+    this.pendienteDescripcion = `${this.fmt(pedido.contado)} ${this.data.moneda?.simbolo || ''}`.trim();
     if (avisar) {
       this.notificacion.openWarn(
-        'No se pudo confirmar si el ajuste se registró. El conteo sigue guardado: volvé a abrirlo para ver la diferencia con el saldo actualizado.', 10);
+        'No se pudo confirmar si el conteo se guardó: podés reintentar sin riesgo de guardarlo dos veces.', 8);
     }
+  }
+
+  /** Cierra con el conteo sin confirmar. Cierra con `true` para que la caja relea el saldo; el borrador queda. */
+  cerrarSinConfirmar() {
+    if (this.guardando) return;
     this.dialogRef.close(true);
+  }
+
+  /** Ya está en el central: el próximo conteo empieza en cero. */
+  private borrarLocal() {
+    try {
+      localStorage.removeItem(this.storageKey);
+    } catch {
+      // Sin acceso a localStorage tampoco había borrador.
+    }
   }
 
   /** Formato es-PY con los decimales de la moneda (el mensaje de confirmación no pasa por pipes). */

@@ -293,3 +293,38 @@ export function labelMovimiento(
   if (porOrigen) return porOrigen;
   return (tipoMovimiento && fallback[tipoMovimiento]) || tipoMovimiento || '';
 }
+
+/** Cuántos billetes de un valor se contaron. */
+export interface BilleteContado {
+  valor: number;
+  cantidad: number;
+}
+
+/** Un conteo de efectivo ya guardado en el central. No se edita ni se borra. */
+export interface ConteoCajaVirtual {
+  id: number;
+  creadoEn?: Date;
+  usuario?: Usuario;
+  /** Saldo del sistema en el momento de guardar. */
+  saldoSistema?: number;
+  contado?: number;
+  diferencia: number;
+  /** El AJUSTE que generó; null si se contó y no se ajustó. */
+  movimientoId: number | null;
+  ajusteAnulado?: boolean;
+  /** Vacío en una caja vacía y en los ajustes hechos con un desktop que no mandaba el detalle. */
+  billetes?: BilleteContado[];
+}
+
+/** El pedido entero: se reenvía idéntico, con su clave, si queda sin respuesta. */
+export interface PedidoDeConteo {
+  cajaVirtualId: number;
+  monedaId: number;
+  /** El saldo que se veía al contar: si ya no es ese, el central rechaza. */
+  saldoEsperado: number;
+  billetes: BilleteContado[];
+  /** Solo control: el total lo calcula el central con los billetes. */
+  contado: number;
+  ajustar: boolean;
+  claveIdempotencia: string;
+}
