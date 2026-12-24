@@ -181,5 +181,11 @@ export const CONFIGURACION_RRHH_HELP: { [clave: string]: ConfigHelp } = {
     descripcion: 'Cantidad de días por año usada para calcular los años de antigüedad.',
     ejemplo: 'Con 365, 1096 días de antigüedad = 3 años.',
     impacto: 'Afecta el cálculo de antigüedad en el finiquito.'
+  },
+  VALE_EXIGIR_DATOS: {
+    titulo: 'Exigir datos completos para pedir vales',
+    descripcion: 'Rechaza el vale pedido por la app si al funcionario le faltan datos obligatorios.',
+    ejemplo: 'Sí = el sistema rechaza el pedido y avisa qué dato falta; No = no lo controla.',
+    impacto: 'La app nueva pide completar los datos aunque esté en No. No afecta los vales cargados desde el escritorio.'
   }
 };
