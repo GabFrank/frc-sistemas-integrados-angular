@@ -381,12 +381,28 @@ export const saveMovimientoCajaVirtualMutation = gql`
 
 // El desktop manda el saldo que tenía en pantalla y lo contado; la diferencia la calcula el central
 // (franco-system-backend-servidor#376).
-export const ajustarCajaVirtualPorConteoMutation = gql`
-  mutation ajustarCajaVirtualPorConteo($cajaVirtualId: ID!, $monedaId: ID!, $saldoEsperado: Float!, $contado: Float!) {
-    data: ajustarCajaVirtualPorConteo(
-      cajaVirtualId: $cajaVirtualId, monedaId: $monedaId, saldoEsperado: $saldoEsperado, contado: $contado
+export const guardarConteoCajaVirtualMutation = gql`
+  mutation guardarConteoCajaVirtual(
+    $cajaVirtualId: ID!
+    $monedaId: ID!
+    $saldoEsperado: Float!
+    $billetes: [BilleteContadoInput!]!
+    $contado: Float!
+    $ajustar: Boolean
+    $claveIdempotencia: String
+  ) {
+    data: guardarConteoCajaVirtual(
+      cajaVirtualId: $cajaVirtualId
+      monedaId: $monedaId
+      saldoEsperado: $saldoEsperado
+      billetes: $billetes
+      contado: $contado
+      ajustar: $ajustar
+      claveIdempotencia: $claveIdempotencia
     ) {
-      ${movimientoFields}
+      id
+      diferencia
+      movimientoId
     }
   }
 `;

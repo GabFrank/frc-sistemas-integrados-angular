@@ -57,9 +57,10 @@ clave nueva al confirmar, pedido congelado, y el mismo patrón de pendiente / re
 Los dos ajustes se calculaban acá, con el saldo que se veía en pantalla. Ahora el pedido dice contra qué saldo se
 hizo, y el central rechaza si ya no es ese (franco-system-backend-servidor#376).
 
-- **Conteo de caja** (`conteo-caja-dialog`): manda `saldoEsperado` (el saldo del sistema que se veía) y `contado`
-  a `ajustarCajaVirtualPorConteo`; la diferencia la calcula el central y deja el saldo exactamente en lo
-  contado. No lleva clave: es absoluto, y repetido responde que el saldo ya coincide con lo contado.
+- **Conteo de caja** (`conteo-caja-dialog`): `guardarConteoCajaVirtual` manda `saldoEsperado` (el saldo del sistema
+  que se veía), los billetes, `contado` (solo control) y `claveIdempotencia`; el conteo queda en el central y, con
+  `ajustar`, el saldo queda exactamente en lo contado (franco-system-backend-servidor#815). Lleva la clave porque
+  guardar sin ajustar no cambia el saldo: repetido, dejaría dos conteos. Mismo patrón de pendiente / *Reintentar*.
 - **Saldo bancario** (`ajustar-saldo-cuenta-dialog`): manda `saldoEsperado` y `claveIdempotencia`. Es relativo
   (suma o resta un monto), así que el saldo esperado solo no alcanza: lleva también la clave y el patrón de
   pendiente / *Reintentar* de pagos y cheques.
@@ -67,7 +68,9 @@ hizo, y el central rechaza si ya no es ese (franco-system-backend-servidor#376).
   coincide con lo contado». El que se ve en el diálogo quedó viejo y otro intento volvería a rechazarse, así
   que el diálogo **cierra** con `true` para que quien lo abrió relea. Se reconoce por el texto del mensaje: el
   error de GraphQL no trae código. Los demás rechazos dejan el diálogo abierto para corregir.
-- Lo contado sigue guardado en `localStorage` por caja y moneda: reabrir el conteo no lo pierde.
+- Mientras se cuenta, el borrador queda en `localStorage` por caja y moneda: reabrir el conteo no lo pierde. Se borra
+  cuando el central confirma el guardado.
+
 ## Movimientos y transferencias de caja mayor en varias monedas
 
 Los diálogos `add-movimiento-caja-virtual-dialog` (ingreso, egreso, ajuste) y
