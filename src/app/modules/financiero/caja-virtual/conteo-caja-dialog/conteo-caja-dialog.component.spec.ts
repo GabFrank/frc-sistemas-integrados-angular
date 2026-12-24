@@ -111,14 +111,13 @@ describe('ConteoCajaDialogComponent', () => {
     expect(servicio.onGuardarConteo).not.toHaveBeenCalled();
   });
 
-  it('guardar en cero pide confirmación', () => {
-    dialogos.confirm.and.returnValue(of(false));
+  it('sin ningún billete cargado no guarda, y al cargar uno sí', () => {
     contar([500, 0]);
     comp.onGuardarConteo();
     expect(servicio.onGuardarConteo).not.toHaveBeenCalled();
-    dialogos.confirm.and.returnValue(of(true));
+    contar([500, 1]);
     comp.onGuardarConteo();
-    expect(enviado()).toEqual(jasmine.objectContaining({ contado: 0, billetes: [], ajustar: false }));
+    expect(enviado().contado).toBe(500);
   });
 
   it('un rechazo al reenviar cierra para releer: el primer envío pudo haberse aplicado', () => {

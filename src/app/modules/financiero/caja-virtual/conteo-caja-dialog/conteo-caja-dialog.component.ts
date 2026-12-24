@@ -209,18 +209,10 @@ export class ConteoCajaDialogComponent implements OnInit {
     }
   }
 
-  /** Guarda el conteo, haya o no diferencia. No toca el saldo de la caja. */
+  /** Guarda el conteo, haya o no diferencia, si se cargó algún billete. No toca el saldo de la caja. */
   onGuardarConteo() {
-    if (!this.puedeEnviar()) return;
-    const pedido = this.armarPedido(false);
-    if (pedido.billetes.length) { this.enviar(pedido, false); return; }
-    // La grilla abre en cero y un conteo guardado no se borra: el cero se confirma.
-    this.dialogosService.confirm(
-      'Guardar conteo en cero', 'No cargaste ningún billete: se guardará que la caja está vacía.', null, null, true, 'Sí, está vacía', 'No'
-    ).pipe(untilDestroyed(this)).subscribe(res => {
-      if (res !== true || this.guardando) return;
-      this.enviar(pedido, false);
-    });
+    if (!this.total || !this.puedeEnviar()) return;
+    this.enviar(this.armarPedido(false), false);
   }
 
   /**
