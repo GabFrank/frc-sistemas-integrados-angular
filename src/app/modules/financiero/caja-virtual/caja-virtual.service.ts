@@ -19,6 +19,7 @@ import { OtorgarAccesoCajaGQL } from './graphql/otorgarAccesoCaja';
 import { RevocarAccesoCajaGQL } from './graphql/revocarAccesoCaja';
 import { TransferirPropiedadCajaGQL } from './graphql/transferirPropiedadCaja';
 import { SaveMovimientoCajaVirtualGQL } from './graphql/saveMovimientoCajaVirtual';
+import { ConteosCajaVirtualGQL } from './graphql/conteosCajaVirtual';
 import { GuardarConteoCajaVirtualGQL } from './graphql/guardarConteoCajaVirtual';
 import { MovimientosCajaVirtualGQL, MovimientosCajaVirtualPorFechaGQL } from './graphql/movimientosCajaVirtual';
 import { RealizarTransferenciasCajaVirtualGQL, RegistrarMovimientosCajaVirtualGQL } from './graphql/movimientosEnLote';
@@ -63,6 +64,7 @@ export class CajaVirtualService {
     private deleteCajaVirtualGQL: DeleteCajaVirtualGQL,
     private saveMovimientoGQL: SaveMovimientoCajaVirtualGQL,
     private guardarConteoGQL: GuardarConteoCajaVirtualGQL,
+    private conteosGQL: ConteosCajaVirtualGQL,
     private movimientosGQL: MovimientosCajaVirtualGQL,
     private movimientosPorFechaGQL: MovimientosCajaVirtualPorFechaGQL,
     private registrarMovimientosGQL: RegistrarMovimientosCajaVirtualGQL,
@@ -200,6 +202,12 @@ export class CajaVirtualService {
    */
   onGuardarConteo(pedido: PedidoDeConteo, opciones?: { avisarExito?: boolean }): Observable<ConteoCajaVirtual> {
     return this.genericService.onSaveCustom(this.guardarConteoGQL, { ...pedido }, true, opciones);
+  }
+
+  /** Conteos guardados de una moneda de la caja, del más nuevo al más viejo. */
+  onGetConteos(cajaVirtualId: number, monedaId: number, page = 0, size = 10): Observable<PageInfo<ConteoCajaVirtual>> {
+    return this.genericService.onCustomQuery(this.conteosGQL, { cajaVirtualId, monedaId, page, size }, true,
+      PROPAGAR_ERROR_DE_RED, undefined, CONSULTA_CAJA_MAYOR);
   }
 
   onAnularMovimiento(id: number, motivo?: string, opciones?: { avisarExito?: boolean }): Observable<MovimientoCajaVirtual> {

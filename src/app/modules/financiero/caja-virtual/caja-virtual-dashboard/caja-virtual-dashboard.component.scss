@@ -135,9 +135,12 @@
   }
 }
 
-.saldo-card-conteo {
+.saldo-card-historial { right: 44px; }
+.saldo-card-conteo { right: 4px; }
+
+.saldo-card-conteo,
+.saldo-card-historial {
   position: absolute;
-  right: 4px;
   bottom: 4px;
   opacity: 0.6;
 

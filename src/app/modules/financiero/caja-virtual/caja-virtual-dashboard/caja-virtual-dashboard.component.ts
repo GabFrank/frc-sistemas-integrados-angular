@@ -30,6 +30,7 @@ import { DetallePagoDialogComponent, DetallePagoDialogData } from '../detalle-pa
 import { DetalleRetiroDialogComponent, DetalleRetiroDialogData } from '../detalle-retiro-dialog/detalle-retiro-dialog.component';
 import { DatoDetalle, DetalleMovimientoDialogComponent, DetalleMovimientoDialogData } from '../detalle-movimiento-dialog/detalle-movimiento-dialog.component';
 import { ChequesDashboardComponent } from '../../cheque/cheques-dashboard/cheques-dashboard.component';
+import { HistorialConteosDialogComponent, HistorialConteosDialogData } from '../historial-conteos-dialog/historial-conteos-dialog.component';
 import { ConteoCajaDialogComponent, ConteoCajaDialogData } from '../conteo-caja-dialog/conteo-caja-dialog.component';
 import { QrLectorDialogComponent, QrLectorDialogData, QrLectorResultado } from '../../../../shared/qr-lector/qr-lector-dialog/qr-lector-dialog.component';
 import { QrTipoSoportado } from '../../../../shared/qr-lector/qr-lector.model';
@@ -443,9 +444,8 @@ export class CajaVirtualDashboardComponent implements OnInit {
   }
 
   /**
-   * Conteo de efectivo de una moneda. El conteo vive en localStorage (no en el backend):
-   * es una herramienta de arqueo, y tiene que sobrevivir a que se cierre el diálogo sin ajustar.
-   * Solo se persiste en la caja un AJUSTE, y únicamente si el usuario lo pide.
+   * Conteo de efectivo de una moneda. Mientras se cuenta hay un borrador en localStorage, que sobrevive a que se
+   * cierre el diálogo; al guardarlo queda en el central, y solo mueve el saldo si el usuario pide el AJUSTE.
    */
   onConteo(card: SaldoCard, event: MouseEvent) {
     event.stopPropagation();   // el click del botón no debe además togglear el filtro de la card
@@ -465,6 +465,14 @@ export class CajaVirtualDashboardComponent implements OnInit {
       this.saldosEnRelectura = true;
       this.recargar();
     });
+  }
+
+  onHistorialConteos(card: SaldoCard, event: MouseEvent) {
+    event.stopPropagation();
+    const data: HistorialConteosDialogData = {
+      cajaVirtual: this.cajaVirtual, moneda: card.saldo?.moneda, color: card.color,
+    };
+    this.dialog.open(HistorialConteosDialogComponent, { width: '900px', maxWidth: '96vw', maxHeight: '92vh', autoFocus: false, data });
   }
 
   /** Tarjetas CPP/CPC. Se lee al abrir y tras «Configurar»; el resumen bancario no la necesita y va aparte. */
