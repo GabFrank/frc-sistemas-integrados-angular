@@ -10,7 +10,7 @@ describe('HistorialConteosDialogComponent', () => {
     servicio = { onGetConteos: jasmine.createSpy('onGetConteos').and.returnValue(of({
       getTotalElements: 12,
       getContent: [
-        { id: 4, diferencia: 0, movimientoId: null, usuario: { nickname: 'MR' } },
+        { id: 4, diferencia: -0.4, movimientoId: null, usuario: { nickname: 'MR' } },
         { id: 3, diferencia: -400, movimientoId: 900, ajusteAnulado: false, usuario: { persona: { nombre: 'ANA' } } },
         { id: 2, diferencia: 50, movimientoId: 899, ajusteAnulado: true, usuario: null },
       ],
@@ -29,6 +29,7 @@ describe('HistorialConteosDialogComponent', () => {
   it('distingue sin diferencia, faltante y sobrante, y el estado del ajuste', () => {
     const filas = comp.dataSource.data;
     expect(filas.map(f => f._resultado)).toEqual(['Sin diferencia', 'Faltante', 'Sobrante']);
+    expect(filas[0].diferencia).toBe(0);
     expect(filas.map(f => f._ajuste)).toEqual(['Sin ajuste', 'Ajustado', 'Ajuste anulado']);
     expect(filas.map(f => f._usuario)).toEqual(['MR', 'ANA', '-']);
   });

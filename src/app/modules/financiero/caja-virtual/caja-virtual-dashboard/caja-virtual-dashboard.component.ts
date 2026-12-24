@@ -469,9 +469,7 @@ export class CajaVirtualDashboardComponent implements OnInit {
 
   onHistorialConteos(card: SaldoCard, event: MouseEvent) {
     event.stopPropagation();
-    const data: HistorialConteosDialogData = {
-      cajaVirtual: this.cajaVirtual, moneda: card.saldo?.moneda, color: card.color,
-    };
+    const data: HistorialConteosDialogData = { cajaVirtual: this.cajaVirtual, moneda: card.saldo?.moneda };
     this.dialog.open(HistorialConteosDialogComponent, { width: '900px', maxWidth: '96vw', maxHeight: '92vh', autoFocus: false, data });
   }
 

@@ -102,6 +102,34 @@ describe('ConteoCajaDialogComponent', () => {
     expect(servicio.onGuardarConteo).not.toHaveBeenCalled();
   });
 
+  it('una moneda sin denominaciones no deja guardar ni ajustar', () => {
+    contar();
+    expect(comp.hayDenominaciones).toBeFalse();
+    comp.onGuardarConteo();
+    comp.onCrearAjuste();
+    expect(dialogos.confirm).not.toHaveBeenCalled();
+    expect(servicio.onGuardarConteo).not.toHaveBeenCalled();
+  });
+
+  it('guardar en cero pide confirmación', () => {
+    dialogos.confirm.and.returnValue(of(false));
+    contar([500, 0]);
+    comp.onGuardarConteo();
+    expect(servicio.onGuardarConteo).not.toHaveBeenCalled();
+    dialogos.confirm.and.returnValue(of(true));
+    comp.onGuardarConteo();
+    expect(enviado()).toEqual(jasmine.objectContaining({ contado: 0, billetes: [], ajustar: false }));
+  });
+
+  it('un rechazo al reenviar cierra para releer: el primer envío pudo haberse aplicado', () => {
+    servicio.onGuardarConteo.and.returnValue(throwError(errorDeRed));
+    contar([500, 1]);
+    comp.onGuardarConteo();
+    servicio.onGuardarConteo.and.returnValue(throwError(() => rechazo('No tenés permiso')));
+    comp.reenviar();
+    expect(dialogRef.close).toHaveBeenCalledWith(true);
+  });
+
   it('un doble clic mientras guarda manda un solo pedido', () => {
     const respuesta = new Subject<any>();
     servicio.onGuardarConteo.and.returnValue(respuesta);

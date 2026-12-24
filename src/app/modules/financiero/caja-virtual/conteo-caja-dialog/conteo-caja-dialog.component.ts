@@ -57,6 +57,8 @@ export class ConteoCajaDialogComponent implements OnInit {
   sinSaldoSistema = false;
   /** La grilla no cargó las denominaciones: su total 0 no es un conteo, no se ajusta contra eso (#390). */
   grillaNoCargo = false;
+  /** Hay billetes para contar: falso mientras cargan o si la moneda no tiene ninguno activo. */
+  hayDenominaciones = false;
 
   /** Decimales de la moneda: define el redondeo de la diferencia y el formato mostrado. */
   private decimales = 2;
@@ -108,6 +110,7 @@ export class ConteoCajaDialogComponent implements OnInit {
   /** La grilla avisa cuánto sumó; acá se compara contra el saldo del sistema. */
   onTotalChange(total: number) {
     this.total = total;
+    this.hayDenominaciones = this.grilla?.filas.length > 0;
     this.recalcular();
   }
 
@@ -209,7 +212,15 @@ export class ConteoCajaDialogComponent implements OnInit {
   /** Guarda el conteo, haya o no diferencia. No toca el saldo de la caja. */
   onGuardarConteo() {
     if (!this.puedeEnviar()) return;
-    this.enviar(this.armarPedido(false), false);
+    const pedido = this.armarPedido(false);
+    if (pedido.billetes.length) { this.enviar(pedido, false); return; }
+    // La grilla abre en cero y un conteo guardado no se borra: el cero se confirma.
+    this.dialogosService.confirm(
+      'Guardar conteo en cero', 'No cargaste ningún billete: se guardará que la caja está vacía.', null, null, true, 'Sí, está vacía', 'No'
+    ).pipe(untilDestroyed(this)).subscribe(res => {
+      if (res !== true || this.guardando) return;
+      this.enviar(pedido, false);
+    });
   }
 
   /**
@@ -233,8 +244,8 @@ export class ConteoCajaDialogComponent implements OnInit {
   }
 
   private puedeEnviar(): boolean {
-    return this.puedeGestionar && !this.sinSaldoSistema && !this.grillaNoCargo && !!this.grilla && !this.grilla.cargando
-      && !this.guardando && !this.hayPendiente;
+    return this.puedeGestionar && !this.sinSaldoSistema && !this.grillaNoCargo && this.hayDenominaciones
+      && !!this.grilla && !this.grilla.cargando && !this.guardando && !this.hayPendiente;
   }
 
   private armarPedido(ajustar: boolean): PedidoDeConteo {
@@ -290,13 +301,13 @@ export class ConteoCajaDialogComponent implements OnInit {
         this.guardando = false;
         const rechazo = erroresDeRechazo(err);
         if (rechazo) {
-          // No se guardó nada y el motivo ya lo mostró onSaveCustom. Si el rechazo es por el saldo (cambió, o ya
-          // coincide con lo contado), el que se ve acá quedó viejo y otro intento volvería a rechazarse: se cierra
-          // para que la caja relea. El borrador sigue guardado. Los demás rechazos dejan corregir.
+          // El motivo ya lo mostró onSaveCustom. Si el rechazo es por el saldo (cambió, o ya coincide con lo contado), el
+          // que se ve acá quedó viejo y otro intento volvería a rechazarse: se cierra para que la caja relea. También
+          // si era un reenvío: el primer envío pudo haberse aplicado. El borrador sigue guardado. Los demás dejan corregir.
           this.pedidoPendiente = null;
           this.hayPendiente = false;
           this.dialogRef.disableClose = false;
-          if (esRechazoPorSaldo(rechazo)) this.dialogRef.close(true);
+          if (esReenvio || esRechazoPorSaldo(rechazo)) this.dialogRef.close(true);
           return;
         }
         // El corte del link ya avisó que pudo haberse aplicado.

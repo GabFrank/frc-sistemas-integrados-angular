@@ -379,8 +379,6 @@ export const saveMovimientoCajaVirtualMutation = gql`
   }
 `;
 
-// El desktop manda el saldo que tenía en pantalla y lo contado; la diferencia la calcula el central
-// (franco-system-backend-servidor#376).
 export const conteosCajaVirtualQuery = gql`
   query ($cajaVirtualId: ID!, $monedaId: ID!, $page: Int, $size: Int) {
     data: conteosCajaVirtual(cajaVirtualId: $cajaVirtualId, monedaId: $monedaId, page: $page, size: $size) {
@@ -410,6 +408,8 @@ export const conteosCajaVirtualQuery = gql`
   }
 `;
 
+// El desktop manda el saldo que tenía en pantalla y lo contado; la diferencia la calcula el central
+// (franco-system-backend-servidor#376).
 export const guardarConteoCajaVirtualMutation = gql`
   mutation guardarConteoCajaVirtual(
     $cajaVirtualId: ID!

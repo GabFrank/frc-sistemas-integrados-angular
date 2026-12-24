@@ -10,8 +10,6 @@ import { CajaVirtualService } from '../caja-virtual.service';
 export interface HistorialConteosDialogData {
   cajaVirtual: CajaVirtual;
   moneda: Moneda;
-  /** Color de la card que abrió el diálogo. */
-  color?: string;
 }
 
 /** Fila con lo que se muestra ya calculado: no se llaman funciones desde el HTML. */
@@ -62,11 +60,15 @@ export class HistorialConteosDialogComponent implements OnInit {
   }
 
   private toRow(c: ConteoCajaVirtual): ConteoRow {
+    // Redondeada a lo que se ve: una fracción que la moneda no muestra no es un faltante (igual que al contar).
+    const f = Math.pow(10, Number(this.formato.split('-')[1]));
+    const diferencia = Math.round((c.diferencia || 0) * f) / f || 0;
     return {
       ...c,
+      diferencia,
       _usuario: c.usuario?.persona?.nombre || c.usuario?.nickname || '-',
-      _resultado: !c.diferencia ? 'Sin diferencia' : (c.diferencia > 0 ? 'Sobrante' : 'Faltante'),
-      _color: !c.diferencia ? '#81c784' : (c.diferencia > 0 ? '#64b5f6' : '#ff8a80'),
+      _resultado: !diferencia ? 'Sin diferencia' : (diferencia > 0 ? 'Sobrante' : 'Faltante'),
+      _color: !diferencia ? '#81c784' : (diferencia > 0 ? '#64b5f6' : '#ff8a80'),
       _ajuste: c.movimientoId == null ? 'Sin ajuste' : (c.ajusteAnulado ? 'Ajuste anulado' : 'Ajustado'),
     };
   }
