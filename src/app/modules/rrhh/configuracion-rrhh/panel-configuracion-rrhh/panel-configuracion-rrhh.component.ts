@@ -98,9 +98,9 @@ export class PanelConfiguracionRrhhComponent implements OnInit {
   private armarCampo(clave: string, config: ConfiguracionRrhh): CampoVM {
     if (config == null) { return null; }
     const help = CONFIGURACION_RRHH_HELP[clave];
-    // Sin entrada en el catalogo: texto si la clave es STRING (antes caia a numero y mostraba vacio o «0»).
+    // Sin entrada en el catálogo, el widget sale del tipo: un campo numérico no deja escribir texto ni «true».
     const meta: ConfigCampoMeta = CONFIGURACION_RRHH_CAMPO_META[clave]
-      || { widget: config.tipo === 'STRING' ? 'text' : 'number' };
+      || { widget: config.tipo === 'BOOLEAN' ? 'toggle' : (config.tipo === 'STRING' ? 'text' : 'number') };
     const control = new FormControl(this.parseValor(config.valor, meta));
     return {
       clave,
@@ -114,7 +114,7 @@ export class PanelConfiguracionRrhhComponent implements OnInit {
   }
 
   private parseValor(valor: string, meta: ConfigCampoMeta): any {
-    if (meta.widget === 'toggle') { return valor === 'true'; }
+    if (meta.widget === 'toggle') { return valor?.trim().toLowerCase() === 'true'; } // igual que getBoolean del central
     if (meta.widget === 'text') { return valor ?? ''; }
     const n = Number(valor);
     return isNaN(n) ? valor : n;
