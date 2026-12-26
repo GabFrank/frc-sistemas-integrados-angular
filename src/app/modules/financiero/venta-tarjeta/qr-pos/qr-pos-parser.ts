@@ -228,7 +228,7 @@ function fecha(grupos: { [k: string]: string }, regla?: ReglaCampo): Date | unde
   const valor = crudo(grupos, regla);
   if (valor === undefined || !valor.trim()) return undefined;
 
-  // ⚠️ Los tres formatos y `deHora` son los MISMOS que acepta `ExtractorCupon.fechaIso()` del
+  // ⚠️ Los cuatro formatos y `deHora` son los MISMOS que acepta `ExtractorCupon.fechaIso()` del
   // central, a propósito: un cupón leído por el lector y uno fotografiado no pueden necesitar
   // vocabularios distintos. Cuando acá sólo se aceptaba `yyyyMMddHHmm`, un formato de máquina con
   // `dd/MM/yyyy` --INFONET-- no se podía guardar desde el ABM: la vista previa fallaba, el servidor
@@ -240,14 +240,18 @@ function fecha(grupos: { [k: string]: string }, regla?: ReglaCampo): Date | unde
   if (regla?.formato === 'dd/MM/yyyy' && /^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(v)) {
     const p = v.split(/[/-]/);
     dia = Number(p[0]); mes = Number(p[1]); anio = Number(p[2]);
+  } else if (regla?.formato === 'dd/MM/yy' && /^\d{1,2}[/-]\d{1,2}[/-]\d{2}$/.test(v)) {
+    // Ideal (Tec Toy A910) y BullPag (Positivo L300) imprimen `17/12/26`.
+    const p = v.split(/[/-]/);
+    dia = Number(p[0]); mes = Number(p[1]); anio = 2000 + Number(p[2]);
   } else if (regla?.formato === 'yyyy-MM-dd' && /^\d{4}[/-]\d{1,2}[/-]\d{1,2}$/.test(v)) {
     const p = v.split(/[/-]/);
     anio = Number(p[0]); mes = Number(p[1]); dia = Number(p[2]);
   } else if (regla?.formato === 'yyyyMMddHHmm' && /^\d{12}$/.test(v)) {
     anio = Number(v.slice(0, 4)); mes = Number(v.slice(4, 6)); dia = Number(v.slice(6, 8));
     hh = Number(v.slice(8, 10)); mm = Number(v.slice(10, 12));
-  } else if (regla?.formato !== 'dd/MM/yyyy' && regla?.formato !== 'yyyy-MM-dd'
-             && regla?.formato !== 'yyyyMMddHHmm') {
+  } else if (regla?.formato !== 'dd/MM/yyyy' && regla?.formato !== 'dd/MM/yy'
+             && regla?.formato !== 'yyyy-MM-dd' && regla?.formato !== 'yyyyMMddHHmm') {
     throw new Error(`formato de fecha no soportado: ${regla?.formato}`);
   } else {
     throw new Error(`la fecha "${v}" no tiene el formato ${regla?.formato}`);

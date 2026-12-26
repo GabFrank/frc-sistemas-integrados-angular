@@ -46,9 +46,9 @@ export interface ReglaCampo {
   /** Divide por 10^decimales de la moneda resuelta. Para importes en la menor unidad. */
   escalaSegunMoneda?: boolean;
   /**
-   * Formato de fecha: `yyyyMMddHHmm`, `dd/MM/yyyy` o `yyyy-MM-dd`.
+   * Formato de fecha: `yyyyMMddHHmm`, `dd/MM/yyyy`, `dd/MM/yy` (año 2000 + yy) o `yyyy-MM-dd`.
    *
-   * Los mismos tres que acepta `ExtractorCupon.fechaIso()` del central, y no por casualidad: un
+   * Los mismos cuatro que acepta `ExtractorCupon.fechaIso()` del central, y no por casualidad: un
    * cupón leído por el lector y uno fotografiado producen los mismos campos, así que no pueden
    * necesitar vocabularios distintos.
    */
