@@ -23,7 +23,7 @@ import { MainService } from '../../../../../main.service';
 import { PaginacionLista, PaginaCentral } from '../../../../../shared/components/paginacion/paginacion-lista';
 import { dateToString } from '../../../../../commons/core/utils/dateUtils';
 import { MarcacionService } from '../../service/marcacion.service';
-import { Jornada, JornadaResumen } from '../../models/jornada.model';
+import { Jornada, JornadaHistorialFiltro, JornadaResumen } from '../../models/jornada.model';
 import { Funcionario } from '../../../../personas/funcionarios/funcionario.model';
 import { UsuarioService } from '../../../../personas/usuarios/usuario.service';
 import { LECTURA_ESTRICTA } from '../../../../../generics/generic-crud.constantes';
@@ -289,11 +289,10 @@ export class ListMarcacionComponent implements OnInit {
     this.pag.recargar();
   }
 
-  /** Pide al central una página: él filtra, pagina y suma el resumen. */
-  private pedirPagina(page: number, size: number): Observable<PaginaCentral<JornadaFila>> {
-    this.completarFechas();
+  /** Lo elegido en pantalla. Lo usan la lista y el PDF, para que impriman lo mismo que se ve (#802). */
+  private filtroActual(): JornadaHistorialFiltro {
     const turno = this.turnoControl.value;
-    const filtro = {
+    return {
       usuarioId: this.usuarioId,
       fechaInicio: dateToString(this.fechaInicioControl.value, 'yyyy-MM-dd'),
       fechaFin: dateToString(this.fechaFinControl.value, 'yyyy-MM-dd'),
@@ -301,9 +300,13 @@ export class ListMarcacionComponent implements OnInit {
       sucursalEntradaId: this.sucursalEntradaControl.value || null,
       sucursalSalidaId: this.sucursalSalidaControl.value || null
     };
+  }
 
+  /** Pide al central una página: él filtra, pagina y suma el resumen. */
+  private pedirPagina(page: number, size: number): Observable<PaginaCentral<JornadaFila>> {
+    this.completarFechas();
     // La lista descarta la respuesta de una página vieja si se pide otra antes (PaginacionLista).
-    return this.marcacionService.onGetJornadasHistorial(filtro, page, size).pipe(
+    return this.marcacionService.onGetJornadasHistorial(this.filtroActual(), page, size).pipe(
       map(res => {
         if (res == null) return null;
         this.expandedMarcacion = null;
@@ -400,15 +403,7 @@ export class ListMarcacionComponent implements OnInit {
   onGenerarPdf(): void {
     if (!this.rangoDeFechasValido()) return;
 
-    const fechaInicio = this.fechaInicioControl.value
-      ? dateToString(this.fechaInicioControl.value, 'yyyy-MM-dd')
-      : null;
-    const fechaFin = this.fechaFinControl.value
-      ? dateToString(this.fechaFinControl.value, 'yyyy-MM-dd')
-      : null;
-    const usuarioId = this.usuarioId;
-
-    this.marcacionService.onImprimirReporteMarcaciones(usuarioId, fechaInicio, fechaFin);
+    this.marcacionService.onImprimirReporteMarcaciones(this.filtroActual());
   }
 
   onAjustar8Horas(marcacion: any): void {

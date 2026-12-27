@@ -186,11 +186,10 @@ export class MarcacionService {
     return formatDate(date, "yyyy-MM-dd'T'HH:mm:ss.SSS", 'en-US', ZONA_OFFSET_PARAGUAY);
   }
 
-  onImprimirReporteMarcaciones(usuarioId?: number, fechaInicio?: string, fechaFin?: string, servidor = true) {
+  /** PDF de todas las jornadas que cumplen el filtro, el mismo de {@link onGetJornadasHistorial}. */
+  onImprimirReporteMarcaciones(filtro: JornadaHistorialFiltro, servidor = true) {
     this.genericCrudService.onCustomQuery(this.imprimirReporteMarcaciones, {
-      usuarioId: usuarioId,
-      fechaInicio: fechaInicio,
-      fechaFin: fechaFin,
+      ...filtro,
       usuarioResponsableId: this.mainService.usuarioActual?.id
     }, servidor).subscribe(res => {
       if (res != null) {
