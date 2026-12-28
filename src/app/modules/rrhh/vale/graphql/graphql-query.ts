@@ -5,6 +5,7 @@ const VALE_FIELDS = `
   funcionario { id persona { id nombre } }
   motivo { id nombre }
   monto
+  montoSolicitado
   moneda { id denominacion simbolo decimales }
   fecha
   estado
@@ -14,6 +15,7 @@ const VALE_FIELDS = `
   saldoPendiente
   cajaVirtualId
   observacion
+  motivoRechazo
   autorizadoPor { id nickname }
 `;
 
@@ -51,14 +53,26 @@ export const saveValeMutation = gql`
 `;
 
 export const confirmarValeMutation = gql`
-  mutation confirmarVale($id: ID!, $cajaVirtualId: ID!, $autorizadoPorId: ID) {
-    data: confirmarVale(id: $id, cajaVirtualId: $cajaVirtualId, autorizadoPorId: $autorizadoPorId) { ${VALE_FIELDS} }
+  mutation confirmarVale($id: ID!, $cajaVirtualId: ID!, $autorizadoPorId: ID, $monto: Float) {
+    data: confirmarVale(id: $id, cajaVirtualId: $cajaVirtualId, autorizadoPorId: $autorizadoPorId, monto: $monto) { ${VALE_FIELDS} }
+  }
+`;
+
+export const cambiarMontoValeMutation = gql`
+  mutation cambiarMontoVale($id: ID!, $monto: Float!) {
+    data: cambiarMontoVale(id: $id, monto: $monto) { ${VALE_FIELDS} }
   }
 `;
 
 export const anularValeMutation = gql`
   mutation anularVale($id: ID!) {
     data: anularVale(id: $id) { ${VALE_FIELDS} }
+  }
+`;
+
+export const rechazarValeMutation = gql`
+  mutation rechazarVale($id: ID!, $motivo: String!) {
+    data: rechazarVale(id: $id, motivo: $motivo) { ${VALE_FIELDS} }
   }
 `;
 

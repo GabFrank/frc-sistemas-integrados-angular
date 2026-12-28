@@ -95,7 +95,6 @@ import { TabService } from "../../../../layouts/tab/tab.service";
 import { PresentacionService } from "../../../productos/presentacion/presentacion.service";
 import { DialogosService } from "../../../../shared/components/dialogos/dialogos.service";
 import { PaginacionLista, PaginaCentral } from "../../../../shared/components/paginacion/paginacion-lista";
-import { DialogoNuevasFuncionesComponent } from "../../../../shared/components/dialogo-nuevas-funciones/dialogo-nuevas-funciones.component";
 import { ListTransferenciaComponent } from "../list-transferencia/list-transferencia.component";
 import {
   dateToString,

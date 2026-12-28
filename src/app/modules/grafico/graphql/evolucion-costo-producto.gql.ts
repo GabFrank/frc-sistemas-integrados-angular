@@ -8,8 +8,8 @@ export interface Response {
 }
 
 const evolucionCostoProductoQuery = gql`
-  query evolucionCostoProducto($inicio: String, $fin: String, $productoId: ID!, $sucursalId: ID, $agrupacion: String) {
-    data: evolucionCostoProducto(inicio: $inicio, fin: $fin, productoId: $productoId, sucursalId: $sucursalId, agrupacion: $agrupacion) {
+  query evolucionCostoProducto($inicio: String, $fin: String, $productoId: ID!, $sucursalId: ID, $agrupacion: String, $monedaSalidaId: ID) {
+    data: evolucionCostoProducto(inicio: $inicio, fin: $fin, productoId: $productoId, sucursalId: $sucursalId, agrupacion: $agrupacion, monedaSalidaId: $monedaSalidaId) {
       periodos {
         periodo
         costoPromedio

@@ -26,7 +26,6 @@ import {
 import { CargandoDialogService } from "./shared/components/cargando-dialog/cargando-dialog.service";
 import { WindowInfoService } from "./shared/services/window-info.service";
 import { SearchBarDialogComponent } from "./shared/widgets/search-bar-dialog/search-bar-dialog.component";
-import { DialogoNuevasFuncionesComponent } from "./shared/components/dialogo-nuevas-funciones/dialogo-nuevas-funciones.component";
 import { GraphqlConnectionService, connectionStatusSub } from "./shared/services/graphql-connection.service";
 import { DialogosService } from "./shared/components/dialogos/dialogos.service";
 import { NotificacionesTableroService } from "./modules/notificaciones/services/notificaciones-tablero.service";

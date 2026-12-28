@@ -400,6 +400,7 @@ export class LucroPorFuncionarioComponent implements OnInit {
       titulo: "Ventas por Funcionario (Lucro por funcionario)",
       subtitulo: `Período: ${fechaInicio} — ${fechaFin}`,
       mostrarTodos: true,
+      moneda: this.monedaAplicada,
     };
 
     this.tabService.addTab(

@@ -11,8 +11,10 @@ import {
   Observable,
   catchError,
   combineLatest,
+  debounceTime,
   finalize,
   map,
+  merge,
   of,
   startWith,
   switchMap,
@@ -20,6 +22,10 @@ import {
 } from "rxjs";
 import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { GraficoService } from "../grafico.service";
+import { GraficoFiltroMoneda } from "../utils/grafico-filtro-moneda.helper";
+import { Moneda } from "../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../financiero/moneda/moneda.service";
+import { formatoMontoDeSalida } from "../../../shared/utils/moneda-salida-reporte";
 import { SucursalService } from "../../empresarial/sucursal/sucursal.service";
 import { Sucursal } from "../../empresarial/sucursal/sucursal.model";
 import { formatearFechaGrafico } from "../../../commons/core/utils/dateUtils";
@@ -31,7 +37,6 @@ import {
   GRAFICO_COLORES,
   GRAFICO_PALETA_BARRAS,
   formatoEjeCompacto,
-  formatoMonedaPy,
   tituloGraficoCentrado,
 } from "../../../shared/utils/grafico-echarts.theme";
 import { GraficoFiltroSucursalesMulti } from "../utils/grafico-filtro-sucursales-multi.helper";
@@ -76,6 +81,9 @@ export class VentasDiasComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   readonly filtroSucursales = new GraficoFiltroSucursalesMulti();
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
   sucursales$: Observable<Sucursal[]>;
 
   private sucursalesLista: Sucursal[] = [];
@@ -117,6 +125,7 @@ export class VentasDiasComponent implements OnInit {
 
   limpiarFiltros(): void {
     this.filtroSucursales.limpiar();
+    this.filtroMoneda.limpiar();
   }
 
   exportarExcel(): void {
@@ -132,6 +141,7 @@ export class VentasDiasComponent implements OnInit {
         filtroAnhos: "—",
         filtroMeses: "—",
         filtroRangoDias: "Hoy y Ayer",
+        monedaSalidaId: this.filtroMoneda.moneda?.id,
         filtroSucursales: etiquetaSucursalesSeleccionadas(
           this.sucursalesLista,
           sucIds
@@ -150,12 +160,17 @@ export class VentasDiasComponent implements OnInit {
   }
 
   private configurarDataStream(): void {
-    this.filtroSucursales.control.valueChanges
+    merge(
+      this.filtroSucursales.control.valueChanges,
+      this.filtroMoneda.control.valueChanges
+    )
       .pipe(
-        startWith(this.filtroSucursales.control.value),
+        startWith(null),
+        // «Limpiar» cambia los dos: una sola consulta.
+        debounceTime(0),
         tap(() => this.cargandoSubject.next(true)),
-        switchMapSinCortar((sucIds) =>
-          this.consultarDatos(this.filtroSucursales.normalizarIds(sucIds))
+        switchMapSinCortar(() =>
+          this.consultarDatos(this.filtroSucursales.normalizarIds())
         ),
         untilDestroyed(this)
       )
@@ -174,12 +189,15 @@ export class VentasDiasComponent implements OnInit {
       { etiqueta: "Hoy", inicio: formatearFechaGrafico(hoy), fin: formatearFechaGrafico(hoy) },
     ];
 
+    const moneda = this.filtroMoneda.moneda;
     return this.graficoService
       .obtenerVentasPorHoraMulti(
         periodos,
-        this.filtroSucursales.normalizarIds(sucIds)
+        this.filtroSucursales.normalizarIds(sucIds),
+        moneda?.id
       )
       .pipe(
+        tap(() => (this.monedaAplicada = moneda)),
         map((series) => this.agruparSeriesPorSucursal(series)),
         finalize(() => this.cargandoSubject.next(false))
       );
@@ -421,7 +439,7 @@ export class VentasDiasComponent implements OnInit {
     let res = `Hora: ${primera.name}:00<br/>`;
     filas.forEach(
       (p: { seriesName: string; value: number; marker: string }) => {
-        res += `${p.marker} ${p.seriesName}: ${formatoMonedaPy(Number(p.value))}<br/>`;
+        res += `${p.marker} ${p.seriesName}: ${formatoMontoDeSalida(this.monedaAplicada, Number(p.value))}<br/>`;
       }
     );
     return res;

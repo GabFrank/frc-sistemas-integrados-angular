@@ -32,10 +32,13 @@ import { Familia } from "../../productos/familia/familia.model";
 import { Subfamilia } from "../../productos/sub-familia/sub-familia.model";
 import { SubFamiliaService } from "../../productos/sub-familia/sub-familia.service";
 import { GraficoService } from "../grafico.service";
+import { GraficoFiltroMoneda } from "../utils/grafico-filtro-moneda.helper";
+import { Moneda } from "../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../financiero/moneda/moneda.service";
+import { formatoMontoDeSalida } from "../../../shared/utils/moneda-salida-reporte";
 import {
   GRAFICO_COLORES,
   GRAFICO_PALETA_BARRAS,
-  formatoMonedaPy,
   tituloGraficoCentrado,
 } from "../../../shared/utils/grafico-echarts.theme";
 import { ProductoVendidoDatosGraficoProcesados } from "./interfaces/producto-vendido-datos-grafico-procesados.model";
@@ -75,6 +78,9 @@ export class ProductoVendidoComponent implements OnInit {
   subfamiliaControl = new FormControl<number | null>(null);
   limitControl = new FormControl<number>(10);
   readonly filtroPeriodo = new GraficoFiltrosPeriodo();
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
 
   /** IDs de productos específicos para búsqueda */
   productosSeleccionadosIds: number[] = [];
@@ -227,6 +233,7 @@ export class ProductoVendidoComponent implements OnInit {
     this.subfamiliaControl.setValue(null);
     this.limitControl.setValue(10);
     this.filtroPeriodo.limpiar();
+    this.filtroMoneda.limpiar();
     this.productosSeleccionadosIds = [];
     this.productosSeleccionadosNombres = [];
     this.productosIdsBusquedaSubject.next([]);
@@ -282,6 +289,7 @@ export class ProductoVendidoComponent implements OnInit {
           ? this.productosSeleccionadosIds
           : null,
         ...filtros,
+        monedaSalidaId: this.filtroMoneda.moneda?.id,
         filtroSucursales: etiquetaSucursalesSeleccionadas(
           this.sucursalesSubject.value,
           sucIds
@@ -390,6 +398,7 @@ export class ProductoVendidoComponent implements OnInit {
     limit: number,
     productoIds: number[]
   ): Observable<ProductoVendidoEstadistica[]> {
+    const moneda = this.filtroMoneda.moneda;
     return this.graficoService
       .obtenerProductosMasVendidosMulti(
         periodosDesdeFiltro(this.filtroPeriodo),
@@ -398,9 +407,11 @@ export class ProductoVendidoComponent implements OnInit {
         subfamId || undefined,
         limit || 10,
         false,
-        productoIds?.length ? productoIds : undefined
+        productoIds?.length ? productoIds : undefined,
+        moneda?.id
       )
       .pipe(
+        tap(() => (this.monedaAplicada = moneda)),
         map((items) =>
           this.normalizarEstadisticas(items).sort(
             (a, b) => b.totalMonto - a.totalMonto
@@ -432,6 +443,10 @@ export class ProductoVendidoComponent implements OnInit {
     }));
   }
 
+  private monto(valor: number): string {
+    return formatoMontoDeSalida(this.monedaAplicada, valor);
+  }
+
   private lineasTooltipSucursales(
     item: ProductoVendidoEstadistica | undefined
   ): string[] {
@@ -443,7 +458,7 @@ export class ProductoVendidoComponent implements OnInit {
       `<hr style="border:0;border-top:1px solid #666;margin:5px 0"/><span style="font-size:0.9em;color:#bbb">Por sucursal:</span>`,
       ...desglose.map(
         (d) =>
-          `${d.sucursal}: ${formatoMonedaPy(d.total)} · ${d.cantidad.toLocaleString("es-PY")} unidades`
+          `${d.sucursal}: ${this.monto(d.total)} · ${d.cantidad.toLocaleString("es-PY")} unidades`
       ),
     ];
   }
@@ -460,14 +475,14 @@ export class ProductoVendidoComponent implements OnInit {
         return {
           productoId: idStr,
           descripcion: e.descripcion,
-          montoFormateado: formatoMonedaPy(e.totalMonto),
+          montoFormateado: this.monto(e.totalMonto),
           cantidadFormateada: `${e.cantidad.toLocaleString("es-PY")} unidades`,
           color: GRAFICO_PALETA_BARRAS[i % GRAFICO_PALETA_BARRAS.length],
           oculto: idsOcultos.has(idStr),
           sucursales: (e.desgloseSucursales ?? []).map((d) => ({
             nombre: d.sucursal,
             cantidad: `${d.cantidad.toLocaleString("es-PY")} u.`,
-            monto: formatoMonedaPy(d.total),
+            monto: this.monto(d.total),
           })),
         };
       }
@@ -484,7 +499,7 @@ export class ProductoVendidoComponent implements OnInit {
     const opciones: EChartsOption = {
       title: tituloGraficoCentrado(
         "Top Productos más Vendidos",
-        `Total: ${formatoMonedaPy(totalMontoNum)}`
+        `Total: ${this.monto(totalMontoNum)}`
       ),
       tooltip: {
         trigger: "item",
@@ -508,6 +523,7 @@ export class ProductoVendidoComponent implements OnInit {
               `Porcentaje: ${p.percent.toFixed(2)}%`,
               ...this.lineasTooltipSucursales(item),
             ],
+            formatearMonto: (valor) => this.monto(valor),
           });
         },
       },
@@ -545,7 +561,7 @@ export class ProductoVendidoComponent implements OnInit {
     return {
       opciones,
       detalles: detallesProcesados,
-      totalMonto: formatoMonedaPy(totalMontoNum),
+      totalMonto: this.monto(totalMontoNum),
       hayDatos: validasTotal.length > 0,
     };
   }

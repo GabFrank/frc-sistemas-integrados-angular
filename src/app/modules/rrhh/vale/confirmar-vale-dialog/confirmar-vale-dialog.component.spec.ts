@@ -92,4 +92,14 @@ describe('ConfirmarValeDialogComponent', () => {
     expect(component.puedeAprobar).toBeFalse();
     expect(botonConfirmar()).toBeUndefined();
   });
+
+  it('manda el monto que se ve, para que el central no confirme otro', () => {
+    montar(of([caja(1, 'CAJA MAYOR HQ', 'CAJA_MAYOR')]));
+    const onConfirmar = spyOn(TestBed.inject(ValeService), 'onConfirmar').and.returnValue(of(null));
+    component.vale.id = 7;
+    component.vale.monto = 300000;
+    component.cajaControl.setValue(1);
+    component.onConfirmar();
+    expect(onConfirmar).toHaveBeenCalledWith(7, 1, 1, 300000);
+  });
 });

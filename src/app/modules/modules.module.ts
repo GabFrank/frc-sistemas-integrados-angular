@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DashboardModule } from './dashboard/dashboard.module';
 import { ProductoModule } from './productos/productos.module';
 import { PersonasModule } from './personas/personas.module';
 import { OperacionesModule } from './operaciones/operaciones.module';
@@ -26,7 +25,6 @@ import { RrhhModule } from './rrhh/rrhh.module';
   ],
   imports: [
     CommonModule,
-    DashboardModule,
     PersonasModule,
     ProductoModule,
     OperacionesModule,

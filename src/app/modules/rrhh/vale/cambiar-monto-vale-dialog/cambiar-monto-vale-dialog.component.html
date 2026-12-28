@@ -1,0 +1,23 @@
+<div class="dialog-container" fxLayout="column" fxLayoutGap="12px">
+  <h2 mat-dialog-title>Cambiar monto</h2>
+
+  <div fxLayout="column" fxLayoutGap="4px">
+    <div><b>Funcionario:</b> {{ vale.funcionario?.persona?.nombre }}</div>
+    <div><b>Pidió:</b> {{ vale.montoSolicitado | number:digitos }} {{ vale.moneda?.denominacion }}</div>
+    <div class="advertencia">En la app ve el monto aprobado y lo que pidió.</div>
+  </div>
+
+  <mat-form-field class="ancho-100">
+    <mat-label>Monto aprobado</mat-label>
+    <input matInput type="text" [formControl]="montoControl" required cdkFocusInitial
+      currencyMask [options]="mascara" (keydown.enter)="onGuardar()" />
+    <mat-error *ngIf="montoControl.hasError('max')">No puede ser más de lo que pidió</mat-error>
+    <mat-error *ngIf="!montoControl.hasError('max')">Escribí el monto</mat-error>
+  </mat-form-field>
+
+  <div mat-dialog-actions fxLayout="row" fxLayoutAlign="end center" fxLayoutGap="10px">
+    <button mat-stroked-button (click)="onCancelar()">Cancelar</button>
+    <button mat-raised-button color="primary" [disabled]="montoControl.invalid || enviando"
+      (click)="onGuardar()">Guardar</button>
+  </div>
+</div>

@@ -12,7 +12,11 @@ import {
 } from '../../productos/producto/pdv-search-producto-dialog/pdv-search-producto-dialog.component';
 import { GraficoService } from '../grafico.service';
 import { dateToString } from '../../../commons/core/utils/dateUtils';
-import { formatoMonedaPy } from '../../../shared/utils/grafico-echarts.theme';
+import { formatoEjeCompacto } from '../../../shared/utils/grafico-echarts.theme';
+import { formatoCostoDeSalida } from '../../../shared/utils/moneda-salida-reporte';
+import { GraficoFiltroMoneda } from '../utils/grafico-filtro-moneda.helper';
+import { Moneda } from '../../financiero/moneda/moneda.model';
+import { MonedaService } from '../../financiero/moneda/moneda.service';
 import { ProductoCostoPorPeriodo } from './interfaces/producto-costo-periodo.model';
 import { EvolucionCostoResponse } from './interfaces/evolucion-costo-response.model';
 import { EvolucionCostoVista } from './interfaces/evolucion-costo-vista.model';
@@ -61,6 +65,8 @@ export class EvolucionCostoComponent implements OnInit {
     inicio: new FormControl<Date | null>(null),
     fin: new FormControl<Date | null>(null)
   });
+
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
 
   // El costo de compra se registra de forma global (no por sucursal) y la vista es siempre mensual.
   private readonly vista: VistaTemporal = 'mes';
@@ -162,19 +168,20 @@ export class EvolucionCostoComponent implements OnInit {
 
     const productoId = Number(this.productoSeleccionado.id);
     const vista = this.vista;
+    const moneda = this.filtroMoneda.moneda;
 
-    this.graficoService.obtenerEvolucionCostoProducto(rango.inicio, rango.fin, productoId, vista).pipe(
+    this.graficoService.obtenerEvolucionCostoProducto(rango.inicio, rango.fin, productoId, vista, undefined, moneda?.id).pipe(
       catchError(() => of(null)),
       untilDestroyed(this)
     ).subscribe(respuesta => {
       this.cargando = false;
-      this.datosSubject.next(this.construirVista(respuesta, vista, rango));
+      this.datosSubject.next(this.construirVista(respuesta, vista, rango, moneda));
       this.cdr.markForCheck();
     });
   }
 
   /** Toma la serie + resumen (ya calculado en backend) y los prepara para presentación. */
-  private construirVista(respuesta: EvolucionCostoResponse | null, vista: VistaTemporal, rango: RangoFechas): EvolucionCostoVista {
+  private construirVista(respuesta: EvolucionCostoResponse | null, vista: VistaTemporal, rango: RangoFechas, moneda: Moneda | null): EvolucionCostoVista {
     const nombre = this.productoSeleccionado?.descripcion || 'Producto';
     const periodos = respuesta?.periodos || [];
     const resumen = respuesta?.resumen;
@@ -186,20 +193,20 @@ export class EvolucionCostoComponent implements OnInit {
     const periodoPico = this.formatearPeriodo(resumen?.periodoConMayorCosto || '-', vista);
 
     return {
-      chartOptions: this.construirChart(serie, nombre, vista),
+      chartOptions: this.construirChart(serie, nombre, vista, moneda),
       hayDatos: resumen?.hayDatos ?? false,
       productoNombre: nombre,
-      costoInicial: formatoMonedaPy(Math.round(resumen?.costoInicial ?? 0)),
-      costoFinal: formatoMonedaPy(Math.round(resumen?.costoFinal ?? 0)),
+      costoInicial: formatoCostoDeSalida(moneda, resumen?.costoInicial ?? 0),
+      costoFinal: formatoCostoDeSalida(moneda, resumen?.costoFinal ?? 0),
       variacion: `${variacionPct >= 0 ? '+' : ''}${variacionPct.toFixed(1)}%`,
       variacionPositiva: variacionPct > 0,
-      costoPromedio: formatoMonedaPy(Math.round(resumen?.costoPromedioPonderado ?? 0)),
+      costoPromedio: formatoCostoDeSalida(moneda, resumen?.costoPromedioPonderado ?? 0),
       periodoPico,
       totalCompras: resumen?.totalCompras ?? 0
     };
   }
 
-  private construirChart(serie: SerieCosto, nombreProducto: string, vista: VistaTemporal): EChartsOption {
+  private construirChart(serie: SerieCosto, nombreProducto: string, vista: VistaTemporal, moneda: Moneda | null): EChartsOption {
     const rotar = serie.etiquetas.length > 14;
     const titulo = vista === 'mes' ? 'Evolución mensual del costo' : 'Evolución diaria del costo';
 
@@ -220,9 +227,9 @@ export class EvolucionCostoComponent implements OnInit {
             return `<strong>${serie.tooltips[idx]}</strong><br/>Sin compras`;
           }
           return `<strong>${serie.tooltips[idx]}</strong><br/>
-            Costo promedio: ${formatoMonedaPy(Math.round(prom))}<br/>
-            Costo mínimo: ${formatoMonedaPy(Math.round(serie.minimos[idx] || 0))}<br/>
-            Costo máximo: ${formatoMonedaPy(Math.round(serie.maximos[idx] || 0))}<br/>
+            Costo promedio: ${formatoCostoDeSalida(moneda, prom)}<br/>
+            Costo mínimo: ${formatoCostoDeSalida(moneda, serie.minimos[idx] || 0)}<br/>
+            Costo máximo: ${formatoCostoDeSalida(moneda, serie.maximos[idx] || 0)}<br/>
             Cantidad comprada: ${(serie.cantidades[idx] || 0).toLocaleString('es-PY')}<br/>
             Compras: ${serie.comprasCount[idx] || 0}`;
         }
@@ -250,7 +257,7 @@ export class EvolucionCostoComponent implements OnInit {
         scale: true,
         axisLabel: {
           color: this.colores.textSecondary,
-          formatter: (v: number) => this.formatoEjeGs(v)
+          formatter: (v: number) => moneda ? formatoEjeCompacto(v) : this.formatoEjeGs(v)
         },
         splitLine: { lineStyle: { color: '#444' } }
       },
@@ -391,6 +398,7 @@ export class EvolucionCostoComponent implements OnInit {
   }
 
   limpiarFiltros(): void {
+    this.filtroMoneda.limpiar();
     this.inicializarRangoPorDefecto();
     this.cargarDatos();
   }

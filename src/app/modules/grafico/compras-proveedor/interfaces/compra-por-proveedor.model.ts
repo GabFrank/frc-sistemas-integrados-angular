@@ -1,6 +1,6 @@
 import { GraficoDesglosePeriodo } from "../../utils/grafico-desglose-periodo.model";
 
-/** Una barra del gráfico: lo comprado a un proveedor en los períodos filtrados (₲). */
+/** Una barra del gráfico: lo comprado a un proveedor en los períodos filtrados. */
 export interface CompraPorProveedor {
   proveedorId: string;
   nombre: string;

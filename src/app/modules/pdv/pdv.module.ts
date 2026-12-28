@@ -5,9 +5,7 @@ import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { BootstrapModule } from "../../commons/core/bootstrap.module";
 import { MaterialModule } from "../../commons/core/material.module";
 import { SharedModule } from "../../shared/shared.module";
-import { AdicionarPdvProductoDialogComponent } from "./comercial/venta-touch/adicionar-pdv-producto-dialog/adicionar-pdv-producto-dialog.component";
 import { DeliveryPresupuestoDialogComponent } from './comercial/venta-touch/delivery-presupuesto-dialog/delivery-presupuesto-dialog.component';
-import { EditItemDialogComponent } from "./comercial/venta-touch/edit-item-dialog/edit-item-dialog.component";
 import { DeliveryOpcionesDialogComponent } from './comercial/venta-touch/list-delivery/delivery-opciones-dialog/delivery-opciones-dialog.component';
 import { EditDeliveryDialogComponent } from './comercial/venta-touch/list-delivery/edit-delivery-dialog/edit-delivery-dialog.component';
 import { ListDeliveryComponent } from './comercial/venta-touch/list-delivery/list-delivery.component';
@@ -15,19 +13,15 @@ import { ClienteParaFacturaDialogComponent } from "./comercial/venta-touch/clien
 import { SorteoClienteDialogComponent } from "./comercial/venta-touch/sorteo-cliente-dialog/sorteo-cliente-dialog.component";
 import { DescuentoDialogComponent } from "./comercial/venta-touch/pago-touch/descuento-dialog/descuento-dialog.component";
 import { PagoTouchComponent } from "./comercial/venta-touch/pago-touch/pago-touch.component";
-import { AddCategoriaDialogComponent } from "./comercial/venta-touch/pdv-categoria/add-categoria-dialog/add-categoria-dialog.component";
 import { ProductoCategoriaDialogComponent } from "./comercial/venta-touch/producto-categoria-dialog/producto-categoria-dialog.component";
-import { RedondeoDialogComponent } from "./comercial/venta-touch/redondeo-dialog/redondeo-dialog.component";
 import { SeleccionarBilletesTouchComponent } from "./comercial/venta-touch/seleccionar-billetes-touch/seleccionar-billetes-touch.component";
 import { SeleccionarCajaDialogComponent } from "./comercial/venta-touch/seleccionar-caja-dialog/seleccionar-caja-dialog.component";
 import { SeleccionarEnvaseDialogComponent } from './comercial/venta-touch/seleccionar-envase-dialog/seleccionar-envase-dialog.component';
 import { SelectProductosDialogComponent } from "./comercial/venta-touch/select-productos-dialog/select-productos-dialog.component";
-import { TarjetaDialogComponent } from "./comercial/venta-touch/tarjeta-dialog/tarjeta-dialog.component";
 import { UltimasCajasDialogComponent } from './comercial/venta-touch/ultimas-cajas-dialog/ultimas-cajas-dialog.component';
 import { UtilitariosDialogComponent } from "./comercial/venta-touch/utilitarios-dialog/utilitarios-dialog.component";
 import { VentaTouchComponent } from "./comercial/venta-touch/venta-touch.component";
 import { SeleccionarLoteVentaDialogComponent } from "./comercial/venta-touch/seleccionar-lote-venta-dialog/seleccionar-lote-venta-dialog.component";
-import { VueltoDialogComponent } from "./comercial/venta-touch/vuelto-dialog/vuelto-dialog.component";
 import { BuscadorComponent } from './layout/buscador/buscador.component';
 import { FavoritosComponent } from './layout/favoritos/favoritos.component';
 import { ItemListComponent } from './layout/item-list/item-list.component';
@@ -44,18 +38,12 @@ import { DynamicFontSizeDirective } from "../../shared/directives/dynamic-font-s
     VentaTouchComponent,
     SeleccionarLoteVentaDialogComponent,
     ProductoCategoriaDialogComponent,
-    EditItemDialogComponent,
     PagoTouchComponent,
     ClienteParaFacturaDialogComponent,
     SorteoClienteDialogComponent,
-    VueltoDialogComponent,
     SeleccionarBilletesTouchComponent,
     DescuentoDialogComponent,
-    TarjetaDialogComponent,
-    RedondeoDialogComponent,
     SelectProductosDialogComponent,
-    AddCategoriaDialogComponent,
-    AdicionarPdvProductoDialogComponent,
     SeleccionarCajaDialogComponent,
     UtilitariosDialogComponent,
     SeleccionarEnvaseDialogComponent,

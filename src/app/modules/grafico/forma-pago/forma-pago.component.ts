@@ -22,10 +22,13 @@ import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { FormaPagoEstadistica } from "./interfaces/forma-pago-estadistica.model";
 import { Sucursal } from "../../empresarial/sucursal/sucursal.model";
 import { GraficoService } from "../grafico.service";
+import { GraficoFiltroMoneda } from "../utils/grafico-filtro-moneda.helper";
+import { Moneda } from "../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../financiero/moneda/moneda.service";
+import { formatoMontoDeSalida } from "../../../shared/utils/moneda-salida-reporte";
 import {
   GRAFICO_COLORES,
   GRAFICO_PALETA_BARRAS,
-  formatoMonedaPy,
 } from "../../../shared/utils/grafico-echarts.theme";
 import { FormaPagoDatosGraficoProcesados } from "./interfaces/forma-pago-datos-grafico-procesados.model";
 import { FormaPagoDetalleProcesado } from "./interfaces/forma-pago-detalle-procesado.model";
@@ -63,6 +66,9 @@ export class FormaPagoComponent implements OnInit {
 
   readonly filtroSucursales = new GraficoFiltroSucursalesMulti();
   readonly filtroPeriodo = new GraficoFiltrosPeriodo();
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
 
   sucursales$: Observable<Sucursal[]>;
 
@@ -113,6 +119,7 @@ export class FormaPagoComponent implements OnInit {
   limpiarFiltros(): void {
     this.filtroSucursales.limpiar();
     this.filtroPeriodo.limpiar();
+    this.filtroMoneda.limpiar();
     this.filtrar();
     this.cdr.markForCheck();
   }
@@ -134,6 +141,7 @@ export class FormaPagoComponent implements OnInit {
         periodos: periodosDesdeFiltro(this.filtroPeriodo),
         sucIds,
         ...filtros,
+        monedaSalidaId: this.filtroMoneda.moneda?.id,
         filtroSucursales: etiquetaSucursalesSeleccionadas(
           this.sucursalesSubject.value,
           sucIds
@@ -186,15 +194,22 @@ export class FormaPagoComponent implements OnInit {
   private consultarDatos(
     sucIds: number[]
   ): Observable<FormaPagoDatosGraficoProcesados> {
+    const moneda = this.filtroMoneda.moneda;
     return this.graficoService
       .obtenerEstadisticasFormaPagoMulti(
         periodosDesdeFiltro(this.filtroPeriodo),
-        this.filtroSucursales.normalizarIds(sucIds)
+        this.filtroSucursales.normalizarIds(sucIds),
+        moneda?.id
       )
       .pipe(
+        tap(() => (this.monedaAplicada = moneda)),
         map((estadisticas) => this.procesarDatos(estadisticas)),
         finalize(() => this.cargandoSubject.next(false))
       );
+  }
+
+  private monto(valor: number): string {
+    return formatoMontoDeSalida(this.monedaAplicada, valor);
   }
 
   private procesarDatos(
@@ -215,7 +230,7 @@ export class FormaPagoComponent implements OnInit {
     const detallesProcesados: FormaPagoDetalleProcesado[] = (estadisticas || []).map(
       (e, i) => ({
         descripcion: e.descripcion,
-        montoFormateado: formatoMonedaPy(e.totalMonto),
+        montoFormateado: this.monto(e.totalMonto),
         cantidadFormateada: `${e.cantidadTransacciones.toLocaleString("es-PY")} transacciones`,
         porcentaje: e.porcentaje || 0,
         color: GRAFICO_PALETA_BARRAS[i % GRAFICO_PALETA_BARRAS.length],
@@ -240,6 +255,7 @@ export class FormaPagoComponent implements OnInit {
             desglosePeriodos: item?.desglosePeriodos,
             desgloseAnhos: item?.desgloseAnhos,
             lineasExtra: [`Porcentaje: ${p.percent.toFixed(2)}%`],
+            formatearMonto: (valor) => this.monto(valor),
           });
         },
       },
@@ -287,7 +303,7 @@ export class FormaPagoComponent implements OnInit {
     return {
       opciones,
       detalles: detallesProcesados,
-      totalMonto: formatoMonedaPy(totalMontoNum),
+      totalMonto: this.monto(totalMontoNum),
       totalTransacciones: totalTransNum.toLocaleString("es-PY"),
       hayDatos: totalTransNum > 0,
     };

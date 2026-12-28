@@ -24,13 +24,16 @@ import { UntilDestroy, untilDestroyed } from "@ngneat/until-destroy";
 import { Sucursal } from "../../empresarial/sucursal/sucursal.model";
 import { SucursalService } from "../../empresarial/sucursal/sucursal.service";
 import { GraficoService } from "../grafico.service";
+import { GraficoFiltroMoneda } from "../utils/grafico-filtro-moneda.helper";
+import { Moneda } from "../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../financiero/moneda/moneda.service";
+import { formatoMontoDeSalida } from "../../../shared/utils/moneda-salida-reporte";
 import { listarAnhosGrafico } from "../../../commons/core/utils/dateUtils";
 import { MESES_ETIQUETAS_CORTAS } from "../../../shared/constants/grafico.constants";
 import { VistaGraficoShell } from "../../../shared/models/grafico-vista.model";
 import {
   GRAFICO_COLORES,
   formatoEjeCompacto,
-  formatoMonedaPy,
   tituloGraficoCentrado,
 } from "../../../shared/utils/grafico-echarts.theme";
 import { IngresoGastoMesAcumulado } from "../venta-mes/interfaces/ingreso-gasto-mes-acumulado.model";
@@ -63,6 +66,9 @@ export class IngresoGastoComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   readonly filtroSucursales = new GraficoFiltroSucursalesMulti();
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
   yearControl = new FormControl<number[]>([new Date().getFullYear()]);
 
   sucursales$: Observable<Sucursal[]>;
@@ -106,6 +112,7 @@ export class IngresoGastoComponent implements OnInit {
 
   limpiarFiltros(): void {
     this.filtroSucursales.limpiar();
+    this.filtroMoneda.limpiar();
     this.yearControl.setValue([new Date().getFullYear()]);
   }
 
@@ -122,6 +129,7 @@ export class IngresoGastoComponent implements OnInit {
       .exportarGraficoExcel("INGRESO_GASTO", {
         anios,
         sucIds,
+        monedaSalidaId: this.filtroMoneda.moneda?.id,
         filtroAnhos: anios.length ? anios.join(", ") : "—",
         filtroMeses: "Todos los meses",
         filtroRangoDias: "—",
@@ -151,14 +159,18 @@ export class IngresoGastoComponent implements OnInit {
       this.yearControl.valueChanges.pipe(
         startWith(this.yearControl.value)
       ),
+      this.filtroMoneda.control.valueChanges.pipe(
+        startWith(this.filtroMoneda.control.value)
+      ),
     ])
       .pipe(
         tap(() => this.cargandoSubject.next(true)),
-        switchMapSinCortar(([sucursales, sucIds, years]) => {
+        switchMapSinCortar(([sucursales, sucIds, years, moneda]) => {
           this.sucursalesLista = sucursales;
           return this.consultarDatos(
             this.filtroSucursales.normalizarIds(sucIds),
-            years
+            years,
+            moneda
           );
         }),
         untilDestroyed(this)
@@ -170,15 +182,18 @@ export class IngresoGastoComponent implements OnInit {
 
   private consultarDatos(
     sucIds: number[],
-    years: number[]
+    years: number[],
+    moneda: Moneda | null
   ): Observable<IngresoGastoCombinado[]> {
     const anhosSeleccionados = years?.length ? years : [new Date().getFullYear()];
     return this.graficoService
       .obtenerIngresosGastosPorMesMulti(
         anhosSeleccionados,
-        this.filtroSucursales.normalizarIds(sucIds)
+        this.filtroSucursales.normalizarIds(sucIds),
+        moneda?.id
       )
       .pipe(
+        tap(() => (this.monedaAplicada = moneda)),
         map((series) =>
           series.map((serie) => ({
             sucursalId: serie.sucId != null ? Number(serie.sucId) : null,
@@ -398,6 +413,10 @@ export class IngresoGastoComponent implements OnInit {
     });
   }
 
+  private monto(valor: number): string {
+    return formatoMontoDeSalida(this.monedaAplicada, valor);
+  }
+
   private formatearTooltipSimple(params: unknown): string {
     const filas = Array.isArray(params) ? params : [params];
     if (!filas.length) {
@@ -411,14 +430,14 @@ export class IngresoGastoComponent implements OnInit {
     filas.forEach((p: { seriesName: string; value: number; marker: string }) => {
       if (p.seriesName !== "Gastos" && p.seriesName !== "Total Ingresos") {
         totalIngresos += p.value;
-        desglose += `${p.marker} ${p.seriesName}: ${formatoMonedaPy(p.value)}<br/>`;
+        desglose += `${p.marker} ${p.seriesName}: ${this.monto(p.value)}<br/>`;
       } else if (p.seriesName === "Gastos") {
-        tooltip += `${p.marker} <strong>${p.seriesName}: ${formatoMonedaPy(p.value)}</strong><br/>`;
+        tooltip += `${p.marker} <strong>${p.seriesName}: ${this.monto(p.value)}</strong><br/>`;
       }
     });
 
     tooltip += `<hr style="border:0;border-top:1px solid #666;margin:5px 0">`;
-    tooltip += `<span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${GRAFICO_COLORES.primary};"></span> <strong>Total Ingresos: ${formatoMonedaPy(totalIngresos)}</strong><br/>`;
+    tooltip += `<span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${GRAFICO_COLORES.primary};"></span> <strong>Total Ingresos: ${this.monto(totalIngresos)}</strong><br/>`;
     tooltip += `<div style="padding-left:15px; font-size: 0.9em; color: #ccc">${desglose}</div>`;
     return tooltip;
   }
@@ -433,7 +452,7 @@ export class IngresoGastoComponent implements OnInit {
 
     filas.forEach((p: { seriesName: string; value: number; marker: string }) => {
       if (p.value > 0) {
-        tooltip += `${p.marker} ${p.seriesName}: ${formatoMonedaPy(p.value)}<br/>`;
+        tooltip += `${p.marker} ${p.seriesName}: ${this.monto(p.value)}<br/>`;
       }
     });
 

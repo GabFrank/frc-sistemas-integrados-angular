@@ -28,7 +28,6 @@ import { ContextoConsulta, GenericCrudService, QueryError } from "../../../../ge
 import { PROPAGAR_ERROR_DE_RED, TIMEOUT_CONSULTA_DE_FONDO_MS } from "../../../../generics/generic-crud.constantes";
 import { Tab } from "../../../../layouts/tab/tab.model";
 import { TabData, TabService } from "../../../../layouts/tab/tab.service";
-import { CargandoDialogComponent } from "../../../../shared/components/cargando-dialog/cargando-dialog.component";
 import { CargandoDialogService } from "../../../../shared/components/cargando-dialog/cargando-dialog.service";
 import { PrintService } from "../../../print/print.service";
 import { ReporteService } from "../../../reportes/reporte.service";

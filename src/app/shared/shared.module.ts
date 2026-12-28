@@ -12,26 +12,18 @@ import { ImageCropperModule } from 'ngx-image-cropper';
 import { NgxPanZoomModule } from 'ngx-panzoom';
 import { CapturarImagenComponent } from './capturar-imagen/capturar-imagen.component';
 import { BotonComponent } from './components/boton/boton.component';
-import { CargandoDialogComponent } from './components/cargando-dialog/cargando-dialog.component';
 import { DialogosComponent } from './components/dialogos/dialogos.component';
-import { FooterComponent } from './components/footer/footer.component';
 import { GenericListComponent } from './components/generic-list/generic-list.component';
 import { HeaderComponent } from './components/header/header.component';
-import { PanelLaterialInvisibleComponent } from './components/panel-laterial-invisible/panel-laterial-invisible.component';
 import { SearchListDialogComponent } from './components/search-list-dialog/search-list-dialog.component';
 import { TecladoNumericoComponent } from './components/teclado-numerico/teclado-numerico.component';
 import { CortarImagenDialogComponent } from './cortar-imagen-dialog/cortar-imagen-dialog.component';
 import { DigitarContrasenaDialogComponent } from './digitar-contrasena-dialog/digitar-contrasena-dialog.component';
 import { VizualizarImagenDialogComponent } from './images/vizualizar-imagen-dialog/vizualizar-imagen-dialog.component';
-import { InnerDialogComponent } from './inner-dialog/inner-dialog.component';
 import { QrCodeComponent } from './qr-code/qr-code.component';
 import { QrLectorDialogComponent } from './qr-lector/qr-lector-dialog/qr-lector-dialog.component';
 import { GrillaConteoComponent } from './components/grilla-conteo/grilla-conteo.component';
-import { ReportTestComponent } from './report-test/report-test.component';
 import { SelectIconDialogComponent } from './select-icon-dialog/select-icon-dialog.component';
-import { TimelineComponent } from './timeline/timeline.component';
-import { CardComponent } from './widgets/card/card.component';
-import { FileUploadComponent } from './widgets/file-upload/file-upload.component';
 import { SearchBarDialogComponent } from './widgets/search-bar-dialog/search-bar-dialog.component';
 import { IConfig, provideEnvironmentNgxMask } from 'ngx-mask';
 import { Ng2FittextModule } from 'ng2-fittext';
@@ -47,7 +39,6 @@ import { PrevisualizarImgenDirective } from './directives/previsualizar-imagen.d
 import { FrcToolTipRendererDirective } from './directives/frc-tool-tip-renderer.directive';
 import { CustomToolTipComponent } from './components/frc-custom-tool-tip/frc-custom-tool-tip.component';
 import { ResizableModule } from 'angular-resizable-element';
-import { DialogoNuevasFuncionesComponent } from './components/dialogo-nuevas-funciones/dialogo-nuevas-funciones.component';
 import { NumericOnlyDirective } from './directives/numeric-only.directive';
 import { NoSpacesDirective } from './directives/no-spaces.directive';
 import { LettersOnlyDirective } from './directives/letters-only.directive';
@@ -58,10 +49,8 @@ import { AutoFitTextDirective } from './directives/auto-fit-text-directive.direc
 import { AccionColorDirective } from './directives/accion-color.directive';
 import { PaginacionDirective } from './components/paginacion/paginacion.directive';
 import { NgxSpinnerModule } from 'ngx-spinner';
-import { DataDisplayComponent } from './data-display/data-display.component';
 import { EnumToStringPipe } from '../commons/core/utils/pipes/enum-to-string';
 import { A11yModule } from '@angular/cdk/a11y';
-import { ConfiguracionFullDialogComponent } from './components/configuracion-full-dialog/configuracion-full-dialog.component';
 import { ConfiguracionDialogComponent } from './components/configuracion-dialog/configuracion-dialog.component';
 import { ImpresoraLocalDialogComponent } from './components/configuracion-dialog/impresora-local-dialog/impresora-local-dialog.component';
 import { UpdateDialogComponent } from './components/update-dialog/update-dialog.component';
@@ -71,7 +60,6 @@ import { CellFormatPipe } from '../commons/core/pipes/cell-format.pipe';
 import { NotificationBoardComponent } from '../modules/notificaciones/components/notification-board/notification-board.component';
 import { NgxEchartsModule } from 'ngx-echarts';
 import { GraficoShellComponent } from './components/grafico-shell/grafico-shell.component';
-import { GraficoFiltrosFechaComponent } from './components/grafico-filtros-fecha/grafico-filtros-fecha.component';
 import { DashSectionHeaderComponent } from './components/dashboard/dash-section-header/dash-section-header.component';
 import { DashStatChipComponent } from './components/dashboard/dash-stat-chip/dash-stat-chip.component';
 import { DashQuickActionComponent } from './components/dashboard/dash-quick-action/dash-quick-action.component';
@@ -88,12 +76,8 @@ export const options: Partial<IConfig> | (() => Partial<IConfig>) = null;
 @NgModule({
   declarations: [
     HeaderComponent,
-    FooterComponent,
-    CardComponent,
-    FileUploadComponent,
     GenericListComponent,
     DialogosComponent,
-    CargandoDialogComponent,
     ImprimirDialogComponent,
     TecladoNumericoComponent,
     QrCodeComponent,
@@ -102,14 +86,10 @@ export const options: Partial<IConfig> | (() => Partial<IConfig>) = null;
     CapturarImagenComponent,
     CortarImagenDialogComponent,
     SelectIconDialogComponent,
-    PanelLaterialInvisibleComponent,
     VizualizarImagenDialogComponent,
-    ReportTestComponent,
-    InnerDialogComponent,
     SearchListDialogComponent,
     BotonComponent,
     SearchBarDialogComponent,
-    TimelineComponent,
     DigitarContrasenaDialogComponent,
     CopiarAClipboardDirective,
     FrcSearchableSelectComponent,
@@ -120,7 +100,6 @@ export const options: Partial<IConfig> | (() => Partial<IConfig>) = null;
     PrevisualizarImgenDirective,
     FrcToolTipRendererDirective,
     CustomToolTipComponent,
-    DialogoNuevasFuncionesComponent,
     NumericOnlyDirective,
     NoSpacesDirective,
     LettersOnlyDirective,
@@ -128,8 +107,6 @@ export const options: Partial<IConfig> | (() => Partial<IConfig>) = null;
     FormattedTooltipDirective,
     AutoFitTextDirective,
     AccionColorDirective,
-    DataDisplayComponent,
-    ConfiguracionFullDialogComponent,
     ConfiguracionDialogComponent,
     ImpresoraLocalDialogComponent,
     UpdateDialogComponent,
@@ -137,7 +114,6 @@ export const options: Partial<IConfig> | (() => Partial<IConfig>) = null;
     SideMiniVariantComponent,
     CellFormatPipe,
     GraficoShellComponent,
-    GraficoFiltrosFechaComponent,
     MontoMonedaPipe,
     DashSectionHeaderComponent,
     DashStatChipComponent,
@@ -171,16 +147,11 @@ export const options: Partial<IConfig> | (() => Partial<IConfig>) = null;
     GrillaConteoComponent,
     HeaderComponent,
     SideMiniVariantComponent,
-    FooterComponent,
-    CardComponent,
-    FileUploadComponent,
     GenericListComponent,
     DialogosComponent,
     NgxCurrencyModule,
     NgxPanZoomModule,
-    InnerDialogComponent,
     BotonComponent,
-    TimelineComponent,
     DigitarContrasenaDialogComponent,
     CopiarAClipboardDirective,
     FrcSearchableSelectComponent,
@@ -192,7 +163,6 @@ export const options: Partial<IConfig> | (() => Partial<IConfig>) = null;
     FrcToolTipRendererDirective,
     CustomToolTipComponent,
     ResizableModule,
-    DialogoNuevasFuncionesComponent,
     NumericOnlyDirective,
     NoSpacesDirective,
     LettersOnlyDirective,
@@ -200,13 +170,11 @@ export const options: Partial<IConfig> | (() => Partial<IConfig>) = null;
     FormattedTooltipDirective,
     AccionColorDirective,
     NgxSpinnerModule,
-    DataDisplayComponent,
     A11yModule,
     ConfiguracionDialogComponent,
     CellFormatPipe,
     NotificationBoardComponent,
     GraficoShellComponent,
-    GraficoFiltrosFechaComponent,
     NgxEchartsModule,
     MontoMonedaPipe,
     DashSectionHeaderComponent,

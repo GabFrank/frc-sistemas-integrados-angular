@@ -8,8 +8,8 @@ export interface Response {
 }
 
 const ventasProductoPorMesQuery = gql`
-  query ventasProductoPorMes($inicio: String, $fin: String, $productoId: ID!, $sucursalId: ID) {
-    data: ventasProductoPorMes(inicio: $inicio, fin: $fin, productoId: $productoId, sucursalId: $sucursalId) {
+  query ventasProductoPorMes($inicio: String, $fin: String, $productoId: ID!, $sucursalId: ID, $monedaSalidaId: ID) {
+    data: ventasProductoPorMes(inicio: $inicio, fin: $fin, productoId: $productoId, sucursalId: $sucursalId, monedaSalidaId: $monedaSalidaId) {
       periodo
       cantidad
       totalMonto

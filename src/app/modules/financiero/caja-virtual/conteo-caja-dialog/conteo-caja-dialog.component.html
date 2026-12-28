@@ -5,12 +5,26 @@
     <div class="subtitulo">{{ data.moneda?.denominacion }} · {{ data.cajaVirtual?.nombre }}</div>
   </div>
 
-  <mat-dialog-content class="conteo-content">
+  <mat-dialog-content *ngIf="hayPendiente" class="conteo-content">
+    <div class="aviso-sin-confirmar">
+      <mat-icon>warning</mat-icon>
+      <div>
+        <div><b>No se pudo confirmar si el conteo de {{ pendienteDescripcion }} se guardó.</b></div>
+        <div class="aviso-detalle">Reintentá: si ya se había guardado no se guarda otro, y si no, se guarda ahora.
+          Si cerrás, revisá la caja antes de repetirlo.</div>
+      </div>
+    </div>
+  </mat-dialog-content>
 
+  <mat-dialog-content *ngIf="!hayPendiente" class="conteo-content">
+
+    <!-- Mientras se guarda no se edita: lo que quede en pantalla tiene que ser lo que se mandó. -->
+    <fieldset class="conteo-grilla" [disabled]="guardando">
     <app-grilla-conteo [moneda]="data.moneda" [cantidades]="cantidadesGuardadas"
                        (totalChange)="onTotalChange($event)"
                        (cantidadesChange)="onCantidadesChange($event)"
                        (cargaFallidaChange)="grillaNoCargo = $event"></app-grilla-conteo>
+    </fieldset>
 
     <div class="resumen">
       <div class="resumen-row">
@@ -27,23 +41,36 @@
         <strong [style.color]="diferenciaColor">{{ diferencia | number:formato }} {{ data.moneda?.simbolo }}</strong>
       </div>
       <div class="guardado-hint" *ngIf="actualizadoEn">
-        Guardado localmente el {{ actualizadoEn | date:'dd/MM/yy HH:mm' }}
+        Borrador en esta PC del {{ actualizadoEn | date:'dd/MM/yy HH:mm' }}
       </div>
     </div>
   </mat-dialog-content>
 
-  <mat-dialog-actions class="conteo-actions">
+  <mat-dialog-actions class="conteo-actions" *ngIf="hayPendiente">
+    <button mat-button (click)="cerrarSinConfirmar()" [disabled]="guardando">Cerrar</button>
+    <span class="spacer"></span>
+    <button mat-raised-button color="primary" (click)="reenviar()" [disabled]="guardando">
+      <mat-icon>replay</mat-icon> {{ guardando ? 'Reintentando…' : 'Reintentar' }}
+    </button>
+  </mat-dialog-actions>
+
+  <mat-dialog-actions class="conteo-actions" *ngIf="!hayPendiente">
     <button mat-button (click)="onCancelar()" [disabled]="guardando">Cancelar</button>
     <span class="spacer"></span>
-    <button mat-stroked-button (click)="onLimpiar()" [disabled]="cargando || !total">
+    <button mat-stroked-button (click)="onLimpiar()" [disabled]="cargando || !total || guardando">
       <mat-icon>backspace</mat-icon> Limpiar conteo
     </button>
     <button mat-stroked-button (click)="onCopiarTotal()" [disabled]="cargando">
       <mat-icon>content_copy</mat-icon> Copiar valor total
     </button>
+    <button mat-stroked-button color="primary" (click)="onGuardarConteo()"
+            [disabled]="!total || sinSaldoSistema || grillaNoCargo || !hayDenominaciones || !puedeGestionar || guardando"
+            [matTooltip]="!puedeGestionar ? 'Requiere rol TESORERIA GESTIONAR' : (grillaNoCargo ? 'No se pudieron cargar las denominaciones: reintentá antes de guardar' : !hayDenominaciones ? 'No hay denominaciones para contar' : sinSaldoSistema ? 'No se pudo cargar el saldo del sistema: recargá la caja para guardar' : !total ? 'Cargá al menos un billete para guardar' : 'Deja registrado lo contado, sin tocar el saldo')">
+      <mat-icon>save</mat-icon> Guardar conteo
+    </button>
     <button mat-raised-button color="primary" (click)="onCrearAjuste()"
-            [disabled]="!hayDiferencia || sinSaldoSistema || grillaNoCargo || !puedeGestionar || guardando"
-            [matTooltip]="!puedeGestionar ? 'Requiere rol TESORERIA GESTIONAR' : (grillaNoCargo ? 'No se pudieron cargar las denominaciones: reintentá antes de ajustar' : sinSaldoSistema ? 'No se pudo cargar el saldo del sistema: recargá la caja para ajustar' : (!hayDiferencia ? 'No hay diferencia para ajustar' : ''))">
+            [disabled]="!hayDiferencia || sinSaldoSistema || grillaNoCargo || !hayDenominaciones || !puedeGestionar || guardando"
+            [matTooltip]="!puedeGestionar ? 'Requiere rol TESORERIA GESTIONAR' : (grillaNoCargo ? 'No se pudieron cargar las denominaciones: reintentá antes de ajustar' : !hayDenominaciones ? 'No hay denominaciones para contar' : sinSaldoSistema ? 'No se pudo cargar el saldo del sistema: recargá la caja para ajustar' : (!hayDiferencia ? 'No hay diferencia para ajustar' : ''))">
       <mat-icon>tune</mat-icon> Crear ajuste
     </button>
   </mat-dialog-actions>

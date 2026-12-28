@@ -11,6 +11,7 @@ import {
   MESES_GRAFICO,
   MesGraficoOption,
 } from "../../../shared/constants/grafico.constants";
+import { rangosDiasPorAnho } from "./grafico-rango-dias-anhos.util";
 
 export interface RangoConsultaGrafico extends RangoFechaPeriodo {
   indice: number;
@@ -152,9 +153,19 @@ export class GraficoFiltrosPeriodo {
     return meses.map((mes) => this.calcularRangoMes(anho, mes));
   }
 
-  /** Rangos para todos los años seleccionados (cada año × meses/rango activo). */
+  /**
+   * Rangos para todos los años seleccionados (cada año × meses, o el rango de días llevado a
+   * cada año). El rango de días no se puede repetir tal cual por año: se consultaba dos veces
+   * el mismo rango, el total salía duplicado y los demás años quedaban en 0.
+   */
   resolverRangosConsultaMulti(): RangoFechaPeriodo[] {
     const anhos = this.normalizarAnhosSeleccionados();
+    if (!this.tieneMesesSeleccionados()) {
+      const rangoDias = this.obtenerRangoDiasSeleccionado();
+      if (rangoDias) {
+        return rangosDiasPorAnho(rangoDias, anhos);
+      }
+    }
     return anhos.flatMap((anho) => this.resolverRangosConsulta(anho));
   }
 

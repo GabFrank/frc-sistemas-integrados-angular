@@ -150,7 +150,17 @@ import { Cliente } from '../../../personas/clientes/cliente.model';
 import { ClienteParaFacturaDialogComponent } from './cliente-para-factura-dialog/cliente-para-factura-dialog.component';
 import { LoteService } from '../../../operaciones/lote/lote.service';
 import { StockLotePresentacion } from '../../../operaciones/lote/lote.model';
-import { etiquetaLote, lotesVendibles, loteUnicoParaAsignar } from './seleccionar-lote-venta-dialog/lotes-caja';
+import {
+  ETIQUETA_AUTOMATICO,
+  infoLote,
+  juntarLotesDeLinea,
+  lotesDeLineaConTextos,
+  LotesDeLinea,
+  LotesResultado,
+  lotesVendibles,
+  loteUnicoParaAsignar,
+  partirLotesDeLinea
+} from './seleccionar-lote-venta-dialog/lotes-caja';
 import { SorteoPosService } from './sorteo-pos.service';
 import { textoTicketsImpresos } from '../../../operaciones/sorteo/sorteo.util';
 import type { SorteoClienteInput } from '../../../operaciones/sorteo/sorteo.model';
@@ -1081,7 +1091,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
    * la venta nunca se traba por el lote; el servidor asigna por FEFO y lo que no cubre queda SIN LOTE.
    */
   private avisarLoteSinComprobar(item: VentaItem, alTerminar?: () => void): void {
-    item.lotes = null;
+    this.aplicarLotes(item, { lotes: null, info: null, etiqueta: null, etiquetaCompleta: null, automatico: false });
     this.addItem(item, undefined, alTerminar);
     this.notificacionSnackbar.openWarn(
       `No se pudo comprobar el lote de ${item.producto?.descripcion ?? 'el producto'}. Se agregó igual: el lote lo asigna el sistema.`,
@@ -1115,12 +1125,12 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
             this.abrirDialogoDeLote(item, alTerminar);
             return;
           }
-          item.lotes = decision.tipo === 'unico' ? [decision.lote] : null;
           if (decision.tipo === 'unico') {
             const l = lotesVendibles(lotes)[0];
-            item.lotesEtiqueta = etiquetaLote(l.numeroLote, l.fechaVencimiento);
+            const info = { [String(l.loteId)]: infoLote(l.numeroLote, l.fechaVencimiento, l.fechaRetiro) };
+            this.aplicarLotes(item, lotesDeLineaConTextos([decision.lote], info, unidades, false));
           } else {
-            item.lotesEtiqueta = null;
+            this.aplicarLotes(item, { lotes: null, info: null, etiqueta: null, etiquetaCompleta: null, automatico: false });
           }
           this.addItem(item, undefined, alTerminar);
           this.buscadorFocusSub.next();
@@ -1152,14 +1162,19 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         this.isDialogOpen = false;
         if (res == null) {
           // Lotes flexibles (#429): cancelar no frena la venta; el servidor asigna por FEFO.
-          item.lotes = null;
-          item.lotesEtiqueta = 'Lote automático';
+          this.aplicarLotes(item, { lotes: null, info: null, etiqueta: ETIQUETA_AUTOMATICO, etiquetaCompleta: null, automatico: true });
           this.addItem(item, undefined, alTerminar);
           this.buscadorFocusSub.next();
           return;
         }
-        item.lotes = res.lotes;
-        item.lotesEtiqueta = res.etiqueta || null;
+        this.aplicarLotes(
+          item,
+          // Confirmar sin ningún lote marcado es lo mismo que «Lote automático».
+          lotesDeLineaConTextos(
+            res.lotes?.length ? res.lotes : null, res.info || null,
+            this.lotesDeLinea(item, item.cantidad).unidades, !res.lotes?.length
+          )
+        );
         this.addItem(item, undefined, alTerminar);
         this.buscadorFocusSub.next();
       });
@@ -1258,10 +1273,7 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     if (presentacionCaja != null) {
       Object.assign(item2, item);
       item2.presentacion = presentacionCaja;
-      // El POS parte la cantidad en una presentación mayor. Lo que el cajero eligió estaba
-      // expresado en la presentación original, así que no vale para esta parte: se descarta y
-      // esa porción se resuelve por FEFO.
-      item2.lotes = null;
+      // Los lotes de item2 (copiados de item) se reparten abajo, si la caja se lleva unidades.
       if (this.filteredPrecios == null || this.modoPrecio == "NOT") {
         item2.precioVenta = item2.presentacion?.precios?.find(
           (precio) => precio?.principal == true && precio.activo == true &&
@@ -1288,6 +1300,11 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
         );
         let cantAux = item2.presentacion.cantidad * factor;
         item2.cantidad = factor;
+        // Los lotes están en unidades, así que valen para las dos presentaciones: la caja se lleva
+        // las primeras unidades elegidas y las sueltas, el resto (#892).
+        const partes = partirLotesDeLinea(this.lotesDeLinea(item, cantidad), cantAux);
+        this.aplicarLotes(item2, partes.caja);
+        this.aplicarLotes(item, partes.sueltas);
         cantidad -= cantAux / item.presentacion.cantidad;
         item.cantidad = cantidad;
         item.precio = item?.precioVenta?.precio;
@@ -1308,7 +1325,14 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
       );
     }
     if (index != -1 && index != null) {
-      this.selectedItemList[index].cantidad += cantidad;
+      // Al juntar las dos cargas se juntan también sus lotes: antes se sumaba solo la cantidad y lo
+      // elegido en la segunda carga se perdía (#892).
+      const linea = this.selectedItemList[index];
+      this.aplicarLotes(
+        linea,
+        juntarLotesDeLinea(this.lotesDeLinea(linea, +linea.cantidad), this.lotesDeLinea(item, cantidad))
+      );
+      linea.cantidad += cantidad;
       // Otro combo igual en la misma venta: la línea cuenta los dos (el reporte de combos vendidos lo lee).
       if (item.comboId != null && this.selectedItemList[index].comboId == item.comboId) {
         this.selectedItemList[index].comboCantidad =
@@ -1371,6 +1395,26 @@ export class VentaTouchComponent implements OnInit, OnDestroy, AfterViewInit {
     this.selectedTipoPrecio = this.tiposPrecios[0];
     this.cantidadControl.setValue(1);
     return esperaEnvase;
+  }
+
+  /** Los lotes de un ítem, con su cantidad expresada en unidades (la unidad de los lotes). */
+  private lotesDeLinea(item: VentaItem, cantidad: number): LotesDeLinea {
+    const porPresentacion = item.presentacion?.cantidad > 0 ? item.presentacion.cantidad : 1;
+    return {
+      lotes: item.lotes,
+      info: item.lotesInfo,
+      etiqueta: item.lotesEtiqueta,
+      automatico: item.loteAutomatico,
+      unidades: (+cantidad || 0) * porPresentacion
+    };
+  }
+
+  private aplicarLotes(item: VentaItem, res: LotesResultado): void {
+    item.lotes = res.lotes;
+    item.lotesInfo = res.info;
+    item.lotesEtiqueta = res.etiqueta;
+    item.lotesEtiquetaCompleta = res.etiquetaCompleta;
+    item.loteAutomatico = res.automatico;
   }
 
   /**

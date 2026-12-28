@@ -1,0 +1,27 @@
+// Mismo encabezado que el dialogo de Editar cargo.
+.dialog-container {
+  padding: 8px 16px 12px;
+  box-sizing: border-box;
+}
+
+.titulo-dialog {
+  text-align: center;
+  margin: 4px 0 2px;
+  font-weight: 500;
+  font-size: 20px;
+  color: #fff;
+}
+
+.subtitulo-dialog {
+  text-align: center;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #ff9800;
+}
+
+.sin-lineas,
+.ayuda {
+  font-size: 12px;
+  opacity: 0.7;
+  padding: 4px 0;
+}

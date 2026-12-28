@@ -103,12 +103,27 @@ textarea {
   text-transform: capitalize;
 }
 /* Precio reservado para clientes (SPEC-PRECIO-RESERVADO-CLIENTE). Naranja = color de estado, igual en los dos modos. */
-.precio-reservado {
-  margin-right: 6px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 11px;
+.precio-clientes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.precio-clientes.reservado,
+.precio-clientes.reservado mat-icon {
   color: #f57c00;
-  border: 1px solid #f57c00;
-  white-space: nowrap;
+}
+
+/* Las columnas de solo iconos van angostas para que la tabla no se salga de la tarjeta. */
+.tabla-precios th,
+.tabla-precios td {
+  padding: 0 8px;
+}
+
+.tabla-precios .mat-column-especial,
+.tabla-precios .mat-column-clientes,
+.tabla-precios .mat-column-eliminar {
+  width: 48px;
+  padding: 0 4px;
 }

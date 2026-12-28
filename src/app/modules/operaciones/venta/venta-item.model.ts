@@ -27,6 +27,11 @@ export class VentaItem {
      */
     lotes: VentaItemLoteInput[];
     /**
+     * true = el cajero cerró el selector de lote sin elegir; false = no lo cerró (#895). Sin definir en un
+     * producto sin control de lote: la clave no viaja.
+     */
+    loteAutomatico?: boolean | null;
+    /**
      * Rastro de un precio en otra moneda (Fase 3): solo si el ítem se convirtió al agregarlo. `precio` queda en
      * la moneda de cobro y estos tres dicen de dónde salió: id de la moneda del precio, precio de lista en esa
      * moneda y cotización usada (unidades de la moneda de cobro por unidad de la del precio). Ausentes en un
@@ -51,6 +56,14 @@ export class VentaItem {
     monedaPrecioVista?: string | null;
     /** Solo pantalla (no viaja al servidor): "Lote X · Vto dd/mm/aa" bajo el ítem antes de cobrar (#429). */
     lotesEtiqueta?: string;
+    /**
+     * Solo pantalla (no viaja): número, vencimiento y orden (retiro o vencimiento) de cada lote de `lotes`, por
+     * loteId en texto. Con esto el PDV arma `lotesEtiqueta` y la rearma al juntar dos cargas del mismo producto o
+     * al pasar parte de la cantidad a una caja (#892).
+     */
+    lotesInfo?: Record<string, { numeroLote: string; vencimiento: string; orden: number }> | null;
+    /** Solo pantalla (no viaja): todos los lotes, uno por renglón, cuando `lotesEtiqueta` muestra solo algunos. */
+    lotesEtiquetaCompleta?: string | null;
     /** Combo con el que el PDV cargó el ítem; sin definir = suelto. Viaja solo si tiene valor. */
     comboId?: number;
     /** Cuántos combos de comboId tiene la venta: igual en cada línea del combo. Viaja solo con comboId. */
@@ -81,6 +94,9 @@ export class VentaItem {
         input.activo = this.activo;
         // Se omite cuando está vacío para que el backend lo lea como FEFO puro.
         input.lotes = this.lotes?.length ? this.lotes : null;
+        if (this.loteAutomatico != null) {
+            input.loteAutomatico = this.loteAutomatico;
+        }
         // El rastro viaja SOLO si el ítem se convirtió: las claves se omiten (no se mandan en null), porque una
         // filial anterior rechaza el input entero si llega una clave que no conoce.
         if (this.precioMonedaId != null && this.precioLista != null && this.precioCotizacion != null) {
@@ -100,6 +116,9 @@ export class VentaItem {
     }
 }
 
+/** ELEGIDO: el cajero lo marcó o tipeó. SUGERIDO: confirmó el premarcado sin tocarlo. UNICO: no había otro. */
+export type OrigenLoteElegido = 'ELEGIDO' | 'SUGERIDO' | 'UNICO';
+
 /**
  * Lote elegido a mano para un ítem. La cantidad va EN UNIDADES, la misma unidad que muestra el
  * selector del POS y en la que el backend lleva el ledger de lotes: no hay conversión en el medio.
@@ -107,6 +126,8 @@ export class VentaItem {
 export class VentaItemLoteInput {
     loteId: number;
     cantidad: number;
+    /** Cómo llegó el lote a la venta (#895). La filial lo guarda en el movimiento de lote. */
+    origen?: OrigenLoteElegido;
 }
 
 export class VentaItemInput {
@@ -127,6 +148,8 @@ export class VentaItemInput {
     activo: boolean
     /** Null = FEFO puro. Ver VentaLoteService en el filial. */
     lotes: VentaItemLoteInput[];
+    /** Ver VentaItem. La clave existe solo en productos con control de lote. */
+    loteAutomatico?: boolean;
     /** Rastro del precio convertido (ver VentaItem). Las tres claves existen solo si el ítem se convirtió. */
     precioMonedaId?: number;
     precioLista?: number;

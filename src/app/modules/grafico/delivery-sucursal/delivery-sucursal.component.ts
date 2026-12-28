@@ -24,13 +24,16 @@ import {
   degradadoBarraVertical,
   ejeCategoriaOscuro,
   ejeValorOscuro,
-  formatoMonedaPy,
   gridGraficoOscuro,
   GRAFICO_COLORES,
   GRAFICO_PALETA_BARRAS,
   tituloGraficoCentrado,
 } from "../../../shared/utils/grafico-echarts.theme";
 import { GraficoService } from "../grafico.service";
+import { GraficoFiltroMoneda } from "../utils/grafico-filtro-moneda.helper";
+import { Moneda } from "../../financiero/moneda/moneda.model";
+import { MonedaService } from "../../financiero/moneda/moneda.service";
+import { formatoMontoDeSalida } from "../../../shared/utils/moneda-salida-reporte";
 import { GraficoFiltrosPeriodo } from "../utils/grafico-filtro-rango-fechas.helper";
 import { periodosDesdeFiltro } from "../utils/grafico-consulta-multi.helper";
 import { formatearTooltipGraficoPeriodo } from "../utils/grafico-tooltip-periodo.util";
@@ -58,6 +61,9 @@ export class DeliverySucursalComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   readonly filtroPeriodo = new GraficoFiltrosPeriodo();
+  readonly filtroMoneda = new GraficoFiltroMoneda(inject(MonedaService));
+  /** La de los datos que se ven: cambia recién cuando llega la consulta. */
+  private monedaAplicada: Moneda | null = null;
 
   private readonly datosSubject =
     new BehaviorSubject<DeliverySucursalDatosGraficoProcesados | null>(null);
@@ -94,6 +100,7 @@ export class DeliverySucursalComponent implements OnInit {
 
   limpiarFiltros(): void {
     this.filtroPeriodo.limpiar();
+    this.filtroMoneda.limpiar();
     this.filtrar();
     this.cdr.markForCheck();
   }
@@ -112,6 +119,7 @@ export class DeliverySucursalComponent implements OnInit {
       .exportarGraficoExcel("DELIVERY_SUCURSAL", {
         periodos: periodosDesdeFiltro(this.filtroPeriodo),
         ...filtros,
+        monedaSalidaId: this.filtroMoneda.moneda?.id,
       })
       .pipe(
         finalize(() => {
@@ -145,9 +153,13 @@ export class DeliverySucursalComponent implements OnInit {
   }
 
   private consultarDelivery(): Observable<DeliverySucursalItem[]> {
+    const moneda = this.filtroMoneda.moneda;
     return this.graficoService
-      .obtenerDeliveryPorSucursalMulti(periodosDesdeFiltro(this.filtroPeriodo))
-      .pipe(finalize(() => this.cargandoSubject.next(false)));
+      .obtenerDeliveryPorSucursalMulti(periodosDesdeFiltro(this.filtroPeriodo), moneda?.id)
+      .pipe(
+        tap(() => (this.monedaAplicada = moneda)),
+        finalize(() => this.cargandoSubject.next(false))
+      );
   }
 
   private procesarDatos(
@@ -200,6 +212,10 @@ export class DeliverySucursalComponent implements OnInit {
     );
   }
 
+  private monto(valor: number): string {
+    return formatoMontoDeSalida(this.monedaAplicada, valor);
+  }
+
   private etiquetaValorBarra(valor: number): string {
     if (valor >= 1_000_000) {
       return (valor / 1_000_000).toFixed(1) + "M";
@@ -236,6 +252,7 @@ export class DeliverySucursalComponent implements OnInit {
       desglosePeriodos: item.desglosePeriodos,
       desgloseAnhos: item.desgloseAnhos,
       lineasExtra,
+      formatearMonto: (valor) => this.monto(valor),
     });
   }
 
@@ -246,7 +263,7 @@ export class DeliverySucursalComponent implements OnInit {
     return {
       title: tituloGraficoCentrado(
         "Ventas con Delivery",
-        `Total Período: ${formatoMonedaPy(totalGeneral)}`
+        `Total Período: ${this.monto(totalGeneral)}`
       ),
       tooltip: {
         trigger: "axis",
@@ -288,7 +305,7 @@ export class DeliverySucursalComponent implements OnInit {
     return {
       title: tituloGraficoCentrado(
         "Ventas con Delivery",
-        `Comparando ${etiquetaAnhos} · Total: ${formatoMonedaPy(totalGeneral)}`
+        `Comparando ${etiquetaAnhos} · Total: ${this.monto(totalGeneral)}`
       ),
       tooltip: {
         trigger: "axis",

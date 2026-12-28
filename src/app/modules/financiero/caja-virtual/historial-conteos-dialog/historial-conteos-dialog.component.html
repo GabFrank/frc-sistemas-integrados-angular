@@ -1,0 +1,75 @@
+<div class="historial-conteos">
+  <h2 class="titulo-dialog">Conteos guardados</h2>
+  <div class="subtitulo-dialog">{{ data.moneda?.denominacion }} · {{ data.cajaVirtual?.nombre }}</div>
+
+  <mat-dialog-content class="hc-content" *ngIf="pag.estado$ | async as estado">
+    <mat-progress-bar *ngIf="estado.cargando" mode="indeterminate"></mat-progress-bar>
+    <div class="hc-vacio" *ngIf="!estado.cargando && estado.fallo">
+      No se pudieron cargar los conteos.
+      <button mat-button (click)="pag.recargar()">Reintentar</button>
+    </div>
+    <div class="hc-vacio" *ngIf="!estado.cargando && !estado.fallo && estado.total === 0">
+      Todavía no hay conteos guardados de esta moneda.
+    </div>
+
+    <table mat-table [dataSource]="dataSource" class="hc-tabla" *ngIf="estado.total > 0">
+      <ng-container matColumnDef="creadoEn">
+        <th mat-header-cell *matHeaderCellDef>Fecha</th>
+        <td mat-cell *matCellDef="let row">{{ row.creadoEn | date:'dd/MM/yy HH:mm' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="usuario">
+        <th mat-header-cell *matHeaderCellDef>Usuario</th>
+        <td mat-cell *matCellDef="let row">{{ row._usuario }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="saldoSistema">
+        <th mat-header-cell *matHeaderCellDef>Sistema</th>
+        <td mat-cell *matCellDef="let row">{{ row.saldoSistema | number:formato }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="contado">
+        <th mat-header-cell *matHeaderCellDef>Contado</th>
+        <td mat-cell *matCellDef="let row"><strong>{{ row.contado | number:formato }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="diferencia">
+        <th mat-header-cell *matHeaderCellDef>Diferencia</th>
+        <td mat-cell *matCellDef="let row"><span [style.color]="row._color" [matTooltip]="row._resultado">{{ row.diferencia | number:formato }}</span></td>
+      </ng-container>
+
+      <ng-container matColumnDef="ajuste">
+        <th mat-header-cell *matHeaderCellDef>Ajuste</th>
+        <td mat-cell *matCellDef="let row">{{ row._ajuste }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="billetes">
+        <th mat-header-cell *matHeaderCellDef>Billetes</th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-icon-button (click)="onVerBilletes(row)" matTooltip="Ver los billetes contados">
+            <mat-icon>{{ abierto === row ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" [class.abierta]="abierto === row"></tr>
+    </table>
+  </mat-dialog-content>
+
+  <div class="hc-billetes" *ngIf="abierto">
+    <div class="hc-billetes-titulo">Billetes del conteo del {{ abierto.creadoEn | date:'dd/MM/yy HH:mm' }}</div>
+    <span class="hc-chip" *ngFor="let b of abierto.billetes">
+      {{ b.valor | number:formato }} {{ data.moneda?.simbolo }} × {{ b.cantidad | number }}
+    </span>
+    <span class="hc-sin-detalle" *ngIf="!abierto.billetes?.length">
+      {{ abierto.contado ? 'Se guardó sin el detalle de billetes.' : 'Caja vacía.' }}
+    </span>
+  </div>
+
+  <mat-paginator [paginacion]="pag"></mat-paginator>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Cerrar</button>
+  </mat-dialog-actions>
+</div>

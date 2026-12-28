@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { ThermalPrinterComponent } from './thermal-printer.component';
 import { ThermalPrinterService } from './thermal-printer.service';
 
 // Angular Material Imports
@@ -18,7 +17,6 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 @NgModule({
   declarations: [
-    ThermalPrinterComponent
   ],
   imports: [
     CommonModule,
@@ -36,7 +34,6 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
     MatSnackBarModule
   ],
   exports: [
-    ThermalPrinterComponent
   ],
   providers: [
     ThermalPrinterService

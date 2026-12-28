@@ -104,7 +104,8 @@ export class GraficoService {
     limit: number = 10,
     ascendente: boolean = false,
     productoId?: number,
-    productoIds?: number[]
+    productoIds?: number[],
+    monedaSalidaId?: number
   ): Observable<ProductoVendidoEstadistica[]> {
     const ids = productoIds?.length ? productoIds.map(id => String(id)) : null;
     return this.genericService.onCustomQuery(
@@ -115,7 +116,8 @@ export class GraficoService {
         familiaId: familiaId ? String(familiaId) : null,
         subfamiliaId: subfamiliaId ? String(subfamiliaId) : null,
         productoId: productoId ? String(productoId) : null,
-        productoIds: ids
+        productoIds: ids,
+        monedaSalidaId
       },
       true,
       null,
@@ -123,13 +125,14 @@ export class GraficoService {
     );
   }
 
-  obtenerVentasProductoPorDia(inicio: string, fin: string, productoId: number, sucId?: number): Observable<ProductoVentaPorPeriodo[]> {
+  obtenerVentasProductoPorDia(inicio: string, fin: string, productoId: number, sucId?: number, monedaSalidaId?: number): Observable<ProductoVentaPorPeriodo[]> {
     return this.genericService.onCustomQuery(
       this.ventasProductoPorDiaGQL,
       {
         inicio, fin,
         productoId: String(productoId),
-        sucursalId: sucId ? String(sucId) : null
+        sucursalId: sucId ? String(sucId) : null,
+        monedaSalidaId
       },
       true,
       null,
@@ -137,13 +140,14 @@ export class GraficoService {
     );
   }
 
-  obtenerVentasProductoPorMes(inicio: string, fin: string, productoId: number, sucId?: number): Observable<ProductoVentaPorPeriodo[]> {
+  obtenerVentasProductoPorMes(inicio: string, fin: string, productoId: number, sucId?: number, monedaSalidaId?: number): Observable<ProductoVentaPorPeriodo[]> {
     return this.genericService.onCustomQuery(
       this.ventasProductoPorMesGQL,
       {
         inicio, fin,
         productoId: String(productoId),
-        sucursalId: sucId ? String(sucId) : null
+        sucursalId: sucId ? String(sucId) : null,
+        monedaSalidaId
       },
       true,
       null,
@@ -184,7 +188,8 @@ export class GraficoService {
     fin: string,
     productoId: number,
     agrupacion: 'dia' | 'mes',
-    sucId?: number
+    sucId?: number,
+    monedaSalidaId?: number
   ): Observable<EvolucionCostoResponse> {
     return this.genericService.onCustomQuery(
       this.evolucionCostoProductoGQL,
@@ -192,7 +197,8 @@ export class GraficoService {
         inicio, fin,
         productoId: String(productoId),
         sucursalId: sucId ? String(sucId) : null,
-        agrupacion
+        agrupacion,
+        monedaSalidaId: monedaSalidaId ?? null
       },
       true,
       null,
@@ -206,7 +212,8 @@ export class GraficoService {
     limit: number,
     orden: 'suba' | 'baja',
     sucId?: number,
-    familiaId?: number
+    familiaId?: number,
+    monedaSalidaId?: number
   ): Observable<RankingInflacionItem[]> {
     return this.genericService.onCustomQuery(
       this.rankingInflacionCostoGQL,
@@ -215,7 +222,8 @@ export class GraficoService {
         sucursalId: sucId ? String(sucId) : null,
         familiaId: familiaId ? String(familiaId) : null,
         limit,
-        orden
+        orden,
+        monedaSalidaId: monedaSalidaId ?? null
       },
       true,
       null,
@@ -226,7 +234,8 @@ export class GraficoService {
   obtenerVentasPorFuncionarioMulti(
     periodos: PeriodoGraficoInput[],
     sucIds?: number[],
-    usuarioIds?: number[]
+    usuarioIds?: number[],
+    monedaSalidaId?: number
   ): Observable<VentaFuncionarioItem[]> {
     return this.genericService.onCustomQuery(
       this.ventasPorFuncionarioMultiGQL,
@@ -234,6 +243,7 @@ export class GraficoService {
         periodos,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
         usuarioIds: usuarioIds?.length ? usuarioIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -243,13 +253,15 @@ export class GraficoService {
 
   obtenerEstadisticasFormaPagoMulti(
     periodos: PeriodoGraficoInput[],
-    sucIds?: number[]
+    sucIds?: number[],
+    monedaSalidaId?: number
   ): Observable<FormaPagoEstadistica[]> {
     return this.genericService.onCustomQuery(
       this.formaPagoMultiGQL,
       {
         periodos,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -283,13 +295,15 @@ export class GraficoService {
 
   obtenerGastosPorCategoriaMulti(
     periodos: PeriodoGraficoInput[],
-    sucIds?: number[]
+    sucIds?: number[],
+    monedaSalidaId?: number
   ): Observable<GastoCategoriaItem[]> {
     return this.genericService.onCustomQuery(
       this.gastosPorCategoriaMultiGQL,
       {
         periodos,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -298,11 +312,12 @@ export class GraficoService {
   }
 
   obtenerVentasPorSucursalMulti(
-    periodos: PeriodoGraficoInput[]
+    periodos: PeriodoGraficoInput[],
+    monedaSalidaId?: number
   ): Observable<VentaSucursalItem[]> {
     return this.genericService.onCustomQuery(
       this.ventasPorSucursalMultiGQL,
-      { periodos },
+      { periodos, monedaSalidaId },
       true,
       null,
       true
@@ -310,11 +325,12 @@ export class GraficoService {
   }
 
   obtenerDeliveryPorSucursalMulti(
-    periodos: PeriodoGraficoInput[]
+    periodos: PeriodoGraficoInput[],
+    monedaSalidaId?: number
   ): Observable<VentaSucursalItem[]> {
     return this.genericService.onCustomQuery(
       this.deliveryPorSucursalMultiGQL,
-      { periodos },
+      { periodos, monedaSalidaId },
       true,
       null,
       true
@@ -322,11 +338,12 @@ export class GraficoService {
   }
 
   obtenerVentasPorCiudadMulti(
-    periodos: PeriodoGraficoInput[]
+    periodos: PeriodoGraficoInput[],
+    monedaSalidaId?: number
   ): Observable<VentaCiudadItem[]> {
     return this.genericService.onCustomQuery(
       this.ventasPorCiudadMultiGQL,
-      { periodos },
+      { periodos, monedaSalidaId },
       true,
       null,
       true
@@ -353,7 +370,8 @@ export class GraficoService {
     subfamiliaId?: number,
     limit = 10,
     ascendente = false,
-    productoIds?: number[]
+    productoIds?: number[],
+    monedaSalidaId?: number
   ): Observable<ProductoVendidoEstadistica[]> {
     return this.genericService.onCustomQuery(
       this.productosMasVendidosMultiGQL,
@@ -365,6 +383,7 @@ export class GraficoService {
         familiaId: familiaId ? String(familiaId) : null,
         subfamiliaId: subfamiliaId ? String(subfamiliaId) : null,
         productoIds: productoIds?.length ? productoIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -374,13 +393,15 @@ export class GraficoService {
 
   obtenerIngresosGastosPorMesMulti(
     anios: number[],
-    sucIds?: number[]
+    sucIds?: number[],
+    monedaSalidaId?: number
   ): Observable<IngresoGastoSerieGrafico[]> {
     return this.genericService.onCustomQuery(
       this.ingresosGastosPorMesMultiGQL,
       {
         anios,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -390,13 +411,15 @@ export class GraficoService {
 
   obtenerVentasPorHoraMulti(
     periodos: PeriodoGraficoInput[],
-    sucIds?: number[]
+    sucIds?: number[],
+    monedaSalidaId?: number
   ): Observable<VentasPorHoraSerieGrafico[]> {
     return this.genericService.onCustomQuery(
       this.ventasPorHoraMultiGQL,
       {
         periodos,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -408,7 +431,8 @@ export class GraficoService {
     periodos: PeriodoGraficoInput[],
     sucIds?: number[],
     limit?: number,
-    proveedorId?: number | null
+    proveedorId?: number | null,
+    monedaSalidaId?: number
   ): Observable<CompraPorProveedor[]> {
     return this.genericService.onCustomQuery(
       this.comprasPorProveedorMultiGQL,
@@ -417,6 +441,7 @@ export class GraficoService {
         sucIds: sucIds?.length ? sucIds.map(String) : null,
         limit: limit ?? null,
         proveedorId: proveedorId != null ? String(proveedorId) : null,
+        monedaSalidaId,
       },
       true,
       null,
@@ -429,7 +454,8 @@ export class GraficoService {
     proveedorId: number,
     mes: string,
     sucIds?: number[],
-    limit?: number
+    limit?: number,
+    monedaSalidaId?: number
   ): Observable<CompraProveedorDetalle> {
     return this.genericService.onCustomQuery(
       this.compraProveedorDetalleGQL,
@@ -438,6 +464,7 @@ export class GraficoService {
         mes,
         sucIds: sucIds?.length ? sucIds.map(String) : null,
         limit: limit ?? null,
+        monedaSalidaId,
       },
       true,
       null,

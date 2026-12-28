@@ -124,10 +124,12 @@ export class ManualRrhhComponent {
             'Entrá a R.R.H.H. → Anticipos → Vales.',
             'Creá un vale para el empleado, con el monto y el motivo. Queda como "solicitado".',
             'Cuando lo confirmás, el sistema saca la plata de la Caja Mayor.',
+            'Los vales con la marca APP los pidió el empleado desde su teléfono. Con "Cambiar monto" se aprueba menos de lo que pidió, nunca más, y mientras no esté pagado.',
+            'Si no corresponde, usá "Rechazar" y escribí el motivo: el empleado lo lee en la app. También le llega un aviso cuando el vale se paga.',
             'Ese vale se descuenta solo en la próxima liquidación de sueldo.',
             'Podés imprimir un recibo del vale para que el empleado lo firme (PDF o Ticket).'
           ],
-          tip: 'El empleado también puede pedir un vale desde la app del celular; te llega como "solicitado" para que lo confirmes.'
+          tip: 'El empleado también puede pedir un vale desde la app del celular; te llega como "solicitado" para que lo confirmes. Para pedirlo tiene que tener completos cédula, nacimiento, sexo, teléfono, dirección, ciudad, contacto de emergencia, foto de perfil y la ubicación de su casa (el correo es opcional). Cédula, y teléfono, nacimiento, correo y foto ya cargados, los corrige RRHH.'
         },
         {
           icon: 'account_balance_wallet',
@@ -246,7 +248,7 @@ export class ManualRrhhComponent {
             'Elegí el período (mes) arriba y tocá "Aplicar": los indicadores del mes se recalculan.',
             'Arriba ves 4 indicadores clave: funcionarios activos, nómina del mes, liquidaciones pendientes y vacaciones por vencer.',
             'El gráfico muestra la nómina de los últimos 12 meses. A la derecha, rankings: top de deuda (vales + préstamos), top de horas extra y cumpleaños del mes.',
-            'La lista "Legajos por completar" muestra a los empleados con datos faltantes, de peor a mejor. Tocá una fila para abrir su legajo y completarlo.',
+            'La lista "Legajos por completar" muestra a los empleados con datos faltantes, de peor a mejor. Tocá una fila para abrir su legajo y completarlo. Ubicación del domicilio, foto de perfil y contacto de emergencia los carga el propio empleado desde la app (Mi cuenta); en el legajo se ve si la ubicación se tomó con el GPS en la casa o se marcó a mano en el mapa. Si el empleado no tiene foto de perfil, el legajo muestra la del registro facial, pero la lista igual dice que falta.',
             'Con los accesos rápidos entrás a Liquidaciones, Vales, Préstamos y al menú de Reportes.'
           ],
           tip: 'El gráfico de nómina de 12 meses no depende del período que elijas: es histórico. El filtro de período afecta solo a los indicadores y rankings del mes.'
@@ -283,12 +285,23 @@ export class ManualRrhhComponent {
         {
           icon: 'phone_android',
           titulo: 'Mis RRHH (en el celular)',
-          paraQue: 'Es lo que el empleado ve en su celular: su saldo de vacaciones, sus vales, sus recibos y sus marcaciones. También puede pedir un vale o pedir vacaciones.',
+          paraQue: 'Es lo que el empleado ve en su celular: su saldo de vacaciones, sus vales, sus recibos y sus marcaciones. También puede pedir un vale, vacaciones u otra cosa, como un permiso o una constancia.',
           pasos: [
             'El empleado abre la app "Bodega Franco" y entra a "Mis RRHH".',
             'Ve su resumen y puede tocar cada sección (recibos, vales, vacaciones, marcaciones).',
             'Puede ver el recibo de sueldo en PDF.',
             'Puede solicitar un vale o vacaciones; quedan pendientes de aprobación.'
+          ]
+        },
+        {
+          icon: 'inbox',
+          titulo: 'Pedidos de funcionarios',
+          paraQue: 'Acá llegan los pedidos que el empleado hace desde la app y no son vales ni vacaciones: uniforme, constancia de trabajo, permiso, cambio de horario, reclamo de marcación u otro.',
+          pasos: [
+            'Entrá a RRHH > Pedidos de funcionarios. Abre con los pendientes, primero el que más espera.',
+            'Leé el detalle y tocá "Aprobar" o "Rechazar". Al rechazar, el motivo es obligatorio.',
+            'El empleado recibe un aviso y lee la respuesta en la app.',
+            'Aprobar no cambia nada más: el permiso se carga en Asistencia > Justificativos, la marcación se revisa en Asistencia > Historial de marcaciones y el horario se cambia en Personal > Funcionarios.'
           ]
         },
         {

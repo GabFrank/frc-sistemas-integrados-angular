@@ -81,6 +81,7 @@ import { AddCajaVirtualDialogComponent } from './caja-virtual/add-caja-virtual-d
 import { AddMovimientoCajaVirtualDialogComponent } from './caja-virtual/add-movimiento-caja-virtual-dialog/add-movimiento-caja-virtual-dialog.component';
 import { TransferenciaCajaVirtualDialogComponent } from './caja-virtual/transferencia-caja-virtual-dialog/transferencia-caja-virtual-dialog.component';
 import { CajaVirtualDashboardComponent } from './caja-virtual/caja-virtual-dashboard/caja-virtual-dashboard.component';
+import { HistorialConteosDialogComponent } from './caja-virtual/historial-conteos-dialog/historial-conteos-dialog.component';
 import { ConteoCajaDialogComponent } from './caja-virtual/conteo-caja-dialog/conteo-caja-dialog.component';
 import { VerificarRetiroDialogComponent } from './retiro/verificacion/verificar-retiro-dialog/verificar-retiro-dialog.component';
 import { VerificarRetiroBloqueComponent } from './retiro/verificacion/verificar-retiro-bloque/verificar-retiro-bloque.component';
@@ -193,6 +194,7 @@ import { LectorTecladoDirective } from '../../shared/lector-teclado/lector-tecla
     TransferenciaCajaVirtualDialogComponent,
     CajaVirtualDashboardComponent,
     ConteoCajaDialogComponent,
+    HistorialConteosDialogComponent,
     VerificarRetiroDialogComponent,
     VerificarRetiroBloqueComponent,
     ListRetiroCasosComponent,

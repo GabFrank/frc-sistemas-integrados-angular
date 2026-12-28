@@ -22,6 +22,19 @@ describe('ListVentaComponent - lotes de la venta', () => {
     expect(proto.textoLotes.call(c, 7)).toBe('Lote A · Vto 15/01/27 (3 u.) · SIN LOTE (1 u.) (anulado)');
   });
 
+  it('lo que salió por FEFO dice «sistema»', () => {
+    for (const origenAsignacion of ['UNICO', 'SUGERIDO', 'AUTOMATICO', 'COMPLETADO']) {
+      const c = ctx({ lotesPorItem: { '7': [{ ventaItemId: 7, loteId: 1, numeroLote: 'A', cantidad: 2, origenAsignacion }] } });
+      expect(proto.textoLotes.call(c, 7, 'JPEREZ')).toBe('Lote A (seleccionado por: sistema)');
+    }
+  });
+
+  it('el lote elegido dice el usuario del cajero', () => {
+    const c = ctx({ lotesPorItem: { '7': [{ ventaItemId: 7, loteId: 1, numeroLote: 'A', cantidad: 2, origenAsignacion: 'ELEGIDO' }] } });
+    expect(proto.textoLotes.call(c, 7, 'JPEREZ')).toBe('Lote A (seleccionado por: JPEREZ)');
+    expect(proto.textoLotes.call(c, 7)).toBe('Lote A (seleccionado por: cajero)');
+  });
+
   it('ítem sin filas: no muestra nada', () => {
     expect(proto.textoLotes.call(ctx(), 9)).toBeNull();
   });

@@ -2,6 +2,7 @@ import { Observable, of } from "rxjs";
 import { catchError, map } from "rxjs/operators";
 import { Moneda } from "../../modules/financiero/moneda/moneda.model";
 import { MonedaService } from "../../modules/financiero/moneda/moneda.service";
+import { formatoMonedaPy } from "./grafico-echarts.theme";
 
 /**
  * Moneda de salida de los reportes de lucro (#745 del central): Gs (la de siempre) o US$. El central
@@ -45,4 +46,29 @@ export function formatoDeSalida(moneda: Moneda | null): string {
 export function sufijoDeSalida(moneda: Moneda | null): string {
   if (!moneda) return "Gs.";
   return (moneda.simbolo || moneda.denominacion || "").trim();
+}
+
+/** Un monto de un gráfico con su moneda delante: «₲ 1.234» como siempre, o «US$ 1.234,56». */
+export function formatoMontoDeSalida(moneda: Moneda | null, valor: number): string {
+  if (!moneda) return formatoMonedaPy(valor);
+  const d = decimalesDeSalida(moneda);
+  const monto = Number(valor).toLocaleString("es-PY", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d,
+  });
+  return `${sufijoDeSalida(moneda)} ${monto}`;
+}
+
+/**
+ * Un costo unitario de un gráfico: en Gs sin decimales, como siempre; en otra moneda, los suyos y hasta 4,
+ * que es como lo guarda el costeo (US$ 0,4014, no US$ 0,40).
+ */
+export function formatoCostoDeSalida(moneda: Moneda | null, valor: number): string {
+  if (!moneda) return formatoMonedaPy(Math.round(valor));
+  const d = decimalesDeSalida(moneda);
+  const costo = Number(valor).toLocaleString("es-PY", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: Math.max(d, 4),
+  });
+  return `${sufijoDeSalida(moneda)} ${costo}`;
 }

@@ -7,7 +7,7 @@ import { ContextoConsulta, GenericCrudService, PROPAGAR_ERROR_DE_RED, QueryError
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../shared/services/timeout-link';
 import { PageInfo } from '../../../app.component';
 import { CajaVirtual, CajaVirtualTipo, CajaVirtualTipoMovimiento, MovimientoCajaVirtual,
-         CajaVirtualSaldoItem, CuentaBancariaResumen, CajaVirtualConfiguracion, CajaVirtualConfiguracionInput, CajaVirtualOrdenes, EgresoParaVuelto } from './caja-virtual.model';
+         CajaVirtualSaldoItem, CuentaBancariaResumen, CajaVirtualConfiguracion, CajaVirtualConfiguracionInput, CajaVirtualOrdenes, EgresoParaVuelto, ConteoCajaVirtual, PedidoDeConteo } from './caja-virtual.model';
 import { CajaVirtualesGQL } from './graphql/cajaVirtuales';
 import { CajaVirtualesFilterGQL } from './graphql/cajaVirtualesFilter';
 import { CajaVirtualesPorTipoGQL } from './graphql/cajaVirtualesPorTipo';
@@ -19,7 +19,8 @@ import { OtorgarAccesoCajaGQL } from './graphql/otorgarAccesoCaja';
 import { RevocarAccesoCajaGQL } from './graphql/revocarAccesoCaja';
 import { TransferirPropiedadCajaGQL } from './graphql/transferirPropiedadCaja';
 import { SaveMovimientoCajaVirtualGQL } from './graphql/saveMovimientoCajaVirtual';
-import { AjustarCajaVirtualPorConteoGQL } from './graphql/ajustarCajaVirtualPorConteo';
+import { ConteosCajaVirtualGQL } from './graphql/conteosCajaVirtual';
+import { GuardarConteoCajaVirtualGQL } from './graphql/guardarConteoCajaVirtual';
 import { MovimientosCajaVirtualGQL, MovimientosCajaVirtualPorFechaGQL } from './graphql/movimientosCajaVirtual';
 import { RealizarTransferenciasCajaVirtualGQL, RegistrarMovimientosCajaVirtualGQL } from './graphql/movimientosEnLote';
 import { PedidoDeMovimientos, PedidoDeTransferencias, PedidoDeVuelto } from './pedido-en-lote';
@@ -62,7 +63,8 @@ export class CajaVirtualService {
     private saveCajaVirtualGQL: SaveCajaVirtualGQL,
     private deleteCajaVirtualGQL: DeleteCajaVirtualGQL,
     private saveMovimientoGQL: SaveMovimientoCajaVirtualGQL,
-    private ajustarPorConteoGQL: AjustarCajaVirtualPorConteoGQL,
+    private guardarConteoGQL: GuardarConteoCajaVirtualGQL,
+    private conteosGQL: ConteosCajaVirtualGQL,
     private movimientosGQL: MovimientosCajaVirtualGQL,
     private movimientosPorFechaGQL: MovimientosCajaVirtualPorFechaGQL,
     private registrarMovimientosGQL: RegistrarMovimientosCajaVirtualGQL,
@@ -195,13 +197,17 @@ export class CajaVirtualService {
   }
 
   /**
-   * Ajuste por conteo: se manda el saldo que se veía y lo contado, y el central calcula la diferencia. Rechaza si
-   * el saldo ya coincide con lo contado o si cambió desde que se abrió el conteo.
+   * Guarda un conteo de efectivo y, con `ajustar`, deja además el saldo en lo contado. La diferencia la calcula el
+   * central contra el saldo real (franco-system-backend-servidor#815).
    */
-  onAjustarPorConteo(cajaVirtualId: number, monedaId: number, saldoEsperado: number, contado: number,
-                     opciones?: { avisarExito?: boolean }): Observable<MovimientoCajaVirtual> {
-    return this.genericService.onSaveCustom(this.ajustarPorConteoGQL,
-      { cajaVirtualId, monedaId, saldoEsperado, contado }, true, opciones);
+  onGuardarConteo(pedido: PedidoDeConteo, opciones?: { avisarExito?: boolean }): Observable<ConteoCajaVirtual> {
+    return this.genericService.onSaveCustom(this.guardarConteoGQL, { ...pedido }, true, opciones);
+  }
+
+  /** Conteos guardados de una moneda de la caja, del más nuevo al más viejo. */
+  onGetConteos(cajaVirtualId: number, monedaId: number, page = 0, size = 10): Observable<PageInfo<ConteoCajaVirtual>> {
+    return this.genericService.onCustomQuery(this.conteosGQL, { cajaVirtualId, monedaId, page, size }, true,
+      PROPAGAR_ERROR_DE_RED, undefined, CONSULTA_CAJA_MAYOR);
   }
 
   onAnularMovimiento(id: number, motivo?: string, opciones?: { avisarExito?: boolean }): Observable<MovimientoCajaVirtual> {

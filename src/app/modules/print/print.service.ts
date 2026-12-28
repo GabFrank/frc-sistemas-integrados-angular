@@ -2,7 +2,12 @@ import { Injectable } from '@angular/core';
 import { printImage, printVale } from './graphql/graphql-query';
 import { PrintValeGQL } from './graphql/print-vale';
 import { PrintImageGQL } from './graphql/printImage';
-import { PrintTicketFiestaData } from './print-tickets/print-tickets.component';
+
+export class PrintTicketFiestaData {
+  cantidad: number;
+  vale: number;
+  nombre: string;
+}
 
 export class ThermalPrintData {
   text: string;

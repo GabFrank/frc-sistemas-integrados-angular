@@ -14,6 +14,7 @@ export class ProductosMasVendidosMultiGQL extends Query<any> {
       $subfamiliaId: ID
       $ascendente: Boolean
       $productoIds: [ID]
+      $monedaSalidaId: ID
     ) {
       data: productosMasVendidosMulti(
         periodos: $periodos
@@ -23,6 +24,7 @@ export class ProductosMasVendidosMultiGQL extends Query<any> {
         subfamiliaId: $subfamiliaId
         ascendente: $ascendente
         productoIds: $productoIds
+        monedaSalidaId: $monedaSalidaId
       ) {
         productoId
         descripcion

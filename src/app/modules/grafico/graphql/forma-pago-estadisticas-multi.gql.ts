@@ -9,8 +9,9 @@ export class FormaPagoEstadisticasMultiGQL extends Query<any> {
     query formaPagoEstadisticasMulti(
       $periodos: [PeriodoGraficoInput!]!
       $sucIds: [ID]
+      $monedaSalidaId: ID
     ) {
-      data: formaPagoEstadisticasMulti(periodos: $periodos, sucIds: $sucIds) {
+      data: formaPagoEstadisticasMulti(periodos: $periodos, sucIds: $sucIds, monedaSalidaId: $monedaSalidaId) {
         formaPagoId
         descripcion
         cantidadTransacciones

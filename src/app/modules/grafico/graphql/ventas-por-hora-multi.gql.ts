@@ -5,8 +5,16 @@ import gql from "graphql-tag";
 @Injectable({ providedIn: "root" })
 export class VentasPorHoraMultiGQL extends Query<any> {
   override document = gql`
-    query ventasPorHoraMulti($periodos: [PeriodoGraficoInput!]!, $sucIds: [ID]) {
-      data: ventasPorHoraMulti(periodos: $periodos, sucIds: $sucIds) {
+    query ventasPorHoraMulti(
+      $periodos: [PeriodoGraficoInput!]!
+      $sucIds: [ID]
+      $monedaSalidaId: ID
+    ) {
+      data: ventasPorHoraMulti(
+        periodos: $periodos
+        sucIds: $sucIds
+        monedaSalidaId: $monedaSalidaId
+      ) {
         sucId
         sucursalNombre
         etiqueta

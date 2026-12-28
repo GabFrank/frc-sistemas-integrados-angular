@@ -276,6 +276,8 @@ export interface LoteVentaItem {
   fechaVencimiento?: string;
   cantidad: number;
   anulado?: boolean;
+  /** Quién decidió el lote (#895). Nulo: sin dato. */
+  origenAsignacion?: string;
 }
 
 /** Recepción que entró sin lote («Cargar lote después») y sigue pendiente (#429 fase 2, entrega 3). */

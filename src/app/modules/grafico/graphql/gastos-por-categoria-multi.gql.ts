@@ -9,8 +9,9 @@ export class GastosPorCategoriaMultiGQL extends Query<any> {
     query gastosPorCategoriaMulti(
       $periodos: [PeriodoGraficoInput!]!
       $sucIds: [ID]
+      $monedaSalidaId: ID
     ) {
-      data: gastosPorCategoriaMulti(periodos: $periodos, sucIds: $sucIds) {
+      data: gastosPorCategoriaMulti(periodos: $periodos, sucIds: $sucIds, monedaSalidaId: $monedaSalidaId) {
         categoria
         total
         cantidad
