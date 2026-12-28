@@ -758,7 +758,7 @@ export class ListMovimientoStockComponent implements OnInit {
   onGenerarPdf() {
     const f = this.filtrosAplicados;
     if (!f) {
-      this.notificacionService.openWarn('Elegí un producto y tocá Filtrar antes de generar el PDF.');
+      this.notificacionService.openWarn('Elegí un producto y tocá Buscar antes de generar el PDF.');
       return;
     }
     // El nombre es también el del archivo al descargar: lleva la fecha para distinguir un PDF de otro.
