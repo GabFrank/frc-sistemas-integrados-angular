@@ -109,7 +109,7 @@
               <mat-icon>view_list</mat-icon><span>Ver cuotas</span>
             </button>
             <button mat-menu-item (click)="onVerRecibo(row)"
-              [disabled]="row.estado !== 'CONFIRMADO' && row.estado !== 'DESCONTADO'">
+              [disabled]="row.estado === 'ANULADO'">
               <mat-icon>print</mat-icon><span>Imprimir recibo</span>
             </button>
           </mat-menu>
