@@ -277,3 +277,9 @@ export const cantidadSugeridaPorSucursalesQuery = gql`
     }
   }
 `;
+
+export const reporteMovimientosProductoQuery = gql`
+  query ($inicio: String!, $fin: String!, $sucursalList: [ID], $productoId: ID!, $tipoMovimientoList: [TipoMovimiento], $usuarioId: ID) {
+    data: reporteMovimientosProducto(inicio: $inicio, fin: $fin, sucursalList: $sucursalList, productoId: $productoId, tipoMovimientoList: $tipoMovimientoList, usuarioId: $usuarioId)
+  }
+`;

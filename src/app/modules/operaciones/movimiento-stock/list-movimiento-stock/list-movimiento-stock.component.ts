@@ -58,11 +58,12 @@ import { Venta } from "../../venta/venta.model";
 import { updateDataSource } from "../../../../commons/core/utils/numbersUtils";
 import { EditTransferenciaComponent } from "../../transferencia/edit-transferencia/edit-transferencia.component";
 import { ListInventarioComponent } from "../../inventario/list-inventario/list-inventario.component";
-import { forkJoin, of } from "rxjs";
+import { EMPTY, forkJoin, of } from "rxjs";
 import { catchError, map } from "rxjs/operators";
 import { ContextoConsulta, QueryError } from "../../../../generics/generic-crud.service";
 import { TIMEOUT_CONSULTA_DE_FONDO_MS } from "../../../../generics/generic-crud.constantes";
 import { TIMEOUT_POR_DEFECTO_MS } from "../../../../shared/services/timeout-link";
+import { ImpresionService } from '../../../../shared/components/imprimir/impresion.service';
 import { terminarSiFalla } from '../../../../commons/core/utils/rxjsUtils';
 
 /**
@@ -148,10 +149,13 @@ export class ListMovimientoStockComponent implements OnInit {
   productoIdList: number[];
   isDialogOpen = false;
   isPesable = false;
-  /** Filtros del último Filtrar: los cambios de página los repiten aunque el formulario haya cambiado. */
+  /**
+   * Filtros del último Filtrar: los cambios de página y el PDF los repiten aunque el formulario haya cambiado.
+   * `null` si no hay nada filtrado.
+   */
   private filtrosAplicados: {
-    inicio: string; fin: string; sucursalIdList: number[]; productoId: number; tipos: any; usuarioId: number;
-  };
+    inicio: string; fin: string; sucursalIdList: number[]; productoId: number; producto: string; tipos: any; usuarioId: number;
+  } | null = null;
 
   /** Movimientos paginados en el central (#772): gana la última página pedida; si falla, vuelve a la anterior. */
   pag: PaginacionLista<MovimientoStock> = new PaginacionLista<MovimientoStock>({
@@ -208,7 +212,8 @@ export class ListMovimientoStockComponent implements OnInit {
     private tabService: TabService,
     private ventaService: VentaService,
     private transferenciaService: TransferenciaService,
-    private inventarioService: InventarioService
+    private inventarioService: InventarioService,
+    private impresionService: ImpresionService
   ) {
     this.tableHeight = windowInfoService.innerHeight * 0.6;
   }
@@ -424,6 +429,7 @@ export class ListMovimientoStockComponent implements OnInit {
       fin: dateToString(fechaFin),
       sucursalIdList: this.sucursalIdList,
       productoId: this.selectedProducto?.id,
+      producto: this.selectedProducto?.descripcion,
       tipos: this.tipoMovimientoControl.value,
       usuarioId: this.selectedUsuario?.id,
     };
@@ -432,6 +438,7 @@ export class ListMovimientoStockComponent implements OnInit {
 
   private consultar(page: number, size: number) {
     const f = this.filtrosAplicados;
+    if (!f) return of({ getTotalElements: 0, getContent: [] }); // cambio de tamaño de página sin filtrar
     return this.service
       .onGetMovimientoStockPorFiltros(f.inicio, f.fin, f.sucursalIdList, f.productoId, f.tipos, f.usuarioId, page, size)
       .pipe(catchError(() => {
@@ -735,6 +742,7 @@ export class ListMovimientoStockComponent implements OnInit {
   private vaciarResultados() {
     ++this.cargaLista;
     ++this.cargaResumen;
+    this.filtrosAplicados = null;
     this.dataSource.data = [];
     this.pag.limpiar();
     this.expandedMovimiento = null;
@@ -746,7 +754,25 @@ export class ListMovimientoStockComponent implements OnInit {
     this.desgloseHabilitado = false;
   }
 
-  onGenerarPdf() { }
+  /** PDF de todos los movimientos del último Filtrar, con el saldo después de cada uno. */
+  onGenerarPdf() {
+    const f = this.filtrosAplicados;
+    if (!f) {
+      this.notificacionService.openWarn('Elegí un producto y tocá Buscar antes de generar el PDF.');
+      return;
+    }
+    // El nombre es también el del archivo al descargar: lleva la fecha para distinguir un PDF de otro.
+    const nombre = `Movimientos ${f.producto || f.productoId} - ${dateToString(new Date(), 'dd-MM-yyyy')}`;
+    this.impresionService.imprimir(nombre, () => this.service
+      .onImprimirReporte(f.inicio, f.fin, f.sucursalIdList, f.productoId, f.tipos, f.usuarioId)
+      .pipe(catchError((error) => {
+        // Con `errors` es un rechazo del central y trae el motivo; si no, fue la red. EMPTY: el visor no vuelve a avisar.
+        this.notificacionService.openWarn(error?.errors
+          ? error.message
+          : 'No se pudo generar el PDF: el servidor no respondió. Probá de nuevo.', 6);
+        return EMPTY;
+      })), true);
+  }
 
   onCancelarFiltro() { }
 
