@@ -13,6 +13,23 @@ export const ventasRedQuery = gql`
   }
 `;
 
+export const limitesRedQuery = gql`
+  query {
+    data: convenioLimites {
+      aviso
+      filas {
+        empresa_par_id empresa funcionario_id nombre documento limite_asignado credito_actual pendiente estado_vinculo envio
+      }
+    }
+  }
+`;
+
+export const limiteAsignarMutation = gql`
+  mutation ($empresaParId: ID!, $funcionarioId: ID!, $limite: String!) {
+    data: convenioLimiteAsignar(empresaParId: $empresaParId, funcionarioId: $funcionarioId, limite: $limite)
+  }
+`;
+
 export const reportePeriodoQuery = gql`
   query ($empresaParId: ID!, $periodo: String!) {
     data: convenioReportePeriodo(empresaParId: $empresaParId, periodo: $periodo) {
