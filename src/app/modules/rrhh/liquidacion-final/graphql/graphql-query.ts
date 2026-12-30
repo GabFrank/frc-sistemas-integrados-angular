@@ -27,7 +27,7 @@ export const previewLiquidacionFinalQuery = gql`
     data: previewLiquidacionFinal(funcionarioId: $funcionarioId, fechaEgreso: $fechaEgreso) {
       fechaIngreso antiguedadAnios antiguedadDias salarioPromedio sueldoBase
       diasTrabajadosMes salarioDelMes aguinaldoProporcional
-      diasVacacionesNoGozadas preavisoDias ipsBase ipsActivo
+      diasVacacionesNoGozadas preavisoDias ipsBase ipsActivo fechaFiniquitoAnterior
     }
   }
 `;

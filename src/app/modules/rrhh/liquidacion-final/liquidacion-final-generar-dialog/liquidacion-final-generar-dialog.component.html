@@ -4,6 +4,14 @@
 
   <div class="antiguedad-linea" *ngIf="antiguedadTexto">Antigüedad: <b>{{ antiguedadTexto }}</b></div>
 
+  <div *ngIf="rechazo" fxLayout="row" fxLayoutGap="8px" fxLayoutAlign="start center">
+    <mat-icon color="warn" fxFlex="none">error_outline</mat-icon>
+    <span>{{ rechazo }}</span>
+  </div>
+  <div class="antiguedad-linea" *ngIf="finiquitoAnterior">
+    Ya cobró un finiquito hasta el <b>{{ finiquitoAnterior | date:'dd/MM/yyyy' }}</b>: este cuenta solo desde su reingreso.
+  </div>
+
   <!-- Datos principales -->
   <div fxLayout="row" fxLayoutGap="10px">
     <mat-form-field fxFlex="55">
