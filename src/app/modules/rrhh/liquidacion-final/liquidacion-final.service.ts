@@ -58,7 +58,8 @@ export class LiquidacionFinalService {
 
   onPreview(funcionarioId: number, fechaEgreso: string, servidor = true): Observable<any> {
     return this.genericService.onCustomQuery(this.previewGQL, { funcionarioId, fechaEgreso }, servidor,
-      PROPAGAR_ERROR_DE_RED, undefined, CONSULTA_FINIQUITO);
+      // El rechazo (p. ej. fecha de ingreso sin actualizar) lo muestra el diálogo, que queda abierto.
+      { ...PROPAGAR_ERROR_DE_RED, graphError: { show: false, propagate: true } }, undefined, CONSULTA_FINIQUITO);
   }
 
   onAprobar(id: number, aprobadoPorId: number, servidor = true): Observable<any> {

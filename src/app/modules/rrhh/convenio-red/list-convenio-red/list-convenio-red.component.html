@@ -91,6 +91,12 @@
       </div>
     </mat-tab>
 
+    <mat-tab label="Crédito de funcionarios" *ngIf="puedeReporte">
+      <ng-template matTabContent>
+        <app-limites-red [puedeEditar]="puedeDescuentoManual"></app-limites-red>
+      </ng-template>
+    </mat-tab>
+
     <mat-tab label="Reporte del período" *ngIf="puedeReporte">
       <div class="filtros">
         <mat-form-field appearance="outline">

@@ -62,6 +62,7 @@ export const CONFIGURACION_RRHH_CAMPO_META: { [clave: string]: ConfigCampoMeta }
   PENALIZACION_MONTO_TARDANZA: { widget: 'money' },
 
   // General
+  VALE_EXIGIR_DATOS: { widget: 'toggle' },
   SALARIO_MINIMO_LEGAL_PYG: { widget: 'money' },
   DIA_CIERRE_MES: { widget: 'number', unidad: 'día', min: 1, max: 31, step: 1 },
   DOCUMENTO_AVISO_VENCIMIENTO_DIAS: { widget: 'number', unidad: 'días', min: 0, step: 1 }
@@ -121,6 +122,6 @@ export const CONFIGURACION_RRHH_SECCIONES: ConfigSeccion[] = [
   {
     titulo: 'General',
     icono: 'tune',
-    claves: ['SALARIO_MINIMO_LEGAL_PYG', 'DIA_CIERRE_MES', 'DOCUMENTO_AVISO_VENCIMIENTO_DIAS']
+    claves: ['SALARIO_MINIMO_LEGAL_PYG', 'DIA_CIERRE_MES', 'DOCUMENTO_AVISO_VENCIMIENTO_DIAS', 'VALE_EXIGIR_DATOS']
   }
 ];

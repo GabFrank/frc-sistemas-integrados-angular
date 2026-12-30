@@ -136,6 +136,41 @@ describe('qr-pos-parser', () => {
     expect(r.error).toContain('no existe');
   });
 
+  // Ideal (Tec Toy A910) y BullPag (Positivo L300) imprimen `17/12/26 12:09:15`.
+  describe('fecha con el año en dos cifras', () => {
+    const conFormato = (formato: string): FormatoQrPos => ({
+      id: 20,
+      nombre: 'Ideal',
+      activo: true,
+      patron: '^(?<fecha>[0-9/]+) (?<hora>[0-9:]+) AUT (?<auth>[0-9]+)$',
+      mapeo: JSON.stringify({
+        codigoAutorizacion: { de: 'auth' },
+        fecha: { de: 'fecha', deHora: 'hora', formato },
+      }),
+    });
+    const leer = (fecha: string, formato = 'dd/MM/yy') =>
+      parsearCupon(`${fecha} 12:09:15 AUT 12345`, [conFormato(formato)], DECIMALES);
+
+    it('lee 17/12/26 como 2026, con la hora del otro grupo', () => {
+      const r = leer('17/12/26');
+      expect(r.ok).toBeTrue();
+      expect(r.datos.fecha).toEqual(new Date(2026, 11, 17, 12, 9, 15));
+    });
+
+    it('rechaza una fecha que no existe', () => {
+      expect(leer('31/02/26').error).toContain('la fecha "31/02/26" no existe');
+    });
+
+    it('no mezcla las dos cifras con las cuatro', () => {
+      expect(leer('17/12/2026').error).toContain('no tiene el formato dd/MM/yy');
+      expect(leer('17/12/26', 'dd/MM/yyyy').error).toContain('no tiene el formato dd/MM/yyyy');
+    });
+
+    it('sigue avisando cuando el formato no está soportado', () => {
+      expect(leer('17/12/26', 'yy/MM/dd').error).toContain('formato de fecha no soportado: yy/MM/dd');
+    });
+  });
+
   it('rechaza una moneda que el mapeo no conoce', () => {
     const conArs: FormatoQrPos = {
       ...FRCP1,
