@@ -6,6 +6,8 @@ import { of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { UsuarioService } from '../../../personas/usuarios/usuario.service';
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { DateAdapter } from '@angular/material/core';
+import { FechaPyDateAdapter } from '../../../../shared/utils/fecha-py-date-adapter';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -39,7 +41,9 @@ const AVATAR_DEFAULT = 'assets/avatar-3x4.png';
 @Component({
   selector: 'app-informacion-general',
   templateUrl: './informacion-general.component.html',
-  styleUrls: ['./informacion-general.component.scss']
+  styleUrls: ['./informacion-general.component.scss'],
+  // dd/mm/aaaa tipeado: el NativeDateAdapter lo leería como mes/día.
+  providers: [{ provide: DateAdapter, useClass: FechaPyDateAdapter }],
 })
 export class InformacionGeneralComponent implements OnInit, OnChanges {
 
