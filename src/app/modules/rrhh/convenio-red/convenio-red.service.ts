@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { GenericCrudService, PROPAGAR_ERROR_DE_RED } from '../../../generics/generic-crud.service';
+import { GenericCrudService, LECTURA_ESTRICTA, PROPAGAR_ERROR_DE_RED } from '../../../generics/generic-crud.service';
 import { TIMEOUT_POR_DEFECTO_MS } from '../../../shared/services/timeout-link';
 import {
-  DescuentoManualGQL, ReportePeriodoExcelGQL, ReportePeriodoGQL, VentaRedCorregirGQL, VentaRedNoDescontarGQL,
-  VentaRedRechazarReclamoGQL, VentaRedReclamarGQL, VentaRedRetirarReclamoGQL, VentaRedVincularGQL, VentasRedGQL
+  DescuentoManualGQL, LimiteAsignarGQL, LimitesRedGQL, ReportePeriodoExcelGQL, ReportePeriodoGQL, VentaRedCorregirGQL,
+  VentaRedNoDescontarGQL, VentaRedRechazarReclamoGQL, VentaRedReclamarGQL, VentaRedRetirarReclamoGQL, VentaRedVincularGQL, VentasRedGQL
 } from './graphql/convenio-red-gql';
-import { ReportePeriodoLinea, RolVentaRed, VentaRed } from './convenio-red.model';
+import { LimitesRed, ReportePeriodoLinea, RolVentaRed, VentaRed } from './convenio-red.model';
 
 export interface FiltroVentasRed {
   rol: RolVentaRed;
@@ -35,7 +35,9 @@ export class ConvenioRedService {
     private vincularGQL: VentaRedVincularGQL,
     private corregirGQL: VentaRedCorregirGQL,
     private rechazarReclamoGQL: VentaRedRechazarReclamoGQL,
-    private descuentoManualGQL: DescuentoManualGQL
+    private descuentoManualGQL: DescuentoManualGQL,
+    private limitesRedGQL: LimitesRedGQL,
+    private limiteAsignarGQL: LimiteAsignarGQL
   ) { }
 
   /** Sin `limite` el central devuelve 100 (tope 500). Con `silencioso`, un error no abre aviso: lo maneja quien llama. */
@@ -43,6 +45,18 @@ export class ConvenioRedService {
     return this.genericService.onCustomQuery(this.ventasRedGQL, filtro, true,
       silencioso ? PROPAGAR_ERROR_DE_RED : undefined, silencioso,
       { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: silencioso });
+  }
+
+  /** Crédito de los funcionarios adheridos en cada empresa de la red. Un error lo muestra la pantalla. */
+  onGetLimites(): Observable<LimitesRed> {
+    return this.genericService.onCustomQuery(this.limitesRedGQL, {}, true, LECTURA_ESTRICTA, true,
+      { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true });
+  }
+
+  /** `limite` en guaraníes enteros. Reemplaza el crédito que el funcionario tiene en esa empresa. */
+  onAsignarLimite(empresaParId: number, funcionarioId: number, limite: number): Observable<boolean> {
+    return this.genericService.onSaveCustom<boolean>(this.limiteAsignarGQL,
+      { empresaParId, funcionarioId, limite: String(limite) });
   }
 
   onGetReportePeriodo(empresaParId: number, periodo: string): Observable<ReportePeriodoLinea[]> {

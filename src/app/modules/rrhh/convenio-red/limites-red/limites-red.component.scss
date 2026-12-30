@@ -1,0 +1,9 @@
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0 0; }
+.filtros mat-form-field { width: 240px; }
+.tabla-container { max-height: calc(100vh - 290px); overflow: auto; }
+table { width: 100%; }
+.num { text-align: right; }
+.sub { font-size: 11px; opacity: .7; }
+.sub-info { font-size: 12px; opacity: .8; margin-bottom: 8px; }
+.vacio { padding: 16px; text-align: center; opacity: .8; }
+.aviso { padding: 8px 12px; margin: 8px 0; border-left: 4px solid #ff9800; background: rgba(255, 152, 0, .12); }
