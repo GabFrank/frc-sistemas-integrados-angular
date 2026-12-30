@@ -19,7 +19,7 @@ import { CajaVirtualService } from '../../caja-virtual/caja-virtual.service';
 import { LiquidacionFinal, LiquidacionFinalItem, MotivoEgreso } from '../liquidacion-final.model';
 import { LiquidacionFinalService } from '../liquidacion-final.service';
 import { LiquidacionFinalGenerarDialogComponent } from '../liquidacion-final-generar-dialog/liquidacion-final-generar-dialog.component';
-import { dateToString } from '../../../../commons/core/utils/dateUtils';
+import { dateToString, stringToLocalDate } from '../../../../commons/core/utils/dateUtils';
 import { digitosMoneda, origenMonedaTexto, simboloMoneda } from '../../liquidacion/moneda-item';
 import { AgrupacionCredito, esCuotaCredito, FilaItem, filasItems, pareceCompraACredito } from '../../liquidacion/compras-credito';
 import { LiquidacionService } from '../../liquidacion/liquidacion.service';
@@ -47,6 +47,11 @@ export class LiquidacionFinalDialogComponent implements OnInit {
   tituloTab: string;
 
   liq: LiquidacionFinal = null;
+  /** Los no anulados, del mas nuevo al mas viejo: un reincorporado tiene uno por periodo trabajado. */
+  finiquitos: LiquidacionFinal[] = [];
+  finiquitoControl = new FormControl(null);
+  /** Ya cobro y no hay otro en curso: se ofrece uno nuevo. Si corresponde lo decide el central. */
+  puedeNuevo = false;
 
   // Gating por rol (UX; el backend valida). ADMIN por rol o nickname.
   puedeLiquidar = false;
@@ -118,6 +123,12 @@ export class LiquidacionFinalDialogComponent implements OnInit {
     this.puedePagar = esAdmin || roles.includes('RRHH PAGAR');
     this.puedeEliminarProgramado = esAdmin || roles.includes('RRHH LIQUIDAR');
 
+    this.finiquitoControl.valueChanges.pipe(untilDestroyed(this)).subscribe(id => {
+      const elegido = this.finiquitos.find(l => l.id === id);
+      if (elegido == null) { return; }
+      this.editandoItemId = null; this.mostrarAgregar = false; this.cuotasAbiertas = false;
+      this.setLiq(elegido);
+    });
     this.recargar();
     this.cajaVirtualService.onGetActivas().pipe(untilDestroyed(this))
       .subscribe((res: CajaVirtual[]) => { this.cajas = (res || []); });
@@ -139,7 +150,9 @@ export class LiquidacionFinalDialogComponent implements OnInit {
         next: (res: LiquidacionFinal[]) => {
           if (res == null) { this.finiquitoNoCargado(); return; }
           this.cargaFallo = false;
-          const vigente = res.find(l => l.estado !== 'ANULADA');
+          this.finiquitos = res.filter(l => l.estado !== 'ANULADA');
+          // Conserva el que se esta viendo; al abrir, el mas nuevo.
+          const vigente = this.finiquitos.find(l => l.id === this.liq?.id) ?? this.finiquitos[0];
           if (vigente) { this.setLiq(vigente); }
         },
         error: () => this.finiquitoNoCargado()
@@ -175,13 +188,35 @@ export class LiquidacionFinalDialogComponent implements OnInit {
 
   private aplicar(res: any) {
     // Lo que devuelve una accion ya esta fresco: Aprobar se habilita sin pasar por «Reintentar».
-    if (res != null) { this.setLiq(res); this.cargaFallo = false; }
+    if (res == null) { return; }
+    const nuevo = !this.finiquitos.some(l => l.id === res.id);
+    this.finiquitos = (nuevo ? [res, ...this.finiquitos] : this.finiquitos.map(l => l.id === res.id ? res : l))
+      .filter(l => l.estado !== 'ANULADA');
+    this.setLiq(res);
+    this.cargaFallo = false;
+  }
+
+  /** La respuesta de generar puede venir sin los items recien creados: se releen del servidor. */
+  private alGenerar(res: any) {
+    if (res == null) { return; }
+    this.aplicar(res);
+    this.recargar();
   }
 
   private setLiq(liq: LiquidacionFinal) {
     this.liq = liq;
     this.ponerItems(liq.items);
     this.totalNegativo = (liq.totalLiquidado ?? 0) < 0;
+    this.finiquitoControl.setValue(liq.id, { emitEvent: false });
+    this.puedeNuevo = this.puedeLiquidar && this.finiquitos.length > 0 && this.finiquitos.every(l => l.estado === 'PAGADA');
+  }
+
+  /** Finiquito del periodo nuevo de un reincorporado: dialogo sin precargar nada del anterior. */
+  onNuevo() {
+    this.dialog.open(LiquidacionFinalGenerarDialogComponent, {
+      data: { funcionarioId: this.funcionarioId, nombre: this.nombre, monedaId: this.monedaId },
+      width: '640px', maxWidth: '95vw'
+    }).afterClosed().pipe(untilDestroyed(this)).subscribe(res => this.alGenerar(res));
   }
 
   /** Regenerar reabre el diálogo de parámetros (prefilled) por si hay que cambiar
@@ -199,7 +234,7 @@ export class LiquidacionFinalDialogComponent implements OnInit {
         diasVacaciones: this.liq?.diasVacacionesNoGozadas
       },
       width: '640px', maxWidth: '95vw'
-    }).afterClosed().pipe(untilDestroyed(this)).subscribe(res => { if (res != null) { this.aplicar(res); } });
+    }).afterClosed().pipe(untilDestroyed(this)).subscribe(res => this.alGenerar(res));
   }
 
   // --- Ítems editables ---
@@ -314,7 +349,7 @@ export class LiquidacionFinalDialogComponent implements OnInit {
   onAnular() {
     this.dialogosService.confirm(
       'Anular liquidación final',
-      '¿Anular este finiquito pagado? Se generará el contra-asiento en la caja.',
+      '¿Anular el finiquito pagado con egreso ' + dateToString(stringToLocalDate(this.liq.fechaEgreso as any), 'dd/MM/yyyy') + '? Se generará el contra-asiento en la caja.',
       null, null, true, 'Sí', 'No'
     ).pipe(
       // Si se pagó con cheques, se anulan con su pago: su motivo de la lista se pide acá (#807). null = no se anula.

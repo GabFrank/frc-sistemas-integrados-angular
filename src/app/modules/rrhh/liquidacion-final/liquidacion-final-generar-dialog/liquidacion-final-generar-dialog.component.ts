@@ -1,4 +1,7 @@
 import { Component, Inject, OnInit } from '@angular/core';
+import { esRechazoDelServidor } from '../../../../commons/core/utils/graphqlErrorUtils';
+import { DateAdapter } from '@angular/material/core';
+import { FechaPyDateAdapter } from '../../../../shared/utils/fecha-py-date-adapter';
 import { FormControl } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -31,7 +34,9 @@ export interface LiquidacionFinalGenerarDialogData {
 @Component({
   selector: 'app-liquidacion-final-generar-dialog',
   templateUrl: './liquidacion-final-generar-dialog.component.html',
-  styleUrls: ['./liquidacion-final-generar-dialog.component.scss']
+  styleUrls: ['./liquidacion-final-generar-dialog.component.scss'],
+  // dd/mm/aaaa tipeado: el NativeDateAdapter lo leería como mes/día.
+  providers: [{ provide: DateAdapter, useClass: FechaPyDateAdapter }],
 })
 export class LiquidacionFinalGenerarDialogComponent implements OnInit {
 
@@ -54,6 +59,10 @@ export class LiquidacionFinalGenerarDialogComponent implements OnInit {
   descontarPenalizacionesControl = new FormControl(true);
 
   antiguedadTexto = '';
+  /** Egreso del finiquito que ya cobró (reincorporado); null si no hay. */
+  finiquitoAnterior: string = null;
+  /** Motivo por el que el central no deja calcularlo; se lee en el diálogo. */
+  rechazo: string = null;
   cargandoPreview = false;
   /**
    * El ultimo calculo no llego (central sin responder o error de negocio): los campos quedarian
@@ -72,7 +81,7 @@ export class LiquidacionFinalGenerarDialogComponent implements OnInit {
     private notificacion: NotificacionSnackbarService
   ) {
     if (data?.motivo != null) { this.motivoControl.setValue(data.motivo); }
-    if (data?.fecha != null) { this.fechaEgresoControl.setValue(new Date(data.fecha)); }
+    if (data?.fecha != null) { this.fechaEgresoControl.setValue(stringToLocalDate(data.fecha)); }
     if (data?.preavisoOtorgado != null) { this.preavisoOtorgadoControl.setValue(data.preavisoOtorgado); }
   }
 
@@ -85,6 +94,7 @@ export class LiquidacionFinalGenerarDialogComponent implements OnInit {
   private cargarPreview(aplicaPrefill: boolean) {
     this.cargandoPreview = true;
     this.previewFallo = false;
+    this.rechazo = null;
     const pedido = ++this.previewPedido;
     const fecha = dateToString(this.fechaEgresoControl.value);
     this.service.onPreview(this.data.funcionarioId, fecha).pipe(untilDestroyed(this)).subscribe({
@@ -93,6 +103,7 @@ export class LiquidacionFinalGenerarDialogComponent implements OnInit {
         this.cargandoPreview = false;
         if (p == null) { this.previewNoCalculado(); return; }
         this.antiguedadTexto = (p.antiguedadAnios || 0) + ' años (' + (p.antiguedadDias || 0) + ' días)';
+        this.finiquitoAnterior = p.fechaFiniquitoAnterior;
         this.fechaIngresoControl.setValue(p.fechaIngreso ? stringToLocalDate(p.fechaIngreso) : null);
         this.salarioBaseControl.setValue(p.salarioPromedio);
         this.diasTrabajadosMesControl.setValue(p.diasTrabajadosMes);
@@ -107,9 +118,10 @@ export class LiquidacionFinalGenerarDialogComponent implements OnInit {
           if (this.data?.diasVacaciones != null) { this.diasVacacionesControl.setValue(this.data.diasVacaciones); }
         }
       },
-      error: () => {
+      error: (e: any) => {
         if (pedido !== this.previewPedido) { return; }
         this.cargandoPreview = false;
+        if (esRechazoDelServidor(e?.errors)) { this.previewFallo = true; this.rechazo = e.message; return; }
         this.previewNoCalculado();
       }
     });
