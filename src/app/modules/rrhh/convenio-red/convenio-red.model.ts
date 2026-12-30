@@ -33,6 +33,50 @@ export interface ReportePeriodoLinea {
   neto: string;
 }
 
+/** Crédito de un funcionario propio en una empresa de la red. Los montos vienen como texto; null = no se sabe. */
+export interface LimiteRed {
+  empresa_par_id: number;
+  empresa: string;
+  funcionario_id: number;
+  nombre: string;
+  documento: string;
+  limite_asignado: string;
+  credito_actual: string;
+  pendiente: string;
+  estado_vinculo: string;
+  envio: string;
+}
+
+export interface LimitesRed {
+  /** Empresas que no contestaron; null si contestaron todas. */
+  aviso: string;
+  filas: LimiteRed[];
+}
+
+/** El crédito para mostrar: el que informa la otra empresa y, si no contestó, el que se le asignó desde acá. */
+export function creditoVisible(l: LimiteRed): number {
+  const v = l?.credito_actual ?? l?.limite_asignado;
+  return v == null ? null : +v;
+}
+
+/** Aviso corto de la fila; null si no hay nada que avisar. */
+export function avisoLimite(l: LimiteRed): string {
+  switch (l.estado_vinculo) {
+    case 'SIN_VINCULO': return 'Todavía no está registrado allá';
+    case 'A_REVISAR': return 'La otra empresa lo tiene que revisar';
+    case 'BAJA': return 'Dado de baja allá';
+    case 'SUSPENDIDO': return 'Suspendido allá';
+  }
+  if (l.envio === 'PENDIENTE' || l.envio === 'ENVIANDO') { return 'Cambio en camino'; }
+  return l.envio === 'ERROR' ? 'El cambio no se pudo enviar' : null;
+}
+
+export function filtrarLimites(filas: LimiteRed[], texto: string, empresaParId: number): LimiteRed[] {
+  const t = (texto || '').trim().toUpperCase();
+  return (filas || []).filter(f => (empresaParId == null || f.empresa_par_id === empresaParId)
+    && (!t || (f.nombre || '').toUpperCase().includes(t) || (f.documento || '').includes(t)));
+}
+
 export const ESTADOS_VENTA_RED = ['VIGENTE', 'EN_RECLAMO', 'NO_DESCONTAR', 'PENDIENTE_VINCULO', 'ANULADA'];
 
 export const MOTIVOS_RECLAMO: { valor: string; texto: string }[] = [

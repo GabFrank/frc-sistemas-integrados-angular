@@ -273,12 +273,15 @@ export const estadoMarcacionUsuarioQuery = gql`
 `;
 
 export const imprimirReporteMarcacionesQuery = gql`
-  query ($usuarioId: ID, $fechaInicio: String, $fechaFin: String, $usuarioResponsableId: ID) {
+  query ($usuarioId: ID, $fechaInicio: String, $fechaFin: String, $usuarioResponsableId: ID, $turno: Turno, $sucursalEntradaId: ID, $sucursalSalidaId: ID) {
     data: imprimirReporteMarcaciones(
       usuarioId: $usuarioId
       fechaInicio: $fechaInicio
       fechaFin: $fechaFin
       usuarioResponsableId: $usuarioResponsableId
+      turno: $turno
+      sucursalEntradaId: $sucursalEntradaId
+      sucursalSalidaId: $sucursalSalidaId
     )
   }
 `;

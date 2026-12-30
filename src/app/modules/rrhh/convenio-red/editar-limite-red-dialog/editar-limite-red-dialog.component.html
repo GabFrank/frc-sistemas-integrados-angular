@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>Cambiar crédito</h2>
+<mat-dialog-content>
+  <p><b>{{ data.nombre }}</b> en {{ data.empresa }}</p>
+  <p>Crédito actual: <b>{{ actual != null ? (actual | number:'1.0-0') + ' Gs' : 'no disponible' }}</b></p>
+  <mat-form-field appearance="outline" style="width: 100%">
+    <mat-label>Crédito nuevo</mat-label>
+    <input matInput type="text" numericOnly [formControl]="monto" currencyMask [options]="mascara.currencyOptionsGuarani"
+      autocomplete="off" cdkFocusInitial>
+    <span matSuffix>Gs</span>
+  </mat-form-field>
+  <p *ngIf="monto.value === 0">Con 0 no va a poder comprar a crédito en {{ data.empresa }}.</p>
+  <p *ngIf="monto.value > 0 && monto.value < pendiente">
+    Ya tiene compras sin descontar por {{ pendiente | number:'1.0-0' }} Gs: no va a poder comprar más hasta que se le descuenten.
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+  <button mat-raised-button color="primary" type="button" [disabled]="!puedeGuardar" (click)="guardar()">Guardar</button>
+</mat-dialog-actions>

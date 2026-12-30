@@ -127,7 +127,7 @@ export class ManualRrhhComponent {
             'Los vales con la marca APP los pidió el empleado desde su teléfono. Con "Cambiar monto" se aprueba menos de lo que pidió, nunca más, y mientras no esté pagado.',
             'Si no corresponde, usá "Rechazar" y escribí el motivo: el empleado lo lee en la app. También le llega un aviso cuando el vale se paga.',
             'Ese vale se descuenta solo en la próxima liquidación de sueldo.',
-            'Podés imprimir un recibo del vale para que el empleado lo firme (PDF o Ticket).'
+            'Podés imprimir el recibo del vale (PDF o Ticket) antes de pagarlo, para que el empleado lo firme y retire la plata. Si después cambiás el monto, imprimilo de nuevo; si lo rechazás o anulás, rompé el recibo firmado.'
           ],
           tip: 'El empleado también puede pedir un vale desde la app del celular; te llega como "solicitado" para que lo confirmes. Para pedirlo tiene que tener completos cédula, nacimiento, sexo, teléfono, dirección, ciudad, contacto de emergencia, foto de perfil y la ubicación de su casa (el correo es opcional). Cédula, y teléfono, nacimiento, correo y foto ya cargados, los corrige RRHH.'
         },

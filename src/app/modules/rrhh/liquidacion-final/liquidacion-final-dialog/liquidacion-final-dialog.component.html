@@ -2,7 +2,16 @@
 
   <div fxLayout="row" fxLayoutAlign="space-between center">
     <h2 class="titulo">Liquidación final — {{ nombre }}</h2>
-    <span class="chip" *ngIf="liq != null" [ngClass]="'chip-' + liq.estado">{{ liq.estado }}</span>
+    <div fxLayout="row" fxLayoutGap="12px" fxLayoutAlign="end center">
+      <!-- Reincorporado: un finiquito por periodo trabajado. -->
+      <mat-form-field *ngIf="finiquitos.length > 1 || (finiquitos.length > 0 && liq?.estado === 'ANULADA')" fxFlex="320px">
+        <mat-label>Finiquito</mat-label>
+        <mat-select [formControl]="finiquitoControl">
+          <mat-option *ngFor="let l of finiquitos" [value]="l.id">Egreso {{ l.fechaEgreso | date:'dd/MM/yyyy' }} — {{ l.estado }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <span class="chip" *ngIf="liq != null" [ngClass]="'chip-' + liq.estado">{{ liq.estado }}</span>
+    </div>
   </div>
 
   <!-- Desglose + ítems editables -->
@@ -109,7 +118,7 @@
     </div>
 
     <div class="pago" *ngIf="liq.estado === 'APROBADA' && puedePagar" fxLayout="row" fxLayoutGap="10px" fxLayoutAlign="start center">
-      <mat-form-field fxFlex="280px">
+      <mat-form-field fxFlex="320px">
         <mat-label>Caja Mayor (pago)</mat-label>
         <mat-select [formControl]="cajaControl">
           <mat-option *ngFor="let c of cajas" [value]="c.id">{{ c.nombre }}</mat-option>
@@ -147,6 +156,10 @@
       <button mat-stroked-button *ngIf="liq.estado === 'APROBADA' && puedeVolverBorrador" (click)="onVolverBorrador()">Volver a borrador</button>
       <button mat-stroked-button *ngIf="liq.estado === 'APROBADA' || liq.estado === 'PAGADA'" (click)="onImprimirRecibo()">
         <mat-icon>visibility</mat-icon> Ver Recibo
+      </button>
+      <button mat-stroked-button color="accent" *ngIf="puedeNuevo" (click)="onNuevo()"
+        matTooltip="Si se reincorporó y volvió a egresar">
+        <mat-icon>add</mat-icon> Nuevo finiquito
       </button>
       <button mat-raised-button color="primary" *ngIf="liq.estado === 'APROBADA' && puedePagar"
         [disabled]="totalNegativo" (click)="onPagar()">Pagar</button>

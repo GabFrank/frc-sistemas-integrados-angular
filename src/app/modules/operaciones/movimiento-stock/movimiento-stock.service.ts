@@ -25,6 +25,7 @@ const LECTURA_STOCK: QueryError = {
 };
 const CONSULTA_LISTA: ContextoConsulta = { timeoutMs: TIMEOUT_POR_DEFECTO_MS, silenciarAvisoTimeout: true };
 import { PageInfo } from "../../../app.component";
+import { ReporteMovimientosProductoGQL } from "./graphql/reporteMovimientosProducto";
 import { GetStockPorFiltrosGQL } from "./graphql/getStockByFilters";
 import { GetStockPorTipoMovimientoByFiltersGQL, StockPorTipoMovimientoDto } from "./graphql/getStockPorTipoMovimientoByFilters";
 import { SaveMovimientoStockGQL } from "./graphql/saveMovimientoStock";
@@ -70,7 +71,8 @@ export class MovimientoStockService {
     private saveMovimientoStockGQL: SaveMovimientoStockGQL,
     private getStockPrevioAjusteGQL: GetStockPrevioAjusteGQL,
     private getStockAntesDeFechaGQL: GetStockAntesDeFechaGQL,
-    private getCantidadSugeridaPorSucursalesGQL: GetCantidadSugeridaPorSucursalesGQL
+    private getCantidadSugeridaPorSucursalesGQL: GetCantidadSugeridaPorSucursalesGQL,
+    private reporteMovimientosProductoGQL: ReporteMovimientosProductoGQL
   ) { }
 
 
@@ -155,6 +157,25 @@ export class MovimientoStockService {
           return porSucursal;
         })
       );
+  }
+
+  /** PDF (base64) con los filtros de la lista. El error llega al llamador, que avisa una sola vez con el motivo. */
+  onImprimirReporte(
+    inicio: string,
+    fin: string,
+    sucursalList: number[],
+    productoId: number,
+    tipoMovimientoList: TipoMovimiento[],
+    usuarioId: number
+  ): Observable<string> {
+    return this.genericService.onCustomQuery(this.reporteMovimientosProductoGQL, {
+      inicio,
+      fin,
+      sucursalList,
+      productoId,
+      tipoMovimientoList,
+      usuarioId,
+    }, true, LECTURA_STOCK, false, { silenciarAvisoTimeout: true });
   }
 
   onGetStockPorFiltros(
